@@ -1,0 +1,394 @@
+// VIENNA AFTER DARK: every number of the game, in this ONE file.
+//
+// Distances are in "steps of the screen": the screen is always 1440 units wide
+// (screen.width), whatever the window, so the game is the same game for
+// everybody. Times are seconds. Change a number here, reload, and it is so.
+// core.js reads this file and nothing else; the pictures read `look` at the end.
+
+export const CONFIG = {
+  /* ---------------------------------------------------------------- the clock */
+  tick: 1 / 120,          // the rules are worked out this often, so a run is the same run at any frame rate
+
+  /* --------------------------------------------------------------- the screen */
+  screen: {
+    width: 1440,          // how much of the street is in view
+    wizardAt: 0.27,       // where in the screen the wizard stands (0 left edge, 1 right edge)
+    follow: 4.5,          // how quickly the camera follows him (bigger is stiffer)
+    cardMargin: 20,       // how far inside the edge an enemy must be before its notes appear and can be played
+  },
+
+  /* ---------------------------------------------------------------- fireballs */
+  fireball: {
+    damage: 5,            // rule 1: one note is one fireball, one fireball is this much
+    mana: 1,              // rule 8: what one costs
+    gap: 0.085,           // between two fireballs of one phrase
+    flightBase: 0.15,     // time in the air, before the distance is added
+    flightPerUnit: 1 / 1650, // and for each unit of distance
+  },
+  fire: "each",           // rule 2, when nothing else is chosen: "each" (one a note; Lionel, #2062) or "charge" (all at the last note)
+  // a note that is over nobody's head fires all the same: with nobody in range the way he
+  // faces, with somebody in range anywhere; from..to: how far, as a share of his range;
+  // near, depth: how near it must land to somebody to hit him
+  stray: { from: 0.12, to: 1, near: 44, depth: 0.12 },
+  slack: 90,              // music begun within range may be finished this far beyond it
+
+  /* --------------------------------------------------------------- the wizard */
+  wizard: {
+    hp: 100,              // health, refilled after every level
+    speed: 235,           // walking, while a moving key is held: the ONE number a pair of shoes raises
+    depthSpeed: 0.95,     // walking up and down the street, in streets a second (0 the far edge, 1 the near one); raised by the same shoes
+    range: 0.45,          // how far the staff reaches, as a share of the screen at zoom 1
+    backRoom: 460,        // how far back from where a wave began he can go
+    onRoom: 2600,         // how far on
+    body: 42,             // he cannot push closer than this to an enemy in his way
+  },
+  // the seven wizards (the toys of wizards.html), each against Edward: 1 is as he is.
+  // attack: how quickly bolts leave and fly; pickup: how far coins jump from
+  wizards: {
+    1: { id: "edward",    name: "Edward",            spell: "fire",      hp: 1,    damage: 1,    attack: 1,    walk: 1,    pickup: 1,   exp: 1 },
+    2: { id: "holunder",  name: "Madame Holunder",   spell: "lightning", hp: 0.8,  damage: 1.2,  attack: 1,    walk: 1,    pickup: 1,   exp: 1.2 },
+    3: { id: "docht",     name: "Bartl Docht",       spell: "ember",     hp: 1.25, damage: 1,    attack: 1,    walk: 0.84, pickup: 1.6, exp: 1 },
+    4: { id: "knopf",     name: "Mimi Knopf",        spell: "frost",     hp: 0.85, damage: 1,    attack: 1,    walk: 1.22, pickup: 2.4, exp: 1 },
+    5: { id: "metronome", name: "Father Metronome",  spell: "lightning", hp: 1.06, damage: 1,    attack: 1.3,   walk: 0.84, pickup: 1,   exp: 1 },
+    6: { id: "nachtfalter", name: "Count Nachtfalter", spell: "frost",   hp: 1,    damage: 0.9,  attack: 1.25, walk: 1.16, pickup: 1,   exp: 1 },
+    7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.78, walk: 1,    pickup: 1.6, exp: 1.45 },
+  },
+  // what a bolt does besides its damage. ember: burns on; frost: slows; lightning: jumps
+  // on to the next nearest
+  spells: {
+    fire:      { name: "Fireball", many: "fireballs", says: "One note, five damage" },
+    ember:     { name: "Ember ball", many: "ember balls", says: "Burns on for a little", burn: 1, time: 1.05 },
+    frost:     { name: "Frost bolt", many: "frost bolts", says: "Slows what it hits for a moment", slow: 0.24, time: 1.3 },
+    lightning: { name: "Lightning", many: "lightning bolts", says: "Jumps on to the next nearest", jump: 0.15, near: 210 },
+  },
+  shoes: { step: 0.12, most: 5 }, // each pair of shoes (0 to 5) walks this much faster: an upgrade card, later; ?shoes=1..5 now
+  street: {
+    depth: 300,           // how many units of the street its depth is worth, when a distance on the ground counts
+    edge: { any: [0.03, 0.97], alley: [0.12, 0.9], rooftops: [0.08, 0.92] }, // how far up and down he can go; a narrow place says its own
+    hitDepth: 0.2,        // as near in depth as this, a blow lands, and the sword too
+    body: 0.13,           // and as near as this they are in each other's way
+    alignFrom: 620,       // this close, an enemy begins to line up with his depth
+    slots: [0, -0.1, 0.1, -0.05, 0.13, -0.14, 0.06], // a little to either side, so they do not stand in one another
+  },
+  mana: {
+    max: 30,              // refilled after every level
+    trickle: 0.55,        // comes back every second, whatever happens
+    clean: 1,             // and this much for a phrase with no wrong note in it
+  },
+  sword: {                // rule 9: by itself, nothing to do with the piano
+    reach: 98,            // how close an enemy must be
+    damage: 1,            // per slash
+    every: 1.35,          // seconds between slashes
+  },
+  shield: 0.4,            // the share of every blow the shield takes
+
+  /* -------------------------------------------------------------- the enemies */
+  // hp        health (5 a fireball)
+  // speed     walking toward the player, units a second
+  // reach     arm's length: where it stops to hit
+  // hit       what a blow does, before the shield
+  // every     seconds between blows
+  // windup    the moment before a blow lands, when you see it coming
+  // depth     how quickly it lines up with his depth, streets a second
+  // exp       what beating it is worth, about; coins: what it drops, from and to
+  // throw     (jack in the box) from: how near it must be; keep: where it stops;
+  //           every, windup; speed of the spell, units a second; hit; depth: how
+  //           near its line one must stand to be hit; life: how far it flies
+  // scuttle   (cup) runs for `go` seconds, rests for `rest`, swaying in depth
+  // charge    (rocking horse) from: how near; windup: it rears, its line lights up;
+  //           then it runs along that line at `speed`, `past` beyond him; hit; depth
+  // march     (soldier) everybody steps on the same beat, for `step` of it
+  // fly       height it flies at, bob; dive, rise: seconds down and up; near, depth:
+  //           how near one must be to be hit; high: only fireballs reach it
+  // rollFrom  (hedgehog, cabbage) from this close it curls up and rolls
+  // rollSpeed how quickly; bounce, bounceSpeed: how far and how fast it bounces
+  //           off after a hit; rest: the share of `every` before it rolls again
+  enemies: {
+    bluerat:   { name: "Blue rat", hp: 5, speed: 42, reach: 60, hit: 4, every: 1.6, windup: 0.35, depth: 0.4, exp: 6, coins: [1, 1],
+      throw: { from: 600, keep: 420, every: 3.6, windup: 0.9, speed: 400, hit: 7, depth: 0.1, life: 820, dart: true } },
+    mouse:     { name: "Field mouse", hp: 5,  speed: 40, reach: 60,  hit: 4,  every: 1.5, windup: 0.35, depth: 0.34, exp: 4, coins: [1, 1] },
+    hedgehog:  { name: "Hedgehog",    hp: 10, speed: 44, reach: 66,  hit: 7,  every: 1.9, windup: 0.3, depth: 0.22, exp: 8, coins: [2, 2], rollFrom: 560, rollSpeed: 128, bounce: 110, bounceSpeed: 180, rest: 0.45 },
+    scarecrow: { name: "Scarecrow",   hp: 15, speed: 27, reach: 80,  hit: 9,  every: 2.2, windup: 0.55, depth: 0.2, exp: 12, coins: [2, 3] },
+    mummy:     { name: "Mummy",       hp: 25, speed: 29, reach: 78,  hit: 11, every: 2.2, windup: 0.6, depth: 0.16, exp: 20, coins: [2, 3] },
+    bigmummy:  { name: "Tall mummy",  hp: 35, speed: 26, reach: 86,  hit: 13, every: 2.4, windup: 0.65, depth: 0.14, exp: 28, coins: [3, 3] },
+    cabbage:   { name: "Runaway cabbage", hp: 15, speed: 46, reach: 64, hit: 8, every: 2.1, windup: 0.3, depth: 0.12, exp: 13, coins: [2, 2], rollFrom: 900, rollSpeed: 152, bounce: 170, bounceSpeed: 215, rest: 0.4 },
+    cup:       { name: "Coffee cup", hp: 15, speed: 30, reach: 60, hit: 8, every: 1.8, windup: 0.3, depth: 0.3, exp: 13, coins: [2, 2], scuttle: { go: 0.5, rest: 0.75, speed: 168, sway: 0.24 } },
+    horse:     { name: "Rocking horse", hp: 20, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.4, depth: 0.2, exp: 18, coins: [2, 3],
+      charge: { from: 610, windup: 1.15, speed: 440, past: 260, hit: 15, depth: 0.12, every: 3.2, turn: 0.9 } },
+    soldier:   { name: "Wind-up soldier", hp: 10, speed: 64, reach: 70, hit: 8, every: 1.9, windup: 0.4, depth: 0.16, exp: 10, coins: [2, 2], march: { beat: 0.52, step: 0.5 } },
+    crow:      { name: "Crow", hp: 15, speed: 74, reach: 150, hit: 9, every: 3.4, windup: 0.75, depth: 0.5, exp: 15, coins: [2, 2], fly: { high: true, height: 118, bob: 10, dive: 0.4, rise: 0.8, near: 64, depth: 0.15 } },
+    bat:       { name: "Bat with bells on", hp: 10, speed: 92, reach: 120, hit: 6, every: 2.6, windup: 0.45, depth: 0.7, exp: 11, coins: [2, 2], fly: { high: false, height: 74, bob: 30, dive: 0.32, rise: 0.6, near: 56, depth: 0.15 } },
+    bellringer: { name: "The Bellringer", hp: 200, speed: 26, reach: 120, hit: 13, every: 3, windup: 0.9, depth: 0.1, exp: 160, coins: [16, 16], boss: true, body: 70 },
+    jack:      { name: "Jack in the box", hp: 20, speed: 34, reach: 66, hit: 8, every: 2.4, windup: 0.5, depth: 0.2, exp: 18, coins: [2, 3],
+      throw: { from: 660, keep: 430, every: 4.6, windup: 1.15, speed: 215, hit: 14, depth: 0.14, life: 1000 } },
+  },
+  crowd: {
+    grace: 16,            // a blow still lands this much beyond arm's length
+    onScreen: 6,          // no more than this many with notes; the next wait on their ledge, or just off the screen
+    apart: 50,            // enemies walking one behind the other keep this far apart
+    waitAt: 46,           // the next ones wait this far outside the screen's right edge
+    waitGap: 24,          // and this far behind one another
+    knock: 5,             // a fireball pushes an enemy back this far
+    stagger: 0.12,        // and delays a blow it was winding up by this many seconds
+  },
+
+  // stronger every level: so much of the first level's health and blow is added for each
+  grow: { hp: 0.04, hit: 0.02 },
+
+  /* ----------------------------------------------------------- the Bellringer */
+  // one entry a phase. keep: how near he comes; ring: seconds between two pulls of
+  // his rope; windup: the pull; bells: how many fly; speed, hit, depth, life: of a
+  // bell; bats: seconds between two pairs of bats (0: none)
+  boss: {
+    enter: 4.2,           // seconds of his entrance: nothing can hurt him, nothing is played yet
+    rage: 2.4,            // seconds between the two phases
+    half: 0.5,            // the second phase begins at this share of his health
+    end: 4.4,             // seconds of his end, before the coins are counted
+    helped: 0.45,          // what allies, pets and drops do to him: his wrappings are thick, only fireballs go all the way in
+    most: 4,              // so many bells in the air at once
+    counterFlight: 0.24,  // seconds your fireball takes to meet a bell
+    phases: [
+      { keep: 470, speed: 24, ring: 3.1, windup: 1.05, bells: 1, bell: { speed: 195, hit: 16, depth: 0.14, life: 1100 }, bats: 0 },
+      { keep: 430, speed: 34, ring: 2.4, windup: 0.75, bells: 2, bell: { speed: 255, hit: 16, depth: 0.14, life: 1100 }, bats: 13 },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ the cards */
+  // three after every level, for the whole campaign. Every list is one number a
+  // level of the card; {name} in its words is that number ({name%} as a share).
+  cards: {
+    offer: 3,
+    list: {
+      force:  { name: "Stronger {bolts}", kind: "fire", says: "Every bolt hits {damage} harder", damage: [1, 2, 3, 4, 5] },
+      reach:  { name: "Long arm", kind: "fire", says: "Your {bolts} reach {range%} farther", range: [0.14, 0.28, 0.42] },
+      splash: { name: "Splashing {bolts}", kind: "fire", says: "{share%} of every hit splashes on whoever is near", share: [0.3, 0.45, 0.6], radius: [115, 135, 160] },
+      red:    { name: "Red {bolts}", kind: "fire", says: "Burns on: {burn} a second, for a while", burn: [1, 2, 3], time: 3 },
+      blue:   { name: "Blue {bolts}", kind: "fire", says: "Slows whoever it hits by {slow%}", slow: [0.3, 0.42, 0.54], time: 2.6 },
+      purple: { name: "Purple {bolts}", kind: "fire", says: "Each hit makes the next {per} harder", per: [1, 1.5, 2], most: [3, 4, 5], time: 5 },
+      health: { name: "Stout heart", kind: "you", says: "{hp} more health", hp: [20, 40, 60, 80, 100] },
+      mana:   { name: "Deep well", kind: "you", says: "{max} more mana", max: [8, 16, 24, 32, 40] },
+      well:   { name: "Quick well", kind: "you", says: "Mana comes back {trickle} a second quicker", trickle: [0.25, 0.5, 0.75, 1] },
+      sword:  { name: "Sharper sword", kind: "you", says: "The sword cuts {damage} deeper, and quicker", damage: [2, 4, 6, 9], every: [1.2, 1.05, 0.9, 0.75] },
+      shield: { name: "Heavier shield", kind: "you", says: "The shield takes {share%} more of every blow", share: [0.08, 0.16, 0.23, 0.3] },
+      shoes:  { name: "Faster shoes", kind: "you", says: "You walk {quick%} faster", quick: [0.12, 0.24, 0.36, 0.48, 0.6] },
+      magnet: { name: "Coin magnet", kind: "you", says: "Coins fly to you, each with {mana} mana", near: [210, 420, 2000], mana: [0.3, 0.5, 0.8] },
+      bird:   { name: "Tin bird", kind: "friend", says: "Flies ahead and shoots: {damage}, every {every} seconds", damage: [2, 2, 3, 4], every: [4, 3.2, 2.9, 2.5] },
+      star:   { name: "Starfall", kind: "friend", says: "{n} stars fall on them every {every} seconds", n: [2, 3, 4, 5], damage: [4, 5, 6, 7], every: [12, 11, 10, 9], radius: 60 },
+      cloud:  { name: "Small thundercloud", kind: "friend", says: "Goes ahead: lightning, {damage}, every {every} seconds", n: [1, 1, 2, 2], damage: [5, 7, 7, 9], every: [7, 6, 5.2, 4.4], speed: 300, off: 150, near: 240 },
+      cat:    { name: "Tin cat", kind: "friend", says: "Runs ahead and pounces for {damage}", damage: [1, 1, 1.5, 2], every: [2, 1.5, 1.5, 1.3], speed: 290, near: 760, reach: 46 },
+      balm:   { name: "Quicker healing", kind: "friend", says: "Green notes are back {secs} seconds after a heal", secs: [4, 3, 2], allies: true },
+      chorus: { name: "Green song", kind: "friend", says: "Green notes heal {heal} more", heal: [6, 12, 18], allies: true },
+    },
+  },
+
+  /* ------------------------------------------------------------------- drops */
+  drops: {
+    chance: 0.055,        // for every enemy beaten, but never in level 1's first wave
+    weights: { splash: 5, grenade: 5, staff: 1 },
+    splash: { time: 15, share: 0.5, radius: 145 },                             // a splash fireball, for a while
+    // kept; thrown the way he faces, as far as its key is held: tap: less than this is at his feet; full: this long is as far as it goes
+    grenade: { most: 3, damage: 14, radius: 250, range: 900, tap: 0.15, full: 3, flight: 0.5, more: 0.4 },
+    staff: { damage: 1, most: 3 },                                             // a better staff: for the campaign
+    life: 26,             // seconds it lies there
+  },
+
+  /* ------------------------------------------------------ recruitment, allies */
+  // recruitment is a conversion: for one round he is a priest, who moves up and down and
+  // no more; units walk at him, and each must be sung over three or four times. It ends as
+  // soon as he has his soldiers, or at the first wrong note, or when one of them hits him
+  recruit: {
+    soldiers: 2,          // so many to begin with; every bigger barracks is one more
+    party: 12,            // no more than this many walk with him
+    start: 1.6,           // seconds before the first
+    first: 0.05, every: 4.75, quicker: 0.9, least: 1.1,   // seconds to the first unit, then between two, each time that much quicker
+    speed: 84, faster: 1.11,                              // how quickly they walk, units a second, and how much quicker each is than the one before
+    phrases: [3, 4],      // so many phrases over each, one at a time
+    from: 1500,           // where they come from, and where he stands, from the left
+    at: 250, reach: 58, depth: 0.14, line: 0.07, drift: 0.04, windup: 0.35,
+    power: 1.1,           // how strong soldiers are
+    most: 4,              // notes in a phrase at most
+    units: 4,             // no more than this many on their way at once
+    walk: 0.75,           // how quickly he moves up and down
+    longest: 120,
+  },
+  allies: {
+    kinds: {
+      swordsman: { name: "Swordsman", hp: 36, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
+      archer:    { name: "Flute archer", hp: 24, damage: 1.5, every: 2.3, windup: 0.4, reach: 380, speed: 160, depth: 0.5, dart: 620 },
+      knight:    { name: "Knight", hp: 53, damage: 3.6, every: 3.4, windup: 0.5, reach: 300, speed: 175, depth: 0.6, charge: { speed: 430, past: 120, depth: 0.13 } },
+    },
+    gang: 2,              // no more than so many enemies set on one of them; the rest come on at the wizard
+    crowd: 3, crowding: 0.75, // more than so many are in one another's way: each strikes (crowd / how many) to that power as hard
+    heal: 10,             // what their green notes give back
+    healEvery: 5,         // seconds after a heal in which nobody carries any
+    below: 0.5,           // and only who has less than this share of his health does
+    cards: 2,             // so many show their notes at once, the worst hurt
+    ahead: 250,           // the cat and the bird go this far ahead of him
+    near: 720,            // the bird goes for whoever is this near to him
+    catchUp: 1.7,         // soldiers charge: on to the next enemy, from the start, this much quicker when it is far
+    goneOnFall: true,     // an ally that dies is gone for good, also when the wizard falls in the same fight
+    // the green notes, by hand: whichever fits just now
+    notes: {
+      r: [{ from: "int-6th-mel", start: 1, count: 1 }, { from: "int-7th-mel", start: 1, count: 1 }, { from: "int-8ve-mel", start: 1, count: 1 }, "note-G4", "note-F4", "note-D4", "note-E4", "note-C4"],
+      l: [{ from: "broken-F-lh", start: 1, count: 1 }, { from: "broken-G-lh", start: 1, count: 1 }, { from: "broken-F-lh", start: 2, count: 1 }, "note-G3", "note-F3", "note-D3", "note-E3", "note-C3"],
+    },
+  },
+
+  /* -------------------------------------------------------------------- the shop */
+  // coins buy items (used up), upgrades (kept) and what the barracks may do. price: the
+  // first one's; more: each further one costs that many times the one before; most: so
+  // many; gives: what one level of it is worth
+  shop: {
+    items: {
+      mana:    { name: "Mana potion", price: 30, more: 1.15, most: 3, says: "Full mana, drunk in the fight with its key" },
+      health:  { name: "Health potion", price: 38, more: 1.15, most: 3, says: "Half his health, drunk in the fight with its key", share: 0.5 },
+      grenade: { name: "Grenade", price: 34, more: 1.15, most: 3, says: "Hold its key: the longer, the farther" },
+      revive:  { name: "Spare spring", price: 140, more: 1.6, most: 1, says: "When he falls it winds him up again, once", share: 0.5, safe: 2 },
+    },
+    upgrades: {
+      staff:  { name: "A better staff", price: 85, more: 1.55, most: 3, gives: 1, says: "Every bolt hits {gives} harder" },
+      sword:  { name: "Longer sword", price: 60, more: 1.5, most: 3, gives: 2, says: "The sword cuts {gives} deeper" },
+      shield: { name: "Bigger shield", price: 65, more: 1.5, most: 3, gives: 0.06, says: "Takes 6% more of every blow" },
+      purse:  { name: "Purse magnet", price: 50, more: 1.5, most: 3, gives: 70, says: "Coins come from farther off" },
+      chant:  { name: "The priest's chant", price: 70, more: 1.5, most: 3, gives: 0.1, says: "Recruits walk 10% slower" },
+      heal:   { name: "Healing", price: 60, more: 1.5, most: 3, gives: 6, says: "Green notes heal {gives} more" },
+    },
+    barracks: {
+      budget:    { name: "Bigger barracks", price: 95, more: 1.55, most: 3, gives: 1, says: "One more soldier in every recruitment" },
+      swordsman: { name: "Swordsman", price: 100, more: 1, most: 99, unit: "swordsman", says: "Joins you at once" },
+      archer:    { name: "Flute archer", price: 125, more: 1, most: 99, unit: "archer", says: "Shoots darts from afar" },
+      knight:    { name: "Knight", price: 175, more: 1, most: 99, unit: "knight", says: "Charges through a whole line" },
+    },
+  },
+
+  /* ------------------------------------------------------------------- ledges */
+  // Two heights above the street, at its back. Enemies walk along a ledge toward
+  // the wizard and come down before they reach him; he stays on the ground. The
+  // three looks draw the very same ledges. x0, x1: along the street, which
+  // repeats every `period`; h: which height; down: how its left end comes down.
+  ledges: {
+    heights: [0, 96, 184], // how high the ground and the two heights are
+    z: -0.34,              // how far back they stand (the walking lanes are 0 to 1)
+    pace: 0.62,            // how quickly they walk up there, as a share of their walk on the street
+    margin: 26,            // nobody starts closer than this to an end
+    dropAt: 190,           // this close to the wizard, whoever is still up hops down
+    //     seconds it takes, and how far along the street it leads
+    ways: { steps: { time: 1.5, run: 112 }, ladder: { time: 1.0, run: 12 }, plank: { time: 1.2, run: 128 }, hop: { time: 0.5, run: 46 } },
+    settle: 2.4,           // how quickly somebody who came down walks out to his own lane
+    period: 2640,
+    places: {
+      vineyard: [            // terraces and dry stone walls
+        { x0: 160, x1: 980, h: 1, down: "steps" }, { x0: 430, x1: 800, h: 2, down: "ladder" },
+        { x0: 1200, x1: 1720, h: 1, down: "plank" },
+        { x0: 1960, x1: 2520, h: 1, down: "steps" }, { x0: 2100, x1: 2430, h: 2, down: "ladder" },
+        { x0: 1350, x1: 1640, h: 2, down: "ladder" } ],
+      gate: [                // the landing of the steps, and the wall walk
+        { x0: 760, x1: 1420, h: 1, down: "steps" }, { x0: 950, x1: 1330, h: 2, down: "steps" },
+        { x0: 1700, x1: 2440, h: 1, down: "ladder" }, { x0: 1900, x1: 2330, h: 2, down: "ladder" } ],
+      street: [              // stalls and awnings, balconies and a low roof
+        { x0: 150, x1: 640, h: 1, down: "ladder" }, { x0: 290, x1: 590, h: 2, down: "ladder" },
+        { x0: 880, x1: 1300, h: 1, down: "plank" },
+        { x0: 1560, x1: 2260, h: 1, down: "steps" }, { x0: 1740, x1: 2140, h: 2, down: "ladder" },
+        { x0: 990, x1: 1240, h: 2, down: "ladder" } ],
+      alley: [               // steps up to a door, gangways, a low shed
+        { x0: 470, x1: 900, h: 1, down: "steps" }, { x0: 580, x1: 850, h: 2, down: "ladder" },
+        { x0: 1120, x1: 1500, h: 1, down: "ladder" },
+        { x0: 1780, x1: 2330, h: 1, down: "plank" }, { x0: 1930, x1: 2250, h: 2, down: "ladder" } ],
+      market: [              // the roofs of the stalls, a loft over the scales
+        { x0: 180, x1: 720, h: 1, down: "ladder" }, { x0: 330, x1: 640, h: 2, down: "ladder" },
+        { x0: 960, x1: 1480, h: 1, down: "plank" },
+        { x0: 1700, x1: 2300, h: 1, down: "ladder" }, { x0: 1850, x1: 2180, h: 2, down: "ladder" } ],
+      kaffeehaus: [          // the terrace, the balcony over it
+        { x0: 300, x1: 1120, h: 1, down: "steps" }, { x0: 500, x1: 980, h: 2, down: "ladder" },
+        { x0: 1520, x1: 2240, h: 1, down: "steps" }, { x0: 1700, x1: 2120, h: 2, down: "ladder" } ],
+      fair: [                // the stage, the carousel's deck, the ticket booth
+        { x0: 140, x1: 560, h: 1, down: "ladder" },
+        { x0: 860, x1: 1560, h: 1, down: "steps" }, { x0: 1020, x1: 1430, h: 2, down: "ladder" },
+        { x0: 1900, x1: 2440, h: 1, down: "plank" }, { x0: 2040, x1: 2360, h: 2, down: "ladder" } ],
+      workshop: [            // workbenches and shelves
+        { x0: 160, x1: 840, h: 1, down: "ladder" }, { x0: 300, x1: 760, h: 2, down: "ladder" },
+        { x0: 1120, x1: 1620, h: 1, down: "plank" },
+        { x0: 1860, x1: 2500, h: 1, down: "ladder" }, { x0: 2000, x1: 2420, h: 2, down: "ladder" } ],
+      rooftops: [            // a higher roof, and a higher one
+        { x0: 220, x1: 900, h: 1, down: "plank" }, { x0: 380, x1: 800, h: 2, down: "ladder" },
+        { x0: 1180, x1: 1640, h: 1, down: "ladder" },
+        { x0: 1900, x1: 2480, h: 1, down: "plank" }, { x0: 2060, x1: 2400, h: 2, down: "ladder" } ],
+      clocktower: [          // the beams the bells hang from
+        { x0: 160, x1: 700, h: 1, down: "ladder" }, { x0: 300, x1: 620, h: 2, down: "ladder" },
+        { x0: 1500, x1: 2180, h: 1, down: "ladder" }, { x0: 1660, x1: 2080, h: 2, down: "ladder" } ],
+    },
+  },
+
+  /* ------------------------------------------------------------------- levels */
+  // The levels are data: web/data/levels.json, read by js/levels.js.
+  levels: [],
+  between: 2.6,           // seconds between two waves (a right note starts the fight at once)
+  ahead: 120,             // the next wave stands this much farther off than a level's first
+  intro: 1.6,             // seconds before the first wave moves
+  outro: 1.4,             // seconds between the gathering and the score
+
+  /* ----------------------------------------------------------- loot, experience */
+  golden: {
+    chance: 1 / 13,       // one enemy in so many glows golden; never two in one wave, nor in the very first
+    hp: 1.5, hit: 1.5,    // that much stronger
+    coins: 2, exp: 1.5,   // that many times the coins, and the experience
+  },
+  exp: {
+    spread: 0.15,         // either way
+    first: 45, more: 25,  // to the second level, and how much more for every one after
+    hp: 4, mana: 1,       // what a level gives
+  },
+  coins: {
+    near: 82,             // this close on the ground, a coin jumps to him
+    jump: 0.26,           // seconds in the air
+    wait: 0.35,           // and not before it has fallen this long
+    scatter: 55, pop: 190, gravity: 620, // how they spring out of a fallen enemy
+    roll: 0.5,            // from a ledge they roll out, streets a second
+  },
+  gather: 9,              // seconds to gather what is left after the last enemy; over at once when all is gathered
+  gold: {                 // gold after a level: the coins gathered, and
+    accuracy: 20,         // times the share of right notes
+    health: 20,           // times the share of health left
+    par: [75, 100, 130],  // a quick evening, in seconds, for the bar on the score
+  },
+
+  /* ------------------------------------------------------------------ hands */
+  // a level trains one hand. Four keys in the other hand's reach move the wizard;
+  // from the last of them to the first note nothing sounds and nothing counts.
+  hands: {
+    // menu, health, mana, grenade: one key each, silent, on the moving keys' side of the notes (E flat, E, F; F sharp or A flat)
+    r: { name: "Right hand", clef: "treble", low: 55, high: 127, move: { left: 45, down: 47, up: 46, right: 48 }, menu: 51, health: 52, mana: 53, grenade: 54, letters: 0, keys: [45, 77] },
+    l: { name: "Left hand", clef: "bass", low: 0, high: 67, move: { left: 71, down: 72, up: 73, right: 74 }, menu: 75, health: 76, mana: 77, grenade: 68, letters: -12, keys: [43, 77] },
+  },
+  // two sets of moving keys, the player's choice, one for each hand: `move` above is always the one in use.
+  // c: C is down (B C C# D). b: B is down (A Bb B C). In right-hand levels B is down to begin with, in left-hand ones C.
+  moves: {
+    c: { r: { move: { left: 47, down: 48, up: 49, right: 50 }, keys: [47, 79] }, l: { move: { left: 71, down: 72, up: 73, right: 74 }, keys: [43, 77] } },
+    b: { r: { move: { left: 45, down: 47, up: 46, right: 48 }, keys: [45, 77] }, l: { move: { left: 69, down: 71, up: 70, right: 72 }, keys: [43, 77] } },
+    first: { r: "b", l: "c" },
+  },
+  zoom: { most: 1.5, card: 0.8 },   // the view goes out to this many times; the cards keep at least this share of their size
+
+  /* ------------------------------------------------------------------ music */
+  music: {
+    under: 11.6,          // decibels its loudest half second is made to lie under a medium piano note, with the slider at the
+                          // top, before the output stage (which lifts quiet sounds: about 8.6 are left of it)
+    note: 0.13,           // how loud a medium piano note is (its effective value over the first half second, measured)
+    dip: 0.62,            // while notes are played it dips to this share
+    dipDown: 0.06, dipUp: 0.9, // how quickly down, and back
+    fade: 1.4,            // between levels
+    cross: 1.5,           // the end of the piece is laid over its beginning for this long
+  },
+
+  /* ----------------------------------------------------------------- the look */
+  look: {
+    keysHeight: 92,       // the on-screen piano
+    ground: 236,          // how deep the ground you look down on is
+    horizon: 40,          // how far up it the walking lanes begin
+    laneDepth: 118,       // how far apart on the screen the farthest and the nearest lane are
+    figure: 0.66,         // how big everybody is drawn: the view is wide, the wizard about a fifth of the screen high
+    staffSpace: 16,       // a staff space on the cards: the size of the printed music
+    letterSize: 25,       // the letter names under the notes
+    hintKills: 3,         // level 1: the on-screen key to press glows until this many are beaten
+  },
+};

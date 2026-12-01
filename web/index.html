@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vienna After Dark</title>
+<meta name="description" content="Vienna is attacked at night. You are a wizard whose staff is a keytar: play the notes over the enemies' heads and fireballs fly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1030'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23ffeeb8'/%3E%3Cpath d='M6 27l7-17 4 2-6 16z' fill='%23ff8a3d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-art="3" data-screen="load">
+<div id="game">
+  <canvas id="gl"></canvas>
+  <canvas id="cv"></canvas>
+
+  <div id="hud" class="play-only">
+    <div class="plate vitals">
+      <div class="bar hp"><span class="lab">Health</span><span class="track"><i></i><b></b></span><span class="num" id="hp-n">100</span></div>
+      <div class="bar mp"><span class="lab">Mana</span><span class="track"><i></i></span><span class="num" id="mp-n">30</span></div>
+      <div class="xp"><b id="xp-l">1</b><span class="track"><i></i></span></div>
+    </div>
+    <div class="plate where">
+      <div class="lvl" id="hud-level"></div>
+      <div class="waves" id="hud-waves"></div>
+    </div>
+    <div class="plate tally">
+      <div class="purse"><b id="hud-coins">0</b><span>coins</span></div>
+      <div><b id="hud-foes">0</b><span>to go</span></div>
+      <div><b id="hud-acc">100%</b><span>right</span></div>
+      <button type="button" id="btn-pause" aria-label="Pause (Esc)" title="Pause (Esc)"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div id="party" class="play-only"><div id="kit"></div><div id="friends"></div></div>
+  <div id="boss" class="play-only"><b>The Bellringer</b><span class="track"><u></u><i></i><em></em></span></div>
+  <div id="toast" class="play-only" role="status" aria-live="polite"></div>
+  <div id="banner" class="play-only"></div>
+  <div id="gather" class="play-only"><b></b><span></span><i><u></u></i></div>
+  <div id="soundhint">Click once anywhere so the browser lets the piano sound</div>
+
+  <div id="keys" aria-label="On-screen piano"></div>
+
+  <section id="title" class="screen">
+    <a class="back-link" href="/" title="Back to Ultimate Pianist" aria-label="Back to Ultimate Pianist" onkeydown="if(event.key==='Enter')event.stopPropagation()">‹<span class="long"> Back to Ultimate Pianist</span></a>
+    <div class="panel">
+      <h1><span>Vienna</span><em>After Dark</em></h1>
+      <p class="tag">The city is asleep. Something is walking in from the fields.</p>
+      <div class="go"><button type="button" id="btn-play" class="big"><span>Play</span><small id="play-sub">Level 1, the vineyard</small></button><span id="play-key"></span></div>
+      <div class="row doors"><button type="button" id="btn-wizard" class="door"><i id="wiz-mark"></i><span>Wizard</span><b id="wiz-name">Edward</b></button><button type="button" id="btn-map" class="door"><svg viewBox="0 0 48 48"><path d="M6 12l12-4 12 5 12-4v28l-12 4-12-5-12 4z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 8v28M30 13v28" stroke="currentColor" stroke-width="2.4"/></svg><span>Street map</span><b id="map-name"></b></button></div>
+      <div class="row foot"><span id="who"></span><button type="button" id="btn-shop" class="link">Shop</button><button type="button" id="btn-new" class="link">New campaign</button><span id="midi-line"></span></div>
+      <p class="credit">Piano: Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0) · Notation: Verovio (LGPL-3.0) · 3D: three.js (MIT) · Fonts: Barlow, Cinzel, EB Garamond, Alegreya (OFL) · <a href="lab-assets/sfx-samples/CREDITS.md" target="_blank" rel="noopener">Sound credits</a></p>
+    </div>
+  </section>
+
+  <section id="teach" class="screen">
+    <div class="panel wide">
+      <h2 id="teach-head"></h2>
+      <div class="teach">
+        <div id="teach-keys"></div>
+        <div id="teach-man"></div>
+      </div>
+      <p class="lead" id="teach-lead"></p>
+      <div class="opt"><span class="lab">Moving keys</span><span class="seg" id="teach-moves"><button type="button" data-v="c"></button><button type="button" data-v="b"></button></span><small id="teach-how"></small></div>
+      <div class="go two"><button type="button" id="teach-skip" class="link">Skip</button><span id="teach-count"></span></div>
+    </div>
+  </section>
+
+  <section id="pause" class="screen dim">
+    <div class="panel">
+      <h2>Paused</h2>
+      <div class="opts">
+        <div class="opt"><span class="lab">View</span><input type="range" id="opt-zoom" min="100" max="150" data-step="5"><output id="zoom-n"></output></div>
+        <div class="opt"><span class="lab">Firing</span><span class="seg" id="opt-fire"><button type="button" data-v="charge">Charge<small>all at the last note</small></button><button type="button" data-v="each">Each note<small>one by one</small></button></span></div>
+        <div class="opt"><span class="lab">Letter names</span><span class="seg" id="opt-letters"><button type="button" data-v="auto">In level 1</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
+        <div class="opt"><span class="lab">On-screen keys</span><span class="seg" id="opt-keys"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
+        <div class="opt"><span class="lab">Piano</span><input type="range" id="vol-piano" min="0" max="100"></div>
+        <div class="opt"><span class="lab">Music</span><input type="range" id="vol-music" min="0" max="100"></div>
+        <div class="opt"><span class="lab">Effects</span><input type="range" id="vol-sfx" min="0" max="100"></div>
+        <div class="opt"><span class="lab">Moving keys</span><span class="seg" id="opt-moves"><button type="button" data-v="c"></button><button type="button" data-v="b"></button></span><button type="button" id="opt-teach" class="link"></button></div>
+        <div class="opt" id="opt-midi-row"><span class="lab">MIDI input</span><select id="opt-midi"></select></div>
+      </div>
+      <div class="go two"><span><button type="button" id="btn-restart" class="link">Start the level again</button><button type="button" id="btn-street" class="link">Street map</button><button type="button" id="btn-quit" class="link">Title</button><a class="link" href="/">Ultimate Pianist</a></span><button type="button" id="btn-resume" class="big small">Go on</button></div>
+    </div>
+  </section>
+
+  <section id="result" class="screen dim">
+    <div class="panel">
+      <h2 id="res-head"></h2>
+      <p class="lead" id="res-lead"></p>
+      <div class="sums" id="res-sums"></div>
+      <div class="gold" id="res-gold"></div>
+      <div class="tip" id="res-tip"></div>
+      <div class="go two"><span><button type="button" id="res-again" class="link">Again</button><button type="button" id="res-title" class="link">Title</button></span><button type="button" id="res-next" class="big small"></button></div>
+    </div>
+  </section>
+  <section id="wizards" class="screen">
+    <h2 class="over">Choose your wizard</h2>
+    <div id="wz-wheel" data-nav="wheel" data-first></div>
+    <button type="button" class="arrow l" id="wz-l" aria-label="The one before"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="arrow r" id="wz-r" aria-label="The next one"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="wz">
+      <div class="wz-who"><h3 id="wz-name"></h3><p id="wz-line"></p><div class="spell" id="wz-spell"></div></div>
+      <div class="wz-stats" id="wz-stats"></div>
+      <div class="wz-go"><button type="button" id="wz-ok" class="big small" data-nav="no"><span class="nc" id="wz-note"></span><span id="wz-ok-t">This one</span></button><small id="wz-hint"></small><button type="button" id="wz-back" class="link">Back</button></div>
+    </div>
+  </section>
+
+  <section id="map" class="screen">
+    <div id="map-sheet"></div>
+    <div class="mapbar">
+      <div class="mp-what"><small id="mp-hand"></small><h3 id="mp-name"></h3><p id="mp-notes"></p></div>
+      <div class="mp-run"><div id="mp-line"></div><div id="mp-cards" class="kitrow"></div></div>
+      <div class="mp-go"><button type="button" id="mp-ok" class="big small" data-nav="no"><span class="nc" id="mp-note"></span><span>Begin</span></button><span class="two"><button type="button" id="mp-shop" class="link">Shop</button><button type="button" id="mp-wiz" class="link">Wizard</button><button type="button" id="mp-title" class="link">Title</button></span></div>
+    </div>
+  </section>
+
+  <section id="cards" class="screen dim">
+    <div class="deal"><h2>Choose one card</h2><p class="lead" id="cd-lead"></p><div id="cd-row"></div><p class="hintline">Play its note, press 1, 2 or 3, or click</p></div>
+  </section>
+
+  <section id="recruit" class="screen">
+    <div class="rc-top"><div class="rc-time"><b id="rc-n">0</b><span id="rc-of">of 2</span></div><div class="rc-bar"><i></i><u></u></div><div class="rc-who" id="rc-who"></div></div>
+    <div class="rc-box show" id="rc-box"><h2 id="rc-head"></h2><p class="lead" id="rc-lead"></p><div id="rc-came"></div><div class="go"><button type="button" id="rc-go" class="big small"></button><button type="button" id="rc-end" class="link">End the round</button></div></div>
+  </section>
+
+  <section id="shop" class="screen">
+    <div class="sh-top"><h2>Kasimir Kreisel's toys</h2><p id="sh-says"></p></div>
+    <div class="sh-purse"><b id="sh-coins">0</b><span>coins</span></div>
+    <div class="sh-shelves" id="sh-shelves"></div>
+    <div class="sh-foot"><div id="sh-party"></div><button type="button" id="sh-out" class="big small" data-first>Go on</button></div>
+  </section>
+  <div id="loading"><b>Vienna After Dark</b><span>Lighting the lamps</span></div>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

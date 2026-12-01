@@ -1,0 +1,957 @@
+// VIENNA AFTER DARK: the rules. No page in here, no clock and no chance of its
+// own: seconds and key-downs go in, the state and a list of events come out,
+// and the same seed with the same keys is the same evening.
+//
+//   const g = createGame({ cfg, phrases, level: 1, seed: 7, fire: "charge" });
+//   step(g, 1 / 60);            time passes
+//   keyDown(g, 60); keyUp(g, 60);   a piano key: a note, a moving key, or silence
+//   move(g, "left", true);      an arrow key
+//   drain(g)                    what happened since last time
+//
+// The numbers are all in config.js; the rules are numbered as in the brief.
+// Helpers (allies, pets, drops) are in party.js, the Bellringer in boss.js.
+import { firsts, wants } from "./phrases.js";
+import { powersOf } from "./powers.js";
+import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, friends, landings, around, maybeDrop, moveDrops } from "./party.js";
+import { enterBoss, moveBoss, bellFor, counter, pop } from "./boss.js";
+export { firsts, wants };
+export function rngOf(seed) {
+  let a = (seed | 0) || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+/* ------------------------------------------------------------------ ledges -- */
+// the ledges of a place between two points of the street, where they really are
+export function ledgesBetween(cfg, place, a, b) {
+  const L = cfg.ledges, out = [];
+  for (let k = Math.floor((a - L.period) / L.period); k * L.period <= b; k++) for (const [i, l] of (L.places[place] || []).entries()) {
+    const x0 = l.x0 + k * L.period, x1 = l.x1 + k * L.period;
+    if (x1 >= a && x0 <= b) out.push({ x0, x1, h: l.h, down: l.down, i, k, y: L.heights[l.h] });
+  }
+  return out;
+}
+const ledgeAt = (g, x, h) => ledgesBetween(g.cfg, g.L.place, x, x).find((l) => l.h === h) || null;
+// the ledge of a height nearest to a point, and the place on it
+function ledgeNear(g, x, h) {
+  const m = g.cfg.ledges.margin;
+  let best = null, at = Infinity;
+  for (const l of ledgesBetween(g.cfg, g.L.place, x - 1400, x + 1400)) {
+    if (l.h !== h) continue;
+    const px = clamp(x, l.x0 + m, l.x1 - m), d = Math.abs(px - x) + (px < x ? 60 : 0);
+    if (d < at) { at = d; best = { l, x: px }; }
+  }
+  return best;
+}
+
+/* ------------------------------------------------------------------ a game -- */
+// xp: what the wizard brings with him, { level, have }; shoes: 0 to 5; cards: { id:
+// level }; staff: 0 to 3; allies: [{ id, kind, name, power }]; wizard: 1 to 7; shop:
+// what was bought for good; bag: { mana, health, grenade, revive }; view: how much of
+// the street is in view
+export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, view = cfg.screen.width } = {}) {
+  const L = cfg.levels.find((l) => l.n === level);
+  if (!L) throw new Error(`no level ${level}`);
+  const W = cfg.wizard, startX = cfg.screen.width * cfg.screen.wizardAt, lv = Math.max(1, (xp && xp.level) | 0), E = cfg.exp;
+  const P = powersOf(cfg, cards, staff, clamp(shoes | 0, 0, cfg.shoes.most), wizard, shop), quick = P.quick;
+  const maxHp = Math.round(W.hp * P.life) + (lv - 1) * E.hp + P.hp, maxMana = cfg.mana.max + (lv - 1) * E.mana + P.mana;
+  const g = {
+    cfg, L, level, seed, fire, P, grow: Math.max(0, (L.strength ?? L.n) - 1), hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
+    phrases: { ...(L.set || phrases), ...(L.extra || {}) }, own: Object.keys(L.set || phrases),
+    rng: rngOf(seed), luck: rngOf(seed * 31 + 5), t: 0, acc: 0, nextId: 1,
+    phase: "intro", phaseT: 0, wave: 0, waveX: startX,
+    cam: (cfg.screen.width - view) * cfg.screen.wizardAt, edge: cfg.street.edge[L.place] || cfg.street.edge.any,
+    wizard: { x: startX, z: 0.5, hp: maxHp, maxHp, mana: maxMana, maxMana, face: 1, vx: 0, vz: 0, auto: 0, swordCd: 0.4, fireCd: 0, aim: 0, speed: W.speed * quick, depthSpeed: W.depthSpeed * quick, level: lv, xp: Math.max(0, (xp && xp.have) || 0) },
+    walk: { left: new Set(), right: new Set(), up: new Set(), down: new Set(), lastX: 0, lastZ: 0 },
+    enemies: [], bolts: [], queue: [], attack: null, dirty: new Set(), coins: [], spells: [],
+    allies: [], drops: [], falls: [], grenades: Math.min(cfg.drops.grenade.most, bag.grenade | 0), bag: { mana: bag.mana | 0, health: bag.health | 0, revive: bag.revive | 0 }, view, safe: 0, buffs: { splash: 0 }, shots: 0, hold: -1, healT: 0,
+    friends: { star: 5, cloud: { x: startX + 300, z: 0.4, vx: 0, cd: 3, foe: 0, hit: new Set() }, bird: { x: startX + 30, z: 0.42, vx: 0, face: 1, cd: 1.2 }, cat: { x: startX + 40, z: 0.7, vx: 0, face: 1, cd: 0.5, pounce: 0 } },
+    stats: { right: 0, wrong: 0, killed: 0, total: L.waves.reduce((a, w) => a + w.foes.length, 0), phrases: 0, clean: 0, fired: 0, taken: 0, hpDown: 0, time: 0, coins: 0, dropped: 0, lostCoins: 0, exp: 0, golden: 0, dodged: 0, healed: 0, allyDown: 0, drops: 0, countered: 0, helped: 0, strays: 0, strayHits: 0, empties: 0, dry: 0, thrown: 0, lobHits: 0, revived: 0 },
+    out: [],
+  };
+  g.allies = makeAllies(g, allies);
+  spawnWave(g, 0);
+  return g;
+}
+export const needFor = (cfg, level) => cfg.exp.first + cfg.exp.more * (level - 1);      // experience from this level to the next
+
+export function drain(g) { const o = g.out; g.out = []; return o; }
+export const say = (g, type, data) => g.out.push({ type, t: g.t, ...data });
+
+// the next wave stands ahead while he walks on, and starts to move when he is there
+function spawnWave(g, i, ahead = 0) {
+  const wave = g.L.waves[i], G = g.cfg.golden;
+  let golden = g.L.n === 1 && i === 0;                       // never in the very first wave; and one is enough
+  g.wave = i;
+  wave.foes.forEach((f, k) => {
+    const lucky = g.luck() < G.chance && !golden && !f.plain;
+    if (lucky) golden = true;
+    spawnOne(g, f, k, ahead, lucky);
+  });
+}
+export function spawnOne(g, f, k = 0, ahead = 0, lucky = false) {
+    const K = g.cfg.enemies[f.kind], G = g.cfg.golden, R = g.cfg.grow;
+    if (!K) throw new Error(`no enemy called ${f.kind}`);
+    // lanes: spread out, never twice the same in a row
+    const z = clamp([0.5, 0.16, 0.82, 0.34, 0.66, 0.08, 0.92][k % 7], g.edge[0], g.edge[1]);
+    const hp = K.boss ? K.hp : Math.max(1, Math.round(K.hp * (1 + R.hp * g.grow))) * (lucky ? G.hp : 1), hit = Math.round(K.hit * (1 + R.hit * g.grow) * (lucky ? G.hit : 1) * 10) / 10;
+    let x = g.wizard.x + ahead + f.at, on = null;
+    if (f.up) { on = ledgeNear(g, x, f.up); if (on) { x = on.x; while (g.enemies.some((o) => o.up === f.up && Math.abs(o.x - x) < g.cfg.crowd.apart * 0.9) && x < on.l.x1 - g.cfg.ledges.margin) x += g.cfg.crowd.apart * 0.5; } }
+    const e = {
+      id: g.nextId++, kind: f.kind, K, golden: lucky, hp, maxHp: hp, hit, x, z: on ? g.cfg.ledges.z : z, lane: z, face: -1,
+      up: on ? f.up : 0, y: on ? on.l.y : 0, ledge: on ? on.l : null, drop: null,
+      slot: g.cfg.street.slots[k % g.cfg.street.slots.length],
+      pool: f.notes, phrase: null, mode: "walk", cd: 0, wind: -1, throwCd: 1.2, cast: -1, hurt: 0, vx: 0, born: g.t, hold: 0, order: k,
+      safe: false, prey: 0, burnT: 0, burn: 0, burnAcc: 0, slowT: 0, slow: 0, marks: 0, markT: 0, adds: !!f.adds, t: 0, boss: null,
+    };
+    if (K.fly) e.y = K.fly.height;
+    g.enemies.push(e);
+    return e;
+}
+
+/* --------------------------------------------------------- who is where -- */
+export const rangeOf = (g) => (g.P ? g.P.range : g.cfg.wizard.range) * g.cfg.screen.width;
+export const widthOf = (g) => g.view || g.cfg.screen.width;
+export const setView = (g, w) => { if (g.view === w) return; g.cam += (g.view - w) * g.cfg.screen.wizardAt; g.view = w; };
+export const onScreen = (g, e) => e.x >= g.cam + g.cfg.screen.cardMargin && e.x <= g.cam + widthOf(g) - g.cfg.screen.cardMargin;
+export const inRange = (g, e, more = 0) => dist(g, e) <= rangeOf(g) + more;
+export const dist = (g, e) => Math.abs(e.x - g.wizard.x);
+// what is already on its way to an enemy: fireballs in the air and phrases waiting to be fired
+export function pendingOn(g, e) {
+  let n = 0;
+  for (const b of g.bolts) if (b.target === e.id) n += b.dmg;
+  for (const q of g.queue) if (q.target === e.id) n += q.left * g.P.damage;
+  return n;
+}
+export const spoken = (g, e) => pendingOn(g, e) >= e.hp;      // its end is already in the air
+export const alive = (e) => e.hp > 0;
+// down in the street, where a sword can reach it
+export const inStreet = (e) => !e.up && !e.drop && !(e.K.fly && e.K.fly.high) && !e.safe;
+export const carriers = (g, id) => g.enemies.filter((e) => alive(e) && e.phrase === id && onScreen(g, e));
+function nearest(g, id, more = 0) {
+  let best = null, at = Infinity;
+  for (const e of carriers(g, id)) {
+    if (spoken(g, e) || !inRange(g, e, more)) continue;
+    const d = Math.hypot(dist(g, e), e.y);                   // one up on a ledge is farther than one below it
+    if (d < at - 1e-9) { at = d; best = e; }
+  }
+  return best;
+}
+// the phrases that can be begun now, by their first note: those over somebody in range
+export function openPhrases(g) {
+  const map = new Map();
+  for (const e of g.enemies) {
+    if (!alive(e) || !e.phrase || !onScreen(g, e) || spoken(g, e) || !inRange(g, e)) continue;
+    for (const n of firsts(g.phrases[e.phrase])) if (!map.has(n)) map.set(n, e.phrase);
+  }
+  for (const a of g.allies) if (a.hp > 0 && a.phrase) for (const n of firsts(g.phrases[a.phrase])) if (!map.has(n)) map.set(n, a.phrase);
+  return map;
+}
+
+/* ------------------------------------------------- the spawner's promise -- */
+// rule 3: two different phrases on the screen never begin on the same note. A
+// phrase is given when an enemy comes into view, against everything that lives
+// with one, so nothing walking in or out can break it.
+// Green notes and bells keep the same promise, and make room for an enemy's.
+const sameNotes = (a, b) => a.notes.length === b.notes.length && a.notes.every((n, i) => n === b.notes[i]);
+const meet = (p, q) => firsts(p).some((n) => firsts(q).includes(n));
+export function fitsWith(g, id, o = {}) {
+  const p = g.phrases[id];
+  if (!p) return false;
+  for (const e of g.enemies) {
+    if (!alive(e) || !e.phrase || e.phrase === id || e === o.but) continue;
+    const q = g.phrases[e.phrase];
+    if (meet(p, q) && !sameNotes(p, q)) return false;
+  }
+  if (!o.enemiesOnly) {
+    for (const s of g.spells) if (s.note != null && !s.met && p.notes.includes(s.note)) return false;
+    const busy = g.attack && isHeal(g.attack.phrase) ? g.attack.phrase : null;
+    for (const a of g.allies) if (a.hp > 0 && a.phrase && (o.all || a.phrase === busy) && meet(p, g.phrases[a.phrase])) return false;
+  }
+  return true;
+}
+// a note for an ally who is hurt, or for a bell: one that nothing on the screen begins
+// with, and that is in no music which is just being played
+export function gainNotes(g, head, who) {
+  const used = new Set(), mine = head === "heal:";
+  for (const e of g.enemies) if (alive(e) && e.phrase) { const p = g.phrases[e.phrase]; for (const n of mine && !e.K.boss ? firsts(p) : p.notes) used.add(n); }
+  for (const s of g.spells) if (s.note != null) used.add(s.note);
+  if (g.attack) for (const n of g.phrases[g.attack.phrase].notes) used.add(n);
+  for (const a of g.allies) if (a !== who && a.hp > 0 && a.phrase) for (const n of g.phrases[a.phrase].notes) used.add(n);
+  // and, best, one that nobody who is still to come begins with
+  const later = new Set(g.enemies.filter((e) => alive(e) && !e.phrase).flatMap((e) => e.pool.flatMap((id) => firsts(g.phrases[id]))));
+  const list = Object.keys(g.phrases).filter((id) => id.startsWith(head) && !g.phrases[id].notes.some((n) => used.has(n)));
+  const best = list.filter((id) => !g.phrases[id].notes.some((n) => later.has(n)));
+  if (mine) return (best.length ? best : list)[0] || null;
+  return list.length ? list.slice(0, 5)[Math.floor(g.rng() * Math.min(5, list.length))] : null;
+}
+export function givePhrase(g, e) {
+  const pool = e.pool.filter((id) => g.phrases[id]);
+  let own = pool.filter((id) => fitsWith(g, id, { but: e }) && id !== e.last);
+  if (!own.length && e.last) own = pool.filter((id) => fitsWith(g, id, { but: e }));
+  let id = own.length ? own[Math.floor(g.rng() * own.length)] : null;
+  // nothing of its own fits just now: it carries what is there already on the note
+  // it would have begun on, so it never takes a note another one is waiting for
+  if (!id && pool.length) id = g.enemies.find((o) => alive(o) && o.phrase && meet(g.phrases[o.phrase], g.phrases[pool[0]]))?.phrase || null;
+  if (!id) {
+    // nobody is there to share with: anything from this level that fits, the
+    // shortest difference first, and in the end what somebody else is carrying
+    const want = pool.length ? g.phrases[pool[0]].notes.length : 1;
+    const level = [...new Set(g.L.waves.flatMap((w) => w.foes.flatMap((f) => f.notes)))].filter((k) => g.phrases[k] && fitsWith(g, k, { but: e }));
+    level.sort((a, b) => Math.abs(g.phrases[a].notes.length - want) - Math.abs(g.phrases[b].notes.length - want));
+    id = level[0] || g.own.find((k) => fitsWith(g, k, { but: e })) || null;
+    if (!id) id = g.enemies.find((o) => alive(o) && o.phrase)?.phrase || g.own[0];
+  }
+  // the same notes written as two phrases are one phrase on the screen
+  const twin = g.enemies.find((o) => alive(o) && o.phrase && o.phrase !== id && sameNotes(g.phrases[o.phrase], g.phrases[id]));
+  e.phrase = twin ? twin.phrase : id;
+  e.last = e.phrase;
+  // green notes make room
+  const busy = g.attack && isHeal(g.attack.phrase) ? g.attack.phrase : null;
+  for (const a of g.allies) if (a.phrase && a.phrase !== busy && meet(g.phrases[a.phrase], g.phrases[e.phrase])) a.phrase = null;
+  say(g, "card", { enemy: e.id, phrase: e.phrase });
+}
+
+/* --------------------------------------------------------------- the keys -- */
+// four keys move him; on their side of the notes nothing sounds and nothing counts
+const DIRS = ["left", "right", "up", "down"], KEYS = ["grenade", "menu", "health", "mana"];
+export function zoneOf(g, midi) {
+  for (const d of DIRS) if (g.H.move[d] === midi) return d;
+  for (const k of KEYS) if (g.H[k] === midi) return k;
+  return midi < g.H.low || midi > g.H.high ? "silent" : "note";
+}
+const isDir = (z) => DIRS.includes(z);
+export function keyDown(g, midi) {
+  const z = zoneOf(g, midi);
+  if (z === "silent" || z === "menu") return z;
+  if (z === "grenade") return holdGrenade(g) ? "grenade" : "silent";
+  if (z === "health" || z === "mana") return drink(g, z) ? z : "silent";
+  if (z !== "note") return move(g, z, true, "key");
+  return note(g, midi);
+}
+export function keyUp(g, midi) {
+  const z = zoneOf(g, midi);
+  if (isDir(z)) move(g, z, false, "key");
+  if (z === "grenade") throwGrenade(g);
+}
+export function move(g, dir, down, by = "arrow") {
+  const set = g.walk[dir];
+  if (!set) return "silent";
+  if (down) { set.add(by); if (dir === "left" || dir === "right") g.walk.lastX = dir === "left" ? -1 : 1; else g.walk.lastZ = dir === "up" ? -1 : 1; } else set.delete(by);
+  return "walk";
+}
+export function letGo(g) { for (const d of DIRS) g.walk[d].clear(); g.hold = -1; }
+function manual(g) {
+  const W = g.walk, l = W.left.size > 0, r = W.right.size > 0, u = W.up.size > 0, d = W.down.size > 0;
+  return { x: l && r ? W.lastX : l ? -1 : r ? 1 : 0, z: u && d ? W.lastZ : u ? -1 : d ? 1 : 0, any: l || r || u || d };
+}
+
+function note(g, midi) {
+  if (g.phase === "won" || g.phase === "lost") { say(g, "free", { midi }); return "free"; }
+  const open = openPhrases(g), here = open.get(midi), green = isHeal(here) || !!(g.attack && g.attack.heal);
+  if ((g.phase === "intro" || g.phase === "between") && here && !green) startFight(g);       // the first right note opens the fight
+  if (g.phase !== "fight" && !(green && /intro|between/.test(g.phase))) return empty(g, midi);
+  const A = g.attack;
+  if (A) {
+    const P = g.phrases[A.phrase];
+    if (A.heal || A.orphan || reach(g, A)) {
+      if (wants(P, A).some((i) => P.notes[i] === midi)) return rightNote(g, A, midi);
+    } else { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i, gone: true }); return note(g, midi); }      // it walked out of reach: no harm done
+    const bell = bellFor(g, midi);                           // a bell is met without losing the place in the music
+    if (bell) { counter(g, bell); return "right"; }
+    if (A.got.some((i) => P.notes[i] === midi)) { stray(g, midi, true); return "spare"; }       // a note of the chord, struck twice: no harm, but it fires
+    const other = open.get(midi);
+    if (other && !A.heal && isHeal(other) && g.phrases[other].notes.length === 1) {       // nor is it lost to a green note
+      g.stats.right++; g.stats.phrases++;
+      say(g, "right", { midi, phrase: other, at: 0, of: 1, last: true, heal: true });
+      healAlly(g, other);
+      return "right";
+    }
+    if (other && other !== A.phrase) {                       // rule 4: it begins another phrase
+      const was = A.i;
+      lose(g, A);
+      say(g, "switch", { from: A.phrase, to: other, at: was, midi });
+      return begin(g, other, midi);
+    }
+    if (A.orphan) {                                          // nobody carries it any more: no harm done
+      g.attack = null;
+      if (firsts(P).includes(midi) && nearest(g, A.phrase)) return begin(g, A.phrase, midi);
+      return stray(g, midi, true);
+    }
+    g.stats.wrong++;
+    g.dirty.add(A.phrase);
+    const at = A.i;
+    lose(g, A);
+    say(g, "wrong", { midi, want: P.notes[at], phrase: A.phrase, at });
+    if (firsts(P).includes(midi) && (isHeal(A.phrase) ? patients(g, A.phrase).length : nearest(g, A.phrase))) begin(g, A.phrase, midi, false);
+    else stray(g, midi, true);
+    return "wrong";
+  }
+  const bell = bellFor(g, midi);
+  if (bell) { counter(g, bell); return "right"; }
+  if (here) return begin(g, here, midi);
+  // over nobody's head. With nobody in range it flies the way he faces; with somebody in
+  // range, anywhere, and that is a wrong note, unless it was theirs a moment ago
+  if (!g.enemies.some((e) => alive(e) && inRange(g, e) && onScreen(g, e))) return empty(g, midi);
+  if (g.enemies.some((e) => alive(e) && e.phrase && onScreen(g, e) && inRange(g, e) && spoken(g, e) && firsts(g.phrases[e.phrase]).includes(midi))) return stray(g, midi, true);
+  let any = false;
+  for (const id of open.values()) if (!isHeal(id)) any = true;
+  if (!any) return stray(g, midi, true);
+  g.stats.wrong++;
+  let near = null;
+  for (const n of open.keys()) if ((n - midi) % 12 === 0) near = n;      // the right letter, another octave
+  say(g, "wrong", { midi, want: null, phrase: null, at: 0, octave: near });
+  stray(g, midi, true);
+  return "wrong";
+}
+// is anybody who carries this music still within reach? what has begun may be finished a little beyond the range
+const reach = (g, A) => carriers(g, A.phrase).some((e) => inRange(g, e, g.cfg.slack));
+// a fireball at nobody: where it comes down
+function shot(g, x, z) {
+  const w = g.wizard, C = g.cfg.fireball;
+  if (w.mana < C.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
+  w.mana -= C.mana;
+  g.stats.fired++;
+  const far = Math.abs(x - w.x), b = { id: g.nextId++, target: 0, phrase: null, x0: w.x, z0: w.z, x1: x, z1: z, t: 0, dur: (C.flightBase + far * C.flightPerUnit) / g.P.attack, left: 0, by: "stray", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
+  g.bolts.push(b);
+  return b;
+}
+const some = (g, r) => { const S = g.cfg.stray; return rangeOf(g) * (S.from + (S.to - S.from) * r); };
+// nobody in range: the way he faces, some way off
+function empty(g, midi) {
+  const w = g.wizard, b = shot(g, w.x + w.face * some(g, g.rng()), clamp(w.z + (g.rng() - 0.5) * 0.12, g.edge[0], g.edge[1]));
+  g.stats.empties++;
+  say(g, "empty", { midi, bolt: b ? b.id : 0 });
+  return "empty";
+}
+// somebody in range, but not with this note: anywhere
+function stray(g, midi, quiet) {
+  const w = g.wizard, side = g.rng() < 0.5 ? -1 : 1, x = w.x + side * some(g, g.rng()), z = g.edge[0] + (g.edge[1] - g.edge[0]) * g.rng(), b = shot(g, x, z);
+  g.stats.strays++;
+  w.aim = 0.4; w.aimAt = side;
+  say(g, "stray", { midi, bolt: b ? b.id : 0, quiet: !!quiet });
+  return "stray";
+}
+function begin(g, id, midi, count = true) {
+  const heal = isHeal(id), e = heal ? patients(g, id)[0] : nearest(g, id);
+  g.attack = { phrase: id, i: 0, chord: 0, got: [], sent: 0, target: e ? e.id : 0, idle: 0, orphan: !e, heal };
+  say(g, "begin", { phrase: id, enemy: heal || !e ? 0 : e.id, ally: heal && e ? e.id : 0 });
+  return rightNote(g, g.attack, midi, count);
+}
+function rightNote(g, A, midi, count = true) {
+  const P = g.phrases[A.phrase], at = wants(P, A).find((i) => P.notes[i] === midi);
+  if (count) g.stats.right++;
+  A.i++;
+  A.got.push(at);
+  if (A.got.length >= P.chords[A.chord].length) { A.chord++; A.got = []; }
+  A.idle = 0;
+  const last = A.i >= P.notes.length;
+  say(g, "right", { midi, phrase: A.phrase, at, of: P.notes.length, last, heal: !!A.heal });
+  if (g.fire === "each" && !A.heal) {                                   // rule 2: every right note sends its fireball at once
+    const e = targetOf(g, A);
+    if (e) launch(g, e, A.phrase, 0); else empty(g, midi);           // whoever carried it is gone: it flies all the same
+    A.sent++;
+  }
+  if (last) complete(g, A, P);
+  return "right";
+}
+// in "each" the fireballs of one phrase stay on the enemy it began with, while it stands
+function targetOf(g, A) {
+  const e = g.enemies.find((o) => o.id === A.target && alive(o));
+  if (e && !spoken(g, e)) return e;
+  const n = nearest(g, A.phrase, g.cfg.slack);
+  if (n) { A.target = n.id; return n; }
+  return e || null;
+}
+function complete(g, A, P) {
+  g.stats.phrases++;
+  const clean = !g.dirty.has(A.phrase);
+  g.dirty.delete(A.phrase);
+  g.attack = null;
+  if (A.heal) {
+    healAlly(g, A.phrase);
+    if (clean) { g.stats.clean++; g.wizard.mana = Math.min(g.wizard.maxMana, g.wizard.mana + g.cfg.mana.clean); }
+    say(g, "complete", { phrase: A.phrase, clean, target: A.target, n: P.notes.length, heal: true });
+    return;
+  }
+  const left = P.notes.length - A.sent;                      // the lights gathered on the staff
+  let target = null;
+  if (left > 0) {
+    const first = find(g, A.target);
+    target = nearest(g, A.phrase, g.cfg.slack) || (first && !spoken(g, first) ? first : null);
+    if (target) g.queue.push({ id: g.nextId++, target: target.id, phrase: A.phrase, left }); else say(g, "fizzle", { n: left });
+  }
+  if (clean) {
+    g.stats.clean++;
+    g.wizard.mana = Math.min(g.wizard.maxMana, g.wizard.mana + g.cfg.mana.clean);
+  }
+  say(g, "complete", { phrase: A.phrase, clean, target: target ? target.id : A.target, n: P.notes.length });
+  // the Bellringer's music is another one after every hit
+  const B = find(g, target ? target.id : A.target);
+  if (B && B.boss && B.boss.state === "fight" && B.phrase === A.phrase) givePhrase(g, B);
+}
+function lose(g, A) { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i }); }
+/* -------------------------------------------------------------- time passes -- */
+export function step(g, dt) {
+  if (!(dt > 0)) return;
+  g.acc += Math.min(dt, 0.25);
+  const h = g.cfg.tick;
+  while (g.acc >= h - 1e-12) { g.acc -= h; tick(g, h); if (g.phase === "won" || g.phase === "lost") { g.acc = 0; break; } }
+}
+
+function tick(g, h) {
+  const C = g.cfg, w = g.wizard;
+  g.t += h;
+  g.phaseT += h;
+  if (g.phase === "won" || g.phase === "lost") return;
+  if (g.phase === "fight") g.stats.time += h;
+  g.safe = Math.max(0, g.safe - h);
+  if (g.hold >= 0) g.hold += h;
+  w.mana = Math.min(w.maxMana, w.mana + (C.mana.trickle + g.P.trickle) * h);
+  if (g.attack) {
+    g.attack.idle += h;
+    g.attack.orphan = g.attack.heal ? !patients(g, g.attack.phrase).length : !carriers(g, g.attack.phrase).some((e) => !spoken(g, e));   // everybody who carried it is gone, or as good as
+    if (g.attack.orphan && g.attack.idle > 2) g.attack = null;
+    else if (!g.attack.heal && !g.attack.orphan) { g.attack.away = reach(g, g.attack) ? 0 : (g.attack.away || 0) + h; if (g.attack.away > 0.8) { const A = g.attack; g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i, gone: true }); } }
+  }
+  moveWizard(g, h);
+  moveCamera(g, h);
+  if (g.phase === "fight") { for (const e of g.enemies) { fires(g, e, h); moveEnemy(g, e, h * (e.slowT > 0 ? 1 - e.slow : 1)); } spread(g); }
+  moveAllies(g, h);
+  flySpells(g, h);
+  moveCoins(g, h);
+  moveDrops(g, h);
+  if (g.phase !== "outro" && g.phase !== "gather") for (const e of g.enemies) if (alive(e) && !e.phrase && !e.K.boss && onScreen(g, e) && (!e.up || hisTurn(g, e))) givePhrase(g, e);
+  greenNotes(g, h);
+  friends(g, h);
+  landings(g, h);
+  if (g.phase === "fight") {
+    swing(g, h);
+    shoot(g, h);
+  }
+  fly(g, h);
+  phases(g);
+}
+
+function moveWizard(g, h) {
+  const C = g.cfg, w = g.wizard, W = C.wizard, S = C.street;
+  const m = manual(g), dir = m.x, v = w.speed * (m.x && m.z ? Math.SQRT1_2 : 1);      // he moves with the keys, and no other way
+  let nx = w.x + dir * v * h;
+  if (dir && g.phase === "fight") for (const e of g.enemies) {   // he does not walk through them, but round them he may
+    if (!alive(e) || e.up || e.drop || e.K.fly || Math.abs(e.z - w.z) > S.body || Math.sign(e.x - w.x) !== dir) continue;
+    const stop = e.x - dir * (W.body + (e.K.body || 0) * 0.5);
+    nx = dir > 0 ? Math.min(nx, Math.max(w.x, stop)) : Math.max(nx, Math.min(w.x, stop));
+  }
+  const free = g.phase === "between" || g.phase === "gather" || g.phase === "outro";
+  const lo = Math.max(140, g.waveX - W.backRoom), hi = g.waveX + W.onRoom;
+  nx = free ? Math.max(140, nx) : clamp(nx, Math.min(lo, w.x), Math.max(hi, w.x));
+  const nz = clamp(w.z + m.z * w.depthSpeed * (m.x && m.z ? Math.SQRT1_2 : 1) * h, g.edge[0], g.edge[1]);
+  w.vx = (nx - w.x) / h;
+  w.vz = (nz - w.z) / h;
+  w.x = nx;
+  w.z = nz;
+  w.aim = Math.max(0, w.aim - h);
+  if (dir) w.face = dir;                                         // he faces the way he last walked
+  if (w.aim <= 0) w.aimAt = 0;
+}
+function moveCamera(g, h) {
+  const S = g.cfg.screen, want = Math.max((S.width - widthOf(g)) * S.wizardAt, g.wizard.x - widthOf(g) * S.wizardAt);
+  g.cam += (want - g.cam) * (1 - Math.exp(-S.follow * h));
+  if (Math.abs(want - g.cam) < 0.01) g.cam = want;
+}
+export const find = (g, id) => g.enemies.find((e) => e.id === id && alive(e)) || null;
+
+// rule 10 of manners: only so many carry notes at once. The next ones wait on their
+// ledge, or at the edge of the screen.
+function hisTurn(g, e) {
+  if (e.phrase) return true;
+  let n = 0;
+  for (const o of g.enemies) if (o !== e && alive(o) && (o.phrase || (!o.up && o.x <= g.cam + widthOf(g)))) n++;
+  return n < g.cfg.crowd.onScreen;
+}
+// coming down, by steps, ladder, plank or a hop
+function comeDown(g, e, way, dir, run) {
+  const L = g.cfg.ledges, W = L.ways[way];
+  const x1 = e.x + dir * (run ?? W.run);
+  const below = e.up === 2 ? ledgeAt(g, x1, 1) : null;
+  e.drop = { way, t: 0, time: W.time * (way === "hop" ? 1 : Math.max(0.6, 40 / e.K.speed)) * (e.up === 2 && !below && way !== "hop" ? 1.6 : 1), x0: e.x, y0: e.y, x1, y1: below ? below.y : 0, to: below ? 1 : 0, below };
+  e.face = dir;
+  say(g, "down", { enemy: e.id, way });
+}
+function upThere(g, e, h) {
+  const L = g.cfg.ledges, w = g.wizard, K = e.K, d = e.x - w.x, side = d >= 0 ? 1 : -1, gap = Math.abs(d);
+  if (e.drop) {
+    const D = e.drop;
+    D.t += h;
+    const k = Math.min(1, D.t / D.time);
+    e.x = D.x0 + (D.x1 - D.x0) * k;
+    e.y = D.y0 + (D.y1 - D.y0) * (D.way === "hop" ? k * k : k) + (D.way === "hop" ? Math.sin(k * Math.PI) * 26 : 0);
+    e.vx = (D.x1 - D.x0) / D.time;
+    if (D.way === "hop") e.vx *= 0.2;
+    e.mode = "down";
+    if (k >= 1) { e.up = D.to; e.y = D.y1; e.ledge = D.below; e.drop = null; e.mode = "walk"; e.cd = Math.max(e.cd, 0.35); }
+    return;
+  }
+  e.face = -side;
+  if (!hisTurn(g, e)) { e.mode = "wait"; e.vx = 0; e.hold += h; return; }
+  e.mode = "walk";
+  e.wind = -1;
+  if (gap <= L.dropAt) { comeDown(g, e, "hop", -side, Math.min(L.ways.hop.run, Math.max(0, gap - K.reach))); return; }
+  const v = K.speed * (g.L.pace || 1) * L.pace, dir = -side, nx = e.x + dir * v * h;
+  e.vx = dir * v;
+  if (dir < 0 && nx <= e.ledge.x0 + 4) return comeDown(g, e, e.ledge.down, -1);
+  if (dir > 0 && nx >= e.ledge.x1 - 4) return comeDown(g, e, "hop", 1);
+  e.x = nx;
+}
+// whom it is after: the wizard, or whichever of his allies is nearer
+export function preyOf(g, e) {
+  let best = g.wizard, at = Math.abs(g.wizard.x - e.x) - (e.prey ? 0 : 30);
+  for (const a of g.allies) if (a.hp > 0 && (e.prey === a.id || g.enemies.reduce((n, o) => n + (o !== e && o.hp > 0 && o.prey === a.id ? 1 : 0), 0) < g.cfg.allies.gang)) { const d = Math.abs(a.x - e.x) + Math.abs(a.z - e.z) * 90 - (e.prey === a.id ? 30 : 0); if (d < at) { at = d; best = a; } }
+  e.prey = best.ally ? best.id : 0;
+  return best;
+}
+// burning, slowed, marked: what the colours of fire do
+function fires(g, e, h) {
+  if (!alive(e)) return;
+  e.slowT = Math.max(0, e.slowT - h);
+  if (e.markT > 0 && (e.markT -= h) <= 0) e.marks = 0;
+  if (e.burnT > 0) {
+    e.burnT -= h;
+    e.burnAcc += h;
+    if (e.burnAcc >= 1) { e.burnAcc -= 1; if (!e.safe) harm(g, e, e.burn, "burn"); }
+  }
+}
+// a blow lands on the wizard or on an ally
+export function hurtPrey(g, e, T, n) {
+  if (T.ally) hurtAlly(g, T, n, { enemy: e.id, kind: e.kind }); else hurtWizard(g, n, { enemy: e.id, kind: e.kind });
+}
+function moveEnemy(g, e, h) {
+  const K = e.K, C = g.cfg;
+  e.hurt = Math.max(0, e.hurt - h);
+  e.vx = 0;
+  if (!alive(e)) return;
+  e.t += h;
+  if (K.boss) return moveBoss(g, e, h);
+  if (e.up || e.drop) return upThere(g, e, h);
+  const p = preyOf(g, e), w = K.throw && !(p.ally && Math.abs(p.x - e.x) < K.reach + 40) ? g.wizard : p;
+  if (K.fly) return flying(g, e, h, w);
+  if (K.charge && charging(g, e, h)) return;
+  const d = e.x - w.x, side = d >= 0 ? 1 : -1, gap = Math.abs(d), S = C.street;
+  e.face = -side;
+  // it lines up with his depth: from some way off, each a little to one side
+  if (e.z < g.edge[0]) e.z += (g.edge[0] + 0.02 - e.z) * (1 - Math.exp(-C.ledges.settle * h));      // just down from a ledge
+  else if (e.cast < 0 && !(e.mode === "scuttle" && gap > 150)) {
+    const goal = gap < S.alignFrom ? clamp(w.z + (K.throw ? 0 : e.slot), g.edge[0], g.edge[1]) : e.lane;
+    e.z += clamp(goal - e.z, -K.depth * h, K.depth * h);
+  }
+  const deep = Math.abs(e.z - w.z);
+  if (K.throw && throwing(g, e, h, gap, deep, side)) return;
+  const edge = g.cam + widthOf(g) + C.crowd.waitAt;
+  if (e.x > edge - 2 && !e.phrase && !(w.ally && gap < 320)) {       // (a soldier at it is no reason to wait)
+    if (!hisTurn(g, e)) { e.hold += h; if (e.x <= edge + 2 + e.order * C.crowd.waitGap) return; }
+  }
+  if (e.mode === "bounce") {
+    e.vx = side * K.bounceSpeed;                             // away from him
+    e.x += e.vx * h;
+    e.bounceLeft -= Math.abs(e.vx) * h;
+    if (e.bounceLeft <= 0) { e.mode = "walk"; e.cd = Math.max(e.cd, K.every * K.rest); }
+    return;
+  }
+  if (gap > K.reach + 0.5 && e.wind < 0) {
+    const pace = g.L.pace || 1;
+    let v = K.speed * pace;
+    if (K.scuttle) {                                           // a run, a rest, and never straight on
+      const T = K.scuttle, k = (e.t + e.id * 0.37) % (T.go + T.rest), go = k < T.go;
+      if (go && e.mode !== "scuttle") { e.sway = (e.sway || 1) * -1; say(g, "scuttle", { enemy: e.id }); }
+      e.mode = go ? "scuttle" : "walk";
+      v = go ? T.speed * pace : 0;
+      if (go && gap > 150) e.z = clamp(e.z + e.sway * T.sway * h / T.go, g.edge[0], g.edge[1]);
+    }
+    if (K.march) {                                             // left, right, left, right, all together
+      const M = K.march, beat = Math.floor(g.t / M.beat), k = g.t / M.beat - beat;
+      e.mode = "march";
+      v = k < M.step ? (K.speed * pace) / M.step : 0;
+      e.beat = beat;
+    }
+    if (K.rollFrom && gap < K.rollFrom && e.cd <= 0) { if (e.mode !== "roll") say(g, "roll", { enemy: e.id }); e.mode = "roll"; v = K.rollSpeed * pace; } else if (K.rollFrom) e.mode = "walk";
+    e.cd = Math.max(0, e.cd - h);
+    const go = Math.min(v * h, gap - K.reach);
+    e.x -= side * go; e.vx = -side * v;
+    return;
+  }
+  // arm's length: it stops to hit, when it is near in depth as well
+  if (e.wind < 0) {
+    if (deep > S.hitDepth) { e.cd = Math.max(0, e.cd - h); return; }
+    e.cd -= h;
+    if (e.cd <= 0) { e.wind = K.windup; say(g, "windup", { enemy: e.id, kind: e.kind }); }
+  } else {
+    e.wind -= h;
+    if (e.wind <= 0) {
+      e.wind = -1;
+      e.cd = K.every - K.windup;
+      if (gap > K.reach + C.crowd.grace || deep > S.hitDepth + 0.04) { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "step" }); return; }
+      hurtPrey(g, e, w, e.hit);
+      if (K.bounce) { e.mode = "bounce"; e.bounceLeft = K.bounce; e.cd = K.every; }
+    }
+  }
+}
+// those that fly: they hover beside him, then come down on the spot where he stood
+function flying(g, e, h, w) {
+  const F = e.K.fly, K = e.K, side = e.x >= w.x ? 1 : -1, gap = Math.abs(e.x - w.x);
+  e.face = -side;
+  const bob = () => F.height + Math.sin(e.t * 3 + e.id) * F.bob;
+  if (e.mode === "dive") {
+    e.diveT += h;
+    const k = Math.min(1, e.diveT / F.dive);
+    e.x = e.dx0 + (e.dx1 - e.dx0) * k; e.z = e.dz0 + (e.dz1 - e.dz0) * k; e.y = e.dy0 + (14 - e.dy0) * k * k;
+    e.vx = (e.dx1 - e.dx0) / F.dive;
+    if (k >= 1) {
+      const near = [g.wizard, ...g.allies.filter((a) => a.hp > 0)].filter((o) => Math.abs(o.x - e.x) <= F.near && Math.abs(o.z - e.z) <= F.depth).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0];
+      if (near) hurtPrey(g, e, near, e.hit); else { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "step" }); }
+      e.mode = "rise"; e.diveT = 0; e.cd = K.every; e.dx1 = e.x + side * K.reach; e.dx0 = e.x;
+    }
+    return;
+  }
+  if (e.mode === "rise") {
+    e.diveT += h;
+    const k = Math.min(1, e.diveT / F.rise);
+    e.x = e.dx0 + (e.dx1 - e.dx0) * k; e.y = 14 + (bob() - 14) * k; e.vx = (e.dx1 - e.dx0) / F.rise;
+    if (k >= 1) e.mode = "walk";
+    return;
+  }
+  e.y = bob();
+  const edge = g.cam + widthOf(g) + g.cfg.crowd.waitAt;
+  if (e.x > edge - 2 && !e.phrase && !(w.ally && gap < 320) && !hisTurn(g, e)) { e.hold += h; if (e.x <= edge + 2 + e.order * g.cfg.crowd.waitGap) return; }
+  if (e.wind >= 0) {
+    e.wind -= h;
+    if (e.wind <= 0) { e.wind = -1; e.mode = "dive"; e.diveT = 0; e.dx0 = e.x; e.dy0 = e.y; e.dz0 = e.z; e.dx1 = w.x + side * 16; e.dz1 = w.z; say(g, "dive", { enemy: e.id }); }
+    return;
+  }
+  e.cd = Math.max(0, e.cd - h);
+  const goal = gap < g.cfg.street.alignFrom ? clamp(w.z + e.slot * 2 + Math.sin(e.t * 1.3 + e.id) * 0.1, g.edge[0], g.edge[1]) : e.lane;
+  e.z += clamp(goal - e.z, -K.depth * h, K.depth * h);
+  const room = K.reach + (e.order % 3) * 46;                 // each at a distance of its own
+  if (gap > room) { const v = K.speed * (g.L.pace || 1) * (K.fly.high ? 1 : 0.75 + 0.5 * Math.sin(e.t * 2.1 + e.id) ** 2); e.x -= side * Math.min(v * h, gap - room); e.vx = -side * v; return; }
+  if (e.cd <= 0 && e.phrase) { e.wind = K.windup; say(g, "windup", { enemy: e.id, kind: e.kind }); }
+}
+// a rocking horse: it rears, its line lights up, and it runs along it, whoever stands there
+function charging(g, e, h) {
+  const T = e.K.charge, w = g.wizard, gap = Math.abs(e.x - w.x);
+  e.throwCd = Math.max(0, e.throwCd - h);
+  if (e.mode === "charge") {
+    const was = e.x;
+    e.x += e.run * T.speed * h;
+    e.vx = e.run * T.speed;
+    e.face = e.run;
+    for (const o of [w, ...g.allies.filter((a) => a.hp > 0)]) {
+      const key = o.ally ? o.id : "w";
+      if ((was - o.x) * (e.x - o.x) > 0 || e.ran.has(key)) continue;
+      e.ran.add(key);
+      if (Math.abs(o.z - e.z) <= T.depth) hurtPrey(g, e, o, Math.round(T.hit * (e.hit / e.K.hit))); else if (!o.ally) { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "charge" }); }
+    }
+    if ((e.x - e.stop) * e.run >= 0) { e.mode = "turn"; e.cd = T.turn; e.throwCd = T.every; }
+    return true;
+  }
+  if (e.mode === "turn") { e.cd -= h; e.face = e.x >= w.x ? -1 : 1; if (e.cd <= 0) { e.mode = "walk"; e.cd = 0.4; } return true; }
+  if (e.cast >= 0) {
+    e.cast -= h;
+    e.face = e.run;
+    if (e.cast < 0) { e.cast = -1; e.mode = "charge"; e.ran = new Set(); e.stop = w.x + e.run * T.past; say(g, "charge", { enemy: e.id }); }
+    return true;
+  }
+  if (gap <= T.from && gap > 90 && e.throwCd <= 0 && e.phrase && onScreen(g, e) && e.wind < 0) { e.cast = T.windup; e.run = e.x >= w.x ? -1 : 1; say(g, "rear", { enemy: e.id }); return true; }
+  return false;
+}
+function hurtWizard(g, full, data) {
+  if (g.safe > 0) return;
+  const w = g.wizard, taken = full * (1 - g.P.shield);
+  w.hp = Math.max(0, w.hp - taken);
+  g.stats.taken += taken;
+  say(g, "hurt", { ...data, taken, shielded: full - taken, hp: w.hp });
+}
+// a thrower: it stops some way off, lines up with him, winds up in plain sight,
+// and sends a slow spell along the line it stands on. True while it is busy.
+function throwing(g, e, h, gap, deep, side) {
+  const T = e.K.throw;
+  e.throwCd = Math.max(0, e.throwCd - h);
+  if (e.cast >= 0) {
+    e.cast -= h;
+    if (e.cast > 0) return true;
+    e.cast = -1;
+    e.throwCd = T.every;
+    const s = { id: g.nextId++, from: e.id, x: e.x - side * 26, z: e.z, dir: -side, went: 0, hit: T.hit * (e.golden ? g.cfg.golden.hit : 1), K: T };
+    g.spells.push(s);
+    say(g, "throw", { enemy: e.id, spell: s.id });
+    return true;
+  }
+  if (gap > e.K.reach * 1.6 && gap <= T.from && deep <= 0.05 && e.throwCd <= 0 && e.phrase && onScreen(g, e)) {
+    e.cast = T.windup;
+    say(g, "casting", { enemy: e.id });
+    return true;
+  }
+  return gap <= T.keep && gap > e.K.reach * 1.6;             // near enough: it stays where it is
+}
+function flySpells(g, h) {
+  const w = g.wizard;
+  for (let i = g.spells.length - 1; i >= 0; i--) {
+    const s = g.spells[i], was = s.x;
+    if (s.met != null && (s.met -= h) <= 0) { pop(g, s, "met"); continue; }
+    s.x += s.dir * s.K.speed * h;
+    s.went += s.K.speed * h;
+    if (s.met == null && (was - w.x) * (s.x - w.x) <= 0 && g.phase === "fight") {    // it reaches him: only what stands on its line is hit
+      if (Math.abs(s.z - w.z) <= s.K.depth) { g.spells.splice(i, 1); say(g, "spellhit", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell }); hurtWizard(g, s.hit, { enemy: 0, kind: "spell" }); continue; }
+      g.stats.dodged++;
+      say(g, "dodged", { enemy: s.from, by: "spell" });
+    }
+    if (s.went > s.K.life || g.phase === "won" || g.phase === "lost") { g.spells.splice(i, 1); say(g, "spellgone", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell }); }
+  }
+}
+
+/* -------------------------------------------------------------- coins -- */
+function dropCoins(g, e) {
+  const C = g.cfg.coins, [a, b] = e.K.coins, n = (a + Math.floor(g.luck() * (b - a + 1))) * (e.golden ? g.cfg.golden.coins : 1);
+  for (let i = 0; i < n; i++) {
+    const z = clamp(e.up || e.z < g.edge[0] ? g.edge[0] + 0.04 + g.luck() * 0.12 : e.z + (g.luck() - 0.5) * 0.16, g.edge[0], g.edge[1]);
+    g.coins.push({ id: g.nextId++, x: e.x, z: e.z, y: e.y + 20, z1: z, floor: e.up || e.drop || e.ledge ? e.y : 0, vx: (g.luck() - 0.5) * 2 * C.scatter + (n > 1 ? (i - (n - 1) / 2) * 22 : 0), vy: C.pop * (0.75 + g.luck() * 0.4), t: 0, still: false, jump: -1, golden: e.golden });
+  }
+  g.stats.dropped += n;
+  say(g, "drop", { enemy: e.id, n, x: e.x, z: e.z, y: e.y });
+}
+function moveCoins(g, h) {
+  const C = g.cfg.coins, w = g.wizard, D = g.cfg.street.depth;
+  for (let i = g.coins.length - 1; i >= 0; i--) {
+    const c = g.coins[i];
+    c.t += h;
+    if (c.jump >= 0) {
+      c.jump += h;
+      if (c.jump >= C.jump) { g.coins.splice(i, 1); g.stats.coins++; w.mana = Math.min(w.maxMana, w.mana + g.P.sip); say(g, "coin", { coin: c.id, n: g.stats.coins }); }
+      continue;
+    }
+    if (!c.still) {
+      c.vy -= C.gravity * h;
+      c.x += c.vx * h;
+      c.y += c.vy * h;
+      c.z += clamp(c.z1 - c.z, -C.roll * h, C.roll * h);
+      if (c.floor > 0 && c.z > g.cfg.ledges.z + 0.1) c.floor = 0;          // over the edge of its ledge, and down
+      if (c.y <= c.floor) { c.y = c.floor; c.vx *= 0.6; c.vy = c.vy < -70 ? -c.vy * 0.42 : 0; if (c.floor === 0 && c.vy === 0 && Math.abs(c.vx) < 14 && Math.abs(c.z1 - c.z) < 1e-6) { c.still = true; c.vx = 0; } else if (c.vy === 0) c.vx *= Math.exp(-6 * h); }
+    }
+    if (c.t >= C.wait && c.floor === 0 && c.y < 60 && g.phase !== "won" && g.phase !== "lost" && Math.hypot(c.x - w.x, (c.z - w.z) * D) <= g.P.near) { c.jump = 0; c.fromX = c.x; c.fromZ = c.z; c.fromY = c.y; say(g, "jump", { coin: c.id }); }
+  }
+}
+function gainExp(g, e) {
+  const E = g.cfg.exp, w = g.wizard, n = Math.max(1, Math.round(e.K.exp * (1 - E.spread + 2 * E.spread * g.luck()) * (e.golden ? g.cfg.golden.exp : 1) * g.P.exp));
+  w.xp += n;
+  g.stats.exp += n;
+  say(g, "exp", { enemy: e.id, n, x: e.x, z: e.z, y: e.y });
+  while (w.xp >= needFor(g.cfg, w.level)) {
+    w.xp -= needFor(g.cfg, w.level);
+    w.level++;
+    w.maxHp += E.hp; w.hp += E.hp;
+    w.maxMana += E.mana; w.mana += E.mana;
+    say(g, "levelup", { level: w.level });
+  }
+}
+
+// enemies in a file keep a little apart, so their notes can be read
+function spread(g) {
+  const A = g.cfg.crowd.apart, list = g.enemies.filter((e) => alive(e) && !e.up && !e.drop && !e.K.fly && !e.K.boss && e.mode !== "charge").sort((a, b) => a.x - b.x || a.id - b.id);
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i], d = b.x - a.x;
+    if (d >= A || a.cast >= 0 || b.cast >= 0) continue;
+    // whoever is farther from the wizard waits
+    const back = Math.abs(b.x - g.wizard.x) >= Math.abs(a.x - g.wizard.x) ? b : a, sg = back.x >= g.wizard.x ? 1 : -1;
+    if (back.mode === "bounce" || Math.sign(a.x - g.wizard.x) !== Math.sign(b.x - g.wizard.x)) continue;
+    back.x += sg * Math.min((A - d) * 0.12, 1.2);
+  }
+}
+
+/* -------------------------------------------------------- sword, fireballs -- */
+function swing(g, h) {
+  const w = g.wizard, S = g.cfg.sword, P = g.P.sword;
+  w.swordCd = Math.max(0, w.swordCd - h);
+  if (w.swordCd > 0) return;
+  let best = null, at = Infinity;
+  for (const e of g.enemies) if (alive(e) && inStreet(e) && Math.abs(e.z - w.z) <= g.cfg.street.hitDepth && dist(g, e) <= S.reach + (e.K.body || 0) * 0.5 && dist(g, e) < at) { at = dist(g, e); best = e; }
+  if (!best) return;
+  w.swordCd = P.every;
+  w.face = best.x >= w.x ? 1 : -1;
+  say(g, "slash", { enemy: best.id });
+  harm(g, best, P.damage, "sword");
+}
+// one fireball at somebody, now; without mana there is none
+function launch(g, e, phrase, left) {
+  const w = g.wizard, C = g.cfg;
+  if (w.mana < C.fireball.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
+  w.mana -= C.fireball.mana;
+  w.aim = 0.4;
+  w.aimAt = e.x >= w.x ? 1 : -1;
+  g.stats.fired++;
+  const dur = (C.fireball.flightBase + dist(g, e) * C.fireball.flightPerUnit) / g.P.attack;
+  const b = { id: g.nextId++, target: e.id, phrase, x0: w.x, z0: w.z, t: 0, dur, left, by: "fire", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
+  g.bolts.push(b);
+  say(g, "fire", { bolt: b.id, enemy: e.id, left, fire: b.fire, spell: b.spell });
+  return b;
+}
+// charge: the lights gathered leave one after the other
+function shoot(g, h) {
+  const w = g.wizard, C = g.cfg;
+  w.fireCd = Math.max(0, w.fireCd - h);
+  for (let i = g.queue.length - 1; i >= 0; i--) {
+    const q = g.queue[i];
+    if (find(g, q.target)) continue;
+    const n = nearest(g, q.phrase, C.slack);                 // its enemy is gone: the next one carrying the same
+    if (n) q.target = n.id; else { say(g, "fizzle", { n: q.left }); g.queue.splice(i, 1); }
+  }
+  if (w.fireCd > 0 || !g.queue.length) return;
+  const q = g.queue[0], e = find(g, q.target);
+  if (!launch(g, e, q.phrase, q.left - 1)) { g.queue.shift(); return; }
+  w.fireCd = C.fireball.gap / g.P.attack;
+  if (--q.left <= 0) g.queue.shift();
+}
+function fly(g, h) {
+  for (let i = g.bolts.length - 1; i >= 0; i--) {
+    const b = g.bolts[i];
+    b.t += h;
+    const e = find(g, b.target);
+    if (!e && b.t < b.dur) { if (!b.lost) b.lost = true; }
+    if (b.t < b.dur) continue;
+    g.bolts.splice(i, 1);
+    if (b.by === "stray") { drop(g, b); continue; }
+    if (e) land(g, b, e); else say(g, "miss", { bolt: b.id, enemy: b.target });
+  }
+}
+// a fireball at nobody comes down: on somebody, perhaps
+function drop(g, b) {
+  const S = g.cfg.stray;
+  let best = null, at = Infinity;
+  if (g.phase === "fight") for (const e of g.enemies) { if (!alive(e) || !inStreet(e)) continue; const d = Math.abs(e.x - b.x1); if (d <= S.near + (e.K.body || 0) && Math.abs(e.z - b.z1) <= S.depth && d < at) { at = d; best = e; } }
+  if (best) { g.stats.strayHits++; land(g, b, best); } else say(g, "puff", { bolt: b.id, x: b.x1, z: b.z1, spell: b.spell, fire: b.fire });
+}
+// the grenade: its key is held, and let go: the longer, the farther, the way he faces, along his own depth
+export function holdGrenade(g) {
+  if (g.hold >= 0) return true;
+  if (g.grenades <= 0 || /won|lost|outro/.test(g.phase)) { say(g, "nogrenade", { left: g.grenades }); return false; }
+  g.hold = 0;
+  return true;
+}
+// where it would come down, let go now; k: how far of all the way (0 to 1)
+export function aimOf(g, held = g.hold) {
+  const D = g.cfg.drops.grenade, w = g.wizard, k = held < D.tap ? 0 : Math.min(1, held / D.full);
+  return { x0: w.x, z0: w.z, x: w.x + w.face * k * D.range, z: w.z, k, r: D.radius };
+}
+export function throwGrenade(g) {
+  const D = g.cfg.drops.grenade, w = g.wizard, held = g.hold;
+  g.hold = -1;
+  if (held < 0 || g.grenades <= 0 || g.phase !== "fight") return false;      // nothing to let go of, or nobody to throw it at
+  const A = aimOf(g, held);
+  g.grenades--;
+  g.stats.thrown++;
+  g.falls.push({ id: g.nextId++, what: "grenade", target: 0, x: A.x, z: A.z, x0: A.x0, z0: A.z0, t: 0, dur: D.flight + D.more * A.k, n: D.damage, r: D.radius });
+  w.aim = 0.4; w.aimAt = w.face;
+  say(g, "lob", { x: A.x, z: A.z, left: g.grenades });
+  return true;
+}
+// a potion, in the fight; none is wasted on what is full
+export function drink(g, what) {
+  const I = g.cfg.shop.items, w = g.wizard;
+  if (/won|lost/.test(g.phase)) return false;
+  if (!(g.bag[what] > 0)) { say(g, "nopotion", { what }); return false; }
+  if (what === "health" ? w.hp >= w.maxHp - 0.01 : w.mana >= w.maxMana - 0.01) { say(g, "full", { what }); return false; }
+  g.bag[what]--;
+  if (what === "health") w.hp = Math.min(w.maxHp, w.hp + w.maxHp * I.health.share); else w.mana = w.maxMana;
+  say(g, "drink", { what, left: g.bag[what] });
+  return true;
+}
+// a fireball lands: what it does, and what its colour and its splash do
+function land(g, b, e) {
+  const P = g.P, x = e.x, z = Math.max(0, e.z);
+  if (e.safe) { say(g, "miss", { bolt: b.id, enemy: e.id }); return; }
+  if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? "ally" : "bird"); return; }
+  const n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 10) / 10;
+  say(g, "hit", { bolt: b.id, enemy: e.id, n, by: "fire", fire: b.fire, spell: b.spell });
+  // the wizard's own: an ember burns on, frost slows, lightning jumps on
+  if (P.spell === "ember") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.S.burn); e.burnT = Math.max(e.burnT, P.S.time); }
+  if (P.spell === "frost" && e.slowT <= P.S.time) { e.slow = Math.max(e.slowT > 0 ? e.slow : 0, P.S.slow * (e.K.boss ? 0.4 : 1)); e.slowT = P.S.time; }
+  if (P.spell === "lightning") {
+    let to = null, near = P.S.near;
+    around(g, x, z, P.S.near, (o) => { const d = Math.hypot(o.x - x, (Math.max(0, o.z) - z) * g.cfg.street.depth); if (d < near && onScreen(g, o)) { near = d; to = o; } }, e.id);
+    if (to) { const m = Math.max(1, Math.round(n * P.S.jump)); say(g, "leap", { enemy: e.id, to: to.id, n: m }); harm(g, to, m, "leap"); }
+  }
+  if (b.fire === "red") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.red.burn); e.burnT = P.red.time; }
+  if (b.fire === "blue") { e.slow = P.blue.slow * (e.K.boss ? 0.4 : 1); e.slowT = P.blue.time; }
+  if (b.fire === "purple") { e.marks = Math.min(P.purple.most, e.marks + 1); e.markT = P.purple.time; }
+  harm(g, e, n, "fire");
+  const D = g.cfg.drops.splash, S = [P.splash, g.buffs.splash > 0 ? D : null].filter(Boolean).sort((a, c) => c.share - a.share)[0];
+  if (S) { say(g, "splash", { x, z, r: S.radius, enemy: e.id }); around(g, x, z, S.radius, (o) => harm(g, o, Math.round(n * S.share * 10) / 10, "splash"), e.id); }
+}
+export function harm(g, e, n, by) {
+  if (e.safe || e.hp <= 0) return;
+  if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
+  const done = Math.min(e.hp, n);
+  if (by !== "fire" && by !== "sword") g.stats.helped += done;
+  e.hp -= n;
+  if (e.hp > 0 && e.hp < 0.05) e.hp = 0;
+  e.hurt = 0.25;
+  g.stats.hpDown += done;
+  if (by === "fire" && !e.up && !e.drop && !e.K.boss && !e.K.fly && e.mode !== "charge") { e.x += Math.sign(e.x - g.wizard.x) * g.cfg.crowd.knock; if (e.wind > 0) e.wind = Math.min(e.K.windup, e.wind + g.cfg.crowd.stagger); if (e.cast > 0 && e.K.throw) e.cast = Math.min(e.K.throw.windup, e.cast + g.cfg.crowd.stagger); }
+  if (e.hp > 0) { say(g, "harm", { enemy: e.id, n, hp: e.hp, by }); return; }
+  e.hp = 0;
+  if (!e.adds) g.stats.killed++;
+  if (e.K.boss) { for (const s of [...g.spells]) pop(g, s, "gone"); for (const o of g.enemies) if (o !== e && alive(o)) { o.hp = 0; o.phrase = null; if (!o.adds) g.stats.killed++; say(g, "kill", { enemy: o.id, kind: o.kind, x: o.x, z: o.z, y: o.y, by: "boss", golden: false }); } }
+  say(g, "kill", { enemy: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y, by, golden: e.golden });
+  if (e.golden) g.stats.golden++;
+  dropCoins(g, e);
+  gainExp(g, e);
+  maybeDrop(g, e);
+}
+
+/* ----------------------------------------------------------- waves and ends -- */
+const busy = (g) => g.bolts.some((b) => b.by !== "stray");
+function phases(g) {
+  const C = g.cfg;
+  g.enemies = g.enemies.filter((e) => alive(e) || g.bolts.some((b) => b.target === e.id));
+  if (g.wizard.hp <= 0 && g.bag.revive > 0) {
+    const R = C.shop.items.revive;
+    g.bag.revive--; g.stats.revived++; g.safe = R.safe; g.wizard.hp = g.wizard.maxHp * R.share;
+    say(g, "revive", {});
+  }
+  if (g.wizard.hp <= 0) { go(g, "lost"); say(g, "lost", {}); return; }
+  const left = g.enemies.some(alive);
+  if (g.phase === "intro" && g.phaseT >= C.intro) startFight(g);
+  else if (g.phase === "fight" && !left) {
+    g.queue.length = 0;
+    g.attack = null;
+    say(g, "cleared", { wave: g.wave, last: g.wave + 1 >= g.L.waves.length });
+    g.buffs.splash = Math.max(g.buffs.splash, 0);
+    if (g.wave + 1 < g.L.waves.length) { spawnWave(g, g.wave + 1, C.ahead); go(g, "between"); } else { go(g, "gather"); say(g, "gather", { n: g.coins.length, secs: C.gather }); }
+  } else if (g.phase === "between" && g.phaseT >= C.between) startFight(g);
+  else if (g.phase === "gather" && !busy(g) && g.phaseT >= (g.L.boss ? C.boss.end : 0) && (!g.coins.length || g.phaseT >= C.gather + (g.L.boss ? C.boss.end : 0))) {   // seconds to gather what is left
+    g.stats.lostCoins = g.coins.length;
+    if (g.coins.length) say(g, "coinslost", { n: g.coins.length });
+    g.coins.length = 0;
+    go(g, "outro");
+  } else if (g.phase === "outro" && g.phaseT >= C.outro && !busy(g)) { go(g, "won"); say(g, "won", {}); }
+}
+function startFight(g) {
+  g.waveX = g.wizard.x;
+  go(g, "fight");
+  const boss = g.enemies.find((e) => e.K.boss);
+  say(g, "wave", { wave: g.wave, of: g.L.waves.length, name: g.L.waves[g.wave].name, boss: !!boss });
+  if (boss && !boss.boss) enterBoss(g, boss);
+}
+function go(g, phase) { g.phase = phase; g.phaseT = 0; }
+
+/* ---------------------------------------------------------------- the score -- */
+export function accuracyOf(g) { const n = g.stats.right + g.stats.wrong; return n ? g.stats.right / n : 0; }
+export function score(g) {
+  const s = g.stats, G = g.cfg.gold, acc = accuracyOf(g), hp = g.wizard.hp / g.wizard.maxHp, won = g.phase === "won";
+  const gold = { coins: s.coins, accuracy: Math.round(G.accuracy * acc), health: Math.round(G.health * hp) };
+  gold.total = won ? gold.coins + gold.accuracy + gold.health : 0;
+  return { level: g.level, won, killed: s.killed, total: s.total, accuracy: acc, right: s.right, wrong: s.wrong, health: hp, hp: g.wizard.hp, time: s.time, clean: s.clean, phrases: s.phrases, exp: s.exp, dropped: s.dropped, lostCoins: s.lostCoins, xp: { level: g.wizard.level, have: g.wizard.xp }, gold, staff: g.P.staff, allies: g.allies.filter((a) => a.hp > 0).map((a) => ({ id: a.id, hp: a.hp, maxHp: a.maxHp })), bag: { ...g.bag, grenade: g.grenades }, allyDown: s.allyDown, healed: s.healed, dodged: s.dodged, countered: s.countered };
+}

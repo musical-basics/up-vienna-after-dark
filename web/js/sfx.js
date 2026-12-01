@@ -1,0 +1,155 @@
+// Spells, hits and steps, made here in code and kept well under the piano
+// (SFX is the one number that says how far). Nothing here has a pitch that could
+// be taken for a note: noise, thumps and glides.
+import { unplugWhenDone } from "./unplug.js";
+
+const SFX = 0.34;
+
+export function createSfx(audio) {
+  let out = null, noise = null, vol = 0.7, stepped = 0;
+  const ctx = () => audio.ctx;
+  function ready() {
+    if (!ctx() || ctx().state !== "running") return false;
+    if (!out) {
+      out = ctx().createGain();
+      out.gain.value = SFX * vol;
+      out.connect(audio.bus?.sfx || ctx().destination);
+      const n = Math.floor(ctx().sampleRate * 1.2);
+      noise = ctx().createBuffer(1, n, ctx().sampleRate);
+      const d = noise.getChannelData(0);
+      let s = 7;
+      for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) | 0; d[i] = s / 2147483648; }
+    }
+    return true;
+  }
+  function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+  // a breath of noise through a moving filter
+  function air({ at = 0, f0 = 800, f1 = 300, q = 1, peak = 0.3, a = 0.01, d = 0.25, type = "bandpass", pan = 0, rate = 1 }) {
+    if (!ready()) return;
+    const c = ctx(), t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner();
+    s.buffer = noise; s.playbackRate.value = rate; s.loop = true;
+    f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + a + d);
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    env(g, t, peak, a, d);
+    s.connect(f); f.connect(g); g.connect(p); p.connect(out);
+    s.start(t, (at * 37 + stepped * 0.13) % 1); s.stop(t + a + d + 0.05);
+    unplugWhenDone([s], p);
+  }
+  // a thump or a glide
+  function tone({ at = 0, f0 = 120, f1 = 60, peak = 0.3, a = 0.004, d = 0.2, type = "sine", pan = 0 }) {
+    if (!ready()) return;
+    const c = ctx(), t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + a + d);
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    env(g, t, peak, a, d);
+    o.connect(g); g.connect(p); p.connect(out);
+    o.start(t); o.stop(t + a + d + 0.05);
+    unplugWhenDone([o], p);
+  }
+  const S = {
+    setVolume(v) { vol = v; if (out) out.gain.value = SFX * vol; },
+    gather(i = 0) { air({ f0: 2600 + i * 260, f1: 5200 + i * 300, q: 5, peak: 0.42, a: 0.02, d: 0.16 }); },
+    fire(i = 0, pan = 0) {
+      air({ f0: 420, f1: 1900, q: 0.9, peak: 0.6, a: 0.015, d: 0.3, pan, rate: 0.9 + i * 0.03 });
+      tone({ f0: 210, f1: 70, peak: 0.3, d: 0.16, pan });
+    },
+    hit(pan = 0) {
+      tone({ f0: 150, f1: 42, peak: 0.6, d: 0.2, pan });
+      air({ f0: 1500, f1: 220, q: 0.7, peak: 0.5, a: 0.003, d: 0.22, pan });
+    },
+    kill(kind, pan = 0) {
+      if (kind === "mouse") { tone({ f0: 900, f1: 2100, peak: 0.16, d: 0.12, type: "triangle", pan }); air({ at: 0.04, f0: 2400, f1: 600, q: 1, peak: 0.3, d: 0.24, pan }); }
+      else if (kind === "hedgehog") { for (let i = 0; i < 4; i++) air({ at: i * 0.035, f0: 3200 - i * 500, f1: 900, q: 3, peak: 0.28, a: 0.002, d: 0.07, pan }); tone({ f0: 180, f1: 60, peak: 0.4, d: 0.2, pan }); }
+      else if (kind === "scarecrow") { air({ f0: 2600, f1: 500, q: 0.6, peak: 0.5, a: 0.02, d: 0.5, type: "highpass", pan }); tone({ at: 0.18, f0: 120, f1: 50, peak: 0.5, d: 0.18, pan }); }
+      else { air({ f0: 700, f1: 160, q: 0.8, peak: 0.7, a: 0.05, d: 0.7, pan }); tone({ f0: 110, f1: 38, peak: 0.6, a: 0.01, d: 0.5, pan }); }
+    },
+    slash() { air({ f0: 5200, f1: 1400, q: 2.2, peak: 0.26, a: 0.012, d: 0.14 }); },
+    block() { air({ f0: 900, f1: 500, q: 8, peak: 0.6, a: 0.002, d: 0.12 }); tone({ f0: 170, f1: 80, peak: 0.6, d: 0.14 }); },
+    hurt() { tone({ f0: 130, f1: 48, peak: 0.7, d: 0.22, type: "triangle" }); air({ f0: 500, f1: 180, q: 0.8, peak: 0.45, d: 0.16 }); },
+    wrong() { tone({ f0: 96, f1: 70, peak: 0.8, d: 0.24, type: "triangle" }); air({ f0: 340, f1: 140, q: 1, peak: 0.4, a: 0.004, d: 0.18 }); },
+    fizzle() { air({ f0: 3000, f1: 700, q: 0.8, peak: 0.22, a: 0.01, d: 0.4, type: "highpass" }); },
+    step(pan = 0) { stepped++; air({ f0: stepped % 2 ? 260 : 220, f1: 110, q: 1.1, peak: 0.4, a: 0.003, d: 0.07, pan }); },
+    roll(pan = 0) { air({ f0: 180, f1: 320, q: 1.4, peak: 0.28, a: 0.06, d: 0.4, pan }); },
+    wave() { air({ f0: 200, f1: 900, q: 0.8, peak: 0.42, a: 0.5, d: 0.6 }); tone({ f0: 62, f1: 46, peak: 0.7, a: 0.02, d: 0.9 }); },
+    clear() { for (let i = 0; i < 6; i++) air({ at: i * 0.07, f0: 3000 + i * 500, f1: 6000, q: 7, peak: 0.16, a: 0.01, d: 0.25, pan: -0.5 + i * 0.2 }); },
+    fall() { tone({ f0: 160, f1: 34, peak: 0.9, a: 0.01, d: 0.9, type: "triangle" }); air({ f0: 900, f1: 120, q: 0.6, peak: 0.5, a: 0.02, d: 0.9 }); },
+    tick() { air({ f0: 2400, f1: 1800, q: 4, peak: 0.14, a: 0.002, d: 0.04 }); },
+    // a till: the catch, the drawer, the bell. Three bells in turn, close together and
+    // none of them high, quieter the quicker they come, so a run never gets shrill
+    kaching() {
+      if (!ready()) return;
+      const now = ctx().currentTime, gap = now - (S.rang || -9);
+      S.run = gap < 0.5 ? Math.min(8, (S.run || 0) + 1) : 0;
+      if (gap < 0.045) return;
+      S.rang = now;
+      const k = 0.85 / (1 + S.run * 0.14), m = [1, 1.06, 0.94][(S.turn = ((S.turn || 0) + 1) % 3)];
+      air({ f0: 1900, f1: 900, q: 1.6, peak: 0.34 * k, a: 0.002, d: 0.035 });
+      tone({ f0: 190, f1: 110, peak: 0.26 * k, a: 0.002, d: 0.06 });
+      air({ at: 0.05, f0: 2600, f1: 1500, q: 2.4, peak: 0.2 * k, a: 0.003, d: 0.05 });
+      for (const [r, p, d] of [[1, 0.2, 0.42], [1.51, 0.12, 0.3], [2.27, 0.07, 0.2], [2.91, 0.035, 0.13]]) tone({ at: 0.065, f0: 1370 * m * r, f1: 1362 * m * r, peak: p * k, a: 0.002, d });
+    },
+    spellcast(pan = 0) { air({ f0: 300, f1: 1100, q: 3, peak: 0.4, a: 0.6, d: 0.5, pan }); tone({ f0: 74, f1: 120, peak: 0.34, a: 0.7, d: 0.4, type: "triangle", pan }); },
+    spell(pan = 0) { air({ f0: 1500, f1: 300, q: 1.2, peak: 0.5, a: 0.01, d: 0.5, pan }); tone({ f0: 180, f1: 60, peak: 0.4, d: 0.25, pan }); for (let i = 0; i < 3; i++) air({ at: 0.04 + i * 0.05, f0: 700 + i * 260, f1: 500, q: 5, peak: 0.22, a: 0.003, d: 0.07, pan }); },
+    dodge() { air({ f0: 600, f1: 2400, q: 0.8, peak: 0.26, a: 0.06, d: 0.2 }); },
+    levelup() { for (let i = 0; i < 9; i++) air({ at: i * 0.06, f0: 1400 + i * 420, f1: 2200 + i * 420, q: 9, peak: 0.28, a: 0.01, d: 0.3, pan: Math.sin(i) * 0.6 }); tone({ f0: 70, f1: 110, peak: 0.6, a: 0.02, d: 0.7 }); },
+    golden() { for (let i = 0; i < 5; i++) air({ at: i * 0.09, f0: 3200 - i * 260, f1: 2600, q: 12, peak: 0.2, a: 0.01, d: 0.35, pan: -0.4 + i * 0.2 }); },
+    /* stage 2b */
+    frost(pan = 0) { for (let i = 0; i < 4; i++) air({ at: i * 0.035, f0: 5200 + i * 900, f1: 3400, q: 9, peak: 0.3, a: 0.003, d: 0.12, pan }); air({ f0: 900, f1: 2600, q: 0.8, peak: 0.34, a: 0.02, d: 0.22, pan }); },
+    frosthit(pan = 0) { for (let i = 0; i < 5; i++) air({ at: i * 0.02, f0: 6200 - i * 700, f1: 2600, q: 7, peak: 0.3, a: 0.002, d: 0.08, pan }); tone({ f0: 190, f1: 70, peak: 0.36, d: 0.14, pan }); },
+    spark(pan = 0) { for (let i = 0; i < 3; i++) air({ at: i * 0.028, f0: 3400, f1: 900, q: 0.6, peak: 0.42, a: 0.001, d: 0.045, pan, type: "highpass" }); tone({ f0: 320, f1: 60, peak: 0.26, a: 0.002, d: 0.1, type: "sawtooth", pan }); },
+    sparkhit(pan = 0) { air({ f0: 5200, f1: 700, q: 0.5, peak: 0.5, a: 0.001, d: 0.14, pan, type: "highpass" }); tone({ f0: 140, f1: 44, peak: 0.5, d: 0.16, pan }); },
+    zap(pan = 0) { air({ f0: 6500, f1: 500, q: 0.4, peak: 0.6, a: 0.001, d: 0.22, pan, type: "highpass" }); tone({ f0: 96, f1: 34, peak: 0.6, a: 0.004, d: 0.5, pan }); },
+    splash(pan = 0) { air({ f0: 700, f1: 160, q: 0.6, peak: 0.5, a: 0.004, d: 0.3, pan }); for (let i = 0; i < 4; i++) air({ at: 0.04 + i * 0.04, f0: 1400 + i * 300, f1: 700, q: 4, peak: 0.2, a: 0.002, d: 0.06, pan }); },
+    bird(pan = 0) { air({ f0: 4200, f1: 7200, q: 8, peak: 0.16, a: 0.005, d: 0.12, pan }); },
+    star(pan = 0) { air({ f0: 6800, f1: 1200, q: 2.4, peak: 0.3, a: 0.002, d: 0.22, pan }); tone({ f0: 170, f1: 60, peak: 0.3, d: 0.14, pan }); },
+    pounce(pan = 0) { air({ f0: 2600, f1: 900, q: 2, peak: 0.3, a: 0.002, d: 0.08, pan }); },
+    lob() { air({ f0: 300, f1: 900, q: 0.8, peak: 0.3, a: 0.1, d: 0.4 }); },
+    boom() { tone({ f0: 110, f1: 26, peak: 1, a: 0.004, d: 0.7 }); air({ f0: 1800, f1: 90, q: 0.4, peak: 0.9, a: 0.002, d: 0.8, type: "lowpass" }); },
+    heal() { for (let i = 0; i < 6; i++) air({ at: i * 0.05, f0: 1600 + i * 380, f1: 2400 + i * 380, q: 11, peak: 0.26, a: 0.01, d: 0.22, pan: -0.3 + i * 0.1 }); },
+    clank(pan = 0) { air({ f0: 3400, f1: 2200, q: 9, peak: 0.24, a: 0.001, d: 0.07, pan }); tone({ f0: 210, f1: 120, peak: 0.16, d: 0.06, pan }); },
+    allydown(pan = 0) { for (let i = 0; i < 5; i++) air({ at: i * 0.07, f0: 2600 - i * 300, f1: 900, q: 6, peak: 0.36, a: 0.002, d: 0.1, pan }); tone({ at: 0.1, f0: 150, f1: 40, peak: 0.6, a: 0.01, d: 0.6, pan }); },
+    take() { for (let i = 0; i < 5; i++) air({ at: i * 0.045, f0: 1200 + i * 700, f1: 1800 + i * 700, q: 8, peak: 0.3, a: 0.004, d: 0.16 }); },
+    deal() { for (let i = 0; i < 3; i++) air({ at: i * 0.13, f0: 3600, f1: 900, q: 0.8, peak: 0.34, a: 0.004, d: 0.1, pan: -0.4 + i * 0.4 }); },
+    recruit() { for (let i = 0; i < 4; i++) { air({ at: i * 0.16, f0: 420, f1: 200, q: 1.4, peak: 0.5, a: 0.002, d: 0.08 }); air({ at: i * 0.16 + 0.07, f0: 420, f1: 200, q: 1.4, peak: 0.3, a: 0.002, d: 0.06 }); } },
+    rear(pan = 0) { for (let i = 0; i < 6; i++) air({ at: i * 0.09, f0: 1500 + (i % 2) * 500 - i * 60, f1: 700, q: 3, peak: 0.3, a: 0.02, d: 0.09, pan }); },
+    gallop(pan = 0) { for (let i = 0; i < 6; i++) tone({ at: i * 0.13, f0: 170 - (i % 2) * 40, f1: 60, peak: 0.5, a: 0.002, d: 0.08, pan }); },
+    caw(pan = 0) { for (const at of [0, 0.2]) air({ at, f0: 1500, f1: 700, q: 4, peak: 0.6, a: 0.02, d: 0.14, pan }); },
+    flap(pan = 0) { air({ f0: 500, f1: 220, q: 0.8, peak: 0.3, a: 0.02, d: 0.12, pan }); },
+    scuttle(pan = 0) { for (let i = 0; i < 5; i++) air({ at: i * 0.05, f0: 4200 + (i % 2) * 900, f1: 3600, q: 12, peak: 0.16, a: 0.001, d: 0.025, pan }); },
+    // the Bellringer: bells with nothing but crooked overtones
+    bell(pan = 0, k = 1, at = 0) { for (const [r, p, d] of [[1, 0.5, 1.5], [1.41, 0.3, 1.1], [2.17, 0.24, 0.8], [2.93, 0.16, 0.6], [4.19, 0.1, 0.35], [5.43, 0.06, 0.2]]) tone({ at, f0: 173 * r * k, f1: 171 * r * k, peak: p * 0.55, a: 0.003, d, pan }); air({ at, f0: 2600 * k, f1: 900, q: 1.2, peak: 0.3, a: 0.001, d: 0.06, pan }); },
+    ding(pan = 0) { for (const [r, p, d] of [[1, 0.26, 0.5], [1.53, 0.16, 0.36], [2.31, 0.1, 0.24]]) tone({ f0: 1130 * r, f1: 1120 * r, peak: p, a: 0.002, d, pan }); },
+    toll() { for (let i = 0; i < 3; i++) this.bell((i - 1) * 0.4, [0.62, 0.74, 0.55][i], i * 0.62); },
+    land() { tone({ f0: 90, f1: 22, peak: 1, a: 0.003, d: 0.9 }); air({ f0: 700, f1: 70, q: 0.5, peak: 0.9, a: 0.002, d: 0.7, type: "lowpass" }); this.bell(0, 0.5); },
+    rage() { air({ f0: 180, f1: 700, q: 1.2, peak: 0.8, a: 0.3, d: 1.2 }); tone({ f0: 58, f1: 92, peak: 0.8, a: 0.3, d: 1.3, type: "triangle" }); for (let i = 0; i < 5; i++) this.bell(Math.sin(i * 2) * 0.6, 0.6 + (i % 3) * 0.2, 0.15 + i * 0.22); },
+    unwind() { for (let i = 0; i < 14; i++) air({ at: i * 0.18, f0: 500 + i * 60, f1: 260, q: 1.6, peak: 0.34, a: 0.04, d: 0.14, pan: Math.sin(i * 1.3) * 0.5 }); for (let i = 0; i < 9; i++) this.bell(Math.sin(i * 2.4) * 0.7, 0.8 + (i % 4) * 0.35, 2.6 + i * 0.16); },
+    /* stage 2c */
+    puff(pan = 0) { air({ f0: 420, f1: 120, q: 0.7, peak: 0.3, a: 0.004, d: 0.18, pan }); },
+    dart(pan = 0) { air({ f0: 2400, f1: 5200, q: 3, peak: 0.3, a: 0.004, d: 0.07, pan }); air({ at: 0.03, f0: 1200, f1: 500, q: 1.2, peak: 0.2, a: 0.004, d: 0.1, pan }); },
+    blow(pan = 0) { air({ f0: 700, f1: 1500, q: 5, peak: 0.22, a: 0.4, d: 0.3, pan }); },
+    drink() { for (let i = 0; i < 4; i++) tone({ at: i * 0.11, f0: 210 + i * 30, f1: 330 + i * 40, peak: 0.34, a: 0.02, d: 0.07 }); },
+    revive() { for (let i = 0; i < 14; i++) air({ at: i * 0.06, f0: 1800 + (i % 2) * 700, f1: 1500, q: 9, peak: 0.24, a: 0.002, d: 0.04 }); tone({ at: 0.5, f0: 70, f1: 140, peak: 0.6, a: 0.1, d: 0.7 }); },
+    buy() { for (let i = 0; i < 3; i++) air({ at: i * 0.07, f0: 1900 + i * 500, f1: 900, q: 1.6, peak: 0.3, a: 0.002, d: 0.05 }); for (const [r, p, d] of [[1, 0.2, 0.5], [1.51, 0.12, 0.36], [2.27, 0.07, 0.24]]) tone({ at: 0.24, f0: 1180 * r, f1: 1170 * r, peak: p, a: 0.002, d }); },
+    refuse() { for (const at of [0, 0.14]) tone({ at, f0: 150, f1: 110, peak: 0.5, a: 0.006, d: 0.1, type: "triangle" }); },
+    empty() { air({ f0: 1300, f1: 600, q: 2, peak: 0.2, a: 0.003, d: 0.09 }); },
+    // the priest's chant: three syllables sung by nobody in particular, low, through the two
+    // resonances of a mouth that opens and shuts
+    chant(k = 0, pan = 0) {
+      if (!ready()) return;
+      const c = ctx(), t = c.currentTime, base = [98, 110, 87][k % 3];
+      [["m", 300, 900, 0.0, 0.12], ["o", 480, 820, 0.12, 0.2], ["i", 310, 2100, 0.34, 0.16]].forEach(([, f1, f2, at, d], i) => {
+        const o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), m = c.createGain();
+        o.type = "sawtooth"; const f = base * [1, 1.26, 0.94][i]; o.frequency.setValueAtTime(f, t + at); o.frequency.linearRampToValueAtTime(f * 1.04, t + at + d);
+        a.type = b.type = "bandpass"; a.frequency.value = f1; a.Q.value = 7; b.frequency.value = f2; b.Q.value = 9; m.gain.value = 0.5;
+        p.pan.value = pan; env(g, t + at, 0.62, 0.04, d);
+        o.connect(a); o.connect(b); a.connect(g); b.connect(m); m.connect(g); g.connect(p); p.connect(out);
+        o.start(t + at); o.stop(t + at + d + 0.1); unplugWhenDone([o], p);
+      });
+    },
+    converted() { for (let i = 0; i < 8; i++) air({ at: i * 0.05, f0: 1200 + i * 420, f1: 1900 + i * 420, q: 10, peak: 0.28, a: 0.008, d: 0.2, pan: Math.sin(i) * 0.5 }); for (let i = 0; i < 2; i++) air({ at: 0.2 + i * 0.13, f0: 700, f1: 1500, q: 2, peak: 0.4, a: 0.03, d: 0.12 }); },
+    knockout() { tone({ f0: 200, f1: 40, peak: 1, a: 0.004, d: 0.5 }); air({ f0: 900, f1: 120, q: 0.6, peak: 0.6, a: 0.004, d: 0.4 }); for (let i = 0; i < 7; i++) air({ at: 0.5 + i * 0.16, f0: 3600 + (i % 2) * 900, f1: 3000, q: 14, peak: 0.14, a: 0.01, d: 0.12, pan: Math.sin(i * 1.4) * 0.7 }); tone({ at: 0.42, f0: 520, f1: 120, peak: 0.22, a: 0.02, d: 0.5, type: "triangle" }); },
+    sparkle() { for (let i = 0; i < 7; i++) air({ at: 0.3 + i * 0.05, f0: 3000 + i * 420, f1: 3600 + i * 420, q: 11, peak: 0.2, a: 0.004, d: 0.14, pan: Math.sin(i * 1.7) * 0.4 }); },
+    coin(i = 0) { air({ f0: 5200 + i * 200, f1: 6400, q: 14, peak: 0.3, a: 0.002, d: 0.12 }); },
+  };
+  return S;
+}

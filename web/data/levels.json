@@ -1,0 +1,463 @@
+{
+  "v": 1,
+  "about": "One entry a level. names: what is on their heads, in words; recruit: after it, with the phrases of which level. phrases: id to a partial of Piano Attack (attack/partials.json), whole or {from, start, count} in notes; the hand is the level's unless a phrase says hand, and shift moves it by octaves. foes: kind, at (how far ahead of the wizard), up (ledge height 1 or 2), notes (ids; left out: any of the level's), plain (never golden).",
+  "levels": [
+    {
+      "n": 1, "name": "The vineyard", "setting": "vineyard", "hand": "r", "idea": "Your first three notes", "letters": true, "pace": 1, "names": ["The note C (middle C)", "The note D", "The note E", "A step up: C to D", "A step up: D to E", "A step down: E to D"],
+      "phrases": {
+        "C": "note-C4",
+        "D": "note-D4",
+        "E": "note-E4",
+        "CD": "step-up-CD",
+        "ED": "step-down-ED",
+        "DE": "step-up-DE"
+      },
+      "waves": [
+        { "name": "Mice in the vines", "foes": [
+          {"kind":"mouse","at":610,"notes":["C"]},
+          {"kind":"mouse","at":960,"notes":["D"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["E"]},
+          {"kind":"mouse","at":1340,"notes":["C"]},
+          {"kind":"mouse","at":1120,"up":1,"notes":["D"]} ] },
+        { "name": "Something rolls", "foes": [
+          {"kind":"mouse","at":700,"up":1,"notes":["D"]},
+          {"kind":"mouse","at":1010,"notes":["C"]},
+          {"kind":"hedgehog","at":1340,"notes":["E"]},
+          {"kind":"mouse","at":900,"up":2,"notes":["D"]},
+          {"kind":"mouse","at":1420,"notes":["C"]},
+          {"kind":"hedgehog","at":1820,"notes":["D"]},
+          {"kind":"mouse","at":1150,"up":1,"notes":["E"]} ] },
+        { "name": "Two notes at a time", "foes": [
+          {"kind":"mouse","at":900,"notes":["CD"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["ED"]},
+          {"kind":"hedgehog","at":1380,"notes":["CD"]},
+          {"kind":"mouse","at":930,"up":2,"notes":["DE"]},
+          {"kind":"mouse","at":1120,"up":1,"notes":["CD"]},
+          {"kind":"hedgehog","at":1860,"notes":["ED"]},
+          {"kind":"hedgehog","at":1420,"up":1,"notes":["DE"]} ] }
+      ]
+    },
+    {
+      "n": 2, "name": "The city gate", "setting": "gate", "hand": "r", "idea": "Hot Cross Buns", "letters": false, "pace": 0.9, "names": ["Three in a row: C D E", "Three in a row, down: E D C", "Hot Cross Buns", "Repeated notes"],
+      "phrases": {
+        "hcb-ED": {"from":"tune-hot-cross-buns","start":0,"count":2},
+        "hcb-DC": {"from":"tune-hot-cross-buns","start":1,"count":2},
+        "hcb-CE": {"from":"tune-hot-cross-buns","start":2,"count":2},
+        "hcb-EDC": {"from":"tune-hot-cross-buns","start":0,"count":3},
+        "hcb-CED": {"from":"tune-hot-cross-buns","start":2,"count":3},
+        "hcb-DCE": {"from":"tune-hot-cross-buns","start":1,"count":3}
+      },
+      "waves": [
+        { "name": "At the gate", "foes": [
+          {"kind":"mouse","at":840,"notes":["hcb-ED"]},
+          {"kind":"mouse","at":740,"up":1,"notes":["hcb-DC"]},
+          {"kind":"hedgehog","at":1400,"notes":["hcb-CE"]},
+          {"kind":"mouse","at":940,"up":1,"notes":["hcb-ED"]},
+          {"kind":"hedgehog","at":1720,"notes":["hcb-DC"]},
+          {"kind":"mouse","at":1120,"up":2,"notes":["hcb-CE"]} ] },
+        { "name": "The fields stand up", "foes": [
+          {"kind":"scarecrow","at":860,"notes":["hcb-EDC"]},
+          {"kind":"mouse","at":740,"up":1,"notes":["hcb-DC"]},
+          {"kind":"mouse","at":900,"up":2,"notes":["hcb-CE"]},
+          {"kind":"scarecrow","at":1180,"notes":["hcb-CED"]},
+          {"kind":"hedgehog","at":1700,"notes":["hcb-DC"]},
+          {"kind":"mouse","at":1080,"up":1,"notes":["hcb-EDC"]},
+          {"kind":"scarecrow","at":1420,"notes":["hcb-EDC"]},
+          {"kind":"mouse","at":1240,"up":2,"notes":["hcb-CE"]} ] },
+        { "name": "Hot Cross Buns", "foes": [
+          {"kind":"scarecrow","at":860,"notes":["hcb-EDC"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["hcb-DCE"]},
+          {"kind":"hedgehog","at":1500,"notes":["hcb-CED"]},
+          {"kind":"scarecrow","at":1160,"notes":["hcb-EDC"]},
+          {"kind":"mouse","at":940,"up":2,"notes":["hcb-CED"]},
+          {"kind":"scarecrow","at":1080,"up":1,"notes":["hcb-DCE"]},
+          {"kind":"hedgehog","at":2000,"notes":["hcb-EDC"]},
+          {"kind":"scarecrow","at":1620,"notes":["hcb-CED"]},
+          {"kind":"mouse","at":1240,"up":1,"notes":["hcb-DCE"]} ] }
+      ]
+    },
+    {
+      "n": 3, "name": "The lamplit street", "setting": "street", "hand": "r", "idea": "Frère Jacques", "letters": false, "pace": 0.9, "recruit": {"phrasesOf": 2, "who": ["swordsman", "swordsman"]}, "names": ["Walking up: C to G", "Walking down: G to C", "C major five-finger", "Frère Jacques"],
+      "phrases": {
+        "fj-CDE": {"from":"tune-frere-jacques","start":0,"count":3},
+        "fj-DEC": {"from":"tune-frere-jacques","start":1,"count":3},
+        "fj-ECC": {"from":"tune-frere-jacques","start":2,"count":3},
+        "fj-CDEC": {"from":"tune-frere-jacques","start":0,"count":4},
+        "fj-DECC": {"from":"tune-frere-jacques","start":1,"count":4},
+        "walk-up": "walk-up-5",
+        "fj-ECCD": {"from":"tune-frere-jacques","start":2,"count":4}
+      },
+      "waves": [
+        { "name": "Between the lamps", "foes": [
+          {"kind":"mouse","at":800,"notes":["fj-CDE"]},
+          {"kind":"scarecrow","at":880,"notes":["fj-DEC"]},
+          {"kind":"hedgehog","at":1360,"notes":["fj-ECC"]},
+          {"kind":"mouse","at":740,"up":1,"notes":["fj-CDE"]},
+          {"kind":"scarecrow","at":1200,"notes":["fj-ECC"]},
+          {"kind":"bluerat","at":1020,"notes":["fj-DEC"]},
+          {"kind":"hedgehog","at":1760,"notes":["fj-DEC"]},
+          {"kind":"scarecrow","at":1080,"up":1,"notes":["fj-CDE"]} ] },
+        { "name": "The first mummies", "foes": [
+          {"kind":"mummy","at":880,"notes":["fj-CDEC"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["fj-ECC"]},
+          {"kind":"hedgehog","at":1560,"notes":["fj-DEC"]},
+          {"kind":"scarecrow","at":1240,"notes":["fj-ECC"]},
+          {"kind":"mummy","at":1000,"up":1,"notes":["fj-DECC"]},
+          {"kind":"bluerat","at":1240,"notes":["fj-ECC"]},
+          {"kind":"hedgehog","at":2060,"notes":["fj-DECC"]},
+          {"kind":"scarecrow","at":1240,"up":1,"notes":["fj-CDEC"]} ] },
+        { "name": "Two with one tune", "foes": [
+          {"kind":"mummy","at":860,"notes":["walk-up"],"plain":true},
+          {"kind":"hedgehog","at":1440,"notes":["fj-DEC"]},
+          {"kind":"bigmummy","at":1010,"notes":["walk-up"],"plain":true},
+          {"kind":"scarecrow","at":700,"up":1,"notes":["fj-ECCD"]},
+          {"kind":"mouse","at":1040,"up":2,"notes":["fj-DEC"]},
+          {"kind":"hedgehog","at":2050,"notes":["fj-ECCD"]},
+          {"kind":"scarecrow","at":1600,"notes":["fj-DECC"]},
+          {"kind":"bluerat","at":1020,"notes":["fj-ECC"]},
+          {"kind":"bluerat","at":1380,"notes":["fj-DEC"]} ] }
+      ]
+    },
+    {
+      "n": 4, "name": "The dark alley", "setting": "alley", "hand": "r", "idea": "Half steps: F sharp and B flat", "letters": false, "pace": 1.04, "names": ["Minor 2nd (melodic)", "F sharp: the black key above F", "Upper neighbour: C D C", "Lower neighbour: E D E", "B flat: the black key below B"],
+      "phrases": {
+        "EFEF": "int-minor-2nd-mel",
+        "EF": {"from":"int-minor-2nd-mel","start":0,"count":2},
+        "F-F#": {"from":"sharp-F","start":0,"count":2},
+        "F#-F": {"from":"sharp-F","start":1,"count":2},
+        "F-F#-F": {"from":"sharp-F","start":0,"count":3},
+        "F-F#-F-F#": "sharp-F",
+        "CDC": "upper-neighbour",
+        "EDE": "lower-neighbour",
+        "B-Bb": {"from":"flat-B","start":0,"count":2},
+        "Bb-B": {"from":"flat-B","start":1,"count":2},
+        "B-Bb-B": {"from":"flat-B","start":0,"count":3},
+        "B-Bb-B-Bb": "flat-B"
+      },
+      "waves": [
+        { "name": "One lamp, far away", "foes": [
+          {"kind":"mouse","at":800,"notes":["F-F#"]},
+          {"kind":"mouse","at":720,"up":1,"notes":["CDC"]},
+          {"kind":"jack","at":1060,"notes":["EDE"]},
+          {"kind":"mouse","at":1120,"up":1,"notes":["B-Bb"]},
+          {"kind":"hedgehog","at":1500,"notes":["CDC"]},
+          {"kind":"bluerat","at":1400,"notes":["F-F#"]},
+          {"kind":"scarecrow","at":1300,"notes":["EDE"]} ] },
+        { "name": "The box opens", "foes": [
+          {"kind":"scarecrow","at":880,"notes":["EDE"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["F#-F"]},
+          {"kind":"jack","at":1140,"notes":["CDC"]},
+          {"kind":"hedgehog","at":1480,"notes":["B-Bb"]},
+          {"kind":"bluerat","at":1300,"notes":["F-F#"]},
+          {"kind":"jack","at":1560,"notes":["EFEF"]},
+          {"kind":"scarecrow","at":1420,"up":1,"notes":["B-Bb-B"]},
+          {"kind":"hedgehog","at":1980,"notes":["F-F#-F"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["F-F#"]} ] },
+        { "name": "Half steps in the dark", "foes": [
+          {"kind":"mummy","at":880,"notes":["F-F#-F-F#"]},
+          {"kind":"jack","at":1060,"notes":["CDC"]},
+          {"kind":"mouse","at":800,"up":1,"notes":["B-Bb"]},
+          {"kind":"scarecrow","at":1300,"notes":["EDE"]},
+          {"kind":"jack","at":1500,"notes":["B-Bb-B"]},
+          {"kind":"mouse","at":1240,"up":1,"notes":["F#-F"]},
+          {"kind":"hedgehog","at":1900,"notes":["CDC"]},
+          {"kind":"bluerat","at":1740,"notes":["Bb-B"]},
+          {"kind":"mummy","at":1480,"notes":["B-Bb-B-Bb"]} ] }
+      ]
+    },
+    {
+      "n": 5, "name": "The night market", "setting": "market", "hand": "r", "idea": "Skips and thirds", "letters": false, "pace": 1.1, "names": ["Major 3rd: C to E", "Minor 3rd: D to F", "Minor 3rd: E to G", "Run increasing in 3rds", "Run decreasing in 3rds", "Steps and a 3rd: C D E G E"],
+      "phrases": {
+        "CE": "skip-CE",
+        "DF": "skip-DF",
+        "EG": "skip-EG",
+        "CEDF": {"from":"skips-up","start":0,"count":4},
+        "CEDFEG": "skips-up",
+        "FEG": {"from":"skips-up","start":3,"count":3},
+        "GEF": {"from":"skips-down","start":0,"count":3},
+        "GEFDEC": "skips-down",
+        "DEC": {"from":"skips-down","start":3,"count":3},
+        "CDEG": {"from":"steps-and-skips","start":0,"count":4},
+        "CDEGE": "steps-and-skips",
+        "EGE": {"from":"steps-and-skips","start":2,"count":3}
+      },
+      "waves": [
+        { "name": "Something falls off a cart", "foes": [
+          {"kind":"cabbage","at":900,"notes":["CE"]},
+          {"kind":"mouse","at":740,"up":1,"notes":["EG"]},
+          {"kind":"mouse","at":860,"notes":["DF"]},
+          {"kind":"cabbage","at":1380,"notes":["DF"]},
+          {"kind":"mouse","at":1060,"up":1,"notes":["CE"]},
+          {"kind":"cabbage","at":1820,"notes":["EG"]},
+          {"kind":"scarecrow","at":1300,"notes":["DEC"]},
+          {"kind":"bluerat","at":1560,"notes":["DF"]},
+          {"kind":"cabbage","at":2100,"notes":["CE"]} ] },
+        { "name": "The whole stall", "foes": [
+          {"kind":"cabbage","at":900,"notes":["CE"]},
+          {"kind":"cabbage","at":1180,"notes":["DF"]},
+          {"kind":"jack","at":1120,"notes":["GEF"]},
+          {"kind":"mouse","at":800,"up":1,"notes":["EGE"]},
+          {"kind":"cabbage","at":1640,"notes":["EG"]},
+          {"kind":"scarecrow","at":1360,"up":1,"notes":["CDEG"]},
+          {"kind":"bluerat","at":1280,"notes":["FEG"]},
+          {"kind":"hedgehog","at":2000,"notes":["DEC"]},
+          {"kind":"scarecrow","at":1700,"notes":["DEC"]},
+          {"kind":"cabbage","at":2300,"notes":["CE"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["EG"]} ] },
+        { "name": "Salad", "foes": [
+          {"kind":"mummy","at":880,"notes":["CEDF"]},
+          {"kind":"cabbage","at":1180,"notes":["GEF"]},
+          {"kind":"cabbage","at":1400,"notes":["DF"]},
+          {"kind":"bluerat","at":1020,"notes":["FEG"]},
+          {"kind":"jack","at":1300,"notes":["EG"]},
+          {"kind":"cabbage","at":1760,"notes":["CDEGE"]},
+          {"kind":"scarecrow","at":1240,"up":1,"notes":["DEC"]},
+          {"kind":"cabbage","at":2060,"notes":["GEFDEC"]},
+          {"kind":"mummy","at":1560,"notes":["CEDFEG"]} ] }
+      ]
+    },
+    {
+      "n": 6, "name": "The Kaffeehaus square", "setting": "kaffeehaus", "hand": "r", "idea": "Long notes, short notes", "letters": false, "pace": 1.12, "recruit": {"phrasesOf": 6, "who": ["swordsman", "archer"]}, "names": ["Half notes", "Long short: half, quarter, quarter", "Dotted half"],
+      "phrases": {
+        "CD": "half-notes",
+        "CDE": "long-short",
+        "DE": {"from":"long-short","start":1,"count":2},
+        "ED": "dotted-half",
+        "D": {"from":"half-notes","start":1,"count":1},
+        "E": {"from":"dotted-half","start":0,"count":1}
+      },
+      "waves": [
+        { "name": "Two small blacks", "foes": [
+          {"kind":"cup","at":820,"notes":["CD"]},
+          {"kind":"cup","at":1060,"notes":["ED"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["DE"]},
+          {"kind":"cup","at":1340,"notes":["CDE"]},
+          {"kind":"bluerat","at":1240,"notes":["ED"]},
+          {"kind":"cup","at":1640,"notes":["DE"]},
+          {"kind":"scarecrow","at":1500,"notes":["CDE"]},
+          {"kind":"cup","at":1960,"notes":["ED"]} ] },
+        { "name": "With whipped cream", "foes": [
+          {"kind":"cup","at":860,"notes":["CDE"]},
+          {"kind":"cup","at":1060,"notes":["DE"]},
+          {"kind":"scarecrow","at":1180,"notes":["ED"]},
+          {"kind":"mouse","at":800,"up":1,"notes":["D"]},
+          {"kind":"cup","at":1460,"notes":["CD"]},
+          {"kind":"jack","at":1380,"notes":["ED"]},
+          {"kind":"bluerat","at":1220,"notes":["E"]},
+          {"kind":"cup","at":1800,"notes":["DE"]},
+          {"kind":"hedgehog","at":2000,"notes":["CDE"]},
+          {"kind":"cup","at":2200,"notes":["DE"]},
+          {"kind":"mummy","at":1900,"notes":["CDE"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["DE"]} ] },
+        { "name": "The bill, please", "foes": [
+          {"kind":"mummy","at":880,"notes":["CDE"]},
+          {"kind":"cup","at":1080,"notes":["ED"]},
+          {"kind":"cup","at":1260,"notes":["DE"]},
+          {"kind":"bluerat","at":1020,"notes":["D"]},
+          {"kind":"cup","at":1500,"notes":["CD"]},
+          {"kind":"bigmummy","at":1420,"notes":["CDE"]},
+          {"kind":"cup","at":1760,"notes":["ED"]},
+          {"kind":"scarecrow","at":1100,"up":1,"notes":["DE"]},
+          {"kind":"cup","at":2020,"notes":["CDE"]},
+          {"kind":"jack","at":1640,"notes":["ED"]},
+          {"kind":"cup","at":2300,"notes":["CD"]} ] }
+      ]
+    },
+    {
+      "n": 7, "name": "The fair and the big wheel", "setting": "fair", "hand": "r", "idea": "The pentascale, and Twinkle, Twinkle", "letters": false, "pace": 1.1, "names": ["C pentascale", "Twinkle, Twinkle", "Major 3rd (melodic)"],
+      "phrases": {
+        "CDEFG": {"from":"penta-C","start":0,"count":5},
+        "GFEDC": {"from":"penta-C","start":4,"count":5},
+        "CDEFGFEDC": "penta-C",
+        "FGF": {"from":"penta-C","start":3,"count":3},
+        "CCGG": {"from":"tune-twinkle","start":0,"count":4},
+        "GGAAG": {"from":"tune-twinkle","start":2,"count":5},
+        "AAG": {"from":"tune-twinkle","start":4,"count":3},
+        "CECE": "int-3rd-mel",
+        "ECE": {"from":"int-3rd-mel","start":1,"count":3}
+      },
+      "waves": [
+        { "name": "Roll up", "foes": [
+          {"kind":"mouse","at":760,"up":1,"notes":["ECE"]},
+          {"kind":"horse","at":920,"notes":["AAG"]},
+          {"kind":"mouse","at":980,"notes":["FGF"]},
+          {"kind":"horse","at":1340,"notes":["CECE"]},
+          {"kind":"scarecrow","at":1260,"notes":["ECE"]},
+          {"kind":"mouse","at":1120,"up":1,"notes":["FGF"]},
+          {"kind":"horse","at":1760,"notes":["AAG"]},
+          {"kind":"scarecrow","at":1600,"notes":["FGF"]},
+          {"kind":"horse","at":2150,"notes":["ECE"]} ] },
+        { "name": "Off the carousel", "foes": [
+          {"kind":"horse","at":900,"notes":["ECE"]},
+          {"kind":"scarecrow","at":1080,"notes":["CECE"]},
+          {"kind":"horse","at":1300,"notes":["GGAAG"]},
+          {"kind":"mouse","at":960,"up":1,"notes":["FGF"]},
+          {"kind":"jack","at":1300,"notes":["AAG"]},
+          {"kind":"bluerat","at":1320,"notes":["ECE"]},
+          {"kind":"horse","at":1720,"notes":["CCGG"]},
+          {"kind":"hedgehog","at":2000,"notes":["FGF"]},
+          {"kind":"horse","at":2150,"notes":["AAG"]},
+          {"kind":"mummy","at":1800,"notes":["CDEFG"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["ECE"]} ] },
+        { "name": "Twinkle, twinkle", "foes": [
+          {"kind":"mummy","at":880,"notes":["CDEFG"]},
+          {"kind":"horse","at":1080,"notes":["AAG"]},
+          {"kind":"bluerat","at":1060,"notes":["ECE"]},
+          {"kind":"horse","at":1380,"notes":["GFEDC"]},
+          {"kind":"scarecrow","at":1240,"up":1,"notes":["FGF"]},
+          {"kind":"horse","at":1640,"notes":["CCGG"]},
+          {"kind":"jack","at":1500,"notes":["ECE"]},
+          {"kind":"mummy","at":1560,"notes":["GGAAG"]},
+          {"kind":"bigmummy","at":1900,"notes":["CDEFGFEDC"],"plain":true} ] }
+      ]
+    },
+    {
+      "n": 8, "name": "The toymaker's workshop", "setting": "workshop", "hand": "l", "idea": "The bass clef: C3 to G3", "letters": true, "pace": 1.0, "names": ["The note C in the bass", "The note D in the bass", "The note E in the bass", "The note F in the bass", "The note G in the bass", "C major five-finger (LH)"],
+      "phrases": {
+        "C3": "note-C3",
+        "D3": "note-D3",
+        "E3": "note-E3",
+        "F3": "note-F3",
+        "G3": "note-G3",
+        "C-D": {"from":"five-finger-C-lh","start":0,"count":2},
+        "D-E": {"from":"five-finger-C-lh","start":1,"count":2},
+        "E-F": {"from":"five-finger-C-lh","start":2,"count":2},
+        "F-G": {"from":"five-finger-C-lh","start":3,"count":2},
+        "C-D-E": {"from":"five-finger-C-lh","start":0,"count":3},
+        "E-F-G": {"from":"five-finger-C-lh","start":2,"count":3},
+        "G-F-E": {"from":"five-finger-C-lh","start":4,"count":3},
+        "F-E-D": {"from":"five-finger-C-lh","start":5,"count":3},
+        "five": "five-finger-C-lh"
+      },
+      "waves": [
+        { "name": "The other hand", "foes": [
+          {"kind":"mouse","at":640,"notes":["C3"]},
+          {"kind":"soldier","at":960,"notes":["G3"]},
+          {"kind":"mouse","at":760,"up":1,"notes":["E3"]},
+          {"kind":"soldier","at":1240,"notes":["D3"]},
+          {"kind":"mouse","at":1120,"up":1,"notes":["C3"]},
+          {"kind":"soldier","at":1500,"notes":["F3"]},
+          {"kind":"soldier","at":1600,"notes":["F3"]},
+          {"kind":"mouse","at":1400,"up":1,"notes":["E3"]},
+          {"kind":"soldier","at":1900,"notes":["C3"]} ] },
+        { "name": "Two by two", "foes": [
+          {"kind":"soldier","at":860,"notes":["C-D"]},
+          {"kind":"soldier","at":960,"notes":["C-D"]},
+          {"kind":"mouse","at":780,"up":1,"notes":["G3"]},
+          {"kind":"soldier","at":1300,"notes":["E-F"]},
+          {"kind":"soldier","at":1400,"notes":["E-F"]},
+          {"kind":"bluerat","at":1260,"notes":["F3"]},
+          {"kind":"soldier","at":1700,"notes":["D-E"]},
+          {"kind":"soldier","at":1800,"notes":["G-F-E"]},
+          {"kind":"scarecrow","at":1700,"notes":["C-D-E"]},
+          {"kind":"soldier","at":2150,"notes":["G-F-E"]},
+          {"kind":"soldier","at":2250,"notes":["F-E-D"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["C3"]} ] },
+        { "name": "The clockwork parade", "foes": [
+          {"kind":"soldier","at":860,"notes":["C-D-E"]},
+          {"kind":"soldier","at":950,"notes":["C-D-E"]},
+          {"kind":"bluerat","at":1020,"notes":["G3"]},
+          {"kind":"jack","at":1200,"notes":["F-G"]},
+          {"kind":"soldier","at":1380,"notes":["E-F-G"]},
+          {"kind":"soldier","at":1470,"notes":["E-F-G"]},
+          {"kind":"scarecrow","at":1420,"up":1,"notes":["D-E"]},
+          {"kind":"soldier","at":1820,"notes":["G-F-E"]},
+          {"kind":"soldier","at":1910,"notes":["F-E-D"]},
+          {"kind":"mummy","at":1700,"notes":["five"]},
+          {"kind":"soldier","at":2250,"notes":["C-D-E"]},
+          {"kind":"soldier","at":2340,"notes":["C-D-E"]} ] }
+      ]
+    },
+    {
+      "n": 9, "name": "The rooftops", "setting": "rooftops", "hand": "r", "idea": "Fourths and fifths", "letters": false, "pace": 1.12, "recruit": {"phrasesOf": 8, "who": ["archer", "knight"]}, "names": ["Perfect 4th (melodic)", "Perfect 5th (melodic)"],
+      "phrases": {
+        "CF": {"from":"int-4th-mel","start":0,"count":2},
+        "FCF": {"from":"int-4th-mel","start":1,"count":3},
+        "CFCF": "int-4th-mel",
+        "FC": {"from":"int-4th-mel","start":1,"count":2},
+        "CG": {"from":"int-5th-mel","start":0,"count":2},
+        "GCG": {"from":"int-5th-mel","start":1,"count":3},
+        "CGCG": "int-5th-mel",
+        "GC": {"from":"int-5th-mel","start":1,"count":2}
+      },
+      "waves": [
+        { "name": "Somebody caws", "foes": [
+          {"kind":"crow","at":900,"notes":["FC"]},
+          {"kind":"mouse","at":780,"up":1,"notes":["CG"]},
+          {"kind":"crow","at":1200,"notes":["GC"]},
+          {"kind":"bluerat","at":1000,"notes":["CG"]},
+          {"kind":"crow","at":1560,"notes":["FCF"]},
+          {"kind":"scarecrow","at":1340,"notes":["GCG"]},
+          {"kind":"crow","at":1900,"notes":["CF"]},
+          {"kind":"scarecrow","at":1700,"notes":["FC"]} ] },
+        { "name": "On every chimney", "foes": [
+          {"kind":"crow","at":880,"notes":["CF"]},
+          {"kind":"crow","at":1100,"notes":["GCG"]},
+          {"kind":"mouse","at":820,"up":1,"notes":["FC"]},
+          {"kind":"scarecrow","at":1160,"notes":["CF"]},
+          {"kind":"crow","at":1420,"notes":["FCF"]},
+          {"kind":"bluerat","at":1320,"notes":["GC"]},
+          {"kind":"jack","at":1480,"notes":["GC"]},
+          {"kind":"crow","at":1760,"notes":["CFCF"]},
+          {"kind":"crow","at":2100,"notes":["GC"]},
+          {"kind":"mummy","at":1760,"notes":["CGCG"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["CG"]} ] },
+        { "name": "A murder of crows", "foes": [
+          {"kind":"crow","at":860,"notes":["FCF"]},
+          {"kind":"crow","at":1020,"notes":["GCG"]},
+          {"kind":"mummy","at":1000,"notes":["CGCG"]},
+          {"kind":"bluerat","at":1020,"notes":["GC"]},
+          {"kind":"crow","at":1340,"notes":["CF"]},
+          {"kind":"scarecrow","at":1260,"up":1,"notes":["FC"]},
+          {"kind":"crow","at":1560,"notes":["GCG"]},
+          {"kind":"jack","at":1600,"notes":["FCF"]},
+          {"kind":"crow","at":1860,"notes":["CFCF"]},
+          {"kind":"mummy","at":1660,"notes":["CGCG"]},
+          {"kind":"crow","at":2200,"notes":["FCF"]} ] }
+      ]
+    },
+    {
+      "n": 10, "name": "The clock tower", "setting": "clocktower", "hand": "r", "idea": "Repeated notes, dotted quarters, the Saints, thirds", "letters": false, "pace": 1.12, "boss": "The Bellringer", "names": ["Repeated notes", "Dotted quarter", "When the Saints", "Thirds walking up: C-E D-F E-G"],
+      "phrases": {
+        "CCCC": {"from":"repeated-notes","start":0,"count":4},
+        "DDDD": {"from":"repeated-notes","start":4,"count":4},
+        "CCCCDDDD": "repeated-notes",
+        "CDED": "dotted-quarter",
+        "DED": {"from":"dotted-quarter","start":1,"count":3},
+        "CEFG": "tune-saints",
+        "EFG": {"from":"tune-saints","start":1,"count":3},
+        "FG": {"from":"tune-saints","start":2,"count":2},
+        "thirds": "thirds-walk",
+        "thirds-2": {"from":"thirds-walk","start":1,"count":2}
+      },
+      "waves": [
+        { "name": "Bats in the belfry", "foes": [
+          {"kind":"bat","at":820,"notes":["FG"]},
+          {"kind":"bat","at":1020,"notes":["DED"]},
+          {"kind":"mouse","at":780,"up":1,"notes":["EFG"]},
+          {"kind":"bat","at":1260,"notes":["CDED"]},
+          {"kind":"bat","at":1480,"notes":["FG"]},
+          {"kind":"mummy","at":1200,"notes":["CEFG"]},
+          {"kind":"bat","at":1700,"notes":["DDDD"]},
+          {"kind":"bat","at":1950,"notes":["EFG"]},
+          {"kind":"scarecrow","at":1500,"notes":["DED"]},
+          {"kind":"bluerat","at":1240,"notes":["FG"]} ] },
+        { "name": "A quarter to midnight", "foes": [
+          {"kind":"bat","at":840,"notes":["EFG"]},
+          {"kind":"bat","at":980,"notes":["DED"]},
+          {"kind":"mummy","at":960,"notes":["CCCC"]},
+          {"kind":"jack","at":1200,"notes":["FG"]},
+          {"kind":"bat","at":1320,"notes":["DDDD"]},
+          {"kind":"scarecrow","at":1060,"up":1,"notes":["EFG"]},
+          {"kind":"bat","at":1560,"notes":["CDED"]},
+          {"kind":"bigmummy","at":1420,"notes":["CEFG"]},
+          {"kind":"bat","at":1800,"notes":["FG"]},
+          {"kind":"bat","at":2040,"notes":["DED"]},
+          {"kind":"bluerat","at":1300,"notes":["FG"]},
+          {"kind":"mouse","at":1150,"up":2,"notes":["EFG"]} ] },
+        { "name": "The Bellringer", "foes": [
+          {"kind":"bellringer","at":1300,"notes":["CDED","CEFG","CCCCDDDD","thirds","DDDD","thirds-2"],"plain":true} ] }
+      ]
+    }
+  ]
+}

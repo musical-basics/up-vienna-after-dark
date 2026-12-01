@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vienna After Dark: the wizards</title>
+<style>
+@font-face { font-family: Cinzel; font-weight: 700; src: url(fonts/Cinzel-700.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/Barlow-600.woff2) format("woff2"); font-display: block; }
+html, body { margin: 0; background: #0b0d2a; color: #fff3d8; font: 600 24px/1.25 Barlow, sans-serif; }
+#sheet { display: grid; grid-template-columns: repeat(var(--cols), 1fr); }
+figure { margin: 0; position: relative; text-align: center; } canvas { width: 100%; display: block; }
+figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 22px 24px; }
+figcaption b { display: block; font: 700 34px/1.1 Cinzel, serif; color: #ffe1a0; text-shadow: 0 3px 0 #14060c; margin-bottom: 6px; } figcaption b i { font-style: normal; color: #f2b632; margin-right: 10px; } figcaption span { color: #efe0c2; display: block; max-width: 22em; margin: 0 auto; text-wrap: balance; }
+body.one figcaption b { font-size: 50px; } body.one figcaption span { font-size: 30px; }
+</style></head><body><div id="sheet"></div><script type="module" src="js/wizards-page.js"></script></body></html>

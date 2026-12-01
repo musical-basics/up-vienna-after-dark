@@ -1,0 +1,990 @@
+// VIENNA AFTER DARK, the page: screens, input, sound, and the loop that feeds
+// the rules (core.js) and shows them in the toy town.
+import { CONFIG } from "./config.js";
+import { letterOf, nameOf } from "./phrases.js";
+import { compileLevels, settingsOf } from "./levels.js";
+import * as core from "./core.js";
+import { engrave } from "./notation.js";
+import { createStage } from "./stage.js";
+import { createCards } from "./cards.js";
+import { createInput, buildKeys, teachPicture } from "./input.js";
+import { createSfx } from "./sfx.js";
+import { createMusic } from "./music.js";
+import { audio } from "./audio.js";
+import * as camp from "./campaign.js";
+import { nameOfCard } from "./powers.js";
+import { createCampaignUI } from "./campaign-ui.js";
+import { createNav } from "./nav.js";
+import * as con from "./convert.js";
+import { WIZARDS } from "./art/toys-wizards.js";
+import { CARD, DROP, SPELL, SHOP as SHOPI } from "./icons.js";
+import { ARTS } from "./art/index.js";
+import { KIND, clamp, TAU } from "./art/kit.js";
+
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const body = document.body;
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ------------------------------------------------------------ what is kept -- */
+const KEY = "vienna-after-dark-cc";
+const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, ...kept };
+if (opt.fireSet !== 2) { opt.fire = CONFIG.fire; opt.fireSet = 2; }      // the default changed to each note (#2062): a charge kept from before it goes with it, once
+if (Q.get("fire") === "each" || Q.get("fire") === "charge") opt.fire = Q.get("fire");
+// the moving keys are chosen for each hand. A choice made before that he never touched ("c") goes with the new
+// defaults; one he made himself ("b", or an answer for one hand) stays
+opt.moves = opt.moves === "b" ? { r: "b", l: "b" } : { ...CONFIG.moves.first, ...(opt.moves && typeof opt.moves === "object" ? opt.moves : {}) };
+for (const h of ["r", "l"]) if (!CONFIG.moves[opt.moves[h]] || opt.moves[h] === "first") opt.moves[h] = CONFIG.moves.first[h];
+if (Q.get("moves") === "b" || Q.get("moves") === "c") opt.moves = { r: Q.get("moves"), l: Q.get("moves") };
+if (Q.has("zoom")) opt.zoom = +Q.get("zoom");
+opt.zoom = Math.min(CONFIG.zoom.most, Math.max(1, +opt.zoom || 1));
+const ART = LOCAL && /^[123]$/.test(Q.get("art") || "") ? +Q.get("art") : 3;                     // one look; the others only on localhost
+const SHOES = LOCAL && /^[1-5]$/.test(Q.get("shoes") || "") ? +Q.get("shoes") : 0;
+const WIZARD = LOCAL && /^[1-7]$/.test(Q.get("wizard") || "") ? +Q.get("wizard") : 0;                // 0: the campaign's own
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch { /* a private window */ } };
+
+/* ------------------------------------------------------------ the campaign -- */
+// what is kept of a run through the levels; a level asked for by its address (?level=)
+// is played outside of it, with the cards, allies and staff the address gives
+const RUNKEY = "vienna-after-dark-run";
+let run = null;
+const readRun = () => { try { return camp.revive(JSON.parse(localStorage.getItem(RUNKEY)), CONFIG); } catch { return null; } };
+const saveRun = () => { if (G.loose) return; try { localStorage.setItem(RUNKEY, JSON.stringify(run)); } catch { /* a private window */ } };
+const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
+const begun = () => run.won.length > 0 || run.reached > 1;
+function looseRun(level) {
+  const r = camp.newRun(+Q.get("seed") || 5);
+  for (const part of (Q.get("cards") || "").split(",")) { const [id, n] = part.split(":"); if (CONFIG.cards.list[id]) r.cards[id] = +n || 1; }
+  if (Q.get("kit")) for (let n = 1; n < level; n++) { const o = camp.offer(CONFIG, r, n); r.todo = ["cards:" + n]; camp.pick(CONFIG, r, n, o[0]); if (levelOf(n).recruit) { r.won.push(n); camp.enlist(CONFIG, r, n, ["swordsman", "swordsman"]); } r.xp.level += 1; }
+  const a = +Q.get("allies") || 0;
+  for (let i = 0; i < a; i++) r.allies.push({ id: "a" + r.nextAlly, kind: "swordsman", name: camp.NAMES[(r.nextAlly++ - 1) % camp.NAMES.length], power: 1.4 });
+  for (const part of (Q.get("shop") || "").split(",")) { const [id, n] = part.split(":"), t = camp.thing(CONFIG, id); if (t) { if (t.shelf === "items") r.bag[id] = +n || 1; else if (!t.unit) r.shop[id] = +n || 1; } }
+  for (const part of (Q.get("party") || "").split(",")) if (CONFIG.allies.kinds[part]) r.allies.push({ id: "a" + r.nextAlly, kind: part, name: camp.NAMES[(r.nextAlly++ - 1) % camp.NAMES.length], power: 1.3 });
+  r.gold = +Q.get("coins") || 0;
+  r.staff = Math.min(3, +Q.get("staff") || 0);
+  r.reached = level;
+  return r;
+}
+const wizardNow = () => WIZARD || (run ? run.wizard : 1);
+
+/* --------------------------------------------------------------- the state -- */
+const G = {
+  screen: "load", game: null, level: 1, art: null, arts: new Map(), engraved: new Map(),
+  stage: createStage(), cards: createCards(CONFIG), view: null, t: 0, last: 0, down: new Map(),
+  toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
+};
+const sfx = createSfx(audio);
+const music = createMusic(audio, CONFIG.music);                                        // the settings' music
+const galop = new Audio("music/lamplighters-galop.mp3");                              // the title's
+galop.loop = true; galop.preload = "auto"; galop.volume = 0;
+let galopTo = 0;
+const levelOf = (n) => CONFIG.levels.find((l) => l.n === n);
+const nextOf = (n) => CONFIG.levels.find((l) => l.n > n) || null;
+
+/* ------------------------------------------------------------------- sound -- */
+let soundBlocked = false;
+function soundOn(real) {
+  audio.ensure();
+  if (real) audio.resume();
+  audio.setMix("player", (opt.piano / 100) * 1.15);
+  sfx.setVolume(opt.sfx / 100);
+  music.setVolume(opt.music / 100);
+  soundBlocked = audio.ctx.state !== "running";
+  if (soundBlocked) audio.ctx.resume?.().then(() => { soundBlocked = audio.ctx.state !== "running"; hint(); }).catch(() => {});
+  hint();
+}
+const hint = () => $("soundhint").classList.toggle("show", soundBlocked && G.screen === "play");
+function firstPress(real) {
+  soundOn(real);
+  if (!real || G.pressed) return;
+  G.pressed = true;
+  if (G.screen === "title") startGalop();
+  else if (G.screen === "play") music.play(levelOf(G.level)?.music || null);
+}
+const galopVol = () => 0.42 * (opt.music / 85) ** 1.2;
+function startGalop() { if (!G.pressed) return; galopTo = clamp(galopVol()); galop.play().catch(() => {}); }
+function stopGalop() { galopTo = 0; }
+addEventListener("pointerdown", () => firstPress(true), true);
+addEventListener("keydown", (e) => { if (!/^(Shift|Meta|Control|Alt)/.test(e.key)) firstPress(true); }, true);
+
+/* ------------------------------------------------------------------- input -- */
+const NAMES = { left: "left", right: "right", up: "up", down: "down" };
+const input = createInput({
+  playing: () => G.screen === "play" || G.screen === "teach",
+  down: (p, v, from) => press(p, v, from),
+  up: (p) => lift(p),
+  pedal: (d) => audio.pedal(d),
+  arrow: (dir, down, repeat) => {
+    if (G.screen === "teach") { if (down && !repeat) taught(dir); return true; }
+    if (G.screen === "recruit" && UI.running()) { if (!repeat) UI.recWalk(dir, down); return true; }
+    if (!down) UI.recWalk(dir, false);
+    if (menu()) { if (down) nav.move(dir); return true; }
+    if (G.screen !== "play" || !G.game) { if (!down && G.game) core.move(G.game, dir, false); return false; }
+    if (!repeat) { core.move(G.game, dir, down); moveLit(dir, down); }
+    return true;
+  },
+  command: (code) => {
+    if (code === "Escape") return back();
+    if (G.screen === "play" && G.game) {
+      if (code === "KeyQ") { core.holdGrenade(G.game); keyLit(G.game.H.grenade, "down"); return true; }
+      if (/^(Digit|Numpad)[12]$/.test(code)) { core.drink(G.game, /1$/.test(code) ? "health" : "mana"); return true; }
+    }
+    if (G.screen === "cards" && /^(Digit|Numpad)[123]$/.test(code)) { UI.take(+code.slice(-1) - 1); return true; }
+    if (code === "Enter" || (code === "Space" && G.screen !== "play")) {
+      if (G.screen === "teach") { endTeach(); return true; }
+      if (menu()) { nav.press(); return true; }
+    }
+    return false;
+  },
+  commandUp: (code) => { if (code === "KeyQ" && G.game) { core.throwGrenade(G.game); unlit(G.game.H.grenade); } },
+  status: () => paintMidi(),
+});
+
+// every menu from the piano alone (nav.js): the moving keys of both hands, middle C, and the two menu keys
+const menu = () => G.screen !== "play" && G.screen !== "teach" && G.screen !== "load" && !(G.screen === "recruit" && UI.running());
+const nav = createNav({ root: () => $(G.screen), onMove: () => sfx.tick(), onPress: () => sfx.tick() });
+const dirOf = (p) => { for (const h of [laid || "r", laid === "l" ? "r" : "l"]) for (const d of Object.keys(NAMES)) if (CONFIG.hands[h].move[d] === p) return d; return null; };
+const isMenu = (p) => p === CONFIG.hands.r.menu || p === CONFIG.hands.l.menu;
+function back() {
+  switch (G.screen) {
+    case "play": pause(); return true;
+    case "pause": resume(); return true;
+    case "teach": endTeach(); return true;
+    case "result": case "map": toTitle(); return true;
+    case "wizards": $("wz-back").click(); return true;
+    case "shop": UI.leaveShop(); return true;
+    case "recruit": UI.leaveRecruit(); return true;
+  }
+  return false;
+}
+document.addEventListener("focusin", (e) => { if (menu() && nav.items().includes(e.target)) nav.set(e.target); });
+function press(p, v, from) {
+  soundOn(from !== "midi");
+  if (G.screen === "teach") {
+    const H = CONFIG.hands[G.teach.hand], dir = Object.keys(H.move).find((d) => H.move[d] === p), b = document.querySelector(`#teach [data-note="${p}"]`);
+    if (dir) { taught(dir); G.down.set(p, dir); moveLit(dir, true); return; }
+    if (p === H.menu) return endTeach();
+    if (b && performance.now() - G.shownAt > 300) return b.click();
+    if (p < H.low || p > H.high) return;
+    audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down");
+    return;
+  }
+  const g = G.game;
+  if (G.screen === "play" && g) {
+    const z = core.zoneOf(g, p);
+    if (z === "silent") return;                                                       // neither sounds nor counts
+    if (z === "menu") return pause();
+    if (z === "grenade") { core.keyDown(g, p); keyLit(p, "down"); G.down.set(p, "grenade"); return; }
+    if (z === "health" || z === "mana") { core.keyDown(g, p); keyLit(p, "down"); G.down.set(p, z); handle(); return; }
+    if (z !== "note") { core.keyDown(g, p); G.down.set(p, z); moveLit(z, true); return; }   // it moves: no note
+    audio.noteOn(p, v);
+    music.note();
+    const r = core.keyDown(g, p);
+    G.down.set(p, true);
+    keyLit(p, r === "right" ? "right" : r === "wrong" ? "wrong" : "down");
+    handle();
+    return;
+  }
+  const since = performance.now() - G.shownAt;
+  if (G.screen === "recruit" && UI.running()) {
+    const H = CONFIG.hands[laid], dir = Object.keys(H.move).find((d) => H.move[d] === p);
+    if (dir) { UI.recWalk(dir, true); G.down.set(p, dir); moveLit(dir, true); return; }
+    if (p === H.menu) return UI.leaveRecruit();
+    if (p < H.low || p > H.high) return;
+    audio.noteOn(p, v); G.down.set(p, true);
+    const r = UI.recNote(p);
+    keyLit(p, r === "right" ? "right" : r === "wrong" ? "wrong" : "down");
+    return;
+  }
+  // a menu
+  if (menu()) {
+    if (G.screen === "title" && from === "midi" && !G.pressed) startGalop();
+    const d = dirOf(p);
+    if (d) { if (since > 200) nav.move(d); G.down.set(p, "menu"); return; }
+    if (isMenu(p) && since > 300) { back(); return; }
+    if (since > 700) {
+      if (nav.items().some((el) => el.dataset.note === String(p))) { audio.noteOn(p, v); G.down.set(p, true); nav.note(p); return; }
+      if (p === 60) { if (G.screen === "title" && !G.pressed) firstPress(false); nav.press(); return; }
+    }
+  }
+  if (G.screen !== "pause") { audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); }
+}
+function lift(p) {
+  const how = G.down.get(p);
+  if (how === undefined) return;
+  G.down.delete(p);
+  if (typeof how === "string") { if (G.game) core.keyUp(G.game, p); if (NAMES[how]) { UI.recWalk(how, false); moveLit(how, false); } unlit(p); return; }
+  audio.noteOff(p);
+  unlit(p);
+}
+function letEverythingGo() {
+  if (G.game) G.game.hold = -1;                              // a grenade still held is not thrown
+  for (const p of [...G.down.keys()]) lift(p);
+  if (G.game) core.letGo(G.game);
+  for (const d of Object.keys(NAMES)) moveLit(d, false);
+}
+
+/* ------------------------------------------------------- the on-screen keys -- */
+// which four keys move him: C is down, or B is down (config.moves). Both hands at once; a game under way goes on with the new ones
+function setMoves(v, hand) {
+  for (const h of ["r", "l"]) if (!hand || h === hand) opt.moves[h] = CONFIG.moves[v] && v !== "first" ? v : CONFIG.moves.first[h];
+  for (const p of [...G.down.keys()]) lift(p);
+  for (const h of ["r", "l"]) Object.assign(CONFIG.hands[h], CONFIG.moves[opt.moves[h]][h]);
+}
+const MOVE_ORDER = ["left", "down", "up", "right"];
+const movesOf = (v, hand) => { const M = CONFIG.moves[v][hand].move; return MOVE_ORDER.map((d) => M[d]).sort((a, b) => a - b).map(nameOf).join(" "); };
+function paintMoves(el, hand) {
+  for (const b of el.querySelectorAll("button[data-v]")) b.innerHTML = `${nameOf(CONFIG.moves[b.dataset.v][hand].move.down)} is down<small>${movesOf(b.dataset.v, hand)}</small>`;
+  seg(el, opt.moves[hand]);
+}
+let keys = null, laid = null;
+function layKeys(hand, notes) {
+  laid = hand;
+  input.setLetters(CONFIG.hands[hand].letters);
+  keys = buildKeys($("keys"), CONFIG.hands[hand], notes || new Set(), { down: (p, v, from) => press(p, v, from), up: (p) => lift(p) });
+  hintKey = null;
+  dressKeys();
+  paintKeysVisible();
+}
+const CLS = ["down", "right", "wrong"];
+function keyLit(p, cls) { const k = keys?.map.get(p); if (!k) return; k.classList.remove(...CLS); void k.offsetWidth; k.classList.add(cls); }
+function unlit(p) { const k = keys?.map.get(p); if (k) k.classList.remove("down", "right"), setTimeout(() => k.classList.remove("wrong"), 260); }
+function moveLit(dir, on) { const H = CONFIG.hands[laid || "r"], k = keys?.map.get(H.move[dir]); k?.classList.toggle("on", on); }
+let hintKey = null;
+function hintTo(p) {
+  if (p === hintKey) return;
+  if (hintKey != null) keys?.map.get(hintKey)?.classList.remove("hint");
+  hintKey = p;
+  if (p != null) keys?.map.get(p)?.classList.add("hint");
+}
+
+/* ------------------------------------------------------------------ screens -- */
+function show(name) {
+  G.screen = name;
+  G.shownAt = performance.now();
+  body.dataset.screen = name;
+  for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.id === name);
+  nav.clear();
+  music.hush(name === "pause" || name === "result" || name === "cards");
+  hint();
+  paintKeysVisible();
+  size();
+  if (menu()) nav.refresh();
+}
+// the four keys between the moving keys and the notes: the menu, health, mana, a grenade, each with how many there are
+function dressKeys() {
+  const H = CONFIG.hands[laid || "r"], g = G.game, n = { health: g ? g.bag.health : null, mana: g ? g.bag.mana : null, grenade: g ? g.grenades : null }, pic = { health: SHOPI.health, mana: SHOPI.mana, grenade: DROP.grenade };
+  for (const id of Object.keys(pic)) { const k = keys?.map.get(H[id]); if (!k) continue; k.classList.remove("mute"); k.classList.add("gren", "k-" + id); k.classList.toggle("none", !n[id]); k.innerHTML = `${pic[id]}<b>${n[id] ?? ""}</b>`; }
+  const m = keys?.map.get(H.menu);
+  if (m) { m.classList.remove("mute"); m.classList.add("menuk"); m.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`; }
+}
+function paintKeysVisible() { body.classList.toggle("keys-off", opt.keys === "off" && G.screen !== "teach"); }
+
+function toTitle() {
+  bankBag();
+  letEverythingGo();
+  G.game = null;
+  UI.rec = UI.deal = null;
+  music.stop();
+  if (!G.loose) G.level = run.reached;
+  show("title");
+  paintTitle();
+  startAttract();
+  startGalop();
+}
+function paintTitle() {
+  const l = levelOf(G.level), Z = CONFIG.wizards[wizardNow()];
+  $("play-sub").textContent = `Level ${l.n}, ${l.name.replace(/^The/, "the")}`;
+  $("wiz-name").textContent = Z.name;
+  $("wiz-mark").innerHTML = SPELL[Z.spell];
+  $("map-name").textContent = `${run.won.length} of ${CONFIG.levels.length}`;
+  $("btn-map").hidden = !begun();
+  $("btn-new").hidden = !begun();
+  $("btn-shop").hidden = !begun();
+  nav.refresh();
+  $("who").textContent = begun() ? `Level ${run.xp.level}, ${run.gold} coins${run.allies.length ? `, ${run.allies.length} ${run.allies.length === 1 ? "ally" : "allies"}` : ""}` : "";
+  paintMidi();
+}
+function paintMidi() {
+  const s = input.status;
+  $("midi-line").textContent = s.ok ? s.text : "";
+  if (G.screen === "title" && CONFIG.levels.length) $("play-key").textContent = s.ok ? "or press middle C" : "";
+  const sel = $("opt-midi");
+  sel.innerHTML = `<option value="all">Every input</option>` + (s.devices || []).map((d) => `<option value="${d.id}">${d.name.replace(/</g, "&lt;")}</option>`).join("");
+  sel.value = opt.midi;
+  if (sel.value !== opt.midi) sel.value = "all";
+  $("opt-midi-row").hidden = !(s.devices || []).length;
+}
+
+// the title's street: the wizard, and who is coming
+const TITLE_X = 860;
+function startAttract() {
+  const l = levelOf(begun() ? G.level : 3) || CONFIG.levels[0];
+  G.stage.reset(core.createGame({ cfg: CONFIG, level: l.n, seed: 3 }));
+  G.cards.reset();
+  G.attract = { t: 0 };
+  const all = [...new Set(l.waves.flatMap((w) => w.foes.map((f) => f.kind)))], order = ["mouse", "cabbage", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
+  let kinds = order.filter((k) => all.includes(k));
+  kinds = kinds.slice(-6);
+  while (kinds.length < 4) kinds.push(kinds[0]);
+  const actor = (id, kind, o) => { const K = KIND[kind]; G.stage.actors.set(id, { id, kind, K, tall: K.tall, y: CONFIG.enemies[kind].fly ? CONFIG.enemies[kind].fly.height : 0, up: 0, slow: 0, burn: 0, marks: 0, rage: 0, drop: null, calm: 0, face: -1, vx: 0, walk: id, step: 0.08, hurt: 0, wind: 0, strike: 0, roll: 0, rollA: 0, cast: 0, golden: false, mode: "walk", dead: -1, age: 1, lit: 0, litTo: 0, seed: id, hp: 5, maxHp: 5, ...o }); };
+  kinds.forEach((kind, i) => actor(1000 + i, kind, { x: TITLE_X + 1010 + i * 84, z: [0.72, 0.2, 0.5, 0.05, 0.42, 0.8][i], vx: -22 }));
+  // and two of them up on the ledges
+  for (const [i, kind, h] of [[8, "mouse", 1], [9, all.includes("scarecrow") ? "scarecrow" : "mouse", 2]]) {
+    const L = CONFIG.ledges, e = core.ledgesBetween(CONFIG, l.place, TITLE_X + 900, TITLE_X + 1300).find((k) => k.h === h);
+    if (e) actor(1000 + i, kind, { x: Math.min(e.x1 - 30, Math.max(e.x0 + 30, TITLE_X + (h === 1 ? 1030 : 1130))), y: e.y, up: h, ledge: e, z: L.z });
+  }
+  Object.assign(G.stage.wiz, { x: TITLE_X + 752, z: 0.5, face: 1, turn: 1 });
+  G.place = l.place;
+  G.art?.enter(G.place);
+}
+
+/* ------------------------------------------------- the four keys, once a hand -- */
+function openTeach(hand, then) {
+  G.teach = { hand, done: {}, then };
+  layKeys(hand, new Set(Object.values((CONFIG.levels.find((l) => l.hand === hand) || CONFIG.levels[0]).set).flatMap((p) => p.notes)));
+  show("teach");
+  input.connect();
+  paintTeach();
+}
+function paintTeach() {
+  const T = G.teach, H = CONFIG.hands[T.hand], n = Object.keys(T.done).length;
+  $("teach-head").textContent = "Four keys move you";
+  $("teach-keys").innerHTML = teachPicture(H, T.done);
+  $("teach-man").innerHTML = teachMan(T.done);
+  const other = T.hand === "r" ? "left" : "right";
+  $("teach-lead").innerHTML = `${H.name} level. Your ${other} hand walks: hold a key, or two. Your ${T.hand === "r" ? "right" : "left"} hand plays, <b>${T.hand === "r" ? nameOf(H.low) + " and up" : nameOf(H.high) + " and down"}</b>: every note fires. The keys between are silent; four of them do something.`;
+  paintMoves($("teach-moves"), T.hand);
+  const tn = T.hand === "r" ? [62, 64] : [53, 55];
+  document.querySelectorAll("#teach-moves button").forEach((b, i) => { b.dataset.note = tn[i]; b.querySelector("small").textContent += `, or ${nameOf(tn[i])}`; });
+  $("teach-how").innerHTML = `${nameOf(H.menu)} menu, ${nameOf(H.health)} health, ${nameOf(H.mana)} mana, ${nameOf(H.grenade)} grenade`;
+  $("teach-count").textContent = n < 4 ? `Press each once, or ${nameOf(H.menu)} to skip` : "Here we go";
+}
+function teachMan(done) {
+  const a = (d, x, y, r) => `<g class="${d} ${done[d] ? "done" : ""}" transform="translate(${x} ${y}) rotate(${r})"><path d="M-26 -14h26v-18l34 32-34 32v-18h-26z"/></g>`;
+  return `<svg viewBox="0 0 260 220"><ellipse cx="130" cy="126" rx="118" ry="58" class="st"/>${a("left", 52, 126, 180)}${a("right", 208, 126, 0)}${a("up", 130, 62, -90)}${a("down", 130, 190, 90)}<g class="hat"><path d="M130 84l-24 46q24 11 48 0z"/><ellipse cx="130" cy="132" rx="36" ry="10"/><circle cx="130" cy="84" r="6"/></g></svg>`;
+}
+function taught(dir) {
+  const T = G.teach;
+  if (!T || T.done[dir]) return;
+  T.done[dir] = true;
+  sfx.tick();
+  moveLit(dir, true);
+  setTimeout(() => moveLit(dir, false), 180);
+  paintTeach();
+  if (Object.keys(T.done).length === 4) setTimeout(() => { if (G.teach === T && G.screen === "teach") endTeach(); }, 650);
+}
+function endTeach() {
+  const T = G.teach;
+  if (!T) return;
+  G.teach = null;
+  opt.taught[T.hand] = true;
+  save();
+  for (const p of [...G.down.keys()]) lift(p);
+  if (T.then === "pause") { layLevelKeys(); show("pause"); paintPause(); } else play(T.then);
+}
+
+/* --------------------------------------------------------------------- play -- */
+// from the title: on with the campaign, or into it
+function go() { if (G.loose) return play(G.level); if (begun()) return nextThing(); play(1); }
+function nextThing() { if (run.todo.length) proceed(); else UI.openMap(run.reached); }
+// after a level: its cards, recruitment, and then the street map
+function proceed() {
+  const t = camp.nextTodo(run);
+  if (!t) { if (G.shopDue) { G.shopDue = false; return UI.openShop(() => UI.openMap(run.reached)); } return UI.openMap(run.reached); }
+  if (t.what === "cards") UI.openCards(t.level); else UI.openRecruit(t.level);
+}
+const unpriest = () => G.art?.setWizard?.(wizardNow());
+// a level left half way: what was drunk or thrown in it is gone
+function bankBag() { const g = G.game; if (!g || G.loose || /won|lost/.test(g.phase)) return; for (const k of ["mana", "health", "revive"]) run.bag[k] = Math.min(run.bag[k], g.bag[k]); run.bag.grenade = Math.min(run.bag.grenade, g.grenades); saveRun(); }
+function leavePlay() { bankBag(); letEverythingGo(); G.game = null; music.stop(); G.attract = null; }
+function play(level) {
+  G.level = level;
+  const L = levelOf(level);
+  if (!opt.taught[L.hand] && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
+  G.attract = null;
+  stopGalop();
+  beginLevel(level);
+  show("play");
+}
+function layLevelKeys() { const L = levelOf(G.level); layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))); }
+function beginLevel(level) {
+  bankBag();
+  letEverythingGo();
+  G.level = level;
+  const L = levelOf(level);
+  G.seed = Q.has("seed") ? +Q.get("seed") : (Math.floor(performance.now()) % 99991) + 1;
+  layLevelKeys();
+  saveRun();
+  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, view: CONFIG.screen.width * opt.zoom });
+  G.art.setWizard?.(wizardNow());
+  G.stage.alias = G.art.n === 3 ? null : ALIAS;
+  G.stage.reset(G.game);
+  G.cards.reset();
+  G.kills = 0;
+  G.endShown = false;
+  G.first = G.told = false;
+  G.empty = 0;
+  G.attract = null;
+  for (const p of Object.values(G.game.phrases)) if (!G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
+  G.place = L.place;
+  G.art.enter(G.place);
+  $("toast").className = "play-only";
+  $("gather").className = "play-only";
+  banner(`Level ${level}, ${CONFIG.hands[L.hand].name.toLowerCase()}`, L.name, 1.7);
+  $("hud-level").innerHTML = `<b>${level}</b>${L.name}`;
+  if (G.pressed) music.play(L.music);
+  $("boss").className = "play-only";
+  dressKeys();
+  hud(true);
+}
+// the two looks that were not chosen know only the first five
+const ALIAS = { cabbage: "hedgehog", cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow" };
+function pause() { if (G.screen !== "play") return; letEverythingGo(); show("pause"); paintPause(); audio.allNotesOff(); }
+function resume() { show("play"); G.last = performance.now(); }
+function paintPause() {
+  seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys);
+  $("vol-piano").value = opt.piano; $("vol-sfx").value = opt.sfx; $("vol-music").value = opt.music;
+  paintMoves($("opt-moves"), levelOf(G.level).hand);
+  $("opt-zoom").value = Math.round(opt.zoom * 100); $("zoom-n").textContent = opt.zoom > 1 ? `${opt.zoom.toFixed(2).replace(/0$/, "")} times out` : "near";
+  nav.refresh();
+  $("opt-teach").textContent = "Show them";
+  paintMidi();
+}
+const seg = (el, v) => { for (const b of el.querySelectorAll("button")) b.classList.toggle("sel", b.dataset.v === v); };
+function wireSeg(id, set) { $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { sfx.tick(); set(b.dataset.v); save(); paintPause(); } }); }
+
+function result() {
+  const g = G.game, r = core.score(g), L = levelOf(G.level), next = nextOf(G.level);
+  G.last_score = r;
+  if (!G.loose) { camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
+  // experience stays, won or lost; so do losses
+  save();
+  $("res-head").textContent = r.won ? `${L.name.replace(/, .*/, "")} is ${L.hand === "l" ? "done" : "safe"}` : "The wizard falls";
+  if (r.won && L.boss) $("res-head").textContent = "The bells are quiet";
+  const gone = r.allyDown ? ` ${r.allyDown === 1 ? "One of your friends" : `${r.allyDown} of your friends`} did not come back.` : "";
+  $("res-lead").textContent = r.won ? `${L.idea}. ${r.exp} experience.${gone}` : `${r.killed} of ${r.total} sent home, ${r.exp} experience kept. Your cards stay; health and mana are full again.${gone}`;
+  const row = (k, v, f) => `<div class="sum"><span>${k}</span><b>${v}</b><i><u style="width:${Math.round(clamp(f) * 100)}%"></u></i></div>`;
+  const par = CONFIG.gold.par[CONFIG.levels.indexOf(L)] || 120;
+  $("res-sums").innerHTML = row("Enemies beaten", `${r.killed} / ${r.total}`, r.killed / r.total)
+    + row("Right notes", `${Math.round(r.accuracy * 100)}%`, r.accuracy)
+    + row("Health left", `${Math.round(r.health * 100)}%`, r.health)
+    + row("Time", `${Math.floor(r.time / 60)}:${String(Math.floor(r.time % 60)).padStart(2, "0")}`, clamp(2 - r.time / par, 0, 1));
+  const gd = r.gold;
+  $("res-gold").innerHTML = r.won ? `<b>${gd.total}</b><span>coins</span><small>${gd.coins} gathered${r.lostCoins ? ` (${r.lostCoins} left behind)` : ""}, accuracy ${gd.accuracy}, health ${gd.health}</small>` : `<b>0</b><span>coins</span><small>coins are counted when the level is won</small>`;
+  const tip = nextTip();
+  $("res-tip").innerHTML = tip ? `<b>Practice tip</b><p>${esc(tip.tip)}</p>${tip.lesson ? `<small>From the masterclass: ${esc(tip.lesson)}</small>` : ""}` : "";
+  $("res-tip").hidden = !tip;
+  const todo = G.loose ? null : camp.nextTodo(run);
+  $("res-next").textContent = r.won ? (G.loose ? (next ? `Level ${next.n}` : "Title") : todo ? (todo.what === "cards" ? "Choose a card" : "Recruitment") : "To the shop") : "Try again";
+  $("res-again").hidden = !r.won || (!G.loose && !!todo);
+  letEverythingGo();
+  show("result");
+  if (r.won) for (let i = 0; i < Math.min(5, gd.total); i++) setTimeout(() => sfx.kaching(), 250 + i * 160);
+}
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// a tip, never the same twice until all have been seen
+function nextTip() {
+  const all = G.tips;
+  if (!all.length) return null;
+  let left = all.filter((t) => !opt.tips.includes(t.id));
+  if (!left.length) { const last = opt.tips[opt.tips.length - 1]; opt.tips = []; left = all.length > 1 ? all.filter((t) => t.id !== last) : all; }
+  const tip = left[Math.floor(Math.random() * left.length)];
+  opt.tips.push(tip.id);
+  save();
+  return tip;
+}
+
+/* --------------------------------------------------------- what just happened -- */
+const spell = (phrase) => G.game.phrases[phrase].names.join(" ");
+function toast(html, cls = "", secs = 1.9) { const t = $("toast"); t.innerHTML = html; t.className = "play-only"; void t.offsetWidth; t.className = `play-only show ${cls}`; G.toastT = secs; }
+function banner(small, big, secs, cls = "") { const b = $("banner"); b.innerHTML = `<small>${small}</small><b>${big}</b>`; b.className = "play-only"; void b.offsetWidth; b.className = `play-only show ${cls}`; G.bannerT = secs; }
+
+function handle() {
+  const g = G.game, S = G.stage;
+  for (const ev of core.drain(g)) {
+    const a = ev.enemy ? S.actors.get(ev.enemy) : null;
+    S.event(g, ev);
+    const pan = a ? clamp((a.x - g.cam - 720) / 720, -1, 1) : 0;
+    switch (ev.type) {
+      case "right": {
+        G.cards.flash(ev.phrase, ev.at);
+        if (ev.heal) { sfx.gather(ev.at); break; }
+        if (g.fire === "charge") sfx.gather(ev.at);
+        const t = S.lastTarget, from = t && G.cards.noteAt(t, ev.at);
+        if (from && G.fr) S.motes.push({ x: from.x, y: from.y, t: 0, life: 0.34, seed: ev.at });
+        break;
+      }
+      case "begin": S.lastTarget = ev.enemy; break;
+      case "fire": if (ev.spell === "frost") sfx.frost(pan * 0.5); else if (ev.spell === "lightning") sfx.spark(pan * 0.5); else sfx.fire(ev.left, pan * 0.5); break;
+      case "hit": if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
+      case "splash": sfx.splash(pan); break;
+      case "leap": sfx.spark(pan); break;
+      case "bird": sfx.bird(0.1); break;
+      case "zap": sfx.zap(pan); break;
+      case "star": sfx.star(clamp((ev.x - g.cam - 720) / 720, -1, 1)); break;
+      case "pounce": sfx.pounce(pan); break;
+      case "lob": sfx.lob(); break;
+      case "boom": sfx.boom(); break;
+      case "heal": sfx.heal(); break;
+      case "allyhit": sfx.clank(pan); break;
+      case "allyhurt": sfx.clank(pan); break;
+      case "allydown": sfx.allydown(pan); toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
+      case "green": if (!opt.told.green) { opt.told.green = true; save(); toast(`<span>Green notes</span> heal your friends`, "soft", 3.4); } break;
+      case "left": sfx.take(); if (!opt.told.drop) { opt.told.drop = true; save(); toast("Something was left behind: <span>walk to it</span>", "soft", 3); } break;
+      case "take": sfx.take(); toast({ splash: "<span>Splash</span>: every bolt splashes for a while", grenade: `<span>A grenade</span>: hold ${nameOf(g.H.grenade)}, the longer, the farther`, staff: "<span>A better staff</span>: every bolt hits harder, for good" }[ev.kind], "soft", 2.4); break;
+      case "rear": sfx.rear(pan); if (!opt.told.horse) { opt.told.horse = true; save(); toast("It will run along that line: <span>step aside</span>", "soft", 2.8); } break;
+      case "charge": sfx.gallop(pan); break;
+      case "stray": case "empty": if (ev.bolt) { if (g.P.spell === "frost") sfx.frost(0); else if (g.P.spell === "lightning") sfx.spark(0); else sfx.fire(1, 0); } break;
+      case "puff": sfx.puff(clamp((ev.x - g.cam - 720) / 720, -1, 1)); break;
+      case "allydart": sfx.dart(pan); break;
+      case "allycharge": sfx.gallop(0); break;
+      case "revive": sfx.revive(); toast("The <span>spare spring</span> winds him up again", "soft", 2.6); break;
+      case "drink": sfx.drink(); sfx.sparkle(); hud(); break;
+      case "full": sfx.empty(); toast(ev.what === "health" ? "Health is full: <span>kept</span>" : "Mana is full: <span>kept</span>", "soft", 1.4); break;
+      case "nopotion": sfx.empty(); toast(`No ${ev.what} potion`, "soft", 1.1); break;
+      case "nogrenade": sfx.empty(); if (!ev.left) toast("No grenades", "soft", 1.1); break;
+      case "windup": if (ev.kind === "crow") sfx.caw(pan); else if (ev.kind === "bat") sfx.ding(pan); break;
+      case "dive": sfx.flap(pan); break;
+      case "scuttle": sfx.scuttle(pan); break;
+      case "boss-enter": sfx.toll(); letEverythingGo(); banner("Midnight strikes", "The Bellringer", 3.8, "bossin"); break;
+      case "boss-land": sfx.land(); break;
+      case "boss-fight": sfx.bell(0, 0.7); toast("New notes after every hit. <span>Play a bell's note</span>, or step off its line", "soft", 4); break;
+      case "boss-pull": sfx.bell(pan, 0.9); break;
+      case "bell": sfx.bell(pan, 1.3); break;
+      case "counter": sfx.fire(0, 0); G.kills++; break;
+      case "bellmet": sfx.ding(0); sfx.hit(0); break;
+      case "boss-rage": sfx.rage(); banner("He has had enough", "Twice as fast", 2.4, "bossin"); break;
+      case "boss-bats": sfx.flap(0.6); break;
+      case "kill": if (ev.kind === "bellringer") { sfx.unwind(); banner("He comes undone", "The Bellringer", 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan); if (ev.by === "fire") G.kills++; break;
+      case "roll": sfx.roll(pan); break;
+      case "slash": sfx.slash(); break;
+      case "hurt": sfx.hurt(); sfx.block(); break;
+      case "casting": if (a?.kind === "bluerat") sfx.blow(pan); else sfx.spellcast(pan); if (!G.toldSpell) { G.toldSpell = true; toast("It throws along your line: <span>step aside</span>", "soft", 2.6); } break;
+      case "throw": if (a?.kind === "bluerat") sfx.dart(pan); else sfx.fire(1, pan); break;
+      case "spellhit": sfx.spell(0); break;
+      case "dodged": if (ev.by === "spell" || ev.by === "charge") sfx.dodge(); break;
+      case "coin": sfx.kaching(); break;
+      case "drop": if (!opt.toldCoins && g.phase === "fight") { opt.toldCoins = true; save(); toast("Walk to a <span>coin</span> and it is yours", "soft", 3); } break;
+      case "levelup": sfx.levelup(); if (!(G.hold > performance.now())) banner("Your wizard is", `Level ${ev.level}`, 1.7, "lvlup"); break;
+      case "gather": if (ev.n && !g.L.boss) banner("The street is quiet", "Gather the coins", 1.6); break;
+      case "coinslost": toast(`${ev.n} left behind`, "soft", 1.4); break;
+      case "wrong": {
+        sfx.wrong();
+        if (ev.phrase && g.phrases[ev.phrase]) {
+          G.cards.wrong(ev.phrase);
+          toast(`<b>${letterOf(ev.midi)}</b> is not it. <span>${spell(ev.phrase)}</span> starts again`, "bad");
+        } else if (ev.octave != null) toast(`Right letter, wrong octave: try ${nameOf(ev.octave)}`, "bad");
+        else toast(`Nobody in reach begins on <b>${letterOf(ev.midi)}</b>`, "bad", 1.1);
+        break;
+      }
+      case "switch": toast(`Left <span>${spell(ev.from)}</span>, now <span>${spell(ev.to)}</span>`, "soft", 1.3); break;
+      case "fizzle": sfx.fizzle(); break;
+      case "dry": { if (!(G.dryAt > performance.now())) { G.dryAt = performance.now() + 2500; toast("Out of mana: it is coming back", "soft", 1.6); } }; break;
+      case "card": if (a?.golden) sfx.golden(); if (G.level === 1 && g.wave === 0 && !G.first) { G.first = true; toast("Play the note it carries", "soft", 3.4); } break;
+      case "wave": if (!ev.boss) { banner(`Wave ${ev.wave + 1} of ${ev.of}`, ev.name, 1.9); sfx.wave(); } break;
+      case "cleared": sfx.clear(); if (!ev.last) banner("All clear", "On to the next", 1.6); break;
+      case "won": banner("All clear", "The night is quiet", 1.6); break;
+      case "lost": sfx.fall(); letEverythingGo(); break;
+    }
+    G.art.event(ev, G.fr, a);
+  }
+}
+
+/* --------------------------------------------------------------------- HUD -- */
+const H = {};
+function set(id, k, v, f) { if (H[k] === v) return; H[k] = v; f($(id), v); }
+function hud(all) {
+  const g = G.game;
+  if (!g) return;
+  if (all) for (const k of Object.keys(H)) delete H[k];
+  const w = g.wizard, need = core.needFor(CONFIG, w.level);
+  set("hud", "hp", Math.ceil(w.hp) + "/" + w.maxHp, (el) => { const v = Math.ceil(w.hp), k = clamp(w.hp / w.maxHp); el.querySelector(".hp i").style.transform = `scaleX(${k})`; el.querySelector(".hp b").style.transform = `scaleX(${k})`; $("hp-n").textContent = v; el.classList.toggle("low", k < 0.3); });
+  set("hud", "mp", Math.floor(w.mana * 4) / 4 + "/" + w.maxMana, (el) => { el.querySelector(".mp i").style.transform = `scaleX(${clamp(w.mana / w.maxMana)})`; $("mp-n").textContent = Math.floor(w.mana); el.classList.toggle("dry", w.mana < 3); });
+  set("hud", "xp", w.level + ":" + w.xp, (el) => { $("xp-l").textContent = w.level; el.querySelector(".xp i").style.transform = `scaleX(${clamp(w.xp / need)})`; });
+  const waves = g.L.waves.map((_, i) => (i < g.wave || (i === g.wave && /gather|outro|won/.test(g.phase)) ? "done" : i === g.wave ? "now" : "")).join();
+  set("hud-waves", "waves", waves, (el) => { el.innerHTML = waves.split(",").map((c) => `<i class="${c}"></i>`).join(""); });
+  set("hud-coins", "coins", g.stats.coins, (el, v) => { el.textContent = v; const p = el.parentElement; if (v) { p.classList.remove("got"); void p.offsetWidth; p.classList.add("got"); } });
+  set("hud-foes", "foes", Math.max(0, g.stats.total - g.stats.killed), (el, v) => { el.textContent = v; });
+  const n = g.stats.right + g.stats.wrong;
+  set("hud-acc", "acc", n ? Math.round(core.accuracyOf(g) * 100) + "%" : "100%", (el, v) => { el.textContent = v; });
+  const kit = Object.keys(run.cards).map((id) => id + g.P.cards[id]).join() + "|" + JSON.stringify(g.bag) + "|" + g.P.staff + "|" + Math.ceil(g.buffs.splash);
+  set("kit", "kit", kit, (el) => { el.innerHTML = UI.kitRow(run.cards) + (g.P.staff ? `<span class="k d">${DROP.staff}<b>${g.P.staff}</b></span>` : "") + ["health", "mana", "revive"].filter((k) => g.bag[k] > 0).map((k) => `<span class="k d">${SHOPI[k]}<b>${g.bag[k]}</b></span>`).join("") + (g.buffs.splash > 0 ? `<span class="k d on">${DROP.splash}<b>${Math.ceil(g.buffs.splash)}</b></span>` : ""); });
+  set("keys", "gren", `${g.grenades}/${g.bag.health}/${g.bag.mana}`, () => dressKeys());
+  set("friends", "friends", g.allies.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join(), (el) => { el.innerHTML = g.allies.map((a) => `<span class="fr ${a.hp <= 0 ? "gone" : a.hp < a.maxHp * 0.5 ? "weak" : ""}"><em>${a.name}</em><i><u style="width:${Math.round(clamp(a.hp / a.maxHp) * 100)}%"></u></i></span>`).join(""); });
+  const bo = g.enemies.find((e) => e.K.boss && e.boss && e.hp > 0);
+  $("boss").classList.toggle("show", !!bo && bo.boss.state !== "enter" || !!(bo && bo.boss.landed));
+  if (bo) set("boss", "boss", Math.ceil(bo.hp) + ":" + bo.boss.phase, (el) => { const k = clamp(bo.hp / bo.maxHp); el.querySelector("i").style.transform = el.querySelector("u").style.transform = `scaleX(${k})`; el.classList.toggle("two", bo.boss.phase === 2); });
+  const gather = g.phase === "gather" && g.coins.length > 0;
+  $("gather").classList.toggle("show", gather);
+  if (gather) { const left = Math.max(0, CONFIG.gather - g.phaseT), el = $("gather"); el.firstElementChild.textContent = g.coins.length; el.children[1].textContent = g.coins.length === 1 ? "coin left" : "coins left"; el.querySelector("u").style.transform = `scaleX(${left / CONFIG.gather})`; }
+}
+
+/* ---------------------------------------------------------------- the frame -- */
+const cv = $("cv"), gl = $("gl"), c2 = cv.getContext("2d");
+function size() {
+  const W = innerWidth, H_ = innerHeight, minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
+  const zoom = /^(play|pause|result|cards)$/.test(G.screen) ? opt.zoom : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
+  const dpr = Math.min(devicePixelRatio || 1, 2) * G.quality;
+  const cap = Math.min(dpr, Math.sqrt(5.2e6 / (W * H_)));
+  const pw = Math.round(W * cap), ph = Math.round(H_ * cap);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const keysH = /^(play|pause|result|cards|recruit)$/.test(G.screen) ? (opt.keys === "off" ? 0 : CONFIG.look.keysHeight) : 0;
+  document.documentElement.style.setProperty("--S", S * zoom);
+  document.documentElement.style.setProperty("--keys", CONFIG.look.keysHeight + "px");
+  const w = W / S, h = H_ / S;
+  G.view = { W, H: H_, S, w, h, dpr: cap, zoom, card: Math.max(1, CONFIG.zoom.card * zoom), x0: (w - 1440 * zoom) / 2, keysH: keysH / S, base: h - keysH / S, horizon: h - keysH / S - CONFIG.look.ground };
+  G.view.cardTop = 88 / S;
+  if (G.game) core.setView(G.game, CONFIG.screen.width * zoom);
+  const laneFar = G.view.horizon + CONFIG.look.horizon + 26;
+  G.view.lane = (z) => laneFar + z * CONFIG.look.laneDepth;
+  G.art?.resize(G.view);
+}
+addEventListener("resize", size);
+function setZoom(v) { const z = Math.min(CONFIG.zoom.most, Math.max(1, v)); if (Math.abs(z - opt.zoom) < 1e-4) return; opt.zoom = z; save(); size(); if (G.screen === "pause") paintPause(); }
+// the wheel, and two fingers (a trackpad's pinch comes as a wheel with the control key)
+addEventListener("wheel", (e) => { if (!/^(play|pause)$/.test(G.screen) || e.target.closest?.(".panel")) return; e.preventDefault(); setZoom(opt.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0012))); }, { passive: false });
+let pinch = null;
+const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+addEventListener("touchstart", (e) => { pinch = e.touches.length === 2 && G.screen === "play" && !e.target.closest?.("#keys") ? { d: gap(e), z: opt.zoom } : null; }, { passive: true });
+addEventListener("touchmove", (e) => { if (pinch && e.touches.length === 2) { e.preventDefault(); setZoom((pinch.z * pinch.d) / Math.max(20, gap(e))); } }, { passive: false });
+addEventListener("touchend", () => { pinch = null; });
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const raw = Math.min(0.1, (now - G.last) / 1000 || 0.016);
+  G.last = now;
+  watchSpeed(raw);
+  tickAudio(raw);
+  if (!G.art || !G.view) return;
+  const live = G.screen === "play";
+  const dt = G.frozen ? 0 : raw;
+  if (G.screen === "map") return;
+  if (G.screen === "shop" && G.art.shop) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.shop(c2, { view: V, t: G.t, dt }); return; }
+  if (G.screen === "wizards" && G.art.gallery) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.gallery(c2, { view: V, t: G.t, dt, sel: UI.pick }); return; }
+  if (G.screen === "recruit" && !G.frozen) UI.stepRecruit(dt * (G.speed || 1));
+  if (live && G.game && !G.frozen) { core.step(G.game, dt * (G.speed || 1)); handle(); }
+  draw(live || /^(title|result|teach|cards|recruit|wizards|shop)$/.test(G.screen) ? dt * (live ? G.speed || 1 : 1) : 0);
+  if (live) {
+    hud();
+    if (G.toastT > 0 && (G.toastT -= dt) <= 0) $("toast").className = "play-only";
+    if (G.bannerT > 0 && (G.bannerT -= dt) <= 0) $("banner").className = "play-only";
+    const g = G.game;
+    if (g.phase === "won" && !G.endShown) { G.endShown = true; result(); }
+    else if (g.phase === "lost" && !G.endShown && G.stage.lost > 1.6) { G.endShown = true; result(); }
+    steps(g);
+    hints(g);
+  }
+}
+let stepAt = 0;
+function steps() { const w = G.stage.wiz; const n = Math.floor(w.walk / Math.PI); if (n !== stepAt && Math.hypot(w.vx, w.vz * 200) > 10) sfx.step(-0.3); stepAt = n; }
+function hints(g) {
+  let p = null;
+  if (g.L.letters && G.kills < CONFIG.look.hintKills && g.phase === "fight") {
+    if (g.attack) { const P = g.phrases[g.attack.phrase]; p = P.notes[core.wants(P, g.attack)[0]]; }
+    else { let at = Infinity; for (const e of g.enemies) if (core.alive(e) && e.phrase && core.onScreen(g, e) && core.inRange(g, e) && !core.spoken(g, e) && Math.abs(e.x - g.wizard.x) < at) { at = Math.abs(e.x - g.wizard.x); p = g.phrases[e.phrase].notes[0]; } }
+  }
+  hintTo(p);
+  // nobody left on the screen, somebody still on the way: the moving key says so
+  const seen = g.enemies.some((e) => core.alive(e) && core.onScreen(g, e) && core.inRange(g, e)), more = g.enemies.some(core.alive);
+  const idle = g.phase === "fight" && more && !seen;
+  G.empty = idle ? (G.empty || 0) + 1 / 60 : 0;
+  keys?.map.get(g.H.move.right)?.classList.toggle("hint", G.empty > 0.5);
+  if (G.empty > 0.5 && G.level === 1 && !G.told) { G.told = true; toast(`Walk to them with <span>${nameOf(g.H.move.right)}</span>: you reach as far as the ring`, "soft", 3.2); }
+}
+
+function draw(dt) {
+  const g = G.game, V = G.view, S = G.stage;
+  G.t += dt;
+  let cam;
+  if (g) cam = g.cam;
+  else {
+    // the title: the camera drifts, the horde keeps coming
+    const A = G.attract;
+    if (!A) return;
+    A.t += dt;
+    cam = TITLE_X;
+    if (A.recruit) conversionScene(A, dt);
+    else for (const a of S.actors.values()) { a.x += a.vx * dt; a.hurt = 0; if (a.up) { a.vx = Math.sin(A.t * 0.5 + a.id) > 0 ? -14 : 14; a.face = Math.sign(a.vx); a.x = Math.min(a.ledge.x1 - 20, Math.max(a.ledge.x0 + 20, a.x)); } else if (a.x < TITLE_X + 900) a.x += 420; }
+    S.wiz.vx = 0;
+    if (!A.recruit) { if (Math.sin(A.t * 0.9) > 0.985) S.wiz.cast = 1; S.wiz.lights = Math.floor((A.t * 0.8) % 6); }
+  }
+  S.step(g, dt);
+  const shake = CALM ? 0 : S.shake * S.shake * 9;
+  const f = {
+    view: V, t: G.t, dt, cam: cam - V.x0, place: G.place, stage: S, wiz: S.wiz, game: g, wizard: wizardNow(),
+    title: !g, range: core.rangeOf(g || { cfg: CONFIG }), sx: Math.sin(G.t * 71) * shake, sy: Math.cos(G.t * 83) * shake, phase: g ? g.phase : "title",
+  };
+  f.cardTop = 88 / V.S;
+  f.project = (x, z, h) => G.art.project(x, z, h, f);
+  G.fr = f;
+  const k = V.dpr * V.S;
+  c2.setTransform(k, 0, 0, k, 0, 0);
+  c2.globalAlpha = 1;
+  c2.globalCompositeOperation = "source-over";
+  G.art.draw(c2, f);
+  c2.setTransform(k, 0, 0, k, 0, 0);
+  if (g) {
+    if (!G.art.loot) plainLoot(c2, f, g);
+    const letters = opt.letters === "on" || (opt.letters === "auto" && g.L.letters);
+    G.cards.step(g, S, f, G.engraved, letters, dt); if (g.P.cloud) S.liftCloud(f, G.cards.list, dt);
+    drawFloats(c2, f, true);        // words go behind the music
+    G.cards.draw(c2, f, G.art);
+    drawFloats(c2, f, false);
+    drawMotes(c2, f);
+    drawRest(c2, f, g);
+    drawAim(c2, f, g);
+    if (g.phase === "gather") pointers(c2, f, g);
+  }
+  if (A_(G)) { const Z = UI.rec; G.cards.step(conversionGame(Z.r), S, f, G.engraved, Z.F.letters && opt.letters !== "off", dt); drawFloats(c2, f, true); G.cards.draw(c2, f, G.art); drawFloats(c2, f, false); }
+  G.art.after?.(c2, f);
+}
+const A_ = (G) => G.screen === "recruit" && UI.rec && G.attract?.recruit;
+// the conversion's stage: the priest at the left, his people behind him, and whoever is walking at him
+const PRIEST = 8, KINDS = { swordsman: "wildswordsman", archer: "wildarcher", knight: "wildknight" };
+function recruitScene(L, R, F) {
+  const h = core.createGame({ cfg: CONFIG, level: L.n, seed: 3, wizard: wizardNow() });
+  G.stage.alias = G.art.n === 3 ? null : ALIAS;
+  G.stage.reset(h);
+  G.cards.reset();
+  G.attract = { t: 0, recruit: true, ko: 0 };
+  G.art.setWizard?.(PRIEST);
+  Object.assign(G.stage.wiz, { x: TITLE_X + CONFIG.recruit.at, z: 0.5, face: 1, turn: 1, vx: 0, vz: 0 });
+  R.allies.forEach((a, i) => person(a.id, a.kind, TITLE_X + 130 - (i % 3) * 62, [0.2, 0.8, 0.5, 0.05, 0.95, 0.35][i % 6], 1));
+  G.place = L.place;
+  G.art.enter(G.place);
+  for (const id of UI.rec.r.ids) { const p = F.set[id]; if (!G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)); }
+  if (G.pressed) music.play(L.music);
+}
+const aliased = (k) => (G.stage.alias && G.stage.alias[k]) || k;
+function person(id, kind, x, z, face) { const k = aliased(kind), K = KIND[k], a = { id, kind: k, K, ally: true, tall: K.tall, y: 0, up: 0, drop: null, calm: 0, face, vx: 0, walk: 1, step: 0.075, hurt: 0, wind: 0, strike: 0, roll: 0, rollA: 0, cast: 0, golden: false, mode: "walk", dead: -1, age: 0, lit: 0, litTo: 0, seed: String(id).length + z * 9, hp: 1, maxHp: 1, slow: 0, burn: 0, marks: 0, rage: 0, heal: 0, seen: true, x, z }; G.stage.actors.set(id, a); return a; }
+function conversionScene(A, dt) {
+  const Z = UI.rec, S = G.stage, w = S.wiz;
+  if (!Z) return;
+  const r = Z.r;
+  w.z = r.priest.z; w.vz = r.priest.vz; w.vx = 0; w.face = 1;
+  w.lights = r.attack ? r.attack.i : 0;
+  w.joy = r.phase === "over" && !/hit|wrong/.test(r.why) && r.converted.length ? 1 : 0;
+  A.ko = /hit|wrong/.test(r.why || "") && r.phase === "over" ? A.ko + dt : 0;
+  S.lost = A.ko;
+  for (const u of r.units) {
+    let a = S.actors.get(u.id);
+    if (!a) { if (u.turned && u.gone > 6) continue; a = person(u.id, KINDS[u.kind], TITLE_X + u.x, u.z, -1); a.wild = true; a.kindAfter = u.kind; a.step = 0.085; }
+    if (u.turned) {
+      // it spins, cheers, and walks over to him
+      if (a.wild && u.gone > 0.16) { const b = person(u.id, a.kindAfter, a.x, a.z, 1); b.age = 1; b.wild = false; b.at = r.converted.length; G.art.event({ type: "heal", ally: u.id }, G.fr, b); }
+      else if (!a.wild) { const b = a, to = u.gone < 1.1 ? b.x : b.at > 5 ? TITLE_X - 300 : TITLE_X + 120 - ((b.at * 53) % 150), d = to - b.x; b.heal = u.gone < 1.1 ? 1 : Math.max(0, b.heal - dt); b.vx = Math.abs(d) < 5 ? 0 : Math.sign(d) * Math.min(300, 80 + Math.abs(d)); b.x += b.vx * dt; b.face = b.vx < 0 ? -1 : 1; b.strike = u.gone < 1.1 ? Math.abs(Math.sin(u.gone * 9)) : 0; b.y = u.gone < 1.1 ? Math.abs(Math.sin(u.gone * 9)) * 26 : 0; if (!b.vx && u.gone > 1.5) b.face = 1; if (Math.abs(d) > 5) b.z += clamp(([0.15, 0.85, 0.5][b.at % 3]) - b.z, -0.3 * dt, 0.3 * dt); }
+    } else { a.x = TITLE_X + u.x; a.z = u.z; a.vx = u.vx || 0; a.face = -1; a.wind = u.wind >= 0 ? 1 - u.wind / CONFIG.recruit.windup : 0; a.phrase = u.phrase; a.litTo = r.attack && r.attack.unit === u.id ? 1 : 0; a.hurt = Math.max(0, a.hurt - dt * 4); }
+  }
+}
+function recruitEvent(ev, Z) {
+  const S = G.stage, w = S.wiz, a = ev.unit ? S.actors.get(ev.unit) : null;
+  if (ev.type === "right") { w.gather = 1; G.cards.flash(ev.phrase, ev.at); }
+  else if (ev.type === "sung") { w.cast = 1; if (a) { a.hurt = 0.6; S.float(ev.left === 1 ? "once more" : `${ev.left} more`, a.x, a.z, a.tall * 1.05, { kind: "clean2", life: 0.9, col: "#d9b8ff" }); } }
+  else if (ev.type === "wrong") { if (ev.phrase) G.cards.wrong(ev.phrase); S.wrongT = 0; w.hurt = 1; S.hurtFlash = 0.8; S.shake = 0.9; S.float("Wrong note!", w.x, w.z, w.tall * 1.1, { kind: "hurt", life: 1.8 }); }
+  else if (ev.type === "converted") { w.cast = 1; w.up = 0.4; if (a) S.float("Converted!", a.x, a.z, a.tall * 1.15, { kind: "take", life: 1.8, col: "#8ff0b8" }); }
+  else if (ev.type === "hit") { if (a) a.strike = 1; w.hurt = 1; S.hurtFlash = 0.8; S.shake = 0.9; S.float("Oof!", w.x, w.z, w.tall * 1.1, { kind: "hurt", life: 1.6 }); }
+}
+// what the cards need to know of a conversion
+function conversionGame(r) {
+  return { cfg: CONFIG, phrases: r.phrases, P: { damage: 1, range: 9 }, view: 1440, cam: 0, phase: "fight", bolts: [], queue: [], spells: [], allies: [], wizard: { x: CONFIG.recruit.at, z: r.priest.z }, attack: r.attack ? { ...r.attack, phrase: r.units.find((u) => u.id === r.attack.unit)?.phrase, target: r.attack.unit } : null, enemies: r.units.filter((u) => !u.turned).map((u) => ({ id: u.id, kind: u.kind, K: {}, hp: u.left, maxHp: u.of, phrase: r.phase === "run" ? u.phrase : null, x: u.x, z: u.z, y: 0, up: 0, golden: false })) };
+}
+function drawFloats(c, f, words) {
+  for (const o of f.stage.floats) {
+    if (/^(ko|clean|clean2|exp|level|dodge|take|gone)$/.test(o.kind) !== words) continue;
+    const p = f.project(o.x, o.z, o.h), k = o.t / o.life, up = ({ ko: 74, hit: 26, exp: 92, level: 50, heal: 60, take: 60 }[o.kind] || 34) * (1 - (1 - k) ** 3);
+    c.globalAlpha = 1 - Math.max(0, k - 0.55) / 0.45;
+    G.art.floatText(c, o, p.x, p.y - up, 1 + 0.5 * Math.max(0, 1 - k * 7), f);
+  }
+  c.globalAlpha = 1;
+}
+// a right note's light, from the card to the staff
+function drawMotes(c, f) {
+  const s = f.stage.staff(), to = f.project(s.x, s.z, s.h);
+  for (const m of f.stage.motes) {
+    const k = m.t / m.life, e = k * k * (3 - 2 * k), x = m.x + (to.x - m.x) * e, y = m.y + (to.y - m.y) * e - Math.sin(k * Math.PI) * (50 + m.seed * 12);
+    G.art.mote(c, x, y, k, f);
+  }
+}
+// after a heal: a small ring by him that fills till there are green notes again
+function drawRest(c, f, g) {
+  if (g.healT <= 0 || !g.allies.some((a) => a.hp > 0) || /won|lost/.test(g.phase)) return;
+  const p = f.project(g.wizard.x, g.wizard.z, f.wiz.tall * 0.62), x = p.x - 66, y = p.y, k = 1 - g.healT / g.P.healEvery;
+  c.save();
+  c.fillStyle = "#04140c"; c.beginPath(); c.arc(x, y, 21, 0, TAU); c.fill(); c.lineCap = "round"; c.lineWidth = 6; c.strokeStyle = "#1c4a34"; c.beginPath(); c.arc(x, y, 15, 0, TAU); c.stroke(); c.strokeStyle = "#46e08a"; c.beginPath(); c.arc(x, y, 15, -TAU / 4, -TAU / 4 + TAU * Math.max(0.02, k)); c.stroke();
+  c.fillStyle = "#b8ffd6"; c.beginPath(); c.ellipse(x - 2, y + 5, 4.4, 3.4, -0.3, 0, TAU); c.fill(); c.fillRect(x + 1.2, y - 8, 2, 13);
+  c.restore();
+}
+// a grenade, held: the dotted way it would go, the ring of its splash, and how far it has been wound up
+function drawAim(c, f, g) {
+  if (g.hold < 0 || g.phase !== "fight") return;
+  const A = core.aimOf(g), D = CONFIG.drops.grenade, w = S_(f), hand = { h: 110 };
+  // the ring on the ground, as wide and as deep as the splash
+  const ring = (k) => { c.beginPath(); for (let i = 0; i <= 48; i++) { const a = (i / 48) * TAU, p = f.project(A.x + Math.cos(a) * A.r * k, A.z + (Math.sin(a) * A.r * k) / CONFIG.street.depth, 2); c[i ? "lineTo" : "moveTo"](p.x, p.y); } c.closePath(); };
+  c.save();
+  ring(1); c.fillStyle = "rgba(255,140,40,.2)"; c.fill(); c.lineWidth = 8; c.strokeStyle = "#14060c"; c.stroke(); c.lineWidth = 4.5; c.strokeStyle = "#ffb04a"; c.setLineDash([16, 9]); c.lineDashOffset = -f.t * 30; c.stroke(); c.setLineDash([]);
+  // its way: dots, big and round, gold on black
+  const n = 14, top = 70 + 150 * A.k;
+  for (let i = 1; i <= n; i++) { const u = i / n, p = f.project(A.x0 + (A.x - A.x0) * u, A.z, hand.h * (1 - u) + Math.sin(u * Math.PI) * top), r = 6.5 - u * 1.5; c.fillStyle = "#14060c"; c.beginPath(); c.arc(p.x, p.y, r + 2.5, 0, TAU); c.fill(); c.fillStyle = i === n ? "#ff7a20" : "#ffe08a"; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill(); }
+  { const p = f.project(A.x, A.z, 2); c.lineWidth = 7; for (const [col, lw] of [["#14060c", 9], ["#ff7a20", 5]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(p.x - 11, p.y - 6); c.lineTo(p.x + 11, p.y + 6); c.moveTo(p.x + 11, p.y - 6); c.lineTo(p.x - 11, p.y + 6); c.stroke(); } }
+  // the bar by him: a wooden frame, brass at its corners, a fuse burning along it
+  const h = f.project(g.wizard.x, g.wizard.z, w.tall + 30), W = 132, H = 22, x = Math.min(f.view.w - W / 2 - 10, Math.max(W / 2 + 10, h.x)), y = h.y - 20;
+  c.fillStyle = "#14060c"; c.beginPath(); c.roundRect(x - W / 2 - 4, y - H / 2 - 4, W + 8, H + 8, 11); c.fill(); c.fillStyle = "#8a5630"; c.beginPath(); c.roundRect(x - W / 2, y - H / 2, W, H, 8); c.fill(); c.fillStyle = "#2a1410"; c.beginPath(); c.roundRect(x - W / 2 + 5, y - H / 2 + 5, W - 10, H - 10, 5); c.fill();
+  const full = A.k >= 1, gr = c.createLinearGradient(x - W / 2, 0, x + W / 2, 0); gr.addColorStop(0, "#ffe08a"); gr.addColorStop(0.6, "#ff9a3c"); gr.addColorStop(1, "#e0302a"); c.fillStyle = full && Math.sin(f.t * 22) > 0 ? "#fff6e0" : gr; c.beginPath(); c.roundRect(x - W / 2 + 6, y - H / 2 + 6, Math.max(6, (W - 12) * A.k), H - 12, 4); c.fill();
+  for (const t of [1 / 3, 2 / 3]) { c.fillStyle = "#14060c"; c.fillRect(x - W / 2 + 6 + (W - 12) * t - 1.5, y - H / 2 + 5, 3, H - 10); }
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.fillStyle = "#e3b04a"; c.beginPath(); c.arc(x + sx * (W / 2 - 3), y + sy * (H / 2 - 3), 4, 0, TAU); c.fill(); }
+  const fx = x - W / 2 + 6 + (W - 12) * A.k; c.fillStyle = "#fff2a0"; c.beginPath(); c.arc(fx, y, 6 + Math.sin(f.t * 30) * 2, 0, TAU); c.fill();
+  c.restore();
+}
+const S_ = (f) => f.stage.wiz;
+// coins that lie beyond the edge of the screen while they can still be gathered
+function pointers(c, f, g) {
+  let l = 0, r = 0;
+  for (const k of g.coins) { if (k.x < g.cam + 10) l++; else if (k.x > g.cam + core.widthOf(g) - 10) r++; }
+  for (const [n, x, d] of [[l, 34, -1], [r, f.view.w - 34, 1]]) {
+    if (!n) continue;
+    const y = f.view.lane(0.5) - 60, b = Math.sin(f.t * 6) * 5 * d;
+    c.save(); c.translate(x + b, y);
+    c.fillStyle = "#14060c"; c.beginPath(); c.arc(0, 0, 25, 0, TAU); c.fill(); c.fillStyle = "#f2b632"; c.beginPath(); c.arc(0, 0, 21.5, 0, TAU); c.fill();
+    c.fillStyle = "#4a1a10"; c.font = "700 21px Cinzel, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n, 0, 1);
+    c.beginPath(); c.moveTo(d * 30, -11); c.lineTo(d * 46, 0); c.lineTo(d * 30, 11); c.closePath(); c.fillStyle = "#f2b632"; c.fill();
+    c.restore();
+  }
+}
+// the two looks that are no longer drawn for: coins and spells, plainly
+function plainLoot(c, f, g) {
+  for (const k of g.coins) { const p = f.project(k.x, k.z, k.y + 8); c.fillStyle = "#5a3408"; c.beginPath(); c.arc(p.x, p.y, 9, 0, TAU); c.fill(); c.fillStyle = "#ffd24a"; c.beginPath(); c.arc(p.x, p.y, 7, 0, TAU); c.fill(); }
+  for (const k of g.drops) { const p = f.project(k.x, k.z, 20); c.fillStyle = "#14060c"; c.beginPath(); c.arc(p.x, p.y, 15, 0, TAU); c.fill(); c.fillStyle = { splash: "#ff9a3c", grenade: "#5a6094", staff: "#ffe08a" }[k.kind]; c.beginPath(); c.arc(p.x, p.y, 11, 0, TAU); c.fill(); }
+  for (const k of g.spells) { const p = f.project(k.x, k.z, 46); c.fillStyle = "#2a0a4a"; c.beginPath(); c.arc(p.x, p.y, 17, 0, TAU); c.fill(); c.fillStyle = "#c08bff"; c.beginPath(); c.arc(p.x, p.y, 13, 0, TAU); c.fill(); }
+}
+function tickAudio(dt) {
+  const v = galop.volume + (galopTo - galop.volume) * Math.min(1, dt * (galopTo ? 1.2 : 2.6));
+  if (v !== galop.volume) galop.volume = v < 0.004 ? 0 : clamp(v);
+  if (!galopTo && galop.volume < 0.01 && !galop.paused) { galop.pause(); }
+}
+// a machine that cannot keep up draws fewer pixels
+function watchSpeed(dt) {
+  if (document.hidden) return;
+  G.fps += (1 / Math.max(dt, 0.004) - G.fps) * 0.05;
+  G.frames++;
+  if (dt > 0.024) G.slow += 1; else G.slow = Math.max(0, G.slow - 0.25);
+  if (G.slow > 90 && G.quality > 0.55) { G.quality = Math.max(0.55, G.quality - 0.15); G.slow = 0; size(); }
+}
+
+/* ------------------------------------------------------------------ the art -- */
+async function setArt(n) {
+  let a = G.arts.get(n);
+  if (!a) {
+    body.classList.add("art-loading");
+    a = await ARTS[n - 1].load({ cfg: CONFIG, gl, wizard: wizardNow() });
+    G.arts.set(n, a);
+    body.classList.remove("art-loading");
+  }
+  G.art?.leave?.();
+  G.art = a;
+  body.dataset.art = n;
+  gl.style.display = a.usesGL ? "block" : "none";
+  c2.setTransform(1, 0, 0, 1, 0, 0);
+  c2.clearRect(0, 0, cv.width, cv.height);
+  size();
+  a.enter(G.place || "street");
+}
+
+/* --------------------------------------------------------------------- boot -- */
+function oops(e) { console.error(e); }
+const UI = createCampaignUI({
+  G, CONFIG, sfx, show, run: () => run, saveRun, play: (n) => play(n), toTitle: () => toTitle(), proceed: () => proceed(), leavePlay: () => leavePlay(), letGo: () => letEverythingGo(), startGalop, stopGalop,
+  wizards: () => WIZARDS, setWizard: (n) => { if (!WIZARD) G.art.setWizard?.(n); }, settings: () => G.settings, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))),
+  recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
+});
+$("btn-play").onclick = () => go();
+$("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
+$("btn-map").onclick = () => UI.openMap(run.reached);
+$("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
+$("wz-l").onclick = () => UI.lookWizard(-1);
+$("wz-r").onclick = () => UI.lookWizard(1);
+$("wz-ok").onclick = () => UI.okWizard();
+$("wz-back").onclick = () => (UI.back || toTitle)();
+$("wizards").addEventListener("pointerdown", (e) => { if (e.target.closest("button,.wz")) return; const n = G.art.galleryHit?.(e.clientX / innerWidth, e.clientY / innerHeight); if (n) UI.setWizard(n); });
+$("mp-ok").onclick = () => UI.okMap();
+$("mp-wiz").onclick = () => { const at = UI.mapSel; UI.openWizards(() => UI.openMap(at)); };
+$("mp-title").onclick = () => toTitle();
+$("wz-wheel").addEventListener("navwheel", (e) => UI.lookWizard(e.detail));
+$("wz-wheel").addEventListener("navpress", () => UI.okWizard());
+$("mp-shop").onclick = () => { const at = UI.mapSel; UI.openShop(() => UI.openMap(at)); };
+$("btn-shop").onclick = () => UI.openShop(() => toTitle());
+$("sh-out").onclick = () => UI.leaveShop();
+$("rc-end").onclick = () => UI.endRecruit();
+$("btn-street").onclick = () => { if (G.loose) toTitle(); else UI.openMap(G.level); };
+$("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
+$("rc-go").onclick = () => UI.goRecruit();
+$("teach-skip").onclick = () => endTeach();
+$("btn-pause").onclick = () => pause();
+$("btn-resume").onclick = () => resume();
+$("btn-restart").onclick = () => { beginLevel(G.level); show("play"); };
+$("btn-quit").onclick = () => toTitle();
+$("opt-teach").onclick = () => openTeach(levelOf(G.level).hand, "pause");
+$("res-again").onclick = () => { beginLevel(G.level); show("play"); };
+$("res-title").onclick = () => toTitle();
+$("res-next").onclick = () => {
+  const r = G.last_score, next = nextOf(G.level);
+  if (!r.won) { beginLevel(G.level); show("play"); }
+  else if (!G.loose) proceed();
+  else { Object.assign(run, { xp: r.xp, staff: r.staff, allies: run.allies.filter((a) => r.allies.some((b) => b.id === a.id)) }); if (next) play(next.n); else toTitle(); }
+};
+wireSeg("opt-fire", (v) => { opt.fire = v; if (G.game) G.game.fire = v; });
+wireSeg("opt-letters", (v) => { opt.letters = v; });
+wireSeg("opt-moves", (v) => { setMoves(v, levelOf(G.level).hand); layLevelKeys(); });
+$("teach-moves").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-v]"), T = G.teach;
+  if (!b || !T || b.dataset.v === opt.moves[T.hand]) return;
+  sfx.tick(); setMoves(b.dataset.v, T.hand); save();
+  T.done = {};
+  layKeys(T.hand, new Set(Object.values((CONFIG.levels.find((l) => l.hand === T.hand) || CONFIG.levels[0]).set).flatMap((p) => p.notes)));
+  paintTeach();
+});
+wireSeg("opt-keys", (v) => { opt.keys = v; paintKeysVisible(); size(); });
+$("vol-piano").oninput = (e) => { opt.piano = +e.target.value; audio.setMix("player", (opt.piano / 100) * 1.15); save(); };
+$("vol-sfx").oninput = (e) => { opt.sfx = +e.target.value; sfx.setVolume(opt.sfx / 100); save(); };
+$("vol-music").oninput = (e) => { opt.music = +e.target.value; music.setVolume(opt.music / 100); save(); };
+$("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
+
+const maybe = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+(async () => {
+  const [partials, levels, settings, tips] = await Promise.all([
+    fetch("attack/partials.json").then((r) => r.json()),
+    fetch("data/levels.json").then((r) => r.json()),
+    maybe("data/settings.json"), maybe("data/tips.json"),
+    ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
+  ]);
+  G.settings = settingsOf(settings);
+  CONFIG.levels = compileLevels(CONFIG, levels, partials, G.settings);
+  const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
+  G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
+  const asked = +Q.get("level");
+  const canOpenAsked = !!levelOf(asked) && (LOCAL || asked <= (readRun()?.reached || 1));
+  G.loose = LOCAL && !!levelOf(asked);
+  run = G.loose ? looseRun(asked) : readRun() || freshRun();
+  if (WIZARD && G.loose) run.wizard = WIZARD;
+  G.level = canOpenAsked ? asked : run.reached;
+  for (const l of CONFIG.levels) for (const p of Object.values({ ...l.extra, ...l.set })) if (!G.engraved.has(p.sheet)) G.engraved.set(p.sheet, await engrave(p));
+  setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
+  layLevelKeys();
+  size();
+  await setArt(ART);
+  input.select(opt.midi);
+  input.quiet();
+  G.last = performance.now();
+  $("loading").classList.add("gone");
+  if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
+  requestAnimationFrame(frame);
+  if (LOCAL) window.__vad = {
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast,
+    setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
+    get ready() { return true; },
+    get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },
+  };
+})().catch((e) => { oops(e); $("loading").innerHTML = `<b>Vienna After Dark</b><span>Something did not load: ${String(e.message || e)}</span>`; });

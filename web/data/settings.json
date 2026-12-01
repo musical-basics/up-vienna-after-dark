@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "about": "One entry a place. music: a file in music/ (null: none yet); borrowed: another place's, until its own is made. A place nobody has drawn yet is played in the lamplit street.",
+  "settings": {
+    "vineyard": { "name": "The vineyard", "music": "vineyard.mp3" },
+    "gate": { "name": "The city gate", "music": "gate.mp3" },
+    "street": { "name": "The lamplit street", "music": "street.mp3" },
+    "alley": { "name": "The dark alley", "music": "alley.mp3" },
+    "market": { "name": "The night market", "music": "market.mp3" },
+    "kaffeehaus": { "name": "The Kaffeehaus square", "music": "street.mp3", "borrowed": "street" },
+    "fair": { "name": "The fair and the big wheel", "music": "market.mp3", "borrowed": "market" },
+    "workshop": { "name": "The toymaker's workshop", "music": "gate.mp3", "borrowed": "gate" },
+    "rooftops": { "name": "The rooftops", "music": "vineyard.mp3", "borrowed": "vineyard" },
+    "clocktower": { "name": "The clock tower", "music": "alley.mp3", "borrowed": "alley" },
+    "snow": { "name": "Snowy Vienna", "music": null },
+    "river": { "name": "The river bridge in fog", "music": null },
+    "cemetery": { "name": "The cemetery", "music": null },
+    "maze": { "name": "The palace garden maze", "music": null },
+    "opera": { "name": "The opera house", "music": null }
+  }
+}

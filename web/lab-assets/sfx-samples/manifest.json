@@ -1,0 +1,494 @@
+{
+  "version": 1,
+  "round": "sfx-samples-r2",
+  "processing": "Trim, fixed gain, short edge fades, resample to 44.1 kHz stereo PCM. No pitch shifting or synthesized layers.",
+  "clips": [
+    {
+      "id": "glockenspiel",
+      "title": "Glockenspiel note",
+      "source": {
+        "title": "Glockenspiel_41_e4_02",
+        "author": "cabled_mess",
+        "sourceUrl": "https://freesound.org/people/cabled_mess/sounds/348919/",
+        "downloadUrl": "https://cdn.freesound.org/previews/348/348919_5450487-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "50a3b180b1c236364c07f3aeb0ecd80701b61f804c7467e8c8cf2690af04e7cd",
+        "localPath": "temp/sfx-sources/rewards/glockenspiel-e4.mp3",
+        "description": "Single note played on a small acoustic glockenspiel, recorded using Zoom H5 and Rode NT2000; edited by the author in Audacity and ocenaudio.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0,
+        "duration": 1.2,
+        "fadeIn": 0.001,
+        "fadeOut": 0.08,
+        "peak": 0.38
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/glockenspiel.wav",
+        "sha256": "e48c8f2a4e8ddd87c1b208bbafdf50ad258841a8d11684b3595be69c812eacb8",
+        "bytes": 217900,
+        "seconds": 1.2350113378684808
+      }
+    },
+    {
+      "id": "chime-bars",
+      "title": "Chime bar",
+      "source": {
+        "title": "CHIMES - 6",
+        "author": "SamuelGremaud",
+        "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/517659/",
+        "downloadUrl": "https://cdn.freesound.org/previews/517/517659_8031303-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "fb39e8b040779db491528f588403f7bb9de49d0b16d2905ca04ea992e364de27",
+        "localPath": "temp/sfx-sources/rewards/chime-bars.mp3",
+        "description": "Metal chime bars on a wooden stand recorded with a Zoom H4N Pro.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0.18,
+        "duration": 1.05,
+        "fadeIn": 0.001,
+        "fadeOut": 0.08,
+        "peak": 0.36
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/chime-bars.wav",
+        "sha256": "466cdf1330f063a702677244e1a652a682dc7daf391cbd4b3a771c0b8eb2f81d",
+        "bytes": 191440,
+        "seconds": 1.0850113378684807
+      }
+    },
+    {
+      "id": "wind-chime",
+      "title": "Wind chimes",
+      "source": {
+        "title": "Wind_Chime_Monte_00.wav",
+        "author": "monte32",
+        "sourceUrl": "https://freesound.org/people/monte32/sounds/361427/",
+        "downloadUrl": "https://cdn.freesound.org/previews/361/361427_5337613-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "89ad07f0d7b0eb8434057acb9bfea724b593a9cebdd8eef21683a53e6529fd04",
+        "localPath": "temp/sfx-sources/rewards/wind-chime.mp3",
+        "description": "Studio wind chime recorded with matched stereo pair in X-Y configuration.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0,
+        "duration": 3.65,
+        "fadeIn": 0.003,
+        "fadeOut": 0.24,
+        "peak": 0.42
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/wind-chime.wav",
+        "sha256": "950f9fd28f06457944861826ab25aa75e349b1d2b3f2dd377143fa864d9acac6",
+        "bytes": 650080,
+        "seconds": 3.6850113378684806
+      }
+    },
+    {
+      "id": "triangle",
+      "title": "Triangle strike",
+      "source": {
+        "title": "TRIANGLE - 4",
+        "author": "SamuelGremaud",
+        "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/517648/",
+        "downloadUrl": "https://cdn.freesound.org/previews/517/517648_8031303-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "08042c1ead690915a04107abb6f7f1340472756fee555ec7ba6c656f56f876ce",
+        "localPath": "temp/sfx-sources/rewards/triangle.mp3",
+        "description": "Triangle hit recorded with a Zoom H4N Pro.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0.215,
+        "duration": 3.65,
+        "fadeIn": 0.001,
+        "fadeOut": 0.22,
+        "peak": 0.32
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/triangle.wav",
+        "sha256": "6c012aea1306adefbf8482729cd64e7b275f6d835f9e8ded56a3c73f933f8755",
+        "bytes": 650080,
+        "seconds": 3.6850113378684806
+      }
+    },
+    {
+      "id": "kalimba-note",
+      "title": "Kalimba gesture",
+      "source": {
+        "title": "KALIMBA - 1",
+        "author": "SamuelGremaud",
+        "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/517643/",
+        "downloadUrl": "https://cdn.freesound.org/previews/517/517643_8031303-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "4cba2ce9ada8fd2794e3b49e54b07c635d236a1f7d7d56ac00c1c028449e2be7",
+        "localPath": "temp/sfx-sources/rewards/kalimba-phrase.mp3",
+        "description": "Little melody played on an acoustic kalimba, recorded with a Zoom H4N Pro.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0.295,
+        "duration": 1.28,
+        "fadeIn": 0.002,
+        "fadeOut": 0.12,
+        "peak": 0.32
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/kalimba-note.wav",
+        "sha256": "146a8921de995d9eee7afed3dd3ba0bdf68c14472d6e413170d5457b04b45be4",
+        "bytes": 232012,
+        "seconds": 1.3150113378684807
+      }
+    },
+    {
+      "id": "kalimba-phrase",
+      "title": "Kalimba phrase",
+      "source": {
+        "title": "KALIMBA - 1",
+        "author": "SamuelGremaud",
+        "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/517643/",
+        "downloadUrl": "https://cdn.freesound.org/previews/517/517643_8031303-hq.mp3",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "4cba2ce9ada8fd2794e3b49e54b07c635d236a1f7d7d56ac00c1c028449e2be7",
+        "localPath": "temp/sfx-sources/rewards/kalimba-phrase.mp3",
+        "description": "Little melody played on an acoustic kalimba, recorded with a Zoom H4N Pro.",
+        "downloadKind": "Unmodified Freesound public high-quality MP3 preview. Original uploaded WAV requires login.",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0.295,
+        "duration": 7.3,
+        "fadeIn": 0.002,
+        "fadeOut": 0.3,
+        "peak": 0.38
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/kalimba-phrase.wav",
+        "sha256": "e2f9e4f16d238dff61c0c2cd9fd2912c67903dc52ecc02a2a0cc08772ee13dee",
+        "bytes": 1293940,
+        "seconds": 7.3350113378684805
+      }
+    },
+    {
+      "id": "wood-tap",
+      "title": "Wooden tap",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "fb2799e315118e1e9cab88a7396350fd472bbbf28bb2461c5b9332ec73da38f0",
+        "localPath": "temp/sfx-sources/foley/wood-bowl-spoon-02.wav",
+        "description": "A short recorded wooden bowl and spoon contact.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/wood-bowl-spoon-02.wav"
+      },
+      "edit": {
+        "start": 0.018,
+        "duration": 0.53,
+        "fadeIn": 0.001,
+        "fadeOut": 0.05,
+        "peak": 0.2
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/wood-tap.wav",
+        "sha256": "b4b71b915ef4df2533f05966145700ebb5d51e36f37e77a64a9ccdae17cd47c5",
+        "bytes": 99712,
+        "seconds": 0.5650113378684807
+      }
+    },
+    {
+      "id": "wood-tap-light",
+      "title": "Light wooden tap",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "db4bff6480fd6fe00fe1526a876300f4798a0087847d675b87ba11d6d1e0dc32",
+        "localPath": "temp/sfx-sources/foley/wood-bowl-spoon-03.wav",
+        "description": "A second natural wooden bowl and spoon contact.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/wood-bowl-spoon-03.wav"
+      },
+      "edit": {
+        "start": 0.073,
+        "duration": 0.55,
+        "fadeIn": 0.001,
+        "fadeOut": 0.05,
+        "peak": 0.18
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/wood-tap-light.wav",
+        "sha256": "320115886cc7a0208fcece9ebb78b401ffadfab088a11339d22fb6d73add1f40",
+        "bytes": 103240,
+        "seconds": 0.5850113378684807
+      }
+    },
+    {
+      "id": "cloth-pouch",
+      "title": "Cloth rustle",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "96e0cb2529817e56bb4c967fa0bdd42192e71fca76164c706263d5a0e7c302b6",
+        "localPath": "temp/sfx-sources/foley/cloth-pouch-shake-01.wav",
+        "description": "A small recorded fabric shake.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/cloth-pouch-shake-01.wav"
+      },
+      "edit": {
+        "start": 0.02,
+        "duration": 0.445,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "peak": 0.2
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/cloth-pouch.wav",
+        "sha256": "04c3b9f81ddd8f7f142a6e915dc40d6c6dac37f05a1d5cb6da437fd4f3a4f3ba",
+        "bytes": 84720,
+        "seconds": 0.48002267573696145
+      }
+    },
+    {
+      "id": "drawer-close",
+      "title": "Drawer close",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "c929e52f2f77be075cb2a691f72988832906a820d2c1e8a9edfe5aae27051a4d",
+        "localPath": "temp/sfx-sources/foley/drawer-close-01.wav",
+        "description": "A small recorded drawer closure.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/drawer-close-01.wav"
+      },
+      "edit": {
+        "start": 0.012,
+        "duration": 0.69,
+        "fadeIn": 0.002,
+        "fadeOut": 0.035,
+        "peak": 0.24
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/drawer-close.wav",
+        "sha256": "c3097bd4555bea9fd553804dcc4d6021db07d4634eaa13938b02406ba1b09ae2",
+        "bytes": 127936,
+        "seconds": 0.7250113378684807
+      }
+    },
+    {
+      "id": "coin-flick",
+      "title": "Coin flick",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "60c652aca20c60e4fa6efe086f061bc52ddc66d7728dd23d9b625b7e6485a96c",
+        "localPath": "temp/sfx-sources/foley/coinflip-01.wav",
+        "description": "A recorded coin flip with a brief metallic contact.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/coinflip-01.wav"
+      },
+      "edit": {
+        "start": 0.01,
+        "duration": 0.335,
+        "fadeIn": 0.001,
+        "fadeOut": 0.035,
+        "peak": 0.36
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/coin-flick.wav",
+        "sha256": "8d914de0dbaff6f571e03799df1afc0282ae8cc2776d64c172e93fec14d82b14",
+        "bytes": 65316,
+        "seconds": 0.37002267573696146
+      }
+    },
+    {
+      "id": "coin-jingle",
+      "title": "Coins jingling",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "11c1eb2f1052e83e50d7cd73454104cd684041a4c78f2500001b3bb75b46c290",
+        "localPath": "temp/sfx-sources/foley/coins-shake-01.wav",
+        "description": "Real coins shaken together.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/coins-shake-01.wav"
+      },
+      "edit": {
+        "start": 0.17,
+        "duration": 1.01,
+        "fadeIn": 0.001,
+        "fadeOut": 0.045,
+        "peak": 0.42
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/coin-jingle.wav",
+        "sha256": "2552232a808cb5de5258d0dd27061fe126ec77c99ed95ffcbfd050067caa44a7",
+        "bytes": 184384,
+        "seconds": 1.0450113378684807
+      }
+    },
+    {
+      "id": "mechanical-click",
+      "title": "Mechanical click",
+      "source": {
+        "title": "Fantasy Sound Effects (Tinysized SFX)",
+        "author": "Vehicle (Jan Schupke)",
+        "sourceUrl": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+        "downloadUrl": "https://opengameart.org/sites/default/files/tinysized.zip",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "9b40bb3cb4e5ebc0acf74e3cee3d8bb88f501aa4c65646c469711be35c030e96",
+        "localPath": "temp/sfx-sources/foley/scissors-close-01.wav",
+        "description": "The short mechanical closure of real scissors.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21",
+        "archiveMember": "sfx-cc0/scissors-close-01.wav"
+      },
+      "edit": {
+        "start": 0.012,
+        "duration": 0.16,
+        "fadeIn": 0.001,
+        "fadeOut": 0.025,
+        "peak": 0.2
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/mechanical-click.wav",
+        "sha256": "088fb4c6093b7edaae9f0b53dad0af6709d0b90df77de43494383f57ff05d04d",
+        "bytes": 34444,
+        "seconds": 0.19501133786848074
+      }
+    },
+    {
+      "id": "hall-applause",
+      "title": "Concert hall applause",
+      "source": {
+        "title": "Applause in a large hall or church",
+        "author": "eXpl0it3r",
+        "sourceUrl": "https://opengameart.org/content/applause-in-a-large-hall-or-church",
+        "downloadUrl": "https://opengameart.org/sites/default/files/applause-clapping-church-crowd-immersive.wav",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "0d3bfde5a050f3c5e6685bd7f1efc7ab1d289fbad65c88c1ce9b4691228c69c9",
+        "localPath": "temp/sfx-sources/applause/hall-applause.wav",
+        "description": "Crowd applause recorded in a church shortly before a concert.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0.1,
+        "duration": 4.8,
+        "fadeIn": 0.08,
+        "fadeOut": 0.65,
+        "peak": 0.45
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/hall-applause.wav",
+        "sha256": "e4c6da6c1e1d176eb8140242c4e974b8e459186193943a95bd92b565b28e10e8",
+        "bytes": 852940,
+        "seconds": 4.8350113378684805
+      }
+    },
+    {
+      "id": "small-applause",
+      "title": "Small group applause",
+      "source": {
+        "title": "Well Done",
+        "author": "qubodup",
+        "sourceUrl": "https://opengameart.org/content/well-done",
+        "downloadUrl": "https://opengameart.org/sites/default/files/Well%20Done%20CCBY3.flac",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "sha256": "41e7646fc7ff5ffd66947bda50a07f194683318b23cb193d57c1650a5ec4953b",
+        "localPath": "temp/sfx-sources/applause/small-applause.flac",
+        "description": "People clapping, recorded at a hackathon and mixed. Publisher changed the license to CC0 on 2024-10-05; original filename retains CCBY3.",
+        "downloadKind": "Original publisher download",
+        "retrievedAt": "2026-09-21"
+      },
+      "edit": {
+        "start": 0,
+        "duration": 4.009,
+        "fadeIn": 0.003,
+        "fadeOut": 0.18,
+        "peak": 0.4
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/small-applause.wav",
+        "sha256": "04f12f7fa796b987661d93db992df314e7b4b249fd0e61d51f74657efd81e120",
+        "bytes": 713408,
+        "seconds": 4.044013605442177
+      }
+    },
+    {
+      "id": "cash-register",
+      "title": "Cash register ka-ching",
+      "source": {
+        "title": "Cash Register",
+        "author": "kiddpark",
+        "sourceUrl": "https://freesound.org/people/kiddpark/sounds/201159/",
+        "downloadUrl": "https://cdn.freesound.org/previews/201/201159_3659362-hq.mp3",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "localPath": "temp/sfx-sources/cash-register/201159-hq.mp3",
+        "sha256": "dd08a128bbc87334fd198cd23fd4c47d2952d0f0259091ed99ed6440d826e9a5",
+        "description": "The author identifies a single turn-of-the-century cash register opening and bell, recorded using a Zoom H2. This download is the public HQ MP3 preview; the uploaded master was also MP3 (128 kbps).",
+        "downloadKind": "hq-mp3-preview",
+        "retrievedAt": "2026-09-22"
+      },
+      "edit": {
+        "start": 0.02,
+        "duration": 1.5,
+        "fadeIn": 0.003,
+        "fadeOut": 0.11,
+        "peak": 0.42
+      },
+      "output": {
+        "file": "web/lab-assets/sfx-samples/cash-register.wav",
+        "sha256": "5e4e01f3197d9b092b711dd0f09dcc7d27bb6401ee01815c6cf324144afd2499",
+        "bytes": 270820,
+        "seconds": 1.5350113378684807
+      }
+    }
+  ]
+}

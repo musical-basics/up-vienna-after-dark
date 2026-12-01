@@ -1,0 +1,168 @@
+// The music on the cards, engraved by Verovio (a local copy, web/vendor/verovio)
+// through Piano Attack's own score model and MusicXML writer, the road Piano
+// Shooter takes (shooter-notation.js). Verovio's SVG is read once into a list of
+// shapes, so a card can be painted on a canvas at any size, each note in its own
+// colour.
+import { scoreOf } from "./attack-core.js";
+import { toMusicXML } from "./score/musicxml.js";
+import { ENGRAVE_OPTIONS } from "./score/verovio.js";
+
+const VEROVIO = "vendor/verovio/verovio-toolkit-wasm.js";
+let kit = null;
+
+export function loadVerovio() {
+  if (!kit) kit = new Promise((resolve, reject) => {
+    const boot = () => {
+      const mod = window.verovio && window.verovio.module;
+      if (!mod) return reject(new Error("Verovio did not load"));
+      const make = () => { try { resolve(new window.verovio.toolkit()); } catch (e) { reject(e); } };
+      if (mod.calledRun) make(); else mod.onRuntimeInitialized = make;
+    };
+    const s = document.createElement("script");
+    s.src = VEROVIO;
+    s.onload = boot;
+    s.onerror = () => reject(new Error("could not read " + VEROVIO));
+    document.head.appendChild(s);
+  });
+  return kit;
+}
+
+const OPTIONS = {
+  ...ENGRAVE_OPTIONS, font: "Leipzig", spacingLinear: 0.44, spacingNonLinear: 0.42, measureMinWidth: 1,
+  pageMarginTop: 0, pageMarginBottom: 0, pageMarginLeft: 0, pageMarginRight: 0,
+  staffLineWidth: 0.17, stemWidth: 0.24, ledgerLineThickness: 0.28,
+};
+
+function xmlOf(p) {
+  const beats = p.beats.reduce((a, b) => a + b, 0), time = Number.isInteger(beats) ? [beats, 4] : [beats * 2, 8];
+  const l = p.hand === "l", mission = { hands: l ? "l" : "r", key: p.key, time, bars: [{ r: l ? "" : p.text, l: l ? p.text : "", time }] };
+  return toMusicXML(scoreOf(mission, { staves: 1 }))
+    .replace("<part-name>Piano</part-name>", '<part-name print-object="no">Piano</part-name>')
+    .replace(/<time>/g, '<time print-object="no">')
+    .replace(/<\/measure>/g, '<barline location="right"><bar-style>none</bar-style></barline></measure>');
+}
+
+/* ------------------------------------------------- reading Verovio's picture -- */
+const num = (s, d = 0) => (s == null ? d : parseFloat(s));
+function matrixOf(text) {
+  let m = [1, 0, 0, 1, 0, 0];
+  for (const t of (text || "").matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const v = t[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    const n = t[1] === "translate" ? [1, 0, 0, 1, v[0], v[1] || 0] : t[1] === "scale" ? [v[0], 0, 0, v[1] ?? v[0], 0, 0] : t[1] === "matrix" ? v : [1, 0, 0, 1, 0, 0];
+    m = mul(m, n);
+  }
+  return m;
+}
+const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+
+function read(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+  const svg = doc.documentElement, defs = new Map();
+  for (const n of svg.querySelectorAll("defs > *")) defs.set(n.getAttribute("id"), n);
+  const inner = svg.querySelector("svg.definition-scale") || svg;
+  const ops = [];
+  const walk = (node, m, note, kind) => {
+    for (const el of node.children) {
+      const name = el.localName;
+      if (name === "defs" || name === "style" || name === "title" || name === "desc") continue;
+      const cls = el.getAttribute("class") || "";
+      const mm = mul(m, matrixOf(el.getAttribute("transform")));
+      const nn = /\bnote\b/.test(cls) && el.getAttribute("id") ? el.getAttribute("id") : note;
+      const kk = /\bclef\b/.test(cls) ? "clef" : /\bstem\b/.test(cls) ? "stem" : /\bledgerLines\b/.test(cls) ? "ledger" : /\bnotehead\b/.test(cls) ? "head" : /\bstaff\b/.test(cls) ? "staff" : kind;
+      if (name === "use") {
+        const id = (el.getAttribute("href") || el.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "").slice(1), def = defs.get(id);
+        if (!def) continue;
+        const own = mul(mm, [1, 0, 0, 1, num(el.getAttribute("x")), num(el.getAttribute("y"))]);
+        const vb = (def.getAttribute("viewBox") || "").split(/\s+/).map(Number);
+        const w = num(el.getAttribute("width"), 0), s = vb.length === 4 && w ? w / vb[2] : 1;
+        const at = mul(own, vb.length === 4 ? [s, 0, 0, s, -vb[0] * s, -vb[1] * s] : [1, 0, 0, 1, 0, 0]);
+        for (const p of def.localName === "path" ? [def] : def.querySelectorAll("path")) ops.push({ d: p.getAttribute("d"), m: mul(at, matrixOf(p.getAttribute("transform"))), fill: true, note: nn, kind: kk });
+      } else if (name === "path") {
+        const d = el.getAttribute("d"), sw = num(el.getAttribute("stroke-width"), 0);
+        const filled = (el.getAttribute("fill") || "") !== "none" && /z/i.test(d);
+        ops.push({ d, m: mm, fill: filled, width: sw, note: nn, kind: kk });
+      } else if (name === "rect") {
+        const x = num(el.getAttribute("x")), y = num(el.getAttribute("y")), w = num(el.getAttribute("width")), h = num(el.getAttribute("height"));
+        ops.push({ d: `M${x} ${y}h${w}v${h}h${-w}z`, m: mm, fill: true, note: nn, kind: kk });
+      } else if (name === "polygon") ops.push({ d: "M" + el.getAttribute("points").trim().replace(/\s+/g, "L") + "z", m: mm, fill: true, note: nn, kind: kk });
+      else walk(el, mm, nn, kk);
+    }
+  };
+  walk(inner, [1, 0, 0, 1, 0, 0], null, "");
+  return ops;
+}
+
+/* ------------------------------------------------------------- one phrase ---- */
+const cache = new Map();
+// { w, h, top, staff0, notes: [{ x, y }], ops } in STAFF SPACES: y 0 is the top
+// line of the staff and 4 the bottom one, x 0 the left edge of the staff.
+export async function engrave(p) {
+  const key = p.sheet;
+  if (cache.has(key)) return cache.get(key);
+  const tk = await loadVerovio();
+  tk.setOptions(OPTIONS);
+  if (!tk.loadData(xmlOf(p))) throw new Error(`Verovio could not read ${p.id}`);
+  const ops = read(tk.renderToSVG(1));
+  // the five lines give the scale
+  const lines = ops.filter((o) => o.kind === "staff" && !o.note && !o.fill && /^M[\d.\s-]+[ ,][\d.-]+\s*L/.test(o.d))
+    .map((o) => ({ o, n: o.d.match(/-?[\d.]+/g).map(Number) }))
+    .filter((l) => l.n.length === 4 && l.n[1] === l.n[3])
+    .map((l) => ({ ...l, y: l.n[1] * l.o.m[3] + l.o.m[5], x0: l.n[0] * l.o.m[0] + l.o.m[4], x1: l.n[2] * l.o.m[0] + l.o.m[4] }))
+    .sort((a, b) => a.y - b.y);
+  if (lines.length < 5) throw new Error(`no staff in ${p.id}`);
+  const sp = (lines[4].y - lines[0].y) / 4, y0 = lines[0].y, x0 = Math.min(...lines.map((l) => l.x0)), x1 = Math.max(...lines.map((l) => l.x1));
+  const order = [], out = [];
+  const to = [1 / sp, 0, 0, 1 / sp, -x0 / sp, -y0 / sp];
+  for (const o of ops) {
+    if (lines.some((l) => l.o === o)) continue;
+    if (o.note && !order.includes(o.note)) order.push(o.note);
+    const m = mul(to, o.m);
+    out.push({ path: pathOf(o.d, m), fill: o.fill, width: o.width ? (o.width * Math.hypot(o.m[0], o.m[1])) / sp : 0, note: o.note, kind: o.kind });
+  }
+  if (order.length !== p.notes.length) throw new Error(`${p.id}: ${order.length} notes engraved, ${p.notes.length} expected`);
+  const box = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const notes = order.map((id, i) => {
+    const heads = ops.filter((o) => o.note === id && o.fill && o.kind === "head");
+    const use = heads[0] || ops.find((o) => o.note === id && o.fill);
+    const b = bounds(use.d, mul(to, use.m), box);
+    return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, midi: p.notes[i], name: p.names[i] };
+  });
+  const e = { w: (x1 - x0) / sp, notes, ops: out.map((o) => ({ ...o, note: o.note ? order.indexOf(o.note) : -1 })), phrase: p };
+  // what hangs below and above the staff
+  e.low = Math.max(4, ...notes.map((n) => n.y + 0.6));
+  e.high = Math.min(0, ...notes.map((n) => n.y - 0.6));
+  cache.set(key, e);
+  return e;
+}
+function pathOf(d, m) {
+  const p = new Path2D();
+  p.addPath(new Path2D(d), new DOMMatrix(m));
+  return p;
+}
+function bounds(d, m, el) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.style.cssText = "position:absolute;width:0;height:0;visibility:hidden";
+  el.setAttribute("d", d);
+  svg.appendChild(el);
+  document.body.appendChild(svg);
+  const b = el.getBBox();
+  svg.remove();
+  const pts = [[b.x, b.y], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+  return { x0: Math.min(pts[0][0], pts[1][0]), x1: Math.max(pts[0][0], pts[1][0]), y0: Math.min(pts[0][1], pts[1][1]), y1: Math.max(pts[0][1], pts[1][1]) };
+}
+
+// paint it: the context's unit is a staff space, its origin the staff's top left
+// ink: the colour of everything; noteInk(i): of note i
+export function paint(c, e, ink, noteInk, lineInk = ink) {
+  c.lineCap = "butt";
+  c.strokeStyle = lineInk;
+  c.lineWidth = 0.13;
+  c.beginPath();
+  for (let i = 0; i < 5; i++) { c.moveTo(0, i); c.lineTo(e.w, i); }
+  c.stroke();
+  for (const o of e.ops) {
+    const col = o.note >= 0 ? noteInk(o.note) : o.kind === "ledger" ? lineInk : ink;
+    if (o.fill) { c.fillStyle = col; c.fill(o.path); }
+    if (o.width) { c.strokeStyle = col; c.lineWidth = o.width; c.stroke(o.path); }
+  }
+}
