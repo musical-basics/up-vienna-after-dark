@@ -141,6 +141,14 @@ test("All Fur Elise L1-L10 partials are rest-free with exact MusicXML beaming, 2
     }
 
     if (!L.boss) {
+      let handTransitions = 0;
+      for (let wi = 1; wi < L.waves.length; wi++) {
+        if (L.waves[wi].hand !== L.waves[wi - 1].hand) handTransitions++;
+      }
+      assert.ok(
+        handTransitions <= 1,
+        `L${L.n} must have at most 1 hand transition per round, got ${handTransitions} (${L.waves.map((w) => w.hand).join(",")})`
+      );
       const counts = new Map([...allBuiltPhrases.keys()].map((id) => [id, 0]));
       for (const w of L.waves) {
         const firstNoteOwner = new Map();

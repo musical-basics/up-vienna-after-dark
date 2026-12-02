@@ -896,40 +896,6 @@
           ]
         },
         {
-          "name": "Left Hand Under the Arch",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "frog",
-              "at": 460,
-              "notes": [
-                "l-am"
-              ]
-            },
-            {
-              "kind": "cabbage",
-              "at": 700,
-              "notes": [
-                "l-e"
-              ]
-            },
-            {
-              "kind": "bat",
-              "at": 940,
-              "notes": [
-                "l-c"
-              ]
-            },
-            {
-              "kind": "scarecrow",
-              "at": 1170,
-              "notes": [
-                "l-g"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Right Hand Returns",
           "hand": "r",
           "foes": [
@@ -968,6 +934,40 @@
                 "r-cad"
               ],
               "up": 1
+            }
+          ]
+        },
+        {
+          "name": "Left Hand Under the Arch",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "frog",
+              "at": 460,
+              "notes": [
+                "l-am"
+              ]
+            },
+            {
+              "kind": "cabbage",
+              "at": 700,
+              "notes": [
+                "l-e"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 940,
+              "notes": [
+                "l-c"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1170,
+              "notes": [
+                "l-g"
+              ]
             }
           ]
         },
@@ -2004,40 +2004,6 @@
           ]
         },
         {
-          "name": "Storm Chords (Right Hand)",
-          "hand": "r",
-          "foes": [
-            {
-              "kind": "mummy",
-              "at": 460,
-              "notes": [
-                "crh-1"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 710,
-              "notes": [
-                "crh-2"
-              ]
-            },
-            {
-              "kind": "crow",
-              "at": 950,
-              "notes": [
-                "crh-3"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 1190,
-              "notes": [
-                "crh-4"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Bass Drumroll (Left Hand)",
           "hand": "l",
           "foes": [
@@ -2068,6 +2034,40 @@
               "at": 1210,
               "notes": [
                 "clh-d"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Storm Chords (Right Hand)",
+          "hand": "r",
+          "foes": [
+            {
+              "kind": "mummy",
+              "at": 460,
+              "notes": [
+                "crh-1"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 710,
+              "notes": [
+                "crh-2"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 950,
+              "notes": [
+                "crh-3"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1190,
+              "notes": [
+                "crh-4"
               ]
             }
           ]
@@ -2389,40 +2389,6 @@
           ]
         },
         {
-          "name": "Brook Pedal (Left Hand)",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "frog",
-              "at": 460,
-              "notes": [
-                "c7l-a1"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 710,
-              "notes": [
-                "c7l-bb"
-              ]
-            },
-            {
-              "kind": "mummy",
-              "at": 960,
-              "notes": [
-                "c7l-b"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 1200,
-              "notes": [
-                "c7l-a1"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Final Flare (Right Hand)",
           "hand": "r",
           "foes": [
@@ -2454,6 +2420,40 @@
                 "c7r-4"
               ],
               "up": 2
+            }
+          ]
+        },
+        {
+          "name": "Brook Pedal (Left Hand)",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "frog",
+              "at": 460,
+              "notes": [
+                "c7l-a1"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 710,
+              "notes": [
+                "c7l-bb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 960,
+              "notes": [
+                "c7l-b"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1200,
+              "notes": [
+                "c7l-a1"
+              ]
             }
           ]
         },
@@ -2890,40 +2890,6 @@
           ]
         },
         {
-          "name": "Driving Bass (Left Hand)",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "bigmummy",
-              "at": 460,
-              "notes": [
-                "fr-l1"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 710,
-              "notes": [
-                "fr-l2"
-              ]
-            },
-            {
-              "kind": "hedge",
-              "at": 960,
-              "notes": [
-                "fr-l3"
-              ]
-            },
-            {
-              "kind": "jack",
-              "at": 1200,
-              "notes": [
-                "fr-l4"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Double Cascade (Right Hand)",
           "hand": "r",
           "foes": [
@@ -2961,6 +2927,40 @@
               "at": 1420,
               "notes": [
                 "fr-r5"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Driving Bass (Left Hand)",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "bigmummy",
+              "at": 460,
+              "notes": [
+                "fr-l1"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 710,
+              "notes": [
+                "fr-l2"
+              ]
+            },
+            {
+              "kind": "hedge",
+              "at": 960,
+              "notes": [
+                "fr-l3"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1200,
+              "notes": [
+                "fr-l4"
               ]
             }
           ]
@@ -3407,6 +3407,41 @@
           ]
         },
         {
+          "name": "Twin Moon Surge (Left Hand)",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "horse",
+              "at": 460,
+              "notes": [
+                "mr-l2"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 720,
+              "notes": [
+                "mr-l3"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 970,
+              "notes": [
+                "mr-l4"
+              ],
+              "up": 2
+            },
+            {
+              "kind": "operaghost",
+              "at": 1210,
+              "notes": [
+                "mr-l2"
+              ]
+            }
+          ]
+        },
+        {
           "name": "32nd-Note Flight (Right Hand)",
           "hand": "r",
           "foes": [
@@ -3445,41 +3480,6 @@
                 "mr-r5"
               ],
               "up": 1
-            }
-          ]
-        },
-        {
-          "name": "Twin Moon Surge (Left Hand)",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "horse",
-              "at": 460,
-              "notes": [
-                "mr-l2"
-              ]
-            },
-            {
-              "kind": "bigmummy",
-              "at": 720,
-              "notes": [
-                "mr-l3"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 970,
-              "notes": [
-                "mr-l4"
-              ],
-              "up": 2
-            },
-            {
-              "kind": "operaghost",
-              "at": 1210,
-              "notes": [
-                "mr-l2"
-              ]
             }
           ]
         },
@@ -3945,40 +3945,6 @@
           ]
         },
         {
-          "name": "Thorns Below (Left Hand)",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "bigmummy",
-              "at": 460,
-              "notes": [
-                "tw-l1"
-              ]
-            },
-            {
-              "kind": "hedge",
-              "at": 710,
-              "notes": [
-                "tw-l3"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 960,
-              "notes": [
-                "tw-l4"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 1200,
-              "notes": [
-                "tw-l1"
-              ]
-            }
-          ]
-        },
-        {
           "name": "Gate to the Glade (Right Hand)",
           "hand": "r",
           "foes": [
@@ -4016,6 +3982,40 @@
               "at": 1430,
               "notes": [
                 "tw-r5"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Thorns Below (Left Hand)",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "bigmummy",
+              "at": 460,
+              "notes": [
+                "tw-l1"
+              ]
+            },
+            {
+              "kind": "hedge",
+              "at": 710,
+              "notes": [
+                "tw-l3"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 960,
+              "notes": [
+                "tw-l4"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1200,
+              "notes": [
+                "tw-l1"
               ]
             }
           ]

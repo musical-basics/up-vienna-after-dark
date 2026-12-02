@@ -317,11 +317,9 @@ function note(g, midi) {
     }
     g.stats.wrong++;
     g.dirty.add(A.phrase);
-    const at = A.i;
-    lose(g, A);
-    say(g, "wrong", { midi, want: P.notes[at], phrase: A.phrase, at });
-    if (firsts(P).includes(midi) && (A.ghost ? ghostsOpen(g).includes(A.phrase) : isHeal(A.phrase) ? patients(g, A.phrase).length : nearest(g, A.phrase))) begin(g, A.phrase, midi, false);
-    else stray(g, midi, true);
+    A.idle = 0;
+    const at = wants(P, A)[0] ?? A.i;
+    say(g, "wrong", { midi, want: P.notes[at], phrase: A.phrase, at, stayed: true });
     return "wrong";
   }
   const bell = bellFor(g, midi);

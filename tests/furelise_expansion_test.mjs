@@ -88,11 +88,15 @@ test("All 11 Für Elise forest levels compile with valid hand ranges, 3D setting
 test("Multi-hand wave switches (L3) and Maestro 4-measure shuffled Boss deck (L11) work cleanly in core.js", () => {
   const { cfg } = loadFurElise();
 
-  // 1. Level 3 alternates r -> l -> r across waves
+  // 1. Level 3 groups waves by hand (r, r, l, l): at most ONE hand switch per round
   const g3 = core.createGame({ cfg, level: 3, seed: 7 });
   assert.equal(g3.hand, "r");
   for (let i = 0; i < 200; i++) core.step(g3, 0.05);
-  // Clear wave 0 enemies directly to advance to wave 1 (left hand)
+  // Clear Wave 0 -> Wave 1 stays Right Hand (no mid-hand flip-flopping)
+  for (const e of g3.enemies) core.harm(g3, e, 999, "fire");
+  for (let i = 0; i < 80; i++) { core.step(g3, 0.05); core.drain(g3); }
+  assert.equal(g3.hand, "r", "Wave 1 must continue Right Hand without switching back and forth");
+  // Clear Wave 1 -> advances to Wave 2 with ONE clean hand switch to Left Hand
   for (const e of g3.enemies) core.harm(g3, e, 999, "fire");
   let switched = false;
   for (let i = 0; i < 80; i++) {
@@ -101,9 +105,9 @@ test("Multi-hand wave switches (L3) and Maestro 4-measure shuffled Boss deck (L1
     if (evs.some((ev) => ev.type === "hand-switch" && ev.hand === "l")) switched = true;
     if (g3.hand === "l") break;
   }
-  assert.equal(switched, true, "expected hand-switch event to left hand between waves on Level 3");
+  assert.equal(switched, true, "expected single clean hand-switch event to left hand on Wave 2 of Level 3");
   assert.equal(g3.hand, "l");
-  assert.ok(g3.phrases["l-am"], "left hand phrases must be active on wave 2");
+  assert.ok(g3.phrases["l-am"], "left hand phrases must be active after hand switch");
 
   // 2. Level 11 Maestro Boss uses shuffled 4-measure blocks and switches hand after 4 passages
   const g11 = core.createGame({ cfg, level: 11, seed: 19 });

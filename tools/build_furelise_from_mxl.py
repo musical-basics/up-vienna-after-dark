@@ -269,7 +269,10 @@ def make_waves(wave_defs: list[tuple[str, str, list[tuple[str, int, int | None, 
                 foe["up"] = up
             foes.append(foe)
         waves.append({"name": w_name, "hand": hand, "foes": foes})
-    return waves
+    if not waves:
+        return waves
+    first_hand = waves[0]["hand"]
+    return [w for w in waves if w["hand"] == first_hand] + [w for w in waves if w["hand"] != first_hand]
 
 
 def build_campaign(parsed: dict) -> dict:

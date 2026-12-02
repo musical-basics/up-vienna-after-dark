@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
+import { CONFIG } from "../web/js/config.js";
+import { compileLevels, settingsOf } from "../web/js/levels.js";
+import * as core from "../web/js/core.js";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
@@ -80,7 +84,7 @@ test("E2E Playwright: Für Elise Level 1 in 'Each note' and 'Charge' modes keeps
       });
       assert.ok(targetInfo.notes.length >= 4, `expected multi-note Für Elise phrase in mode=${fireMode}, got ${targetInfo.notes.length}`);
 
-      // Freeze enemy advance briefly if needed? No — normal real-time play: play Note 1 and wait 500ms so fireball hits!
+      // Freeze enemy advance briefly if needed? No - normal real-time play: play Note 1 and wait 500ms so fireball hits!
       await page.evaluate((midi) => {
         __vad.press(midi);
         __vad.lift(midi);
@@ -154,6 +158,131 @@ test("E2E Playwright: Für Elise Level 1 in 'Each note' and 'Charge' modes keeps
     }
 
     assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
+    await context.close();
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
+
+test("Unit: wrong note mid-phrase stays on missed note across Each, Charge, and Maestro Boss without wasting mana", () => {
+  const partials = JSON.parse(fs.readFileSync(path.join(WEB, "attack/partials.json"), "utf8"));
+  const levelsData = JSON.parse(fs.readFileSync(path.join(WEB, "data/furelise-levels.json"), "utf8"));
+  const settingsData = JSON.parse(fs.readFileSync(path.join(WEB, "data/settings.json"), "utf8"));
+  const cfg = { ...CONFIG, levels: compileLevels(CONFIG, levelsData, partials, settingsOf(settingsData)) };
+
+  // 1. Each note & Charge modes on 9-note Fur Elise Level 1 creature
+  for (const fire of ["each", "charge"]) {
+    const g = core.createGame({ cfg, level: 1, seed: 5, fire });
+    for (let i = 0; i < 80; i++) core.step(g, 0.05);
+    const foe = g.enemies.find((e) => e.hp > 0 && e.phrase === "a-open" && core.inRange(g, e));
+    assert.ok(foe, `Expected a-open enemy in range for mode=${fire}`);
+    const P = g.phrases[foe.phrase];
+    assert.equal(P.notes.length, 9);
+
+    // Play notes 0..7 cleanly (stopping just before the final note 8)
+    for (let idx = 0; idx < P.notes.length - 1; idx++) {
+      assert.equal(core.keyDown(g, P.notes[idx]), "right");
+      if (fire === "each") for (let s = 0; s < 12; s++) core.step(g, 0.05);
+    }
+    const manaBeforeMiss = g.wizard.mana;
+    const stepBeforeMiss = g.attack.i;
+    const deferredBeforeMiss = g.attack.deferred || 0;
+    assert.equal(stepBeforeMiss, 8);
+    if (fire === "each") assert.ok(deferredBeforeMiss > 0, "Each mode must preserve banked deferred damage");
+
+    // Press a wrong key (C#4 = 61, not part of any other active phrase's start note)
+    assert.equal(core.keyDown(g, 61), "wrong");
+    const evs = core.drain(g);
+    const wrongEv = evs.find((e) => e.type === "wrong");
+    assert.ok(wrongEv && wrongEv.stayed && wrongEv.at === 8);
+    assert.ok(g.attack, `[${fire}] g.attack must remain active after mid-phrase miss`);
+    assert.equal(g.attack.i, 8, `[${fire}] step must stay right at missed note 8`);
+    assert.equal(g.attack.deferred || 0, deferredBeforeMiss, `[${fire}] banked deferred damage must not be cleared`);
+    assert.equal(g.wizard.mana, manaBeforeMiss, `[${fire}] wrong note mid-phrase must not charge replay/stray mana`);
+
+    // Play the missed final note 8 -> completes immediately and kills creature
+    assert.equal(core.keyDown(g, P.notes[8]), "right");
+    for (let s = 0; s < 40; s++) core.step(g, 0.05);
+    assert.equal(foe.hp, 0, `[${fire}] playing missed note must complete phrase and defeat creature`);
+  }
+
+  // 2. Boss Stage 11 mid-4-measure passage wrong note stays on exact note index
+  const gBoss = core.createGame({ cfg, level: 11, seed: 19, fire: "each" });
+  for (let i = 0; i < 140; i++) core.step(gBoss, 0.05);
+  const maestro = gBoss.enemies.find((e) => e.kind === "maestro");
+  const bp = gBoss.phrases[maestro.phrase];
+  for (let idx = 0; idx < 6; idx++) core.keyDown(gBoss, bp.notes[idx]);
+  assert.equal(gBoss.attack.i, 6);
+  assert.equal(core.keyDown(gBoss, 61), "wrong");
+  assert.ok(gBoss.attack && gBoss.attack.i === 6, "Boss 4-measure passage must stay on missed note 6");
+  for (let idx = 6; idx < bp.notes.length; idx++) core.keyDown(gBoss, bp.notes[idx]);
+  core.step(gBoss, 0.05);
+  assert.equal(maestro.boss.passageIdx, 1, "Boss passage must finish cleanly from missed note 6 without replaying 0..5");
+});
+
+test("E2E Playwright: mid-phrase miss in Fur Elise Level 1 keeps completed notes green, keeps missed note highlighted, and finishes on replay", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
+
+    await page.evaluate(() => {
+      __vad.setCampaign("furelise");
+      __vad.opt.taught.r = true;
+      __vad.setControl("piano");
+      __vad.setFire("each");
+      __vad.play(1);
+    });
+    await page.waitForFunction(() => {
+      const g = __vad.G.game;
+      return g && g.enemies.some((e) => e.hp > 0 && e.phrase === "a-open" && __vad.core.inRange(g, e) && __vad.G.cards.list.some((c) => c.id === e.id));
+    }, null, { timeout: 10000 });
+
+    const target = await page.evaluate(() => {
+      const g = __vad.G.game;
+      const e = g.enemies.find((o) => o.hp > 0 && o.phrase === "a-open");
+      return { id: e.id, notes: [...g.phrases[e.phrase].notes] };
+    });
+
+    // Play notes 0..6, then hit wrong key C#4 (61) instead of note 7
+    for (let i = 0; i < 7; i++) {
+      await page.evaluate((m) => { __vad.press(m); __vad.lift(m); }, target.notes[i]);
+      await page.waitForTimeout(30);
+    }
+    await page.evaluate(() => { __vad.press(61); __vad.lift(61); });
+    await page.waitForTimeout(80);
+
+    const afterMiss = await page.evaluate((id) => {
+      const card = __vad.G.cards.list.find((c) => c.id === id);
+      return {
+        attackI: __vad.G.game.attack?.i,
+        doneCount: card?.play?.done.filter(Boolean).length,
+        nextIdx: card?.play?.next || [],
+        toast: document.getElementById("toast").textContent,
+      };
+    }, target.id);
+
+    assert.equal(afterMiss.attackI, 7);
+    assert.equal(afterMiss.doneCount, 7, "Notes 0..6 must stay highlighted as done on the card");
+    assert.deepEqual(afterMiss.nextIdx, [7], "Card must stay highlighted right on missed note 7");
+    assert.match(afterMiss.toast, /Play .* to continue/);
+
+    // Complete remaining notes 7 & 8 -> defeats creature cleanly without replaying 0..6
+    for (let i = 7; i < target.notes.length; i++) {
+      await page.evaluate((m) => { __vad.press(m); __vad.lift(m); }, target.notes[i]);
+      await page.waitForTimeout(40);
+    }
+    await page.waitForFunction((id) => {
+      const e = __vad.G.game.enemies.find((o) => o.id === id);
+      return !e || e.hp <= 0;
+    }, target.id, { timeout: 5000 });
+
     await context.close();
   } finally {
     await browser.close();

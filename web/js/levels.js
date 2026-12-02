@@ -74,7 +74,7 @@ export function compileLevel(cfg, L, partials, settings = {}) {
     extras[switchHand] = switchExtra;
   }
   const S = settings[L.setting] || { place: L.setting, name: L.name, music: null };
-  const waves = L.waves.map((w) => {
+  const rawWaves = L.waves.map((w) => {
     const wh = w.hand || hand, wSet = sets[wh] || set;
     return {
       ...w,
@@ -87,6 +87,12 @@ export function compileLevel(cfg, L, partials, settings = {}) {
       }),
     };
   });
+  // Group same-hand waves together so a round performs at most one clean hand switch.
+  const firstWaveHand = rawWaves[0]?.hand || hand;
+  const waves = [
+    ...rawWaves.filter((w) => w.hand === firstWaveHand),
+    ...rawWaves.filter((w) => w.hand !== firstWaveHand),
+  ];
   if (Array.isArray(L.bossDeck)) {
     for (const b of L.bossDeck) {
       const bh = b.hand || hand, bSet = sets[bh] || set;

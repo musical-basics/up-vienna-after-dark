@@ -786,8 +786,13 @@ function handle() {
       case "wrong": {
         sfx.wrong();
         if (ev.phrase && g.phrases[ev.phrase]) {
-          G.cards.wrong(ev.phrase);
-          toast(`<b>${letterOf(ev.midi)}</b> is not it. <span>${spell(ev.phrase)}</span> starts again`, "bad");
+          G.cards.wrong(ev.phrase, ev.at);
+          toast(
+            ev.stayed && ev.want != null
+              ? `<b>${letterOf(ev.midi)}</b> is not it. Play <span>${nameOf(ev.want)}</span> to continue`
+              : `<b>${letterOf(ev.midi)}</b> is not it. <span>${spell(ev.phrase)}</span>`,
+            "bad"
+          );
         } else if (ev.octave != null) toast(`Right letter, wrong octave: try ${nameOf(ev.octave)}`, "bad");
         else toast(`Nobody in reach begins on <b>${letterOf(ev.midi)}</b>`, "bad", 1.1);
         break;

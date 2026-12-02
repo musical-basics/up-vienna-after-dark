@@ -330,7 +330,7 @@ export function createCards(cfg) {
       .sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit || 0) - (b.lit || 0) || (b.frontScore ?? b.gap) - (a.frontScore ?? a.gap));
   };
 
-  api.wrong = (phrase) => { for (const c of C.values()) if (c.phrase === phrase) c.wrong = 1; };
+  api.wrong = (phrase, at = -1) => { for (const c of C.values()) if (c.phrase === phrase) { c.wrong = 1; if (at >= 0) c.flashes.push({ i: at, t: 0, bad: true }); } };
   api.flash = (phrase, i) => { for (const c of C.values()) if (c.phrase === phrase) c.flashes.push({ i, t: 0 }); };
   api.get = (id) => C.get(id);
 
@@ -412,7 +412,7 @@ export function createCards(cfg) {
       const n = c.eng.notes[fl.i];
       if (!n) continue;
       const k = fl.t / 0.5, r = cs * (0.8 + k * 2.4);
-      x.strokeStyle = I.flash; x.globalAlpha = alpha * (1 - k); x.lineWidth = 4 * (1 - k) + 0.5;
+      x.strokeStyle = fl.bad ? "#e03a3a" : I.flash; x.globalAlpha = alpha * (1 - k); x.lineWidth = 4 * (1 - k) + 0.5;
       x.beginPath(); x.arc(left + n.x * cs, topY + n.y * cs, r, 0, TAU); x.stroke(); x.globalAlpha = alpha;
     }
     x.restore();
