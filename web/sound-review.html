@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vienna After Dark · Sound Review</title>
+<style>
+  :root {
+    --bg: #14060c;
+    --bg2: #220b15;
+    --card: #2c0f1cd9;
+    --card-hi: #3d1526;
+    --gold: #d9a441;
+    --gold2: #ffe08a;
+    --ink: #fff3d8;
+    --dim: #d8bea0;
+    --line: rgba(217, 164, 65, 0.28);
+    --green: #46e08a;
+    --red: #ff7a6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(168, 28, 44, 0.32), transparent 65%),
+      radial-gradient(900px 500px at 85% 0%, rgba(217, 164, 65, 0.14), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font: 500 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 18px 64px;
+  }
+  header.hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, rgba(74, 26, 42, 0.85), rgba(34, 11, 21, 0.94));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(24px, 3.6vw, 34px);
+    color: var(--gold2);
+    letter-spacing: 0.4px;
+  }
+  .hero p {
+    margin: 4px 0 0;
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .controls {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: rgba(20, 6, 12, 0.94);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  }
+  .vol {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--gold2);
+    font-size: 13px;
+  }
+  .vol input {
+    width: 120px;
+    accent-color: var(--gold);
+  }
+  .vol output {
+    min-width: 3em;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .picks-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .status {
+    color: var(--dim);
+    font-size: 13px;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .btn {
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(217, 164, 65, 0.55);
+    background: var(--bg2);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+    transition: border-color 0.14s, background 0.14s, transform 0.08s;
+  }
+  .btn:hover {
+    border-color: var(--gold2);
+    background: var(--card-hi);
+  }
+  .btn.primary {
+    background: linear-gradient(180deg, #b87e22, #8a5b12);
+    border-color: var(--gold2);
+    color: #fffaf0;
+  }
+  .btn.primary:hover {
+    background: linear-gradient(180deg, #cb8d2a, #9a6717);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .grp {
+    margin-top: 22px;
+    padding: 14px 16px 6px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(34, 11, 21, 0.72);
+  }
+  .grp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .grp h2 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    color: var(--gold2);
+  }
+  .grp .sub {
+    margin: 0 0 10px;
+    color: var(--dim);
+    font-size: 13px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) auto;
+    gap: 10px 14px;
+    align-items: center;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 720px) {
+    .row { grid-template-columns: 1fr; }
+  }
+  .nm b {
+    display: block;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .nm span {
+    display: block;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .takes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+  .take {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 82px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(217, 164, 65, 0.32);
+    background: #1a070f;
+    overflow: hidden;
+    transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
+  }
+  .take:hover {
+    border-color: var(--gold2);
+    background: #2f101d;
+  }
+  .take svg {
+    position: absolute;
+    inset: 3px 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 6px);
+    pointer-events: none;
+  }
+  .take svg polyline {
+    fill: none;
+    stroke: rgba(217, 164, 65, 0.30);
+    stroke-width: 2.2;
+    vector-effect: non-scaling-stroke;
+  }
+  .take b, .take i, .take small {
+    position: relative;
+    font-style: normal;
+  }
+  .take b {
+    font-size: 13px;
+    color: var(--gold2);
+  }
+  .take i {
+    font-size: 11.5px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .take small {
+    font-size: 10.5px;
+    opacity: 0.72;
+    color: var(--dim);
+  }
+  .take.on {
+    background: #481a2b;
+    border-color: var(--gold2);
+    box-shadow: 0 0 0 1px var(--gold2) inset, 0 0 14px rgba(255, 224, 138, 0.22);
+  }
+  .take.on svg polyline {
+    stroke: rgba(255, 224, 138, 0.62);
+  }
+  .take.playing::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 7px var(--green);
+  }
+  .take.legacy {
+    min-width: 72px;
+    border-style: dashed;
+    border-color: rgba(216, 190, 160, 0.35);
+    color: var(--dim);
+  }
+  .take.off {
+    min-width: 48px;
+    justify-content: center;
+    color: var(--dim);
+  }
+  .take.off.on {
+    background: rgba(255, 122, 107, 0.16);
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px var(--red) inset;
+    color: #ffb8af;
+  }
+  .copy-fallback {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #12050a;
+    color: var(--ink);
+    font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .err {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--red);
+    background: rgba(255, 122, 107, 0.14);
+    color: #ffc2ba;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Vienna After Dark · Sound Review</h1>
+      <p>Tap any take to hear it and mark your pick. Compare new ElevenLabs clips against the current Web Audio synth.</p>
+    </div>
+  </header>
+
+  <div class="controls">
+    <label class="vol">Level
+      <input id="vol" type="range" min="0" max="1" step="0.02" value="0.8">
+      <output id="vol-out">80%</output>
+    </label>
+    <button type="button" class="btn" id="btn-stop">■ Stop</button>
+    <div class="picks-bar">
+      <span class="status" id="pick-summary">0 picks chosen</span>
+      <button type="button" class="btn primary" id="btn-copy">Copy my picks</button>
+      <button type="button" class="btn" id="btn-reset">Reset</button>
+    </div>
+  </div>
+
+  <div id="groups"></div>
+  <div id="copy-box-wrap"></div>
+</div>
+
+<script>
+(() => {
+  const STORE_KEY = "vienna-sound-review-v1";
+  const GROUP_META = [
+    {
+      id: "frog",
+      title: "1. Frog Croak & Hop",
+      blurb: "Four new frog croaks and three hop takes to replace the harsh sawtooth ribbit and noise hop."
+    },
+    {
+      id: "taunt",
+      title: "2. Voiced Enemy Taunts",
+      blurb: "Six in-game taunt lines (config.js) across expressive ElevenLabs character voices — Callum (trickster), Edmund (pompous critic), Laura (sassy), Harry (gruff)."
+    },
+    {
+      id: "death",
+      title: "3. Funny Enemy Death Yelps",
+      blurb: "Optional voiced/cartoon death yelps to compare against the current procedural oscillator yelp."
+    }
+  ];
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  let manifest = null;
+  let picks = loadPicks();
+  let volume = Number(localStorage.getItem(STORE_KEY + "-vol") ?? 0.8);
+  if (!Number.isFinite(volume)) volume = 0.8;
+
+  let activeAudio = null;
+  let activeKey = null;
+  let audioCtx = null;
+  let seqTimers = [];
+
+  function loadPicks() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; }
+    catch { return {}; }
+  }
+  function savePicks() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(picks)); } catch {}
+  }
+
+  function ctx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  // Exact procedural legacy synths from web/js/sfx.js for instant A/B comparison
+  function playLegacy(kind) {
+    stopAll();
+    const c = ctx();
+    const out = c.createGain();
+    out.gain.value = 0.34 * volume;
+    out.connect(c.destination);
+    const len = Math.floor(c.sampleRate * 1.2);
+    const noise = c.createBuffer(1, len, c.sampleRate);
+    const d = noise.getChannelData(0);
+    let s = 7;
+    for (let i = 0; i < len; i++) { s = (Math.imul(s, 1664525) + 1013904223) | 0; d[i] = s / 2147483648; }
+    const env = (g, t, peak, a, dec) => {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+    };
+    const air = ({ at = 0, f0, f1, q = 1, peak = 0.3, a = 0.01, d: dec = 0.2 }) => {
+      const t = c.currentTime + at, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = noise; src.loop = true;
+      f.type = "bandpass"; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + a + dec);
+      env(g, t, peak, a, dec);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(t); src.stop(t + a + dec + 0.05);
+    };
+    const tone = ({ at = 0, f0, f1, peak = 0.3, a = 0.004, d: dec = 0.2, type = "sine" }) => {
+      const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + a + dec);
+      env(g, t, peak, a, dec);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + a + dec + 0.05);
+    };
+
+    if (kind === "ribbit") {
+      for (const at of [0, 0.1]) {
+        tone({ at, f0: 130, f1: 190, peak: 0.34, a: 0.01, d: 0.07, type: "sawtooth" });
+        air({ at, f0: 700, f1: 1100, q: 5, peak: 0.24, a: 0.01, d: 0.07 });
+      }
+    } else if (kind === "hop") {
+      air({ f0: 300, f1: 800, q: 1.2, peak: 0.16, a: 0.02, d: 0.12 });
+    } else if (kind === "yelp") {
+      const t = c.currentTime, o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(410, t);
+      o.frequency.exponentialRampToValueAtTime(140, t + 0.44);
+      flt.type = "bandpass"; flt.Q.value = 3.2;
+      flt.frequency.setValueAtTime(860, t);
+      flt.frequency.exponentialRampToValueAtTime(420, t + 0.44);
+      env(g, t, 0.42, 0.014, 0.44);
+      o.connect(flt); flt.connect(g); g.connect(out);
+      o.start(t); o.stop(t + 0.5);
+    }
+  }
+
+  function stopAll() {
+    for (const id of seqTimers) clearTimeout(id);
+    seqTimers = [];
+    if (activeAudio) {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      activeAudio = null;
+    }
+    activeKey = null;
+    paintPlaying();
+  }
+
+  function playClip(key, file) {
+    stopAll();
+    const a = new Audio("./" + file);
+    a.volume = volume;
+    activeAudio = a;
+    activeKey = key;
+    paintPlaying();
+    a.addEventListener("ended", () => {
+      if (activeAudio === a) { activeAudio = null; activeKey = null; paintPlaying(); }
+    });
+    a.play().catch((err) => {
+      console.warn("Audio play failed:", err);
+      if (activeAudio === a) { activeAudio = null; activeKey = null; paintPlaying(); }
+    });
+  }
+
+  function waveSvg(w) {
+    if (!w || !w.length) return "";
+    const n = w.length;
+    const pts = w.map((v, i) => {
+      const x = ((i + 0.5) / n * 100).toFixed(1);
+      const y1 = (50 - v * 44).toFixed(1);
+      const y2 = (50 + v * 44).toFixed(1);
+      return `${x},${y1} ${x},${y2}`;
+    }).join(" ");
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+  }
+
+  function rowHtml(item) {
+    const chosen = picks[item.id] || "";
+    const takesHtml = item.takes.map((t) => {
+      const key = `${item.id}:${t.take}`;
+      const sub = t.label ? `<i>${esc(t.label)}</i>` : "";
+      const dur = t.seconds ? `<small>${t.seconds.toFixed(2)}s</small>` : "";
+      return `<button type="button" class="take${chosen === t.take ? " on" : ""}" data-id="${esc(item.id)}" data-take="${esc(t.take)}" data-file="${esc(t.file)}" data-key="${esc(key)}" title="Tap to play & pick Take ${esc(t.take.toUpperCase())}">
+        ${waveSvg(t.wave)}<b>${esc(t.take.toUpperCase())}</b>${sub}${dur}
+      </button>`;
+    }).join("");
+
+    const legacyBtn = item.legacy
+      ? `<button type="button" class="take legacy" data-legacy="${esc(item.legacy)}" title="Hear current procedural Web Audio (${esc(item.legacy)})"><i>Current</i></button>`
+      : "";
+
+    const offBtn = `<button type="button" class="take off${chosen === "off" ? " on" : ""}" data-id="${esc(item.id)}" data-take="off" title="Mark as Off / skip"><b>Off</b></button>`;
+
+    return `<div class="row" data-row="${esc(item.id)}">
+      <div class="nm"><b>${esc(item.name)}</b><span>${esc(item.when)}</span></div>
+      <div class="takes">${takesHtml}${legacyBtn}${offBtn}</div>
+    </div>`;
+  }
+
+  function render() {
+    const box = $("#groups");
+    box.innerHTML = GROUP_META.map((g) => {
+      const items = manifest.items.filter((x) => x.group === g.id);
+      return `<section class="grp" data-grp="${esc(g.id)}">
+        <div class="grp-head">
+          <h2>${esc(g.title)}</h2>
+          <button type="button" class="btn play-grp" data-grp="${esc(g.id)}">▶ Play group</button>
+        </div>
+        <p class="sub">${esc(g.blurb)}</p>
+        ${items.map(rowHtml).join("")}
+      </section>`;
+    }).join("");
+    paintPicks();
+  }
+
+  function paintPlaying() {
+    for (const b of document.querySelectorAll(".take[data-key]")) {
+      b.classList.toggle("playing", b.dataset.key === activeKey);
+    }
+  }
+
+  function paintPicks() {
+    for (const b of document.querySelectorAll(".take[data-id]")) {
+      b.classList.toggle("on", (picks[b.dataset.id] || "") === b.dataset.take);
+    }
+    const count = Object.keys(picks).length;
+    const total = manifest ? manifest.items.length : 0;
+    $("#pick-summary").textContent = `${count} / ${total} picked`;
+    $("#btn-copy").disabled = count === 0;
+    $("#btn-reset").disabled = count === 0;
+  }
+
+  function buildSummary() {
+    const out = {};
+    for (const item of manifest.items) {
+      if (picks[item.id]) {
+        const takeObj = item.takes.find((t) => t.take === picks[item.id]);
+        out[item.id] = picks[item.id] === "off"
+          ? "off"
+          : `${picks[item.id].toUpperCase()}${takeObj?.label ? ` (${takeObj.label})` : ""}`;
+      }
+    }
+    return JSON.stringify(out, null, 2);
+  }
+
+  $("#vol").value = String(volume);
+  $("#vol-out").textContent = Math.round(volume * 100) + "%";
+  $("#vol").addEventListener("input", (e) => {
+    volume = Number(e.target.value);
+    $("#vol-out").textContent = Math.round(volume * 100) + "%";
+    if (activeAudio) activeAudio.volume = volume;
+    try { localStorage.setItem(STORE_KEY + "-vol", String(volume)); } catch {}
+  });
+
+  $("#btn-stop").addEventListener("click", stopAll);
+
+  $("#btn-reset").addEventListener("click", () => {
+    picks = {};
+    savePicks();
+    paintPicks();
+    $("#copy-box-wrap").innerHTML = "";
+  });
+
+  $("#btn-copy").addEventListener("click", async () => {
+    const text = buildSummary();
+    const btn = $("#btn-copy");
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Copied ✓";
+      setTimeout(() => { btn.textContent = "Copy my picks"; }, 1600);
+    } catch {
+      $("#copy-box-wrap").innerHTML = `<textarea class="copy-fallback" rows="6" readonly></textarea>`;
+      const ta = $(".copy-fallback");
+      ta.value = text;
+      ta.select();
+    }
+  });
+
+  $("#groups").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.legacy) {
+      playLegacy(b.dataset.legacy);
+      return;
+    }
+    if (b.classList.contains("play-grp")) {
+      stopAll();
+      const items = manifest.items.filter((x) => x.group === b.dataset.grp);
+      let delay = 0;
+      for (const item of items) {
+        const chosen = picks[item.id];
+        if (chosen === "off") continue;
+        const t = item.takes.find((x) => x.take === chosen) || item.takes[0];
+        if (!t) continue;
+        const key = `${item.id}:${t.take}`;
+        seqTimers.push(setTimeout(() => playClip(key, t.file), delay));
+        delay += Math.round((t.seconds || 0.7) * 1000) + 260;
+      }
+      return;
+    }
+    if (b.dataset.id) {
+      const { id, take, file, key } = b.dataset;
+      picks[id] = take;
+      savePicks();
+      paintPicks();
+      if (take !== "off" && file) playClip(key, file);
+      else stopAll();
+    }
+  });
+
+  fetch("./sfx/review/manifest.json", { cache: "no-cache" })
+    .then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then((data) => {
+      manifest = data;
+      render();
+    })
+    .catch((err) => {
+      $("#groups").innerHTML = `<div class="err">Could not load sfx/review/manifest.json (${esc(err.message)}). Serve this folder over HTTP (e.g. Vercel or local dev server).</div>`;
+    });
+})();
+</script>
+</body>
+</html>
