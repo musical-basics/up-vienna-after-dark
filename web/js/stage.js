@@ -126,7 +126,7 @@ export function createStage() {
       if (!B) { const al = b.by === "dart" || b.by === "mage" ? S.actors.get(b.from) : null, s = b.by === "bird" ? { x: g.friends.bird.x + g.friends.bird.face * 20, z: g.friends.bird.z, h: 128 } : b.by === "mozart" ? { x: b.x0, z: b.z0, h: 165 } : al ? { x: al.x + al.face * 46, z: al.z, h: al.tall * 0.72 } : S.staff(); B = { id: b.id, by: b.by, fire: b.fire, spell: b.spell || "fire", x0: s.x, z0: s.z, h0: s.h, trail: [], x1: b.x0 + 300, z1: 0.5, h1: 60, born: S.t }; S.bolts.set(b.id, B); }
       if (a) { B.x1 = a.x; B.z1 = a.z; B.h1 = a.y + a.tall * 0.52; }
       else if (b.by === "stray") { B.x1 = b.x1; B.z1 = b.z1; B.h1 = 6; }
-      else if (b.by === "aim") { B.x1 = b.x1; B.z1 = b.z1; B.h1 = 56; }
+      else if (b.by === "aim") { B.x1 = b.x1; B.z1 = b.z1; B.h1 = b.h1 ?? 56; }
       B.p = clamp(b.t / b.dur);
       B.at = boltAt(b, B.p, B);
       B.last = b.left;
@@ -174,7 +174,7 @@ export function createStage() {
       case "bellmet": S.float("Ding!", ev.x, ev.z, 92, { kind: "ko", life: 1, col: "#ffd86a" }); break;
       case "hurt": if (a) a.strike = 1; w.hurt = 1; w.block = 1; S.hurtFlash = 1; S.shake = Math.max(S.shake, 0.55); S.float(`-${Math.round(ev.taken * 10) / 10}`, w.x, w.z, w.tall * 0.86, { kind: "hurt" }); break;
       case "exp": if (a) S.float(`+${ev.n} EXP`, ev.x, ev.z, ev.y + a.tall * 1.12, { kind: "exp", life: 1.5 }); break;
-      case "coin": w.got = 1; if (ev.chest) S.float(`+${ev.chest} coins!`, w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.9, col: "#ffd46a" }); break;
+      case "coin": w.got = 1; if (ev.chest) S.float(`+${ev.chest} coins!`, w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.9, col: "#ffd46a" }); else if ((ev.value || 1) > 1) S.float(`+${ev.value}`, w.x + ((ev.coin % 3) - 1) * 18, w.z, w.tall * 1.04, { kind: "take", life: 1.0, col: ev.kind === "diamond" ? "#9ef6ff" : ev.kind === "gem" ? "#6cf0a4" : "#ffd46a" }); break;
       case "chest": S.float("Treasure!", ev.x, ev.z, 76, { kind: "level", life: 1.8, col: "#ffd46a" }); break;
       case "hand-switch": S.float("Left hand!", w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.8, col: "#9fe8ff" }); break;
       case "levelup": w.up = 1; S.float(`Level ${ev.level}!`, w.x, w.z, w.tall * 1.15, { kind: "level", life: 1.9 }); break;

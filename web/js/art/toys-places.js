@@ -4,6 +4,8 @@ import { T, Solid, weld, toon, outline } from "./toys-kit.js";
 import { mix, PI, TAU, maker } from "./kit.js";
 import { bell } from "./toys-figures2.js";
 import { PLACES2, GROUND2 } from "./toys-places2.js";
+import { PLACES3, GROUND3 } from "./toys-places3.js";
+import { PLACES4, GROUND4 } from "./toys-places4.js";
 
 const GOLD = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e", WOOD = "#7a5030", DARK = "#4a3040";
 const stripes = (s, cols, a, b, y, z, d, drop = 0.16, n0) => { const n = n0 || Math.max(4, Math.round((b - a) / 0.28)), w = (b - a) / n; for (let i = 0; i < n; i++) { const x = a + (i + 0.5) * w; s.box(cols[i % cols.length], x, y, z, w, 0.05, d, { r: [0.16, 0, 0] }); s.box(cols[i % cols.length], x, y - drop * 0.5 - d * 0.08, z + d / 2, w, drop, 0.04); } };
@@ -213,5 +215,5 @@ export const GROUND = {
 };
 function planks(x, N, q, cols, line) { const R = 8, h = N / R; for (let r = 0; r < R; r++) { let px = -q() * 120; while (px < N) { const w = 150 + q() * 130; x.fillStyle = cols[Math.floor(q() * cols.length)]; x.fillRect(px, r * h, w, h); x.strokeStyle = line; x.lineWidth = 3; x.strokeRect(px, r * h, w, h); for (let k = 0; k < 3; k++) { x.strokeStyle = "rgba(30,14,14,.22)"; x.lineWidth = 2; const y = r * h + h * (0.25 + k * 0.25); x.beginPath(); x.moveTo(px + 6, y); x.bezierCurveTo(px + w * 0.3, y - 6 + q() * 12, px + w * 0.6, y - 6 + q() * 12, px + w - 6, y); x.stroke(); } x.fillStyle = "rgba(20,10,10,.6)"; for (const d of [8, w - 8]) { x.beginPath(); x.arc(px + d, r * h + h / 2, 2.6, 0, TAU); x.fill(); } px += w; } } }
 function cobbles(x, N, q, bg, base, lo, hi) { x.fillStyle = bg; x.fillRect(0, 0, N, N); const R = 13, h = N / R; for (let r = 0; r < R; r++) { let px = -((r % 2) * 22); while (px < N) { const w = 34 + q() * 22, b = q(); x.fillStyle = mix(base, b < 0.5 ? lo : hi, b < 0.5 ? b : (b - 0.5) * 0.9); x.beginPath(); x.roundRect(px + 2, r * h + 2, w - 4, h - 4, 10); x.fill(); x.fillStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.roundRect(px + 6, r * h + 5, w - 14, 7, 4); x.fill(); x.fillStyle = "rgba(10,10,30,.22)"; x.beginPath(); x.roundRect(px + 5, r * h + h - 12, w - 10, 7, 4); x.fill(); px += w; } } }
-Object.assign(PLACES, PLACES2);
-Object.assign(GROUND, GROUND2);
+Object.assign(PLACES, PLACES2, PLACES3, PLACES4);
+Object.assign(GROUND, GROUND2, GROUND3, GROUND4);

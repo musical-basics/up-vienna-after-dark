@@ -218,8 +218,8 @@ test("E2E Playwright: 50-level Map, hand switch modal, Treasure Chest, and tilte
       has50: !!document.querySelector('#map-sheet [data-n="50"]'),
       laneSpan: __vad.G.view.lane(1) - __vad.G.view.lane(0),
     }));
-    assert.equal(mapInfo.plCount, 15);
-    assert.equal(mapInfo.lvCount, 35); // 50 - 15 base places = 35 outer rim levels
+    assert.equal(mapInfo.plCount, 30);
+    assert.equal(mapInfo.lvCount, 20); // 50 - 30 unique places = 20 outer rim levels
     assert.equal(mapInfo.has31, true);
     assert.equal(mapInfo.has50, true);
     assert.ok(mapInfo.laneSpan >= 165, `Tilted laneDepth expected >=165, got ${mapInfo.laneSpan}`);

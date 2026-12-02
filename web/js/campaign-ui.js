@@ -11,8 +11,17 @@ import { KIND, clamp, TAU, smooth } from "./art/kit.js";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // where each place lies on the map, along the way through the city (1440 x 640)
-export const ORDER = ["vineyard", "gate", "street", "alley", "market", "kaffeehaus", "fair", "workshop", "rooftops", "clocktower", "snow", "river", "cemetery", "maze", "opera"];
-const AT = { vineyard: [128, 168], gate: [288, 296], street: [150, 452], alley: [352, 520], market: [520, 392], kaffeehaus: [470, 196], fair: [690, 130], workshop: [720, 330], rooftops: [648, 520], clocktower: [888, 470], snow: [920, 236], river: [1090, 118], cemetery: [1300, 180], maze: [1148, 350], opera: [1300, 500] };
+export const ORDER = [
+  "vineyard", "gate", "street", "alley", "market", "kaffeehaus", "fair", "workshop", "rooftops", "clocktower", "snow", "river", "cemetery", "maze", "opera",
+  "library", "gloriette", "catacombs", "naschmarkt", "carousel", "harbor", "ridinghall", "palmhouse", "belvedere", "organloft", "tramdepot", "theatre", "observatory", "canal", "citadel",
+];
+const AT = {
+  vineyard: [108, 92], gate: [348, 82], street: [596, 94], alley: [840, 82], market: [1086, 94], kaffeehaus: [1328, 84],
+  fair: [1322, 204], workshop: [1084, 198], rooftops: [842, 208], clocktower: [598, 198], snow: [350, 208], river: [112, 202],
+  cemetery: [110, 322], maze: [352, 314], opera: [598, 324], library: [842, 314], gloriette: [1086, 324], catacombs: [1326, 316],
+  naschmarkt: [1324, 436], carousel: [1084, 430], harbor: [840, 442], ridinghall: [596, 432], palmhouse: [352, 442], belvedere: [110, 434],
+  organloft: [112, 554], tramdepot: [352, 548], theatre: [598, 558], observatory: [842, 548], canal: [1086, 558], citadel: [1326, 548],
+};
 
 export function createCampaignUI(X) {
   const { G, CONFIG, sfx, show } = X;
@@ -80,32 +89,32 @@ export function createCampaignUI(X) {
     let q = 7; const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 260; i++) { const x = -160 + rnd() * 1760, y = -60 + rnd() * 760, w = 22 + rnd() * 44, h = 16 + rnd() * 30; s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="3" fill="${["#1e2560", "#232b6a", "#1a2054"][i % 3]}" transform="rotate(${((rnd() - 0.5) * 24).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; if (rnd() < 0.3) s += `<rect x="${(x + 6).toFixed(0)}" y="${(y + 5).toFixed(0)}" width="4" height="5" fill="#ffca70" opacity=".7"/>`; }
     s += `<path d="M-20 70C70 20 190 40 250 110 190 120 120 250 -20 260Z" fill="#1c4a44" opacity=".8"/><path d="M1010-20C1030 60 1180 40 1210 130 1240 220 1400 250 1470 330" fill="none" stroke="#2f5a9a" stroke-width="46" stroke-linecap="round" opacity=".75"/><path d="M1010-20C1030 60 1180 40 1210 130 1240 220 1400 250 1470 330" fill="none" stroke="#5a8ac8" stroke-width="3" stroke-dasharray="26 34" opacity=".5"/><ellipse cx="640" cy="330" rx="430" ry="246" fill="none" stroke="#3a448c" stroke-width="20" opacity=".55"/><ellipse cx="640" cy="330" rx="430" ry="246" fill="none" stroke="#151a48" stroke-width="2" stroke-dasharray="10 12" opacity=".8"/>`;
-    s += `<path d="${path(15)}" fill="none" stroke="#080a24" stroke-width="13" stroke-linecap="round"/><path d="${path(15)}" fill="none" stroke="#5a64a8" stroke-width="5" stroke-dasharray="3 15" stroke-linecap="round"/><path d="${path(Math.max(1, Math.min(15, r.reached)))}" fill="none" stroke="#f2b632" stroke-width="7" stroke-linecap="round"/>`;
-    // after the fifteenth the road goes back to places it knows: what he has walked of it, and the next stretch
-    for (let n = 15; n < Math.min(CONFIG.levels.length, r.reached + 1); n++) { const a = AT[placeOfLevel(n)], b = AT[placeOfLevel(n + 1)]; if (!a || !b || a === b) continue; const mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * (n % 2 ? 0.2 : -0.2), my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * (n % 2 ? 0.2 : -0.2), on = n < r.reached; s += `<path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="#080a24" stroke-width="9" stroke-linecap="round" opacity=".6"/><path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="${on ? "#d9a6ff" : "#7a80c8"}" stroke-width="${n > r.reached - 3 ? 5 : 3}" opacity="${n > r.reached - 3 ? 1 : 0.4}" stroke-dasharray="${on ? "12 7" : "2 12"}" stroke-linecap="round"/>`; }
+    s += `<path d="${path(ORDER.length)}" fill="none" stroke="#080a24" stroke-width="11" stroke-linecap="round"/><path d="${path(ORDER.length)}" fill="none" stroke="#5a64a8" stroke-width="4" stroke-dasharray="3 14" stroke-linecap="round"/><path d="${path(Math.max(1, Math.min(ORDER.length, r.reached)))}" fill="none" stroke="#f2b632" stroke-width="6" stroke-linecap="round"/>`;
+    // after the thirtieth, the road returns across all places with weather twists
+    for (let n = ORDER.length; n < Math.min(CONFIG.levels.length, r.reached + 1); n++) { const a = AT[placeOfLevel(n)], b = AT[placeOfLevel(n + 1)]; if (!a || !b || a === b) continue; const mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * (n % 2 ? 0.16 : -0.16), my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * (n % 2 ? 0.16 : -0.16), on = n < r.reached; s += `<path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="#080a24" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="${on ? "#d9a6ff" : "#7a80c8"}" stroke-width="${n > r.reached - 3 ? 4 : 2.5}" opacity="${n > r.reached - 3 ? 0.95 : 0.35}" stroke-dasharray="${on ? "10 6" : "2 10"}" stroke-linecap="round"/>`; }
     ORDER.forEach((id, i) => {
       const n = i + 1, [x, y] = AT[id], L = levelOf(n), open = L && n <= r.reached, won = r.won.includes(n), here = placeOfLevel(U.mapSel) === id, sel = n === U.mapSel, again = CONFIG.levels.filter((l) => l.setting === id && l.n !== n), name = (X.settings()[id] || { name: id }).name.replace(/^The /, "");
-      const R = here ? 56 : 47;
+      const R = here ? 35 : 29;
       s += `<g class="pl ${open ? "open" : L ? "lit" : "dark"} ${sel ? "sel" : ""}" data-n="${open ? n : ""}" ${open ? 'data-nav="pick"' : ""} ${sel ? "data-first" : ""} transform="translate(${x} ${y})">`;
-      if (L) s += `<circle r="${open ? 112 : 78}" fill="url(#ml)" opacity="${open ? 1 : 0.5}"/>`;
-      s += `<circle r="${R + 5}" fill="#080a24"/><circle r="${R}" fill="${open ? "#2c3a8a" : L ? "#222a60" : "#161a40"}" stroke="${here ? "#ffe9b0" : open ? "#d9a441" : L ? "#7a6a4a" : "#2c3468"}" stroke-width="${here ? 6 : 4}"/><g transform="scale(${(R * 1.5) / 100}) translate(-50 -52)" opacity="${open ? 1 : L ? 0.72 : 0.22}"><clipPath id="cp${n}"><circle cx="50" cy="52" r="64"/></clipPath><g clip-path="url(#cp${n})">${PLACE[id]}</g></g>`;
-      s += `<g transform="translate(0 ${R + 20})"><text class="nm" y="4" text-anchor="middle">${esc(name.charAt(0).toUpperCase() + name.slice(1))}</text></g>`;
-      if (L) s += `<circle cx="${-R * 0.78}" cy="${-R * 0.72}" r="17" fill="${open ? "#f2b632" : "#5a4a2a"}" stroke="#080a24" stroke-width="3"/><text class="no" x="${-R * 0.78}" y="${-R * 0.72 + 7}" text-anchor="middle">${n}</text>`;
-      if (won) s += `<g transform="translate(${R * 0.78} ${-R * 0.7})"><circle r="16" fill="#1f9a58" stroke="#080a24" stroke-width="3"/><path d="M-7 0l5 6 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-      if (L && L.boss) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="17" fill="#a81c2c" stroke="#080a24" stroke-width="3"/><path d="M-8 6a8 9 0 0 1 16 0l2 4h-20zM-2-6a2 2 0 0 1 4 0" fill="#ffe08a"/></g>`;
-      if (L && L.recruit) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="16" fill="#2fae6a" stroke="#080a24" stroke-width="3"/><path d="M-6 7L6-7M2-9l6 6M-8 3l6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`;
+      if (L) s += `<circle r="${open ? 68 : 48}" fill="url(#ml)" opacity="${open ? 0.95 : 0.45}"/>`;
+      s += `<circle r="${R + 4}" fill="#080a24"/><circle r="${R}" fill="${open ? "#2c3a8a" : L ? "#222a60" : "#161a40"}" stroke="${here ? "#ffe9b0" : open ? "#d9a441" : L ? "#7a6a4a" : "#2c3468"}" stroke-width="${here ? 5 : 3}"/><g transform="scale(${(R * 1.48) / 100}) translate(-50 -52)" opacity="${open ? 1 : L ? 0.72 : 0.22}"><clipPath id="cp${n}"><circle cx="50" cy="52" r="64"/></clipPath><g clip-path="url(#cp${n})">${PLACE[id]}</g></g>`;
+      s += `<g transform="translate(0 ${R + 17})"><text class="nm" y="4" text-anchor="middle">${esc(name.charAt(0).toUpperCase() + name.slice(1))}</text></g>`;
+      if (L) s += `<circle cx="${-R * 0.78}" cy="${-R * 0.72}" r="13" fill="${open ? "#f2b632" : "#5a4a2a"}" stroke="#080a24" stroke-width="2.5"/><text class="no" x="${-R * 0.78}" y="${-R * 0.72 + 5}" text-anchor="middle">${n}</text>`;
+      if (won) s += `<g transform="translate(${R * 0.78} ${-R * 0.7})"><circle r="12" fill="#1f9a58" stroke="#080a24" stroke-width="2.5"/><path d="M-5 0l3.5 4.5 6.5-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+      if (L && L.boss) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="12" fill="#a81c2c" stroke="#080a24" stroke-width="2.5"/><path d="M-6 4a6 7 0 0 1 12 0l1.5 3h-15zM-1.5-4a1.5 1.5 0 0 1 3 0" fill="#ffe08a"/></g>`;
+      if (L && L.recruit) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="12" fill="#2fae6a" stroke="#080a24" stroke-width="2.5"/><path d="M-4.5 5L4.5-5M1.5-6.5l4.5 4.5M-6 2l4.5 4.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`;
       s += "</g>";
       // its other levels, along its rim (31-50 spaced cleanly around the node)
       again.forEach((l, k) => {
         const on = l.n <= r.reached;
-        const step = again.length >= 3 ? 40 : 34, start = again.length >= 3 ? -32 : -10;
-        const a = (start + k * step) * (Math.PI / 180), rad = R + (again.length >= 3 ? 17 : 11);
+        const step = again.length >= 2 ? 36 : 30, start = again.length >= 2 ? -24 : -8;
+        const a = (start + k * step) * (Math.PI / 180), rad = R + 10;
         const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad, me = l.n === U.mapSel, done = r.won.includes(l.n);
-        s += `<g class="lv ${on ? "open" : "dark"} ${me ? "sel" : ""}" data-n="${on ? l.n : ""}" ${on ? 'data-nav="pick"' : ""} ${me ? "data-first" : ""} transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${me ? 21 : 17}" fill="#080a24"/><circle class="disc" r="${me ? 18 : 14.5}" fill="${!on ? "#2c3468" : l.boss ? "#c8323f" : done ? "#1f9a58" : "#d9a6ff"}" stroke="${me ? "#ffe9b0" : on ? "#ffffff66" : "#4a5494"}" stroke-width="${me ? 3.5 : 2}"/><text class="no" y="6" text-anchor="middle" fill="${on ? "#fff" : "#8a92c8"}">${l.n}</text></g>`;
+        s += `<g class="lv ${on ? "open" : "dark"} ${me ? "sel" : ""}" data-n="${on ? l.n : ""}" ${on ? 'data-nav="pick"' : ""} ${me ? "data-first" : ""} transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${me ? 15 : 12.5}" fill="#080a24"/><circle class="disc" r="${me ? 13 : 10.5}" fill="${!on ? "#2c3468" : l.boss ? "#c8323f" : done ? "#1f9a58" : "#d9a6ff"}" stroke="${me ? "#ffe9b0" : on ? "#ffffff66" : "#4a5494"}" stroke-width="${me ? 3 : 2}"/><text class="no" y="4.5" text-anchor="middle" fill="${on ? "#fff" : "#8a92c8"}">${l.n}</text></g>`;
       });
     });
     const [tx, ty] = AT[placeOfLevel(U.mapSel)] || AT.vineyard;
-    s += `<g id="map-hat" transform="translate(${tx} ${ty - 62})"><g class="bobhat">${HAT}</g></g></svg>`;
+    s += `<g id="map-hat" transform="translate(${tx} ${ty - 42})"><g class="bobhat">${HAT}</g></g></svg>`;
     $("map-sheet").innerHTML = s;
     for (const g of document.querySelectorAll("#map-sheet .pl.open, #map-sheet .lv.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
     const L = levelOf(U.mapSel), H = CONFIG.hands[L.hand], best = r.best[L.n];

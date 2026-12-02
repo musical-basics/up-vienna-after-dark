@@ -899,14 +899,43 @@ function circle(g, s, h) {
 }
 
 /* -------------------------------------------------------------- coins -- */
-function dropCoins(g, e) {
-  const C = g.cfg.coins, [a, b] = e.K.coins, n = (a + Math.floor(g.luck() * (b - a + 1))) * (e.golden ? g.cfg.golden.coins : 1);
-  for (let i = 0; i < n; i++) {
-    const z = clamp(e.up || e.z < g.edge[0] ? g.edge[0] + 0.04 + g.luck() * 0.12 : e.z + (g.luck() - 0.5) * 0.16, g.edge[0], g.edge[1]);
-    g.coins.push({ id: g.nextId++, x: e.x, z: e.z, y: e.y + 20, z1: z, floor: e.up || e.drop || e.ledge ? e.y : 0, vx: (g.luck() - 0.5) * 2 * C.scatter + (n > 1 ? (i - (n - 1) / 2) * 22 : 0), vy: C.pop * (0.75 + g.luck() * 0.4), t: 0, still: false, jump: -1, golden: e.golden });
+export function lootScale(cfg, level = 1) {
+  return 1 + Math.max(0, (level | 0) - 1) * (cfg.coins.scalePerLevel || 0);
+}
+export function decomposeLoot(cfg, total, { boss = false } = {}) {
+  const tiers = [...(cfg.coins.tiers || [{ id: "coin", value: 1 }])].sort((a, b) => b.value - a.value);
+  const out = [];
+  let rem = Math.max(1, Math.round(total));
+  let chests = 0;
+  const maxChests = boss ? 4 : 2;
+  while (rem > 0) {
+    let pick = null;
+    for (const t of tiers) {
+      if (t.value > rem) continue;
+      if (t.id === "mini_chest" && chests >= maxChests) continue;
+      pick = t;
+      break;
+    }
+    if (!pick) pick = tiers[tiers.length - 1];
+    if (pick.id === "mini_chest") chests++;
+    out.push({ kind: pick.id, value: Math.min(rem, pick.value) });
+    rem -= Math.min(rem, pick.value);
   }
-  g.stats.dropped += n;
-  say(g, "drop", { enemy: e.id, n, x: e.x, z: e.z, y: e.y });
+  return out;
+}
+function dropCoins(g, e) {
+  const C = g.cfg.coins, [a, b] = e.K.coins;
+  const base = a + Math.floor(g.luck() * (b - a + 1));
+  const total = Math.max(1, Math.round(base * lootScale(g.cfg, g.level) * (e.golden ? g.cfg.golden.coins : 1)));
+  const drops = decomposeLoot(g.cfg, total, { boss: !!e.K.boss });
+  const n = drops.length;
+  for (let i = 0; i < n; i++) {
+    const d = drops[i];
+    const z = clamp(e.up || e.z < g.edge[0] ? g.edge[0] + 0.04 + g.luck() * 0.12 : e.z + (g.luck() - 0.5) * 0.16, g.edge[0], g.edge[1]);
+    g.coins.push({ id: g.nextId++, x: e.x, z: e.z, y: e.y + 20, z1: z, floor: e.up || e.drop || e.ledge ? e.y : 0, vx: (g.luck() - 0.5) * 2 * C.scatter + (n > 1 ? (i - (n - 1) / 2) * 24 : 0), vy: C.pop * (0.75 + g.luck() * 0.4), t: 0, still: false, jump: -1, golden: e.golden, kind: d.kind, value: d.value });
+  }
+  g.stats.dropped += total;
+  say(g, "drop", { enemy: e.id, n: total, count: n, x: e.x, z: e.z, y: e.y });
 }
 function moveCoins(g, h) {
   const C = g.cfg.coins, w = g.wizard, D = g.cfg.street.depth;
@@ -915,7 +944,7 @@ function moveCoins(g, h) {
     c.t += h;
     if (c.jump >= 0) {
       c.jump += h;
-      if (c.jump >= C.jump) { g.coins.splice(i, 1); g.stats.coins++; w.mana = Math.min(w.maxMana, w.mana + g.P.sip); say(g, "coin", { coin: c.id, n: g.stats.coins }); }
+      if (c.jump >= C.jump) { const val = c.value || 1; g.coins.splice(i, 1); g.stats.coins += val; w.mana = Math.min(w.maxMana, w.mana + g.P.sip); say(g, "coin", { coin: c.id, n: g.stats.coins, value: val, kind: c.kind || "coin" }); }
       continue;
     }
     if (!c.still) {
@@ -1005,14 +1034,18 @@ function fly(g, h) {
     const b = g.bolts[i];
     b.t += h;
     if (b.by === "aim") {
-      const p = clamp(b.t / b.dur, 0, 1), bx = b.x0 + (b.x1 - b.x0) * p, bz = b.z0 + (b.z1 - b.z0) * p;
+      const p = clamp(b.t / b.dur, 0, 1), bx = b.x0 + (b.x1 - b.x0) * p, bz = b.z0 + (b.z1 - b.z0) * p, bh = (b.h0 ?? 56) + ((b.h1 ?? 56) - (b.h0 ?? 56)) * p;
       const bell = g.phase === "fight" ? g.spells.find((s) => s.note != null && !s.met && Math.hypot(s.x - bx, (s.z - bz) * D) <= 58) : null;
       if (bell) { g.bolts.splice(i, 1); counter(g, bell); continue; }
       let hit = null, at = Infinity;
       if (g.phase === "fight") for (const e of g.enemies) {
         if (!alive(e) || e.safe) continue;
-        const d = Math.hypot(e.x - bx, (Math.max(0, e.z) - bz) * D);
-        if (d <= 48 + (e.K.body || 28) && d < at) { at = d; hit = e; }
+        const tall = e.K.boss ? 340 : e.K.fly ? 72 : 124;
+        const cy = e.y + tall * 0.5, halfH = Math.max(48, tall * 0.55);
+        const dy = Math.max(0, Math.abs(bh - cy) - halfH * 0.45);
+        const dz = e.K.fly ? Math.max(0, Math.abs(Math.max(0, e.z) - bz) * D - 70) : (Math.max(0, e.z) - bz) * D;
+        const d = Math.hypot(e.x - bx, dz, dy);
+        if (d <= 54 + (e.K.body || 28) && d < at) { at = d; hit = e; }
       }
       if (hit) { g.bolts.splice(i, 1); land(g, b, hit); continue; }
       if (b.t >= b.dur) { g.bolts.splice(i, 1); say(g, "puff", { bolt: b.id, x: b.x1, z: b.z1, spell: b.spell, fire: b.fire }); }
@@ -1026,7 +1059,7 @@ function fly(g, h) {
     if (e) land(g, b, e); else say(g, "miss", { bolt: b.id, enemy: b.target });
   }
 }
-export function fireAimed(g, tx = null, tz = null) {
+export function fireAimed(g, tx = null, tz = null, th = null) {
   if (g.phase === "won" || g.phase === "lost") return null;
   g.noteT = g.t;
   if (g.phase === "intro" || g.phase === "between") startFight(g);
@@ -1034,18 +1067,20 @@ export function fireAimed(g, tx = null, tz = null) {
   if (w.mana < C.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
   w.mana -= C.mana;
   g.stats.fired++;
-  const R = rangeOf(g) * 1.15;
+  const R = rangeOf(g) * 1.25, h0 = 92;
   let dx = tx != null ? tx - w.x : w.face * R;
   let dz = tz != null ? (tz - w.z) * D : 0;
-  let len = Math.hypot(dx, dz);
-  if (len < 4) { dx = w.face * R; dz = 0; len = R; }
+  let dh = th != null ? th - h0 : 0;
+  let len = Math.hypot(dx, dz, dh);
+  if (len < 4) { dx = w.face * R; dz = 0; dh = 0; len = R; }
   const x1 = w.x + (dx / len) * R;
-  const z1 = clamp(w.z + ((dz / len) * R) / D, -0.3, 1.1);
+  const z1 = clamp(w.z + ((dz / len) * R) / D, -0.35, 1.1);
+  const h1 = Math.max(6, h0 + (dh / len) * R);
   w.aim = 0.4;
   w.aimAt = dx >= 0 ? 1 : -1;
   w.face = w.aimAt;
   const dur = (C.flightBase + R * C.flightPerUnit) / g.P.attack;
-  const b = { id: g.nextId++, target: 0, phrase: null, x0: w.x, z0: w.z, x1, z1, t: 0, dur, left: 0, by: "aim", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
+  const b = { id: g.nextId++, target: 0, phrase: null, x0: w.x, z0: w.z, h0, x1, z1, h1, t: 0, dur, left: 0, by: "aim", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
   g.bolts.push(b);
   say(g, "fire", { bolt: b.id, enemy: 0, left: 0, fire: b.fire, spell: b.spell, aim: true });
   return b;

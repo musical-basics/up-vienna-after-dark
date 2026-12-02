@@ -210,9 +210,22 @@ export async function create({ cfg, gl, wizard = 1 }) {
     const nx = (lx / view.w) * 2 - 1, ny = 1 - (ly / view.h) * 2;
     uA.set(nx, ny, -1).unproject(cam);
     uB.set(nx, ny, 1).unproject(cam);
-    const dy = uB.y - uA.y, t = Math.abs(dy) > 1e-5 ? (h * U - uA.y) / dy : 0.5;
-    const hitX = uA.x + (uB.x - uA.x) * t, hitZ = uA.z + (uB.z - uA.z) * t;
-    return { x: clamp(hitX / U, f.cam - 120, f.cam + view.w + 120), z: clamp(0.5 + hitZ / LANES, -0.35, 1.05) };
+    const dy = uB.y - uA.y;
+    let zNorm = -0.35;
+    if (dy < -1e-5) {
+      const t = (h * U - uA.y) / dy;
+      const gx = uA.x + (uB.x - uA.x) * t, gz = uA.z + (uB.z - uA.z) * t;
+      zNorm = 0.5 + gz / LANES;
+      if (t > 0 && zNorm >= -0.35 && zNorm <= 1.05) {
+        return { x: clamp(gx / U, f.cam - 120, f.cam + view.w + 120), z: zNorm, h };
+      }
+    }
+    const dz = uB.z - uA.z;
+    const zPlane = dy >= -1e-5 || zNorm < -0.35 ? -0.35 : 1.05;
+    const wzPlane = (zPlane - 0.5) * LANES;
+    const tw = Math.abs(dz) > 1e-5 ? (wzPlane - uA.z) / dz : 0.5;
+    const px = uA.x + (uB.x - uA.x) * tw, py = uA.y + (uB.y - uA.y) * tw;
+    return { x: clamp(px / U, f.cam - 120, f.cam + view.w + 120), z: zPlane, h: Math.max(0, py / U) };
   }
 
   function resize(v) {
@@ -282,10 +295,42 @@ export async function create({ cfg, gl, wizard = 1 }) {
     }
   }
   /* ---------------------------------------------------------- coins and spells -- */
-  // a coin: a thick disc with a note stamped on it
-  const coinToy = mould("coin", { c: { make(q) { q.cyl("#e8a92c", [0, 0, -0.03], [0, 0, 0.03], 0.15, 0.15, { seg: 22 }); for (const d of [-1, 1]) { q.ring("#ffd86a", 0, 0, 0.03 * d, 0.125, 0.022); q.ball("#b9791a", -0.02, -0.04, 0.034 * d, [0.045, 0.036, 0.012]); q.box("#b9791a", 0.02, 0.02, 0.034 * d, 0.016, 0.12, 0.014); } } } }).c.geo;
+  // 7 visual loot tiers ordered by gold value: coin, stack_sm, stack_lg, bag, gem, diamond, mini_chest
+  const makeCoinPart = (q, y, ox = 0, oz = 0, tilt = 0) => {
+    q.cyl("#e8a92c", [ox, y - 0.025, oz], [ox, y + 0.025, oz], 0.14, 0.14, { seg: 18 });
+    q.ring("#ffd86a", ox, y + 0.026, oz, 0.115, 0.018, { r: [PI / 2 + tilt, 0, 0] });
+  };
+  const lootGeo = {
+    coin: mould("loot-coin", { c: { make(q) { q.cyl("#e8a92c", [0, 0, -0.03], [0, 0, 0.03], 0.15, 0.15, { seg: 22 }); for (const d of [-1, 1]) { q.ring("#ffd86a", 0, 0, 0.03 * d, 0.125, 0.022); q.ball("#b9791a", -0.02, -0.04, 0.034 * d, [0.045, 0.036, 0.012]); q.box("#b9791a", 0.02, 0.02, 0.034 * d, 0.016, 0.12, 0.014); } } } }).c.geo,
+    stack_sm: mould("loot-stack-sm", { c: { make(q) { makeCoinPart(q, -0.06, 0, 0); makeCoinPart(q, 0, 0.02, -0.01); makeCoinPart(q, 0.06, -0.01, 0.01); } } }).c.geo,
+    stack_lg: mould("loot-stack-lg", { c: { make(q) { for (let i = 0; i < 6; i++) makeCoinPart(q, -0.1 + i * 0.055, (i % 2 ? 0.02 : -0.015), (i % 3 ? 0.01 : -0.015)); makeCoinPart(q, 0.24, 0.04, 0.04, 0.25); } } }).c.geo,
+    bag: mould("loot-bag", { c: { make(q) { q.lathe("#c89248", [[0.001, -0.14], [0.16, -0.13], [0.21, -0.02], [0.15, 0.11], [0.08, 0.16], [0.15, 0.24], [0.001, 0.23]], { seg: 18 }); q.ring("#f2bd3f", 0, 0.15, 0, 0.09, 0.024, { r: [PI / 2, 0, 0] }); q.cyl("#ffd86a", [0, 0, 0.19], [0, 0, 0.23], 0.075, 0.075, { seg: 14 }); } } }).c.geo,
+    gem: mould("loot-gem", { c: { make(q) { q.cone("#3be888", [0, 0, 0], [0, 0.22, 0], 0.16, { seg: 6 }); q.cone("#1c9a58", [0, 0, 0], [0, -0.18, 0], 0.16, { seg: 6 }); q.ring("#f2bd3f", 0, 0, 0, 0.165, 0.022, { r: [PI / 2, 0, 0] }); } } }).c.geo,
+    diamond: mould("loot-diamond", { c: { make(q) { q.cone("#c8fcff", [0, 0.05, 0], [0, 0.26, 0], 0.17, { seg: 8 }); q.cone("#6ee8ff", [0, 0.05, 0], [0, -0.22, 0], 0.17, { seg: 8 }); q.cyl("#ffffff", [0, 0.03, 0], [0, 0.08, 0], 0.18, 0.18, { seg: 8 }); } } }).c.geo,
+    mini_chest: mould("loot-mini-chest", { c: { make(q) { q.box("#6e3a20", 0, -0.04, 0, 0.34, 0.18, 0.24); q.box("#f2bd3f", 0, -0.04, 0, 0.36, 0.04, 0.26); q.box("#ffd86a", 0, 0.06, 0, 0.3, 0.06, 0.2); q.box("#8a4b2a", 0, 0.13, -0.03, 0.34, 0.11, 0.24, { r: [-0.22, 0, 0] }); q.box("#f2bd3f", 0, 0.14, 0.09, 0.08, 0.08, 0.05); } } }).c.geo,
+  };
+  const lootTint = { coin: "#ffcf5e", stack_sm: "#ffcf5e", stack_lg: "#ffe07a", bag: "#ffbe5a", gem: "#46e08a", diamond: "#8ff6ff", mini_chest: "#ffe07a" };
   const coinM = toon({ emissive: "#5a3600" }), coinInk = outline("#2a1404", 0.016, 0.02), coins = [];
-  const coinOf = (i) => { while (coins.length <= i) { const g = new T.Group(), m = new T.Mesh(coinToy, coinM); m.castShadow = true; g.add(m, new T.Mesh(coinToy, coinInk)); const h = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffcf5e", transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })); h.scale.set(0.8, 0.8, 1); g.add(h); g.visible = false; scene.add(g); coins.push(g); } return coins[i]; };
+  const coinOf = (i, kind = "coin") => {
+    const k = lootGeo[kind] ? kind : "coin";
+    while (coins.length <= i) {
+      const g = new T.Group(), m = new T.Mesh(lootGeo.coin, coinM), ink = new T.Mesh(lootGeo.coin, coinInk);
+      m.castShadow = true;
+      const h = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffcf5e", transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false }));
+      h.scale.set(0.85, 0.85, 1);
+      g.add(m, ink, h);
+      g.userData = { m, ink, h, kind: "coin" };
+      g.visible = false; scene.add(g); coins.push(g);
+    }
+    const o = coins[i];
+    if (o.userData.kind !== k) {
+      o.userData.kind = k;
+      o.userData.m.geometry = lootGeo[k];
+      o.userData.ink.geometry = lootGeo[k];
+      o.userData.h.material.color.set(lootTint[k] || "#ffcf5e");
+    }
+    return o;
+  };
   // a spell: a violet marble with a ring round it; before it, the line it will fly along
   const spells = Array.from({ length: 6 }, () => { const g = new T.Group(), m = new T.Mesh(marbleG, new T.MeshBasicMaterial({ color: "#f3e2ff" })); g.add(m, new T.Mesh(marbleG, outline("#a05cff", 0.1)), new T.Mesh(marbleG, outline("#3a1466", 0.16))); const r = new T.Mesh(new T.TorusGeometry(0.36, 0.03, 8, 26), new T.MeshBasicMaterial({ color: "#d9b3ff" })); g.add(r); g.userData.r = r; const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#a05cff", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(2, 2, 1); g.add(s); g.visible = false; scene.add(g); return g; });
   const lines = Array.from({ length: 10 }, () => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, t: { value: 0 }, d: { value: 1 }, c: { value: new T.Color("#b859ff") } }, vertexShader: "varying vec2 p; void main(){ p = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec2 p; uniform float a; uniform float t; uniform float d; uniform vec3 c; void main(){ float e = smoothstep(0.0, 0.14, p.y) * (1.0 - smoothstep(0.86, 1.0, p.y)); float edge = max(smoothstep(0.24, 0.1, p.y), smoothstep(0.76, 0.9, p.y)); float run = step(0.5, fract(p.x * 14.0 + t * d)); gl_FragColor = vec4(c * a * e * (0.16 + edge * 0.55 + run * 0.16), 1.0);\n#include <colorspace_fragment>\n}" })); m.rotation.x = -PI / 2; m.position.y = 0.02; m.visible = false; m.renderOrder = 1; scene.add(m); return m; });
@@ -293,13 +338,14 @@ export async function create({ cfg, gl, wizard = 1 }) {
     const g = f.game;
     let n = 0;
     if (g) for (const k of g.coins) {
-      const o = coinOf(n++), j = k.jump >= 0 ? clamp(k.jump / cfg.coins.jump) : -1;
+      const o = coinOf(n++, k.kind), j = k.jump >= 0 ? clamp(k.jump / cfg.coins.jump) : -1;
       o.visible = true;
-      let x = wx(k.x), y = k.y * U + 0.15, z = wz(k.z) + (k.floor > 0 ? zo({ y: k.floor, z: k.z }) : 0);
+      let x = wx(k.x), y = k.y * U + 0.18, z = wz(k.z) + (k.floor > 0 ? zo({ y: k.floor, z: k.z }) : 0);
       if (j >= 0) { const e = j * j; x = lerp(x, wx(f.wiz.x), e); z = lerp(z, wz(f.wiz.z) + 0.2, e); y = lerp(y, 0.9, e) + Math.sin(j * PI) * 0.7; }
       o.position.set(x, y + (k.still && j < 0 ? 0.05 + Math.sin(f.t * 3 + k.id) * 0.04 : 0), z);
       o.rotation.y = f.t * (j >= 0 ? 16 : 2.6) + k.id;
-      o.scale.setScalar(j >= 0 ? 1 - j * 0.35 : k.golden ? 1.14 : 1);
+      const tierScale = k.kind === "mini_chest" ? 1.24 : k.kind === "diamond" || k.kind === "gem" ? 1.16 : k.kind === "bag" || k.kind === "stack_lg" ? 1.1 : 1;
+      o.scale.setScalar((j >= 0 ? 1 - j * 0.35 : k.golden ? 1.14 : 1) * tierScale);
       if (k.golden && f.dt > 0 && Math.random() < 0.05) dust(x, y, z, { vy: 0.5, s: 0.16, col: "#fff0b0", life: 0.5 });
     }
     for (let i = n; i < coins.length; i++) coins[i].visible = false;

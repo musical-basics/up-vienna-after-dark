@@ -226,6 +226,9 @@ export const CONFIG = {
   lamps: {
     vineyard: [70, 1090, 1840, 2580], gate: [20, 560, 1560, 2560], street: [40, 760, 1430, 2440], alley: [1660], market: [60, 840, 1600, 2460], kaffeehaus: [80, 1290, 2420], fair: [20, 700, 1720, 2560], workshop: [60, 980, 1740, 2560], rooftops: [110, 1040, 1760], clocktower: [60, 860, 1400, 2330],
     snow: [60, 800, 1480, 2420], river: [120, 980, 1760, 2500], cemetery: [90, 1010, 1700, 2500], maze: [60, 900, 1660, 2500], opera: [80, 900, 1600, 2500],
+    library: [60, 860, 1680, 2540], gloriette: [80, 940, 1720, 2520], catacombs: [70, 880, 1660, 2540], naschmarkt: [60, 880, 1680, 2520], carousel: [80, 920, 1700, 2540],
+    harbor: [60, 860, 1680, 2540], ridinghall: [70, 900, 1700, 2540], palmhouse: [80, 900, 1680, 2540], belvedere: [70, 920, 1700, 2540], organloft: [60, 880, 1680, 2540],
+    tramdepot: [70, 900, 1700, 2540], theatre: [80, 920, 1700, 2540], observatory: [60, 880, 1680, 2540], canal: [80, 900, 1700, 2540], citadel: [70, 900, 1700, 2540],
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -423,6 +426,66 @@ export const CONFIG = {
         { x0: 180, x1: 800, h: 1, down: "ladder" }, { x0: 220, x1: 760, h: 2, down: "ladder" },
         { x0: 1000, x1: 1500, h: 1, down: "steps" }, { x0: 1040, x1: 1460, h: 2, down: "ladder" },
         { x0: 1700, x1: 2400, h: 1, down: "ladder" }, { x0: 1760, x1: 2340, h: 2, down: "ladder" } ],
+      library: [             // bookcases and upper reading galleries
+        { x0: 200, x1: 760, h: 1, down: "ladder" }, { x0: 280, x1: 680, h: 2, down: "ladder" },
+        { x0: 1020, x1: 1580, h: 1, down: "steps" }, { x0: 1120, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "ladder" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
+      gloriette: [           // sandstone terraces and columned loggia
+        { x0: 240, x1: 820, h: 1, down: "steps" }, { x0: 360, x1: 720, h: 2, down: "steps" },
+        { x0: 1100, x1: 1620, h: 1, down: "steps" },
+        { x0: 1860, x1: 2420, h: 1, down: "steps" }, { x0: 1980, x1: 2320, h: 2, down: "ladder" } ],
+      catacombs: [           // burial vaults and iron catwalks
+        { x0: 210, x1: 770, h: 1, down: "steps" }, { x0: 320, x1: 670, h: 2, down: "ladder" },
+        { x0: 1030, x1: 1560, h: 1, down: "plank" },
+        { x0: 1820, x1: 2420, h: 1, down: "steps" }, { x0: 1950, x1: 2320, h: 2, down: "ladder" } ],
+      naschmarkt: [          // spice stalls and pavilion catwalks
+        { x0: 200, x1: 740, h: 1, down: "ladder" }, { x0: 300, x1: 650, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1580, h: 1, down: "plank" },
+        { x0: 1820, x1: 2380, h: 1, down: "ladder" }, { x0: 1940, x1: 2280, h: 2, down: "ladder" } ],
+      carousel: [            // carnival booths and carousel balconies
+        { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 340, x1: 690, h: 2, down: "ladder" },
+        { x0: 1060, x1: 1590, h: 1, down: "steps" }, { x0: 1160, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "ladder" } ],
+      harbor: [              // timber pier decks and crane bridges
+        { x0: 220, x1: 760, h: 1, down: "plank" }, { x0: 340, x1: 660, h: 2, down: "ladder" },
+        { x0: 1020, x1: 1560, h: 1, down: "steps" },
+        { x0: 1840, x1: 2400, h: 1, down: "plank" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
+      ridinghall: [          // baroque arcades and royal spectator boxes
+        { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 680, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "steps" } ],
+      palmhouse: [           // conservatory terraces and glasshouse walkways
+        { x0: 220, x1: 780, h: 1, down: "ladder" }, { x0: 320, x1: 680, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1560, h: 1, down: "steps" },
+        { x0: 1820, x1: 2400, h: 1, down: "ladder" }, { x0: 1940, x1: 2300, h: 2, down: "ladder" } ],
+      belvedere: [           // terraced palace gardens and balustrade loggias
+        { x0: 220, x1: 800, h: 1, down: "steps" }, { x0: 340, x1: 700, h: 2, down: "steps" },
+        { x0: 1060, x1: 1580, h: 1, down: "steps" },
+        { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1960, x1: 2320, h: 2, down: "ladder" } ],
+      organloft: [           // carved oak choir stalls and organ catwalks
+        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 280, x1: 680, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1580, h: 1, down: "ladder" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1820, x1: 2420, h: 1, down: "steps" } ],
+      tramdepot: [           // brick inspection bays and signal bridges
+        { x0: 220, x1: 780, h: 1, down: "ladder" }, { x0: 320, x1: 680, h: 2, down: "ladder" },
+        { x0: 1060, x1: 1580, h: 1, down: "plank" },
+        { x0: 1840, x1: 2400, h: 1, down: "ladder" }, { x0: 1940, x1: 2300, h: 2, down: "ladder" } ],
+      theatre: [             // stage platforms and fly-gallery catwalks
+        { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 320, x1: 680, h: 2, down: "ladder" },
+        { x0: 1060, x1: 1600, h: 1, down: "ladder" }, { x0: 1160, x1: 1500, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "steps" } ],
+      observatory: [         // zodiac stone terraces and iron astronomical catwalks
+        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 660, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1560, h: 1, down: "ladder" },
+        { x0: 1820, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
+      canal: [               // frosted embankment arches and iron footbridges
+        { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 340, x1: 680, h: 2, down: "steps" },
+        { x0: 1060, x1: 1580, h: 1, down: "plank" },
+        { x0: 1840, x1: 2400, h: 1, down: "steps" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
+      citadel: [             // gothic stone battlements and rampart walkways
+        { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 700, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
     },
   },
 
@@ -451,6 +514,16 @@ export const CONFIG = {
     wait: 0.35,           // and not before it has fallen this long
     scatter: 55, pop: 190, gravity: 620, // how they spring out of a fallen enemy
     roll: 0.5,            // from a ledge they roll out, streets a second
+    scalePerLevel: 0.08,  // +8% gold value per level past level 1, matching potion inflation across 50 levels
+    tiers: [
+      { id: "mini_chest", name: "Small treasure chest", value: 25, col: "#ffd86a", glow: "#ffcf5e" },
+      { id: "diamond",    name: "Diamond",              value: 15, col: "#aef8ff", glow: "#8ff0ff" },
+      { id: "gem",        name: "Gem",                  value: 8,  col: "#5af0a0", glow: "#46e08a" },
+      { id: "bag",        name: "Money bag",            value: 5,  col: "#d8a45a", glow: "#ffbe5a" },
+      { id: "stack_lg",   name: "Large coin stack",     value: 3,  col: "#ffd24a", glow: "#ffcf5e" },
+      { id: "stack_sm",   name: "Small coin stack",     value: 2,  col: "#ffcf4a", glow: "#ffcf5e" },
+      { id: "coin",       name: "Gold coin",            value: 1,  col: "#e8a92c", glow: "#ffcf5e" },
+    ],
   },
   gather: 7,              // seconds to gather what is left after the last enemy; over at once when all is gathered
   gold: {                 // gold after a level: the coins gathered, and

@@ -22,12 +22,12 @@ export function ghostState(g) {
   return list.map(([who, o]) => ({ who, phrase: "ghost:" + who, used: o.used, ready: !o.used && g.phase === "fight" && (g.control === "mouse" || g.attack?.phrase === "ghost:" + who || !firsts(g.phrases["ghost:" + who]).some((n) => no.has(n))) }));
 }
 export const ghostsOpen = (g) => (g.phase === "fight" ? ghostState(g).filter((o) => o.ready).map((o) => o.phrase) : []);
-export function useGhost(g) {
+export function useGhost(g, who = null) {
   if (g.phase !== "fight") return false;
   const open = ghostState(g).filter((o) => o.ready).map((o) => o.who);
   if (!open.length) return false;
-  const prefer = open.includes("mozart") && g.wizard.hp < g.wizard.maxHp * 0.65 ? "mozart" : open[0];
-  return callGhost(g, prefer);
+  const pick = who && open.includes(who) ? who : (open.includes("mozart") && g.wizard.hp < g.wizard.maxHp * 0.65 ? "mozart" : open[0]);
+  return callGhost(g, pick);
 }
 // phrases that leave a waiting ghost its first note, if there are any
 export function spared(g, ids) {

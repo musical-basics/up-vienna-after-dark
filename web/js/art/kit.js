@@ -83,14 +83,21 @@ export class Bits {
 
 // where a fireball is: x along the street, z its lane, h above the ground
 export function boltAt(b, p, A) {
-  const arc = Math.sin(p * PI) * (20 + (b.id % 3) * 14 + Math.min(34, Math.abs(A.x1 - A.x0) * 0.035));
+  const arc = b.by === "aim" ? 0 : Math.sin(p * PI) * (20 + (b.id % 3) * 14 + Math.min(34, Math.abs(A.x1 - A.x0) * 0.035));
   return { x: lerp(A.x0, A.x1, p), z: lerp(A.z0, A.z1, p), h: lerp(A.h0, A.h1, p) + arc };
 }
 
 // what lives on the ledges: the same things in the same places in all three looks
-const THINGS = { vineyard: ["barrel", "basket", "lantern", "crate", "cat", "pot"], gate: ["crate", "lantern", "barrel", "sack", "cat", "barrel"], street: ["pot", "lantern", "cat", "crate", "pot", "sack"], alley: ["crate", "sack", "barrel", "pot", "crate"], market: ["crate", "lantern", "basket", "cabbage", "barrel", "cat"], kaffeehaus: ["pot", "lantern", "cat", "paper", "pot", "paper"], fair: ["lantern", "balloon", "crate", "balloon", "sack", "cat"], workshop: ["crate", "gear", "barrel", "gear", "lantern", "sack"], rooftops: ["chimney", "cat", "pot", "chimney", "lantern"], clocktower: ["gear", "crate", "lantern", "gear", "cat"], snow: ["crate", "lantern", "barrel", "pot", "cat", "lantern"], river: ["lantern", "crate", "pot", "cat", "barrel"], cemetery: ["lantern", "pot", "cat", "urn", "urn"], maze: ["pot", "lantern", "urn", "pot", "cat"], opera: ["paper", "lantern", "chair", "paper", "cat"] };
+const THINGS = {
+  vineyard: ["barrel", "basket", "lantern", "crate", "cat", "pot"], gate: ["crate", "lantern", "barrel", "sack", "cat", "barrel"], street: ["pot", "lantern", "cat", "crate", "pot", "sack"], alley: ["crate", "sack", "barrel", "pot", "crate"], market: ["crate", "lantern", "basket", "cabbage", "barrel", "cat"], kaffeehaus: ["pot", "lantern", "cat", "paper", "pot", "paper"], fair: ["lantern", "balloon", "crate", "balloon", "sack", "cat"], workshop: ["crate", "gear", "barrel", "gear", "lantern", "sack"], rooftops: ["chimney", "cat", "pot", "chimney", "lantern"], clocktower: ["gear", "crate", "lantern", "gear", "cat"], snow: ["crate", "lantern", "barrel", "pot", "cat", "lantern"], river: ["lantern", "crate", "pot", "cat", "barrel"], cemetery: ["lantern", "pot", "cat", "urn", "urn"], maze: ["pot", "lantern", "urn", "pot", "cat"], opera: ["paper", "lantern", "chair", "paper", "cat"],
+  library: ["paper", "lantern", "chair", "paper", "cat"], gloriette: ["urn", "pot", "lantern", "urn", "cat"], catacombs: ["lantern", "urn", "crate", "lantern", "cat"], naschmarkt: ["crate", "basket", "cabbage", "lantern", "sack"], carousel: ["balloon", "lantern", "crate", "balloon", "cat"], harbor: ["barrel", "crate", "sack", "lantern", "cat"], ridinghall: ["lantern", "chair", "pot", "urn", "cat"], palmhouse: ["pot", "lantern", "urn", "pot", "cat"],
+  belvedere: ["urn", "pot", "lantern", "chair", "cat"], organloft: ["paper", "chair", "lantern", "paper", "cat"], tramdepot: ["gear", "crate", "lantern", "barrel", "cat"], theatre: ["chair", "paper", "lantern", "crate", "cat"], observatory: ["gear", "lantern", "paper", "urn", "cat"], canal: ["crate", "barrel", "lantern", "pot", "cat"], citadel: ["barrel", "crate", "lantern", "urn", "cat"],
+};
 export function propsOf(place) {
-  const q = maker({ vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163 }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
+  const q = maker({
+    vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
+    library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
+  }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place]) {
     if (place === "alley") out.push({ x: l.x0 + (l.x1 - l.x0) * (0.3 + q() * 0.4), h: l.h, y: CONFIG.ledges.heights[l.h], type: "cat", seed: Math.floor(q() * 999), flip: q() < 0.5 ? -1 : 1 });      // a cat on every ledge

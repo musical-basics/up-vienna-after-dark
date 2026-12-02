@@ -39,7 +39,10 @@ function hung(s, x, z) { s.cyl("#3a2c4a", [x, 2.5, z], [x, 7.5, z], 0.02, 0.02, 
 const tree = (s, q, x, z, h, col) => { s.cyl("#4a2f2a", [x, 0, z], [x, h * 0.3, z], 0.12, 0.09, { seg: 8 }); for (let i = 0; i < 3; i++) s.cone(mix(col, "#ffffff", i * 0.05), [x, h * (0.2 + i * 0.24), z], [x, h * (0.62 + i * 0.2), z], (0.75 - i * 0.18) * h * 0.26, { seg: 9 }); };
 
 export function chunk(place) {
-  const s = new Solid(), pl = new Solid(), L = LEN, q = maker({ street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173 }[place]), N = PLACES[place];
+  const s = new Solid(), pl = new Solid(), L = LEN, q = maker({
+    street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173,
+    library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
+  }[place] || 191), N = PLACES[place];
   for (const x of LAMPX[place]) { if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
   ledges(s, place, maker(place === "gate" ? 61 : 19));
   const under = (x, m = 0) => LG.places[place].some((l) => l.h === 1 && x > l.x0 / 100 - 1.4 - m && x < l.x1 / 100 + 0.3 + m);

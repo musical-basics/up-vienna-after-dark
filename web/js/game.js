@@ -83,7 +83,7 @@ const G = {
   stage: createStage(), cards: createCards(CONFIG), view: null, t: 0, last: 0, down: new Map(),
   toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
   pauseState: createPauseState(),
-  mouse: { lx: 0, ly: 0, ax: 0, az: 0.5, active: false, hover: null },
+  mouse: { lx: 0, ly: 0, ax: 0, az: 0.5, ah: 0, active: false, hover: null },
   handSwitchOpen: 0,
   treasure: null,
 };
@@ -156,7 +156,7 @@ const input = createInput({
     if (G.screen === "play" && G.game) {
       if (code === "KeyQ") { core.holdGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); keyLit(G.game.H.grenade, "down"); return true; }
       if (opt.control === "mouse" && code === "KeyE") { core.useGhost(G.game); handle(); return true; }
-      if (opt.control === "mouse" && code === "Space") { const pt = G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null; core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null); handle(); return true; }
+      if (opt.control === "mouse" && code === "Space") { const pt = G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az, h: G.mouse.ah } : null; core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null, pt?.h ?? null); handle(); return true; }
       if (/^(Digit|Numpad)1$/.test(code)) { core.drink(G.game, "health"); handle(); return true; }
       if (/^(Digit|Numpad)2$/.test(code)) { core.drink(G.game, "mana"); handle(); return true; }
       if (opt.control === "mouse" && /^(Digit|Numpad)3$/.test(code)) { core.instantGrenade(G.game, G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); handle(); return true; }
@@ -840,6 +840,7 @@ function paintGhosts(el, g, list) {
   el.replaceChildren(...list.map((o) => {
     const d = document.createElement("div"), on = g.attack && g.attack.phrase === o.phrase, e = G.engraved.get(g.phrases[o.phrase].sheet);
     d.className = `gh ${o.used ? "used" : on ? "on" : o.ready ? "ready" : "wait"}`;
+    d.dataset.who = o.who;
     d.innerHTML = `<span class="face">${GHOST[o.who]}</span><span class="nt"></span>`;
     const nt = d.lastElementChild;
     if (o.used) nt.textContent = "has been";
@@ -1059,17 +1060,20 @@ function aimPoint(clientX, clientY) {
   const V = G.view, g = G.game, f = G.fr;
   if (!V || !g || !f) return null;
   const lx = clientX / V.S, ly = clientY / V.S;
-  let pt = G.art?.unproject ? G.art.unproject(lx, ly, f, 0) : { x: g.cam + (lx / V.w) * core.widthOf(g), z: 0.5 };
-  let hover = null, best = 46;
+  let pt = G.art?.unproject
+    ? G.art.unproject(lx, ly, f, 0)
+    : { x: g.cam + (lx / V.w) * core.widthOf(g), z: 0.5, h: Math.max(0, (0.5 - ly / V.h) * 420) };
+  let hover = null, best = 52;
   for (const e of g.enemies) {
     if (!core.alive(e) || e.safe || !core.onScreen(g, e)) continue;
-    const p = f.project(e.x, Math.max(0, e.z), e.y + (e.K.boss ? 90 : 48));
+    const ch = e.y + (e.K.fly ? 44 : e.K.boss ? 90 : 48);
+    const p = f.project(e.x, Math.max(0, e.z), ch);
     const d = Math.hypot(p.x - lx, p.y - ly);
     if (d < best) { best = d; hover = e; }
   }
-  if (hover) pt = { x: hover.x, z: Math.max(0, hover.z) };
-  G.mouse = { lx, ly, ax: pt.x, az: pt.z, active: true, hover: hover ? hover.id : null };
-  g.aimTarget = { x: pt.x, z: pt.z };
+  if (hover) pt = { x: hover.x, z: Math.max(0, hover.z), h: hover.y + (hover.K.fly ? 44 : hover.K.boss ? 90 : 48) };
+  G.mouse = { lx, ly, ax: pt.x, az: pt.z, ah: pt.h ?? 0, active: true, hover: hover ? hover.id : null };
+  g.aimTarget = { x: pt.x, z: pt.z, h: pt.h ?? 0 };
   return pt;
 }
 function drawMouseUI(c, f, g) {
@@ -1088,7 +1092,7 @@ function drawMouseUI(c, f, g) {
   }
   if (G.screen !== "play" || !G.mouse.active || g.phase === "won" || g.phase === "lost") return;
   const from = f.project(g.wizard.x, g.wizard.z, f.wiz.tall * 0.56);
-  const to = f.project(G.mouse.ax, G.mouse.az, 24);
+  const to = f.project(G.mouse.ax, G.mouse.az, G.mouse.ah ?? 0);
   c.save();
   c.strokeStyle = "rgba(255, 224, 138, 0.32)"; c.lineWidth = 2; c.setLineDash([7, 7]);
   c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(to.x, to.y); c.stroke(); c.setLineDash([]);
@@ -1163,7 +1167,8 @@ function pointers(c, f, g) {
 }
 // the two looks that are no longer drawn for: coins and spells, plainly
 function plainLoot(c, f, g) {
-  for (const k of g.coins) { const p = f.project(k.x, k.z, k.y + 8); c.fillStyle = "#5a3408"; c.beginPath(); c.arc(p.x, p.y, 9, 0, TAU); c.fill(); c.fillStyle = "#ffd24a"; c.beginPath(); c.arc(p.x, p.y, 7, 0, TAU); c.fill(); }
+  const col = { coin: "#ffd24a", stack_sm: "#ffd24a", stack_lg: "#ffe07a", bag: "#d8a45a", gem: "#46e08a", diamond: "#8ff6ff", mini_chest: "#ffcf5e" };
+  for (const k of g.coins) { const p = f.project(k.x, k.z, k.y + 8), r = k.kind === "mini_chest" ? 11 : k.kind === "diamond" || k.kind === "gem" ? 10 : 8; c.fillStyle = "#5a3408"; c.beginPath(); c.arc(p.x, p.y, r + 2, 0, TAU); c.fill(); c.fillStyle = col[k.kind] || "#ffd24a"; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill(); }
   for (const k of g.drops) { const p = f.project(k.x, k.z, 20); c.fillStyle = "#14060c"; c.beginPath(); c.arc(p.x, p.y, 15, 0, TAU); c.fill(); c.fillStyle = { splash: "#ff9a3c", grenade: "#5a6094", staff: "#ffe08a" }[k.kind]; c.beginPath(); c.arc(p.x, p.y, 11, 0, TAU); c.fill(); }
   for (const k of g.spells) { const p = f.project(k.x, k.z, 46); c.fillStyle = "#2a0a4a"; c.beginPath(); c.arc(p.x, p.y, 17, 0, TAU); c.fill(); c.fillStyle = "#c08bff"; c.beginPath(); c.arc(p.x, p.y, 13, 0, TAU); c.fill(); }
 }
@@ -1351,6 +1356,13 @@ function setDifficulty(v) {
 for (const id of ["opt-control", "title-opt-control"]) wireSeg(id, (v) => setControl(v));
 for (const id of ["opt-difficulty", "title-opt-difficulty"]) wireSeg(id, (v) => setDifficulty(v));
 for (const btn of document.querySelectorAll("#cd-nav button")) btn.onclick = () => UI.postCard(btn.dataset.act, { force: true });
+$("ghosts").addEventListener("click", (e) => {
+  if (opt.control !== "mouse" || G.screen !== "play" || !G.game) return;
+  const card = e.target.closest(".gh[data-who]");
+  if (!card) return;
+  core.useGhost(G.game, card.dataset.who);
+  handle();
+});
 $("action-bar").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-act]");
   if (!b || !G.game || G.screen !== "play") return;
@@ -1372,7 +1384,7 @@ $("game").addEventListener("pointerdown", (e) => {
   if (e.target.closest("#hud, #action-bar, #ghosts, .screen, #keys, button, a, input, select")) return;
   firstPress(true);
   const pt = aimPoint(e.clientX, e.clientY);
-  core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null);
+  core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null, pt?.h ?? null);
   handle();
 });
 const galopScreen = () => /^(title|shop|map|wizards)$/.test(G.screen) || (G.screen === "pause" && G.pauseState.from === "shop");
