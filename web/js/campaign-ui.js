@@ -5,7 +5,7 @@ import * as con from "./convert.js";
 import { words, nameOfCard, mostOf, levelOfCard, powersOf } from "./powers.js";
 import { engrave, paint } from "./notation.js";
 import { letterOf, nameOf } from "./phrases.js";
-import { CARD, SPELL, PLACE, HAT, SHOP } from "./icons.js";
+import { CARD, SPELL, PLACE, HAT, SHOP, GHOST } from "./icons.js";
 import { KIND, clamp, TAU, smooth } from "./art/kit.js";
 
 const $ = (id) => document.getElementById(id);
@@ -80,24 +80,28 @@ export function createCampaignUI(X) {
     let q = 7; const rnd = () => ((q = (q * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 260; i++) { const x = -160 + rnd() * 1760, y = -60 + rnd() * 760, w = 22 + rnd() * 44, h = 16 + rnd() * 30; s += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="3" fill="${["#1e2560", "#232b6a", "#1a2054"][i % 3]}" transform="rotate(${((rnd() - 0.5) * 24).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; if (rnd() < 0.3) s += `<rect x="${(x + 6).toFixed(0)}" y="${(y + 5).toFixed(0)}" width="4" height="5" fill="#ffca70" opacity=".7"/>`; }
     s += `<path d="M-20 70C70 20 190 40 250 110 190 120 120 250 -20 260Z" fill="#1c4a44" opacity=".8"/><path d="M1010-20C1030 60 1180 40 1210 130 1240 220 1400 250 1470 330" fill="none" stroke="#2f5a9a" stroke-width="46" stroke-linecap="round" opacity=".75"/><path d="M1010-20C1030 60 1180 40 1210 130 1240 220 1400 250 1470 330" fill="none" stroke="#5a8ac8" stroke-width="3" stroke-dasharray="26 34" opacity=".5"/><ellipse cx="640" cy="330" rx="430" ry="246" fill="none" stroke="#3a448c" stroke-width="20" opacity=".55"/><ellipse cx="640" cy="330" rx="430" ry="246" fill="none" stroke="#151a48" stroke-width="2" stroke-dasharray="10 12" opacity=".8"/>`;
-    s += `<path d="${path(15)}" fill="none" stroke="#080a24" stroke-width="13" stroke-linecap="round"/><path d="${path(15)}" fill="none" stroke="#5a64a8" stroke-width="5" stroke-dasharray="3 15" stroke-linecap="round"/><path d="${path(Math.max(1, r.reached))}" fill="none" stroke="#f2b632" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="${path(15)}" fill="none" stroke="#080a24" stroke-width="13" stroke-linecap="round"/><path d="${path(15)}" fill="none" stroke="#5a64a8" stroke-width="5" stroke-dasharray="3 15" stroke-linecap="round"/><path d="${path(Math.max(1, Math.min(15, r.reached)))}" fill="none" stroke="#f2b632" stroke-width="7" stroke-linecap="round"/>`;
+    // after the fifteenth the road goes back to places it knows: what he has walked of it, and the next stretch
+    for (let n = 15; n < Math.min(CONFIG.levels.length, r.reached + 1); n++) { const a = AT[placeOfLevel(n)], b = AT[placeOfLevel(n + 1)]; if (!a || !b || a === b) continue; const mx = (a[0] + b[0]) / 2 + (b[1] - a[1]) * (n % 2 ? 0.2 : -0.2), my = (a[1] + b[1]) / 2 - (b[0] - a[0]) * (n % 2 ? 0.2 : -0.2), on = n < r.reached; s += `<path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="#080a24" stroke-width="9" stroke-linecap="round" opacity=".6"/><path d="M${a}Q${mx} ${my} ${b}" fill="none" stroke="${on ? "#d9a6ff" : "#7a80c8"}" stroke-width="${n > r.reached - 3 ? 5 : 3}" opacity="${n > r.reached - 3 ? 1 : 0.4}" stroke-dasharray="${on ? "12 7" : "2 12"}" stroke-linecap="round"/>`; }
     ORDER.forEach((id, i) => {
-      const n = i + 1, [x, y] = AT[id], L = levelOf(n), open = L && n <= r.reached, won = r.won.includes(n), sel = n === U.mapSel, best = r.best[n], name = (X.settings()[id] || { name: id }).name.replace(/^The /, "");
-      const R = sel ? 56 : 47;
+      const n = i + 1, [x, y] = AT[id], L = levelOf(n), open = L && n <= r.reached, won = r.won.includes(n), here = placeOfLevel(U.mapSel) === id, sel = n === U.mapSel, again = CONFIG.levels.filter((l) => l.setting === id && l.n !== n), name = (X.settings()[id] || { name: id }).name.replace(/^The /, "");
+      const R = here ? 56 : 47;
       s += `<g class="pl ${open ? "open" : L ? "lit" : "dark"} ${sel ? "sel" : ""}" data-n="${open ? n : ""}" ${open ? 'data-nav="pick"' : ""} ${sel ? "data-first" : ""} transform="translate(${x} ${y})">`;
       if (L) s += `<circle r="${open ? 112 : 78}" fill="url(#ml)" opacity="${open ? 1 : 0.5}"/>`;
-      s += `<circle r="${R + 5}" fill="#080a24"/><circle r="${R}" fill="${open ? "#2c3a8a" : L ? "#222a60" : "#161a40"}" stroke="${sel ? "#ffe9b0" : open ? "#d9a441" : L ? "#7a6a4a" : "#2c3468"}" stroke-width="${sel ? 6 : 4}"/><g transform="scale(${(R * 1.5) / 100}) translate(-50 -52)" opacity="${open ? 1 : L ? 0.72 : 0.22}"><clipPath id="cp${n}"><circle cx="50" cy="52" r="64"/></clipPath><g clip-path="url(#cp${n})">${PLACE[id]}</g></g>`;
+      s += `<circle r="${R + 5}" fill="#080a24"/><circle r="${R}" fill="${open ? "#2c3a8a" : L ? "#222a60" : "#161a40"}" stroke="${here ? "#ffe9b0" : open ? "#d9a441" : L ? "#7a6a4a" : "#2c3468"}" stroke-width="${here ? 6 : 4}"/><g transform="scale(${(R * 1.5) / 100}) translate(-50 -52)" opacity="${open ? 1 : L ? 0.72 : 0.22}"><clipPath id="cp${n}"><circle cx="50" cy="52" r="64"/></clipPath><g clip-path="url(#cp${n})">${PLACE[id]}</g></g>`;
       s += `<g transform="translate(0 ${R + 20})"><text class="nm" y="4" text-anchor="middle">${esc(name.charAt(0).toUpperCase() + name.slice(1))}</text></g>`;
       if (L) s += `<circle cx="${-R * 0.78}" cy="${-R * 0.72}" r="17" fill="${open ? "#f2b632" : "#5a4a2a"}" stroke="#080a24" stroke-width="3"/><text class="no" x="${-R * 0.78}" y="${-R * 0.72 + 7}" text-anchor="middle">${n}</text>`;
       if (won) s += `<g transform="translate(${R * 0.78} ${-R * 0.7})"><circle r="16" fill="#1f9a58" stroke="#080a24" stroke-width="3"/><path d="M-7 0l5 6 9-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-      if (L && L.boss) s += `<g transform="translate(${R * 0.8} ${R * 0.66})"><circle r="17" fill="#a81c2c" stroke="#080a24" stroke-width="3"/><path d="M-8 6a8 9 0 0 1 16 0l2 4h-20zM-2-6a2 2 0 0 1 4 0" fill="#ffe08a"/></g>`;
-      if (L && L.recruit) s += `<g transform="translate(${R * 0.8} ${R * 0.66})"><circle r="16" fill="#2fae6a" stroke="#080a24" stroke-width="3"/><path d="M-6 7L6-7M2-9l6 6M-8 3l6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`;
+      if (L && L.boss) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="17" fill="#a81c2c" stroke="#080a24" stroke-width="3"/><path d="M-8 6a8 9 0 0 1 16 0l2 4h-20zM-2-6a2 2 0 0 1 4 0" fill="#ffe08a"/></g>`;
+      if (L && L.recruit) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="16" fill="#2fae6a" stroke="#080a24" stroke-width="3"/><path d="M-6 7L6-7M2-9l6 6M-8 3l6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`;
       s += "</g>";
+      // its other levels, along its rim
+      again.forEach((l, k) => { const on = l.n <= r.reached, a = (-8 + k * 33) * (Math.PI / 180), px = x + Math.cos(a) * (R + 9), py = y + Math.sin(a) * (R + 9), me = l.n === U.mapSel, done = r.won.includes(l.n); s += `<g class="lv ${on ? "open" : "dark"} ${me ? "sel" : ""}" data-n="${on ? l.n : ""}" ${on ? 'data-nav="pick"' : ""} ${me ? "data-first" : ""} transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${me ? 23 : 19}" fill="#080a24"/><circle class="disc" r="${me ? 20 : 16}" fill="${!on ? "#2c3468" : l.boss ? "#c8323f" : done ? "#1f9a58" : "#d9a6ff"}" stroke="${me ? "#ffe9b0" : on ? "#ffffff66" : "#4a5494"}" stroke-width="${me ? 4 : 2}"/><text class="no" y="7" text-anchor="middle" fill="${on ? "#fff" : "#8a92c8"}">${l.n}</text></g>`; });
     });
-    const [tx, ty] = AT[ORDER[U.mapSel - 1]] || AT.vineyard;
+    const [tx, ty] = AT[placeOfLevel(U.mapSel)] || AT.vineyard;
     s += `<g id="map-hat" transform="translate(${tx} ${ty - 62})"><g class="bobhat">${HAT}</g></g></svg>`;
     $("map-sheet").innerHTML = s;
-    for (const g of document.querySelectorAll("#map-sheet .pl.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
+    for (const g of document.querySelectorAll("#map-sheet .pl.open, #map-sheet .lv.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
     const L = levelOf(U.mapSel), H = CONFIG.hands[L.hand], best = r.best[L.n];
     $("mp-hand").textContent = `Level ${L.n}, ${H.name.toLowerCase()}${L.boss ? ", with a boss" : ""}`;
     $("mp-name").textContent = L.name;
@@ -106,7 +110,7 @@ export function createCampaignUI(X) {
     $("mp-cards").innerHTML = kitRow(r.cards) || `<em>No cards yet: three to choose from after every level</em>`;
     noteInto($("mp-note"), goNote(L.hand), L.hand, 54);
     X.layFor(L);
-    X.nav().refresh(document.querySelector("#map-sheet .pl.sel"));
+    X.nav().refresh(document.querySelector("#map-sheet .pl.sel, #map-sheet .lv.sel"));
   }
   U.okMap = () => { sfx.wave(); X.play(U.mapSel); };
   const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => cards[id]).map((id) => `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}">${CARD[id]}${cards[id] > 1 ? `<b>${Math.min(cards[id], mostOf(CONFIG, id))}</b>` : ""}</span>`).join("");
@@ -137,6 +141,18 @@ export function createCampaignUI(X) {
     if (!D.loose) X.saveRun();
     setTimeout(() => { if (U.deal === D) { U.deal = null; D.loose ? X.toTitle() : X.proceed(); } }, 950);
   };
+  /* ------------------------------------------------------- a ghost, won from a boss -- */
+  U.openGhost = (who) => {
+    const K = CONFIG.ghosts[who], L = levelOf(K.level), p = L.extra["ghost:" + who];
+    X.letGo(); U.ghost = { who, at: performance.now() };
+    show("ghost");
+    $("gw-face").innerHTML = GHOST[who]; $("gw-head").textContent = K.name;
+    $("gw-lead").innerHTML = `He was watching, and he liked it. Once a level, play his notes and he comes: <b>${K.says.charAt(0).toLowerCase() + K.says.slice(1)}</b>. His portrait shows them; while somebody near begins on the same note, he waits.`;
+    engrave(p).then((e) => $("gw-notes").replaceChildren(X.notesOn(e, 92)));
+    sfx.ghost(); if (who === "beethoven") for (let i = 0; i < 4; i++) setTimeout(() => sfx.knock(i + 1, 4), 900 + i * 420); else setTimeout(() => sfx.ghostheal(), 900);
+    X.showGhost(who);
+  };
+  U.goGhost = () => { const o = U.ghost; if (!o || performance.now() - o.at < 500) return; U.ghost = null; const r = run(); r.todo = r.todo.filter((t) => t !== "ghost:" + o.who); X.saveRun(); X.proceed(); };
   /* ------------------------------------------------- recruitment, a conversion -- */
   const portrait = (kind) => SHOP[kind] || SHOP.swordsman;
   U.openRecruit = (level, loose = null) => {
@@ -203,7 +219,7 @@ export function createCampaignUI(X) {
   }
 
   /* -------------------------------------------------------------------- the shop -- */
-  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["Twelve is a crowd. A thirteenth would be a riot."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and keep up with him."] };
+  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["Twelve is a crowd. A thirteenth would be a riot."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and keep up with him."], level: ["Those came in on the carousel. Stop it, and they are yours."] };
   const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
   U.openShop = (then) => { U.shopThen = then || (() => U.openMap()); U.shopAt = null; X.leavePlay(); show("shop"); X.startGalop(); $("sh-says").textContent = pickOf(SAYS.hello); paintShop(); X.nav().refresh($("sh-out")); };
   function paintShop(keep) {

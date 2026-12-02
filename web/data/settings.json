@@ -7,15 +7,15 @@
     "street": { "name": "The lamplit street", "music": "street.mp3" },
     "alley": { "name": "The dark alley", "music": "alley.mp3" },
     "market": { "name": "The night market", "music": "market.mp3" },
-    "kaffeehaus": { "name": "The Kaffeehaus square", "music": "street.mp3", "borrowed": "street" },
-    "fair": { "name": "The fair and the big wheel", "music": "market.mp3", "borrowed": "market" },
-    "workshop": { "name": "The toymaker's workshop", "music": "gate.mp3", "borrowed": "gate" },
-    "rooftops": { "name": "The rooftops", "music": "vineyard.mp3", "borrowed": "vineyard" },
-    "clocktower": { "name": "The clock tower", "music": "alley.mp3", "borrowed": "alley" },
-    "snow": { "name": "Snowy Vienna", "music": null },
-    "river": { "name": "The river bridge in fog", "music": null },
-    "cemetery": { "name": "The cemetery", "music": null },
-    "maze": { "name": "The palace garden maze", "music": null },
-    "opera": { "name": "The opera house", "music": null }
+    "kaffeehaus": { "name": "The Kaffeehaus square", "music": "kaffeehaus.mp3" },
+    "fair": { "name": "The fair and the big wheel", "music": "fair.mp3" },
+    "workshop": { "name": "The toymaker's workshop", "music": "workshop.mp3" },
+    "rooftops": { "name": "The rooftops", "music": "rooftops.mp3" },
+    "clocktower": { "name": "The clock tower", "music": "clocktower.mp3" },
+    "snow": { "name": "Snowy Vienna", "music": "snow.mp3" },
+    "river": { "name": "The river bridge in fog", "music": "river.mp3" },
+    "cemetery": { "name": "The cemetery", "music": "cemetery.mp3" },
+    "maze": { "name": "The palace garden maze", "music": "maze.mp3" },
+    "opera": { "name": "The opera house", "music": "opera.mp3" }
   }
 }

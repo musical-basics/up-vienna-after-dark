@@ -34,8 +34,20 @@ export const KIND = {
   wildarcher: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 190, wide: 110 },
   wildknight: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 226, wide: 190 },
   swordsman: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 190, wide: 110 },
+  snowman: { col: "#bfe0ff", deep: "#3f6aa8", rgb: "191,224,255", tall: 206, wide: 112 },
+  frog: { col: "#5fd69a", deep: "#1f6a4a", rgb: "95,214,154", tall: 140, wide: 116 },
+  skeleton: { col: "#f2e6c8", deep: "#8a744a", rgb: "242,230,200", tall: 200, wide: 104 },
+  hedge: { col: "#58b56a", deep: "#1f5a34", rgb: "88,181,106", tall: 196, wide: 116 },
+  operaghost: { col: "#cbb8ff", deep: "#4f3f94", rgb: "203,184,255", tall: 214, wide: 104 },
+  baron: { col: "#ff8fc0", deep: "#a83a78", rgb: "255,143,192", tall: 520, wide: 300 },
+  king: { col: "#ffcf5a", deep: "#8a5a1a", rgb: "255,207,90", tall: 520, wide: 280 },
+  mage: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 200, wide: 110 },
+  cannon: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 150, wide: 160 },
+  wildmage: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 200, wide: 110 },
+  wildcannon: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 150, wide: 160 },
 };
 for (const k of Object.values(KIND)) { k.tall *= FIG; k.wide *= FIG; }
+for (const k of ["bellringer", "baron", "king"]) KIND[k].grand = true;
 export const WIZ = { tall: 252 * FIG, scale: 1.14 * FIG, fig: FIG, staffH: 140 * FIG, staffX: 94 * FIG };
 
 export function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
@@ -76,9 +88,9 @@ export function boltAt(b, p, A) {
 }
 
 // what lives on the ledges: the same things in the same places in all three looks
-const THINGS = { vineyard: ["barrel", "basket", "lantern", "crate", "cat", "pot"], gate: ["crate", "lantern", "barrel", "sack", "cat", "barrel"], street: ["pot", "lantern", "cat", "crate", "pot", "sack"], alley: ["crate", "sack", "barrel", "pot", "crate"], market: ["crate", "lantern", "basket", "cabbage", "barrel", "cat"], kaffeehaus: ["pot", "lantern", "cat", "paper", "pot", "paper"], fair: ["lantern", "balloon", "crate", "balloon", "sack", "cat"], workshop: ["crate", "gear", "barrel", "gear", "lantern", "sack"], rooftops: ["chimney", "cat", "pot", "chimney", "lantern"], clocktower: ["gear", "crate", "lantern", "gear", "cat"] };
+const THINGS = { vineyard: ["barrel", "basket", "lantern", "crate", "cat", "pot"], gate: ["crate", "lantern", "barrel", "sack", "cat", "barrel"], street: ["pot", "lantern", "cat", "crate", "pot", "sack"], alley: ["crate", "sack", "barrel", "pot", "crate"], market: ["crate", "lantern", "basket", "cabbage", "barrel", "cat"], kaffeehaus: ["pot", "lantern", "cat", "paper", "pot", "paper"], fair: ["lantern", "balloon", "crate", "balloon", "sack", "cat"], workshop: ["crate", "gear", "barrel", "gear", "lantern", "sack"], rooftops: ["chimney", "cat", "pot", "chimney", "lantern"], clocktower: ["gear", "crate", "lantern", "gear", "cat"], snow: ["crate", "lantern", "barrel", "pot", "cat", "lantern"], river: ["lantern", "crate", "pot", "cat", "barrel"], cemetery: ["lantern", "pot", "cat", "urn", "urn"], maze: ["pot", "lantern", "urn", "pot", "cat"], opera: ["paper", "lantern", "chair", "paper", "cat"] };
 export function propsOf(place) {
-  const q = maker({ vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113 }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
+  const q = maker({ vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163 }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place]) {
     if (place === "alley") out.push({ x: l.x0 + (l.x1 - l.x0) * (0.3 + q() * 0.4), h: l.h, y: CONFIG.ledges.heights[l.h], type: "cat", seed: Math.floor(q() * 999), flip: q() < 0.5 ? -1 : 1 });      // a cat on every ledge
@@ -88,7 +100,7 @@ export function propsOf(place) {
   return out;
 }
 // the street's lamps stand where no ledge is
-export const LAMPX = { vineyard: [70, 1090, 1840, 2580], gate: [20, 560, 1560, 2560], street: [40, 760, 1430, 2440], alley: [1660], market: [60, 840, 1600, 2460], kaffeehaus: [80, 1290, 2420], fair: [20, 700, 1720, 2560], workshop: [60, 980, 1740, 2560], rooftops: [110, 1040, 1760], clocktower: [60, 860, 1400, 2330] };
+export const LAMPX = CONFIG.lamps;
 export function lampsBetween(place, a, b) {
   const P = CONFIG.ledges.period, out = [];
   for (let k = Math.floor(a / P) - 1; k * P <= b; k++) for (const x of LAMPX[place]) { const X = x + k * P; if (X >= a && X <= b) out.push({ x: X, i: Math.round(X / 10) }); }

@@ -5,16 +5,20 @@ import { T, mould, assemble, toon, glowMat, outline, sprite, V } from "./toys-ki
 import { PLANS as OLD } from "./toys-figures.js";
 import { PLANS2 } from "./toys-figures2.js";
 import { PLANS3, PRIEST } from "./toys-figures3.js";
+import { PLANS4 } from "./toys-figures4.js";
+import { GHOSTLY } from "./toys-cast2.js";
 import { createShop } from "./toys-shop.js";
 import { CAST, SCALE } from "./toys-cast.js";
 import { createMagic } from "./toys-magic.js";
 import { createGallery } from "./toys-gallery.js";
 import { WIZARDS, poseWizard as poseToy } from "./toys-wizards.js";
 import { PLACES } from "./toys-places.js";
+import { createWeather } from "./toys-weather.js";
+import { createGhosts } from "./toys-ghosts.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween } from "./kit.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3 };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
 const D = 22, EYE = 4.7, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high
 export async function create({ cfg, gl, wizard = 1 }) {
   let D_ = WIZARDS[wizard] || WIZARDS[1];
@@ -22,7 +26,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   R.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1.6, 4, 120);
-  scene.add(new T.HemisphereLight("#7686f0", "#2a1f3c", 1.05));
+  const hemi = new T.HemisphereLight("#7686f0", "#2a1f3c", 1.05); scene.add(hemi);
   const moonL = new T.DirectionalLight("#c9d6ff", 1.75); moonL.castShadow = true; moonL.shadow.mapSize.set(2048, 1024);
   Object.assign(moonL.shadow.camera, { left: -12.5, right: 12.5, top: 7, bottom: -7, near: 1, far: 40 }); moonL.shadow.bias = -0.0012; moonL.shadow.normalBias = 0.03;
   scene.add(moonL, moonL.target);
@@ -50,16 +54,18 @@ export async function create({ cfg, gl, wizard = 1 }) {
     else { const back = new T.Mesh(new T.PlaneGeometry(160, 40), new T.MeshToonMaterial({ color: "#1c1f44" })); back.rotation.x = -PI / 2; back.position.set(0, -0.03, -24); g.add(back); ground.userData.back = back; }
     const sky = skyTexture(p);
     scene.add(g);
-    const o = { g, tiles, ground, tex, sky, fog: { street: "#1d1c50", gate: "#2a2260", vineyard: "#25306c", alley: "#15153a" }[p] || (PLACES[p] && PLACES[p].fog) || "#1d1c50", live: PLACES[p] && PLACES[p].live ? PLACES[p].live(g) : null, inside: !!(PLACES[p] && PLACES[p].inside) };
+    const o = { g, tiles, ground, tex, sky, groundC: gm.color.clone(), fog: { street: "#1d1c50", gate: "#2a2260", vineyard: "#25306c", alley: "#15153a" }[p] || (PLACES[p] && PLACES[p].fog) || "#1d1c50", live: PLACES[p] && PLACES[p].live ? PLACES[p].live(g) : null, inside: !!(PLACES[p] && PLACES[p].inside) };
     places.set(p, o);
     return o;
   }
+  let sky = null;                                            // the level's weather
   function use(p) {
     const o = build(p);
     for (const [k, q] of places) q.g.visible = k === p;
     scene.background = o.sky;
     scene.fog = new T.Fog(o.fog, 24, 62);
     made = o;
+    weather.enter(p, sky, PLACES[p] && PLACES[p].air, o.inside, o);
   }
   // the moon: a painted ball
   const moon = new T.Group();
@@ -75,7 +81,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   ring.rotation.x = -PI / 2; ring.position.y = 0.015; ring.renderOrder = 1; scene.add(ring);
 
   /* -------------------------------------------------------------------- dust -- */
-  const MAX = 620, P = { n: 0, pos: new Float32Array(MAX * 3), col: new Float32Array(MAX * 3), size: new Float32Array(MAX), a: [] };
+  const MAX = 900, P = { n: 0, pos: new Float32Array(MAX * 3), col: new Float32Array(MAX * 3), size: new Float32Array(MAX), a: [] };
   const pg = new T.BufferGeometry(); pg.setAttribute("position", new T.BufferAttribute(P.pos, 3).setUsage(T.DynamicDrawUsage)); pg.setAttribute("col", new T.BufferAttribute(P.col, 3).setUsage(T.DynamicDrawUsage)); pg.setAttribute("size", new T.BufferAttribute(P.size, 1).setUsage(T.DynamicDrawUsage));
   const pm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { map: { value: dotTex }, k: { value: 1 } }, vertexShader: "attribute vec3 col; attribute float size; uniform float k; varying vec3 c; void main(){ c = col; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * k / -mv.z; gl_Position = projectionMatrix * mv; }", fragmentShader: "uniform sampler2D map; varying vec3 c; void main(){ float a = texture2D(map, gl_PointCoord).a; gl_FragColor = vec4(c * a, 1.0);\n#include <colorspace_fragment>\n}" });
   const points = new T.Points(pg, pm); points.frustumCulled = false; scene.add(points);
@@ -93,7 +99,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   function toyOf(id, kind) {
     let t = toys.get(id);
     if (t && t.kind !== kind) { drop(id); t = null; }
-    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : mould(kind, PLANS[kind]), { rim: RIM[kind], glow: glowM }); t.kind = kind; t.gold = new T.Color("#ffd24a"); scene.add(t.root); toys.set(id, t); }
+    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : mould(kind, PLANS[kind]), { rim: RIM[kind], glow: glowM }); t.kind = kind; t.gold = new T.Color("#ffd24a"); t.alpha = 1; if (GHOSTLY[kind]) { t.body.transparent = true; t.body.opacity = GHOSTLY[kind]; } scene.add(t.root); toys.set(id, t); }
     return t;
   }
   function drop(id) { const t = toys.get(id); if (!t) return; scene.remove(t.root); t.dispose(); toys.delete(id); }
@@ -109,11 +115,11 @@ export async function create({ cfg, gl, wizard = 1 }) {
     t.root.scale.setScalar(K * FIG * Math.max(0.01, born));
     t.body.color.setScalar(1 - a.calm * 0.55);              // waiting its turn: quieter
     if (a.slow > 0.02) { t.body.color.r *= 1 - a.slow * 0.5; t.body.color.g *= 1 - a.slow * 0.14; t.body.color.b *= 1 + a.slow * 0.3; }
-    const turn = a.kind === "bellringer" ? 0.62 : /horse|knight/.test(a.kind) ? 0.5 : 0.8, yaw = a.face > 0 ? -turn : -PI + turn;
+    const turn = a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8, yaw = a.face > 0 ? -turn : -PI + turn;
     t.yaw = t.yaw == null ? yaw : t.yaw + (yaw - t.yaw) * Math.min(1, f.dt * 10);
     t.root.rotation.set(0, t.yaw, 0);
     if (J.key) J.key.rotation.x = -a.walk * 1.4 - tt * 1.5;
-    t.body.emissive.setRGB(1, 0.86, 0.6).multiplyScalar(flip > 0.45 ? 0.9 : flip * 0.6 + a.lit * 0.035 * (1 + Math.sin(tt * 7)));
+    t.body.emissive.setRGB(1, 0.86, 0.6).multiplyScalar(a.K.grand ? flip * 0.1 : flip > 0.45 ? 0.9 : flip * 0.6 + a.lit * 0.035 * (1 + Math.sin(tt * 7)));
     t.edge.uniforms.w.value = 0.046 + a.lit * 0.034 - a.calm * 0.014 + (a.golden ? 0.024 + Math.sin(tt * 5) * 0.008 : 0); t.edge.uniforms.col.value.copy(a.golden ? t.gold : t.rim).lerp(t.gold, a.lit);
     if (a.golden) { t.body.emissive.add(GLOW.clone().multiplyScalar(0.2 + Math.sin(tt * 5) * 0.06)); if (f.dt > 0 && Math.random() < 0.4) dust(wx(a.x) + (Math.random() - 0.5) * 0.7, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.5 + Math.random() * 0.5, s: 0.2, col: "#ffd86a", life: 0.7 }); }
     const q = a.walk, h0 = a.y * U;
@@ -145,6 +151,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     } else {
       J.legL.rotation.z = Math.sin(q) * 0.5; J.legR.rotation.z = -Math.sin(q) * 0.5; t.root.position.y = Math.abs(Math.sin(q)) * 0.035; J.body.rotation.x = Math.sin(q) * 0.06; J.armF.rotation.z = -0.06 + Math.sin(tt * 2 + a.seed) * 0.07 + w * 0.9 - s * 0.6; J.armB.rotation.z = 0.04 + Math.sin(tt * 2.2 + a.seed) * 0.07 + w * 0.7 - s * 0.5; J.armF.rotation.y = 0.14; J.armB.rotation.y = -0.14; J.head.rotation.set(Math.sin(q + 0.6) * 0.1, Math.sin(tt * 0.9 + a.seed) * 0.12, w * 0.15 - s * 0.2); t.root.rotation.z = w * 0.06 - s * 0.1;
     }
+    if (GHOSTLY[a.kind]) { t.body.opacity = GHOSTLY[a.kind] * t.alpha; t.ink.visible = t.alpha > 0.9; t.edge.visible = t.alpha > 0.5; }
     t.root.position.y = t.root.position.y * FIG + h0;
   }
   function poseWizard(w, f) {
@@ -171,7 +178,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   const marbleG = new T.IcosahedronGeometry(0.17, 2), marbleM = new T.MeshBasicMaterial({ color: "#fff0c0" }), shellM = outline("#ff7a1e", 0.085), shell2 = outline("#c5301a", 0.15);
   marbleG.setAttribute("sn", marbleG.attributes.normal.clone());
   const shardG = new T.OctahedronGeometry(0.15, 0); shardG.scale(2.1, 0.8, 0.8); shardG.setAttribute("sn", shardG.attributes.normal.clone());
-  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"] };
+  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"] };
   const MATS = Object.fromEntries(Object.entries(LOOK).map(([k, [a, b, d]]) => [k, [new T.MeshBasicMaterial({ color: a }), outline(b, 0.085), outline(d, 0.15)]]));
   const marbles = Array.from({ length: 12 }, () => { const g = new T.Group(); g.add(new T.Mesh(marbleG, marbleM), new T.Mesh(marbleG, shellM), new T.Mesh(marbleG, shell2)); const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ff8a30", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(1.9, 1.9, 1); g.add(s); g.userData.s = s; g.visible = false; scene.add(g); return g; });
   // rings of light where one lands
@@ -203,11 +210,12 @@ export async function create({ cfg, gl, wizard = 1 }) {
     R.setPixelRatio(v.dpr);
     R.setSize(v.W, v.H, false);
     pm.uniforms.k.value = v.S * 100 * D * v.dpr;
+    weather.resize(v.S * 100 * D * v.dpr);
   }
   function draw(c, f) {
     view = f.view;
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.restore();
-    if (place !== f.place || !made) { place = f.place; use(place); }
+    if (place !== f.place || !made || sky !== (f.weather || null)) { place = f.place; sky = f.weather || null; use(place); }
     aimCamera(f);
     const cx = cam.position.x, t = f.t, L = LEN;
     made.tiles.forEach((tile, i) => { tile.position.x = (Math.floor(cx / L) + i - 1) * L; });
@@ -216,8 +224,8 @@ export async function create({ cfg, gl, wizard = 1 }) {
     moon.visible = !made.inside;
     moonL.position.set(cx - 5, 11, 9); moonL.target.position.set(cx + 1, 0, -0.5); moonL.target.updateMatrixWorld();
     moon.position.set(cx + (place === "vineyard" ? 6.4 : 6.2), EYE + (place === "vineyard" ? 3.3 : 2.5), -44); moon.rotation.y = -0.12 + Math.sin(t * 0.3) * 0.16; moon.rotation.z = Math.sin(t * 0.5) * 0.05;
-    const lh = place === "vineyard" ? 1.55 : 2.2, near = lampsBetween(place, cx / U - 1600, cx / U + 1600).sort((a, b) => Math.abs(a.x * U - cx) - Math.abs(b.x * U - cx));
-    const lant = lanternsOf(place, cx);
+    const lh = place === "vineyard" ? 1.55 : 2.2, near = lampsBetween(place, cx / U - 1600, cx / U + 1600).filter((l) => weather.lit(l.x, f.game)).sort((a, b) => Math.abs(a.x * U - cx) - Math.abs(b.x * U - cx));
+    const lant = weather.dark ? [] : lanternsOf(place, cx);
     halos.forEach((s, i) => {
       const l = near[i], q = l ? null : lant[i - near.length];
       s.visible = !!(l || q);
@@ -227,7 +235,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     lampL.forEach((l, i) => { const n = near[i]; if (!n) { l.intensity = 0; return; } l.position.set(n.x * U, lh - 0.1, -2.9); l.intensity = (place === "vineyard" ? 12 : 18) * (0.94 + flick(t, i * 5) * 0.06); });
     // everybody
     const seen = new Set(["wizard"]);
-    for (const a of f.stage.actors.values()) { if (a.dead >= 0 && !(a.kind === "bellringer" && toys.has(a.id) && (a.dead < 3.1 || !breakUp(a)))) continue; if (a.x < f.cam - 260 || a.x > f.cam + view.w + 320) { continue; } seen.add(a.id); poseEnemy(a, f); toys.get(a.id).root.visible = true; }
+    for (const a of f.stage.actors.values()) { if (a.dead >= 0 && !(a.K.grand && toys.has(a.id) && (a.dead < 3.1 || !breakUp(a)))) continue; if (a.x < f.cam - 260 || a.x > f.cam + view.w + 320) { continue; } seen.add(a.id); poseEnemy(a, f); toys.get(a.id).root.visible = true; }
     for (const id of [...toys.keys()]) if (!seen.has(id)) drop(id);
     poseWizard(f.wiz, f);
     ring.visible = !f.title; ring.position.x = wx(f.wiz.x); ring.position.z = wz(f.wiz.z); ring.scale.set(f.range * U * 2, 6.4, 1); ring.material.uniforms.t.value = t;
@@ -236,6 +244,8 @@ export async function create({ cfg, gl, wizard = 1 }) {
     bolts(f);
     loot(f);
     magic.draw(f);
+    ghosts.draw(f);
+    weather.draw(f, cx);
     stepPieces(f.dt);
     rings.forEach((m) => { m.userData.t += f.dt; const k = m.userData.t / 0.32; m.visible = k < 1; if (m.visible) { m.scale.setScalar(0.2 + outQ(k) * m.userData.s); m.material.opacity = 1 - k; m.quaternion.copy(cam.quaternion); } });
     stepDust(f.dt);
@@ -251,7 +261,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     for (const l of fireL) l.intensity = 0;
     for (const B of f.stage.bolts.values()) {
       const x = wx(B.at.x), y = B.at.h * U, z = wz(B.at.z) + (1 - (B.p || 0)) * 0.3, m = marbles[i];
-      const look = B.by === "bird" || B.by === "dart" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird"), L = LOOK[look] || LOOK.fire;
+      const look = B.by === "bird" || B.by === "dart" || B.by === "mage" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird"), L = LOOK[look] || LOOK.fire;
       if (m) { m.visible = true; m.position.set(x, y, z); if (ice) m.rotation.set(f.t * 5, 0, Math.atan2((B.h1 - B.h0) * U, wx(B.x1) - wx(B.x0))); else m.rotation.set(f.t * 9, f.t * 7, 0); const s = (B.by === "bird" ? 0.5 : B.by === "dart" ? 0.62 : B.spell === "lightning" ? 0.6 : 0.82) + Math.sin(f.t * 30 + B.id) * 0.1; m.scale.setScalar(s); if (m.userData.look !== look + ice) { m.userData.look = look + ice; const M3 = MATS[look] || MATS.fire; m.children.slice(0, 3).forEach((o, k) => { o.material = M3[k]; o.geometry = ice ? shardG : marbleG; }); m.userData.s.material.color.set(L[3]); } }
       const little = B.by === "dart" ? 0 : B.by === "bird" ? 1 : 3;
       if (m) m.userData.s.visible = little > 0;
@@ -287,11 +297,12 @@ export async function create({ cfg, gl, wizard = 1 }) {
     for (const q of spells) q.visible = false;
     for (const q of lines) q.visible = false;
     if (!g) return;
-    const line = (x0, x1, z, depth, a, dir, col = "#b859ff") => { const q = lines[l++]; if (!q) return; q.visible = true; q.position.x = wx((x0 + x1) / 2); q.position.z = wz(z); q.scale.set(Math.abs(x1 - x0) * U, depth * 2 * LANES, 1); q.material.uniforms.a.value = a; q.material.uniforms.t.value = f.t * 2.4; q.material.uniforms.d.value = dir; q.material.uniforms.c.value.set(col); };
+    const line = (x0, x1, z, depth, a, dir, col = "#b859ff", z1 = z) => { const q = lines[l++]; if (!q) return; q.visible = true; q.position.x = wx((x0 + x1) / 2); q.position.z = wz((z + z1) / 2); const dx = (x1 - x0) * U, dz = (z1 - z) * LANES; q.rotation.z = z1 === z ? 0 : -Math.atan(dz / (dx || 1e-3)); q.scale.set(Math.hypot(dx, dz), depth * 2 * LANES, 1); q.material.uniforms.a.value = a; q.material.uniforms.t.value = f.t * 2.4; q.material.uniforms.d.value = dir; q.material.uniforms.c.value.set(col); };
     for (const k of g.spells) {
       const x = wx(k.x), z = wz(k.z);
-      if (k.met == null) line(k.x, k.x + k.dir * Math.max(60, Math.min(520, k.K.life - k.went)), k.z, k.K.depth, 0.75, -k.dir, k.bell ? "#ff9a2e" : k.K.dart ? "#5a9aff" : "#b859ff");
-      if (k.bell || k.K.dart) continue;
+      if (k.K.stroke) { const far = 260, t = far / k.K.speed; line(k.x, k.x + k.dir * far, k.z, k.K.depth * 0.8, 0.8, -k.dir, "#ffb04a", k.z + k.vz * t); }
+      else if (k.met == null && !k.loop) line(k.x, k.x + k.dir * Math.max(60, Math.min(520, k.K.life - k.went)), k.sway ? k.z0 : k.z, k.K.depth + (k.sway || 0) * 0.6, 0.75, -k.dir, k.crow ? "#8f9bff" : k.straw ? "#ffd24a" : k.bell ? "#ff9a2e" : k.K.dart ? "#5a9aff" : "#b859ff");
+      if (k.bell || k.K.dart || k.straw || k.K.stroke) continue;
       const o = spells[m++];
       if (!o) continue;
       o.visible = true; o.position.set(x, 0.62 + Math.sin(f.t * 5 + k.id) * 0.06, z); o.userData.r.rotation.set(f.t * 3, f.t * 4, 0); o.scale.setScalar(1 + Math.sin(f.t * 14) * 0.06);
@@ -301,10 +312,10 @@ export async function create({ cfg, gl, wizard = 1 }) {
       if (e.hp <= 0) continue;
       const C = e.K.charge, B = e.boss;
       if (C && (e.cast >= 0 || e.mode === "charge")) line(e.x, e.mode === "charge" ? e.stop : e.x + e.run * (C.from + C.past) * Math.min(1, (1 - e.cast / C.windup) * 1.4), e.z, C.depth, e.mode === "charge" ? 0.8 : 0.35 + (1 - e.cast / C.windup) * 0.65, -e.run, "#ff4a3a");
-      if (B && B.pull >= 0) { const P = cfg.boss.phases[B.phase - 1], k = 1 - B.pull / P.windup, d = e.x > g.wizard.x ? -1 : 1; for (const z of B.lines) line(e.x + d * 60, e.x + d * 60 + d * P.bell.life * Math.min(1, k * 1.3), z, P.bell.depth, 0.25 + k * 0.75, -d, "#ff9a2e"); }
+      if (B && B.pull >= 0) { const P = e.kind === "king" ? cfg.boss.king.phases[B.phase - 1].whirl : cfg.boss.phases[0].bell, k = 1 - B.pull / B.windup, d = e.x > g.wizard.x ? -1 : 1; for (const z of B.lines) line(e.x + d * 60, e.x + d * 60 + d * P.life * Math.min(1, k * 1.3), z, P.depth, 0.25 + k * 0.75, -d, e.kind === "king" ? "#ffd24a" : "#ff9a2e"); }
       if (e.K.fly && (e.wind >= 0 || e.mode === "dive")) { const w = e.mode === "dive" ? { x: e.dx1, z: e.dz1 } : g.wizard; line(w.x - 46, w.x + 46, w.z, e.K.fly.depth * 0.8, e.mode === "dive" ? 0.9 : 0.5, 1, "#ff6a5a"); }
     }
-    for (const e of g.enemies) if (e.hp > 0 && e.cast >= 0 && e.K.throw) { const T0 = e.K.throw, k = 1 - e.cast / T0.windup, dir = e.x > g.wizard.x ? -1 : 1; line(e.x, e.x + dir * T0.from * Math.min(1, k * 1.3), e.z, T0.depth, 0.25 + k * 0.75, -dir, T0.dart ? "#5a9aff" : undefined); }
+    for (const e of g.enemies) if (e.hp > 0 && e.cast >= 0 && e.K.throw) { const T0 = e.K.throw, k = 1 - e.cast / T0.windup, dir = e.x > g.wizard.x ? -1 : 1; if (T0.stroke) { const u = Math.min(1, k * 1.3) * 1.3; line(e.x, e.x + (e.aimX - e.x) * u, e.z, T0.depth * 0.8, 0.25 + k * 0.75, -dir, "#ffb04a", e.z + (e.aimZ - e.z) * u); continue; } line(e.x, e.x + dir * T0.from * Math.min(1, k * 1.3), e.z, T0.depth, 0.25 + k * 0.75, -dir, T0.dart ? "#5a9aff" : undefined); }
   }
   function burst(x, y, z, n, cols, sp, o = {}) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, b = Math.random() * PI - PI / 3, v = sp * (0.3 + Math.random() * 0.8); dust(x, y, z, { vx: Math.cos(a) * Math.cos(b) * v, vy: Math.sin(b) * v + sp * 0.3, vz: Math.sin(a) * Math.cos(b) * v * 0.6, g: 5, s: 0.2 + Math.random() * 0.26, col: cols[i % cols.length], life: 0.4 + Math.random() * 0.45, ...o }); } }
   function flash(x, y, z, s, col) { const m = rings[ringN++ % rings.length]; m.position.set(x, y, z + 0.3); m.userData.t = 0; m.userData.s = s; m.material.color.set(col); }
@@ -323,7 +334,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     scene.remove(t.root);
     toys.delete(a.id);
     while (pieces.length > 70) { const o = pieces.shift(); scene.remove(o.j); }
-    if (a.kind === "bellringer") magic.finale(wx(a.x), wz(a.z));
+    if (a.K.grand) magic.finale(wx(a.x), wz(a.z));
     return true;
   }
   function stepPieces(dt) {
@@ -349,6 +360,8 @@ export async function create({ cfg, gl, wizard = 1 }) {
     if (f.stage.hurtFlash > 0) { const r = c.createRadialGradient(view.w / 2, view.h / 2, view.h * 0.35, view.w / 2, view.h / 2, view.w * 0.62); r.addColorStop(0, "rgba(255,50,60,0)"); r.addColorStop(1, `rgba(255,50,60,${0.36 * f.stage.hurtFlash})`); c.fillStyle = r; c.fillRect(0, 0, view.w, view.h); }
   }
   const magic = createMagic({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wx, wz, dotTex, glowM, marbleG, project, view: () => view, RIM, PLANS, LANES, cam, fireL, GOLDG: () => GOLD });
+  const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG });
+  const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });
   const gallery = createGallery({ R, glowM, dotTex, view: () => view });
   const RED = glowSprite("255,70,60"), GOLD = glowSprite("255,200,90");
@@ -356,9 +369,10 @@ export async function create({ cfg, gl, wizard = 1 }) {
   function event(ev, f, a) {
     if (!f || !view) return;
     magic.event(ev, f);
+    ghosts.event(ev, f);
     if (ev.type === "allydown") { const al = f.stage.actors.get(ev.ally); if (al) breakUp(al); }
-    if (ev.type === "hit" && a) { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
-    if (ev.type === "kill" && a) { const x = wx(a.x), y = (a.y + a.tall * 0.5) * U, z = wz(a.z), big = a.tall > 100; if (a.kind === "bellringer") { flash(x, y, z, 4, "#ffd86a"); flash(x, y, z, 2.6, "#ffffff"); burst(x, y, z, 70, ["#ffd86a", "#f4ead0", "#ffffff"], 6, { s: 0.4 }); return; } breakUp(a); burst(x, y, z, big ? 54 : 38, [KIND[a.kind].col, "#ffffff", "#ffd27a"], big ? 5 : 4, { s: 0.36 }); flash(x, y, z, big ? 2 : 1.5, KIND[a.kind].col); flash(x, y, z, big ? 1.2 : 0.9, "#ffffff"); }
+    if (ev.type === "hit" && a) { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" || ev.by === "mage" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
+    if (ev.type === "kill" && a) { const x = wx(a.x), y = (a.y + a.tall * 0.5) * U, z = wz(a.z), big = a.tall > 100; if (a.K.grand) { flash(x, y, z, 4, "#ffd86a"); flash(x, y, z, 2.6, "#ffffff"); burst(x, y, z, 70, ["#ffd86a", "#f4ead0", "#ffffff"], 6, { s: 0.4 }); return; } breakUp(a); burst(x, y, z, big ? 54 : 38, [KIND[a.kind].col, "#ffffff", "#ffd27a"], big ? 5 : 4, { s: 0.36 }); flash(x, y, z, big ? 2 : 1.5, KIND[a.kind].col); flash(x, y, z, big ? 1.2 : 0.9, "#ffffff"); }
     if (ev.type === "slash" && a) burst(wx(a.x), (a.y + a.tall * 0.5) * U, wz(a.z) + 0.2, 7, ["#dff3ff", "#9fd0ff"], 2.2);
     if (ev.type === "hurt") burst(wx(f.wiz.x + f.wiz.face * 30), 0.55, wz(f.wiz.z) + 0.3, 10, ["#36d0e0", "#bff6ff"], 2.6);
     if (ev.type === "coin") burst(wx(f.wiz.x), 0.9, wz(f.wiz.z) + 0.3, 6, ["#ffd86a", "#fff0b0"], 1.5, { g: 1 });
@@ -377,7 +391,9 @@ export async function create({ cfg, gl, wizard = 1 }) {
   const ink = { note: "#1a1220", line: "#5c4a52", letter: "#6a3a1c", done: "#d63a12", doneGlow: "rgba(255,160,50,.6)", next: "#1a4fa0", nextGlow: "rgba(120,180,255,.42)", flash: "#ff7a20" };
   function thread(c, k) {
     if (k.gone || k.done > 0.8) return;
+    if (k.role && k.tip) { const ax = k.x + clamp(k.tip.x - k.x, -k.w / 2 + 20, k.w / 2 - 20); c.strokeStyle = "#04050d"; c.lineWidth = 5; c.beginPath(); c.moveTo(ax, k.y - 3); c.lineTo(k.tip.x, k.tip.y); c.stroke(); c.strokeStyle = "#ffb84d"; c.lineWidth = 2.4; c.stroke(); return; }
     if (k.role) { const ax = k.x + clamp(k.hx - k.x, -k.w / 2 + 20, k.w / 2 - 20); c.strokeStyle = "#04050d"; c.lineWidth = 5; c.beginPath(); c.moveTo(ax, k.y - 3); c.lineTo(k.hx, k.hy); c.stroke(); c.strokeStyle = k.role === "ally" ? "#46e08a" : "#ffb84d"; c.lineWidth = 2.4; c.stroke(); return; }
+    if (k.tip) { const bx = k.x + clamp(k.tip.x - k.x, -k.w / 2 + 20, k.w / 2 - 20); for (const d of [-5, 5]) { c.strokeStyle = "#04050d"; c.lineWidth = 4.4; c.beginPath(); c.moveTo(bx + d, k.y - 3); c.lineTo(k.tip.x + d * 0.3, k.tip.y); c.stroke(); c.strokeStyle = "#ff8fc0"; c.lineWidth = 2.2; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); } return; }
     const ax = k.x + clamp(k.hx - k.x, -k.w / 2 + 20, k.w / 2 - 20);
     for (const d of [-5, 5]) { c.strokeStyle = "#04050d"; c.lineWidth = 4.4; c.beginPath(); c.moveTo(ax + d, k.y - 3); c.lineTo(k.hx + d * 0.3, k.hy); c.stroke(); c.strokeStyle = "#d9a441"; c.lineWidth = 2.2; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); }
   }
@@ -403,7 +419,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
       c.fillStyle = "#06140c"; c.beginPath(); c.roundRect(x0 + 20, y - r, w, r * 2, r); c.fill(); c.fillStyle = "#46e08a"; c.beginPath(); c.roundRect(x0 + 22, y - r + 2, Math.max(r * 1.2, (w - 4) * clamp(k.hp / k.maxHp)), r * 2 - 4, r - 2); c.fill();
       return;
     }
-    if (k.boss) { c.font = `700 17px Cinzel, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#ffe9c0"; c.fillText("The Bellringer", 0, -k.strip / 2); return; }
+    if (k.boss) { c.font = `700 17px Cinzel, serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#ffe9c0"; c.fillText(cfg.enemies[k.kind].name, 0, -k.strip / 2); return; }
     const K = KIND[k.kind], unit = k.unit || 5, n = Math.ceil(k.maxHp / unit - 0.001), y = -k.strip / 2 - 1, x0 = -k.w / 2 + 15;
     c.font = `700 17px Cinzel, serif`; c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = "#ffe9c0"; c.fillText(Math.ceil(k.hpTo - 0.001), x0, y + 1);
     const tw = k.maxHp > 9 ? 28 : 18, room = k.w - 34 - tw, step = Math.min(19, room / n), r = Math.min(6.6, step * 0.42);
@@ -417,6 +433,6 @@ export async function create({ cfg, gl, wizard = 1 }) {
 
   return {
     n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), ink, letterFont: '700 SIZEpx Cinzel, serif', project, draw, event, thread, plate, strip, chip, floatText, mote, resize,
-    enter(p) { place = p; use(p); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    enter(p, w = null) { place = p; sky = w; use(p); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
   };
 }

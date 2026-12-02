@@ -1,6 +1,7 @@
 // LAMPLIT TOYS, the second box: how each of them moves. One function a kind; it
 // is handed the toy's joints and the pose stage.js worked out.
 import { TAU, PI, smooth, clamp, lerp } from "./kit.js";
+import { CAST2, SCALE2 } from "./toys-cast2.js";
 
 export const SCALE = { mouse: 1.12, hedgehog: 1.02, scarecrow: 0.98, mummy: 1, bigmummy: 1.08, jack: 0.96, cabbage: 1.06, cup: 1.12, horse: 1.0, soldier: 0.98, crow: 1.05, bat: 1.08, bellringer: 1.34, swordsman: 1.1, wildswordsman: 1.1, archer: 1.06, wildarcher: 1.06, knight: 0.98, wildknight: 0.98, bluerat: 1.12 };
 
@@ -97,3 +98,5 @@ export const CAST = {
   },
 };
 for (const k of ["swordsman", "archer", "knight"]) CAST["wild" + k] = CAST[k];
+Object.assign(CAST, CAST2);
+Object.assign(SCALE, SCALE2);

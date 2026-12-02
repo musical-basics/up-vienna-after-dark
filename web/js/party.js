@@ -6,10 +6,11 @@ import { say, alive, onScreen, spoken, harm, find, dist, clamp, inStreet, gainNo
 /* ------------------------------------------------------------------ allies -- */
 export function makeAllies(g, list) {
   const C = g.cfg.allies, many = (list || []).length, share = many > C.crowd ? Math.pow(C.crowd / many, C.crowding) : 1;
+  const up = g.late;                                         // past level 10 they keep pace with the enemies
   return (list || []).map((a, i) => {
     const K = C.kinds[a.kind];
-    const hp = Math.round(K.hp * a.power);
-    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * 10) / 10, x: g.wizard.x + 60 - 46 * Math.floor(i / 2) - (i % 2) * 20, run: null, z: clamp(0.5 + [0.22, -0.22, 0.34, -0.34, 0.16, -0.16][i % 6], g.edge[0], g.edge[1]), y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + i * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
+    const hp = Math.round(K.hp * C.health * a.power * up.hp);
+    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: g.wizard.x + 60 - 46 * Math.floor(i / 2) - (i % 2) * 20, run: null, z: clamp(0.5 + [0.22, -0.22, 0.34, -0.34, 0.16, -0.16][i % 6], g.edge[0], g.edge[1]), y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + i * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
   });
 }
 export const allyAlive = (a) => a.hp > 0;
@@ -46,7 +47,7 @@ export function greenNotes(g, h = 0) {
 export function healAlly(g, id) {
   const a = patients(g, id)[0];
   if (!a) return null;
-  const n = Math.min(a.maxHp - a.hp, g.P.heal);
+  const n = Math.min(a.maxHp - a.hp, Math.round(g.P.heal * g.late.hp));
   a.hp += n;
   a.phrase = null;
   g.stats.healed += n;
@@ -107,7 +108,9 @@ export function moveAllies(g, h) {
         a.wind = -1;
         a.cd = K.every - K.windup;
         const e = find(g, a.at);
-        if (K.dart) { if (e) { const b = { id: g.nextId++, target: e.id, phrase: null, by: "dart", dmg: a.damage, x0: a.x, z0: a.z, from: a.id, t: 0, dur: Math.max(0.12, Math.abs(e.x - a.x) / K.dart), left: 0, fire: null }; g.bolts.push(b); say(g, "allydart", { ally: a.id, enemy: e.id, bolt: b.id }); } }
+        if (K.cork) { if (e) { g.falls.push({ id: g.nextId++, what: "cork", target: e.id, x: e.x, z: clamp(e.z, g.edge[0], g.edge[1]), x0: a.x + a.face * 40, z0: a.z, t: 0, dur: K.cork.flight, n: a.damage, r: K.cork.radius }); say(g, "allyshot", { ally: a.id, enemy: e.id }); } }
+        else if (K.star) { if (e) { const b = { id: g.nextId++, target: e.id, phrase: null, by: "mage", dmg: a.damage, x0: a.x, z0: a.z, from: a.id, t: 0, dur: Math.max(0.25, Math.abs(e.x - a.x) / K.dart), left: 0, fire: null, star: K.star }; g.bolts.push(b); say(g, "allystar", { ally: a.id, enemy: e.id, bolt: b.id }); } }
+        else if (K.dart) { if (e) { const b = { id: g.nextId++, target: e.id, phrase: null, by: "dart", dmg: a.damage, x0: a.x, z0: a.z, from: a.id, t: 0, dur: Math.max(0.12, Math.abs(e.x - a.x) / K.dart), left: 0, fire: null }; g.bolts.push(b); say(g, "allydart", { ally: a.id, enemy: e.id, bolt: b.id }); } }
         else if (K.charge) { if (e) { a.run = { dir: e.x >= a.x ? 1 : -1, stop: e.x + (e.x >= a.x ? 1 : -1) * K.charge.past, hit: new Set() }; say(g, "allycharge", { ally: a.id }); } }
         else if (e && Math.abs(e.x - a.x) <= K.reach + 30 + (e.K.body || 0) && Math.abs(e.z - a.z) <= g.cfg.street.hitDepth + 0.06) { say(g, "allyhit", { ally: a.id, enemy: e.id }); harm(g, e, a.damage, "ally"); }
       }
@@ -215,7 +218,7 @@ export function landings(g, h) {
     if (e && s.t < s.dur * 0.6) { s.x = e.x; s.z = e.z; }
     if (s.t < s.dur) continue;
     g.falls.splice(i, 1);
-    say(g, s.what === "star" ? "star" : "boom", { x: s.x, z: s.z, r: s.r });
+    say(g, s.what === "star" ? "star" : s.what === "cork" ? "cork" : "boom", { x: s.x, z: s.z, r: s.r });
     if (g.phase === "fight") around(g, s.x, s.z, s.r, (o) => { if (s.what === "grenade") g.stats.lobHits++; harm(g, o, s.n, s.what); });
   }
 }

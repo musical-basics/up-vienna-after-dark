@@ -14,6 +14,7 @@ const wordOf = (ev) => ev.notes.map((n) => `${n.step}${ALT[n.alt]}${n.oct}`).joi
 // notes, in which hand, and moved by how many octaves
 export function buildPhrase(id, spec, partial, hand = "r") {
   if (typeof spec === "string") spec = { from: spec };
+  if (spec.text) partial = { name: spec.name || id, [spec.hand || hand]: spec.text };      // written out, not cut from a partial
   if (!partial) throw new Error(`phrase ${id}: no partial called ${spec.from}`);
   const h = spec.hand || hand, written = (h === "l" ? partial.l || partial.r : partial.r || partial.l) || "";
   const events = parseHand(written).filter((ev) => !ev.rest);

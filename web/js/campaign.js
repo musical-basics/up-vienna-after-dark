@@ -6,7 +6,7 @@ import { levelOfCard, mostOf } from "./powers.js";
 export const NAMES = ["Anton", "Ferdl", "Poldi", "Schani", "Xaver", "Gustl", "Franzl", "Pepi", "Wenzel", "Toni", "Vinzenz", "Alois"];
 
 export function newRun(seed = 1) {
-  return { v: 1, seed, wizard: 1, reached: 1, won: [], cards: {}, offers: {}, picked: [], staff: 0, allies: [], nextAlly: 1, fallen: 0, recruited: {}, gold: 0, spent: 0, shop: {}, bag: { mana: 0, health: 0, grenade: 0, revive: 0 }, bought: {}, xp: { level: 1, have: 0 }, best: {}, falls: 0, todo: [] };
+  return { v: 1, seed, wizard: 1, reached: 1, won: [], cards: {}, offers: {}, picked: [], staff: 0, allies: [], nextAlly: 1, fallen: 0, recruited: {}, gold: 0, spent: 0, shop: {}, bag: { mana: 0, health: 0, grenade: 0, revive: 0 }, bought: {}, ghosts: {}, xp: { level: 1, have: 0 }, best: {}, falls: 0, todo: [] };
 }
 // a new campaign: what the shop calls "for good" stays (its upgrades, the barracks), and so do the purse, the bag and the
 // wizard's own level; the cards, the allies and the road begin again
@@ -24,7 +24,7 @@ export function revive(data, cfg) {
   if (!Array.isArray(r.allies) || !Array.isArray(r.won) || !Array.isArray(r.todo) || typeof r.cards !== "object") return null;
   if (r.cards.fairy) { r.cards.bird = r.cards.fairy; delete r.cards.fairy; }      // the lamp fairy became a bird of tin
   for (const id of Object.keys(r.offers)) r.offers[id] = r.offers[id].map((c) => (c === "fairy" ? "bird" : c));
-  r.bag = { ...fresh.bag, ...r.bag }; r.shop = { ...r.shop }; r.bought = { ...r.bought };
+  r.bag = { ...fresh.bag, ...r.bag }; r.shop = { ...r.shop }; r.bought = { ...r.bought }; r.ghosts = Object.fromEntries(Object.keys(cfg.ghosts).filter((k) => r.ghosts && r.ghosts[k]).map((k) => [k, true]));
   delete r.roster; delete r.drink;                           // (units are bought one by one now: what opening them cost comes back)
   for (const [k, price] of [["archer", 120], ["knight", 210]]) if (r.shop[k]) { r.gold += price; delete r.shop[k]; delete r.bought[k]; }
   for (const id of Object.keys(r.cards)) if (!cfg.cards.list[id]) delete r.cards[id];
@@ -75,6 +75,7 @@ export function afterLevel(cfg, run, level, s) {
   const b = run.best[level];
   if (!b || s.accuracy > b.acc) run.best[level] = { acc: s.accuracy, time: s.time };
   run.todo = run.todo.filter((t) => !/^(cards|recruit):/.test(t));
+  for (const [who, K] of Object.entries(cfg.ghosts)) if (K.level === level && !run.ghosts[who]) { run.ghosts[who] = true; run.todo.unshift("ghost:" + who); }
   if (first) { run.won.push(level); run.todo.push("cards:" + level); offer(cfg, run, level); }
   if (next) run.reached = Math.max(run.reached, next.n);
   if (L.recruit && places(cfg, run, level) > 0) run.todo.push("recruit:" + level);
@@ -108,6 +109,7 @@ export function priceOf(cfg, run, id) { const t = thing(cfg, id); return Math.ro
 export function refused(cfg, run, id) {
   const t = thing(cfg, id);
   if (!t) return "nothing";
+  if (t.level && !run.won.includes(t.level)) return "level";
   if (t.unit) return run.allies.length >= cfg.recruit.party ? "party" : run.gold < priceOf(cfg, run, id) ? "coins" : null;
   if (owned(cfg, run, id) >= t.most) return t.shelf === "items" ? "full" : "all";
   return run.gold < priceOf(cfg, run, id) ? "coins" : null;
@@ -123,4 +125,4 @@ export function buy(cfg, run, id) {
 }
 // what everything there is would cost (once each item, every upgrade to its end; soldiers apart)
 export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : t.most); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }
-export const nextTodo = (run) => { const t = run.todo[0]; if (!t) return null; const [what, n] = t.split(":"); return { what, level: +n }; };
+export const nextTodo = (run) => { const t = run.todo[0]; if (!t) return null; const [what, n] = t.split(":"); return what === "ghost" ? { what, who: n } : { what, level: +n }; };

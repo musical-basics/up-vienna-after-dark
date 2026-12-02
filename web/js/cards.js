@@ -43,6 +43,7 @@ export function createCards(cfg) {
       c.unit = g.P.damage; c.boss = !!e.K.boss;
       c.golden = e.golden;
       c.phrase = e.phrase;
+      c.still = e.kind === "baron" ? e.boss : null;
       c.letters = letters;
       Object.assign(c, sizeOf(eng, letters), { k: z });
       c.hpTo = Math.max(0, e.hp); c.maxHp = e.maxHp;
@@ -57,8 +58,10 @@ export function createCards(cfg) {
       c.lit = (c.lit || 0) + ((c.active ? 1 : 0) - (c.lit || 0)) * Math.min(1, dt * 14);
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
-      const head = P(a.x, a.z, a.y + a.tall);
+      // (the Baron rides round and round: his music stays over the middle of it, where it can be read)
+      const head = c.still ? P(c.still.cx + 40, 0.5, a.tall * 0.86) : P(a.x, a.z, a.y * (e.K.boss ? 0.25 : 1) + a.tall);
       c.hx = head.x; c.hy = head.y;
+      c.tip = c.still ? P(a.x, a.z, a.tall * 0.95) : null;
       c.gap = Math.abs(e.x - g.wizard.x);
       if (c.spoken) { c.gone2 = (c.gone2 || 0) + dt; } else { c.gone2 = 0; wanted.push(c); }
     }
@@ -76,17 +79,22 @@ export function createCards(cfg) {
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
       const head = P(x, z, h);
+      c.tip = o.tip || null;
       c.hx = head.x; c.hy = head.y; c.gap = Math.abs(x - g.wizard.x) + (role === "bell" ? -2000 : 0);
       wanted.push(c);
     };
     for (const e of g.allies) { if (e.hp <= 0 || !e.phrase || !onScreen(g, e)) continue; const a = stage.actors.get(e.id); if (a) small(e.id, "ally", e.phrase, a.x, a.z, a.tall, { hp: e.hp, maxHp: e.maxHp, active: !!g.attack && g.attack.phrase === e.phrase }); }
-    for (const s of g.spells) if (s.phrase && onScreen(g, s)) small("s" + s.id, "bell", s.phrase, s.x, s.z, 96, { active: false, met: s.met != null });
+    // (a ring circles; its note stays over the spot it circles)
+    let nth = 0;
+    for (const s of g.spells) if (s.phrase && (s.loop || onScreen(g, s))) { if (s.loop) small("s" + s.id, "bell", s.phrase, s.cx + (nth++ ? 130 : -60), 0.2, 250, { active: false, met: s.met != null, tip: P(s.x, s.z, 96) }); else small("s" + s.id, "bell", s.phrase, s.x, s.z, 96, { active: false, met: s.met != null }); }
     for (const [id, c] of C) if (!c.keep) { c.gone = (c.gone || 0) + dt; c.done = 1; if (c.gone > 0.25) C.delete(id); }
 
     // nearest first: it gets the place right over its head. When somebody finds no
     // room that way, the farthest first, then the widest first; the best is kept.
     const topLimit = f.cardTop, M = 10 * z;
     const box = (c, x, y) => ({ l: x - c.w / 2, r: x + c.w / 2, t: y - c.h, b: y });
+    // what stands on the glass (his friends, the ghosts' portraits) is no place for a card
+    const covered = (b) => (f.block || []).some((k) => b.l < k.r && b.r > k.l && b.t < k.b && b.b > k.t);
     const hits = (p, q) => p.l < q.r + M && p.r > q.l - M && p.t < q.b + M && p.b > q.t - M;
     // heads are worth seeing: a card may cover one, but it would rather not
     const heads = [];
@@ -106,7 +114,7 @@ export function createCards(cfg) {
           for (const p of placed) if (p.l < x + c.w / 2 + M && p.r > x - c.w / 2 - M) ys.push(p.t - M, p.b + M + c.h);
           for (const y of ys) {
             const b = box(c, x, y);
-            if (y > V.base - 6 || b.t < topLimit - 0.5) continue;        // lower than its head only when there is no other room
+            if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b)) continue;        // lower than its head only when there is no other room
             if (placed.some((p) => hits(b, p))) continue;
             let cost = Math.abs(x - c.hx) * 0.95 + (y > base ? (y - base) * 3.4 + 110 : base - y) + cover(b);
             if (c.dxAt === dx && Math.abs(base - y - (c.upAt || 0)) < 24) cost -= 46;
@@ -128,7 +136,7 @@ export function createCards(cfg) {
       for (const c of wanted) {
         if (c.fresh || c.dxAt == null) return null;
         const base = c.hy - 16, x = clamp(c.hx + c.dxAt, c.w / 2 + 8, V.w - c.w / 2 - 8), y = base - c.upAt, b = box(c, x, y);
-        if (y > V.base - 6 || b.t < topLimit - 0.5 || placed.some((p) => hits(b, p))) return null;
+        if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b) || placed.some((p) => hits(b, p))) return null;
         const cost = Math.abs(x - c.hx) * 0.95 + (y > base ? (y - base) * 3.4 + 110 : base - y) + cover(b) - 46;
         placed.push(b);
         at.set(c, { cost, x, y, dx: c.dxAt, b, up: c.upAt });
@@ -149,7 +157,7 @@ export function createCards(cfg) {
       const k = c.snap ? 1 : c.hurry ? 0.34 : Math.min(1, dt * 11);
       c.ox += (best.x - c.hx - c.ox) * k;
       c.oy += (best.y - c.hy - c.oy) * k;
-      c.x = clamp(c.hx + c.ox, lo, hi); c.y = c.hy + c.oy;
+      c.x = clamp(c.hx + c.ox, lo, hi); c.y = c.boss ? Math.max(c.hy + c.oy, topLimit + c.h) : c.hy + c.oy;
     }
     // two that meet on the way to their places hurry through; with no free place for
     // everybody, the farther one gives way
@@ -157,7 +165,7 @@ export function createCards(cfg) {
     for (const c of wanted) { c.hurry = false; c.snap = false; }
     for (let i = 1; i < wanted.length; i++) for (let j = 0; j < i; j++) {
       const c = wanted[i], o = wanted[j], key = `${c.id}|${o.id}`;
-      if ((c.w + o.w) / 2 + 2 > Math.abs(c.x - o.x) && Math.min(c.y, o.y) + 2 > Math.max(c.y - c.h, o.y - o.h)) { c.hurry = o.hurry = true; const t = (touch.get(key) || 0) + dt; touch.set(key, t); if (t > 0.05) c.snap = o.snap = true; const a = c.role === "ally" ? c : o.role === "ally" ? o : null; if (a && t > 0.065) a.hush = 0.35; } else touch.delete(key);
+      if ((c.w + o.w) / 2 + 2 > Math.abs(c.x - o.x) && Math.min(c.y, o.y) + 2 > Math.max(c.y - c.h, o.y - o.h)) { c.hurry = o.hurry = true; const t = (touch.get(key) || 0) + dt; touch.set(key, t); if (t > 0.03) c.snap = o.snap = true; const a = c.role === "ally" ? c : o.role === "ally" ? o : null; if (a && t > 0.065) a.hush = 0.35; } else touch.delete(key);
     }
     for (let n = 0; n < 3 && plan.jam; n++) for (let i = 1; i < wanted.length; i++) {
       const c = wanted[i];

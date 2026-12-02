@@ -5,8 +5,8 @@ import { midi } from "./midi.js";
 import { isWhite, letterOf } from "./phrases.js";
 
 export const QWERTY = { KeyZ: 48, KeyX: 50, KeyC: 52, KeyV: 53, KeyB: 55, KeyN: 57, KeyM: 59, KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64, KeyF: 65, KeyT: 66, KeyG: 67, KeyY: 68,
-  KeyH: 69, KeyU: 70, KeyJ: 71, KeyK: 72, KeyO: 73, KeyL: 74, KeyP: 75, Semicolon: 76, Quote: 77 };
-const LETTER = Object.fromEntries(Object.entries(QWERTY).map(([c, p]) => [p, c.replace("Key", "").replace("Semicolon", ";").replace("Quote", "'")]));
+  KeyH: 69, KeyU: 70, KeyJ: 71, KeyK: 72, KeyO: 73, KeyL: 74, KeyP: 75, Semicolon: 76, Quote: 77, BracketRight: 78, Backslash: 79, Comma: 58, Period: 54, Slash: 56 };
+const LETTER = Object.fromEntries(Object.entries(QWERTY).map(([c, p]) => [p, c.replace("Key", "").replace("Semicolon", ";").replace("Quote", "'").replace("BracketRight", "]").replace("Backslash", "\\").replace("Comma", ",").replace("Period", ".").replace("Slash", "/")]));
 const ARROW = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 // on: { down(midi, vel, from), up(midi, from), arrow(dir, down), command(code) -> true when used }
@@ -68,7 +68,8 @@ const arrowSvg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${
 // H: the hand (config.hands); notes: the notes of the level, a Set
 export function buildKeys(el, H, notes, on) {
   el.innerHTML = "";
-  const [from, to] = H.keys, bed = document.createElement("div"), whites = [], map = new Map();
+  // as many keys as the hand has, and as many more as the level's notes ask for
+  const lo = Math.min(H.keys[0], ...notes), hi = Math.max(H.keys[1], ...notes), from = isWhite(lo) ? lo : lo - 1, to = isWhite(hi) ? hi : hi + 1, bed = document.createElement("div"), whites = [], map = new Map();
   bed.className = "bed";
   for (let p = from; p <= to; p++) if (isWhite(p)) whites.push(p);
   const ww = 100 / whites.length, dirOf = (p) => Object.keys(H.move).find((d) => H.move[d] === p);

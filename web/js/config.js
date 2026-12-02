@@ -47,11 +47,11 @@ export const CONFIG = {
   wizards: {
     1: { id: "edward",    name: "Edward",            spell: "fire",      hp: 1,    damage: 1,    attack: 1,    walk: 1,    pickup: 1,   exp: 1 },
     2: { id: "holunder",  name: "Madame Holunder",   spell: "lightning", hp: 0.8,  damage: 1.2,  attack: 1,    walk: 1,    pickup: 1,   exp: 1.2 },
-    3: { id: "docht",     name: "Bartl Docht",       spell: "ember",     hp: 1.25, damage: 1,    attack: 1,    walk: 0.84, pickup: 1.6, exp: 1 },
+    3: { id: "docht",     name: "Bartl Docht",       spell: "ember",     hp: 1.03, damage: 1,    attack: 1,    walk: 0.84, pickup: 1.4, exp: 1 },
     4: { id: "knopf",     name: "Mimi Knopf",        spell: "frost",     hp: 0.85, damage: 1,    attack: 1,    walk: 1.22, pickup: 2.4, exp: 1 },
-    5: { id: "metronome", name: "Father Metronome",  spell: "lightning", hp: 1.06, damage: 1,    attack: 1.3,   walk: 0.84, pickup: 1,   exp: 1 },
+    5: { id: "metronome", name: "Father Metronome",  spell: "lightning", hp: 1.03, damage: 1,    attack: 1.3,   walk: 0.84, pickup: 1,   exp: 1 },
     6: { id: "nachtfalter", name: "Count Nachtfalter", spell: "frost",   hp: 1,    damage: 0.9,  attack: 1.25, walk: 1.16, pickup: 1,   exp: 1 },
-    7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.78, walk: 1,    pickup: 1.6, exp: 1.45 },
+    7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.76, walk: 1,    pickup: 1.6, exp: 1.3 },
   },
   // what a bolt does besides its damage. ember: burns on; frost: slows; lightning: jumps
   // on to the next nearest
@@ -64,7 +64,7 @@ export const CONFIG = {
   shoes: { step: 0.12, most: 5 }, // each pair of shoes (0 to 5) walks this much faster: an upgrade card, later; ?shoes=1..5 now
   street: {
     depth: 300,           // how many units of the street its depth is worth, when a distance on the ground counts
-    edge: { any: [0.03, 0.97], alley: [0.12, 0.9], rooftops: [0.08, 0.92] }, // how far up and down he can go; a narrow place says its own
+    edge: { any: [0.03, 0.97], alley: [0.12, 0.9], rooftops: [0.08, 0.92], river: [0.08, 0.94] }, // how far up and down he can go; a narrow place says its own
     hitDepth: 0.2,        // as near in depth as this, a blow lands, and the sword too
     body: 0.13,           // and as near as this they are in each other's way
     alignFrom: 620,       // this close, an enemy begins to line up with his depth
@@ -111,14 +111,29 @@ export const CONFIG = {
     scarecrow: { name: "Scarecrow",   hp: 15, speed: 27, reach: 80,  hit: 9,  every: 2.2, windup: 0.55, depth: 0.2, exp: 12, coins: [2, 3] },
     mummy:     { name: "Mummy",       hp: 25, speed: 29, reach: 78,  hit: 11, every: 2.2, windup: 0.6, depth: 0.16, exp: 20, coins: [2, 3] },
     bigmummy:  { name: "Tall mummy",  hp: 35, speed: 26, reach: 86,  hit: 13, every: 2.4, windup: 0.65, depth: 0.14, exp: 28, coins: [3, 3] },
-    cabbage:   { name: "Runaway cabbage", hp: 15, speed: 46, reach: 64, hit: 8, every: 2.1, windup: 0.3, depth: 0.12, exp: 13, coins: [2, 2], rollFrom: 900, rollSpeed: 152, bounce: 170, bounceSpeed: 215, rest: 0.4 },
+    cabbage:   { name: "Runaway cabbage", hp: 15, speed: 46, reach: 64, hit: 6.5, every: 2.1, windup: 0.3, depth: 0.12, exp: 13, coins: [2, 2], rollFrom: 900, rollSpeed: 152, bounce: 170, bounceSpeed: 215, rest: 0.6 },
     cup:       { name: "Coffee cup", hp: 15, speed: 30, reach: 60, hit: 8, every: 1.8, windup: 0.3, depth: 0.3, exp: 13, coins: [2, 2], scuttle: { go: 0.5, rest: 0.75, speed: 168, sway: 0.24 } },
     horse:     { name: "Rocking horse", hp: 20, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.4, depth: 0.2, exp: 18, coins: [2, 3],
       charge: { from: 610, windup: 1.15, speed: 440, past: 260, hit: 15, depth: 0.12, every: 3.2, turn: 0.9 } },
     soldier:   { name: "Wind-up soldier", hp: 10, speed: 64, reach: 70, hit: 8, every: 1.9, windup: 0.4, depth: 0.16, exp: 10, coins: [2, 2], march: { beat: 0.52, step: 0.5 } },
-    crow:      { name: "Crow", hp: 15, speed: 74, reach: 150, hit: 9, every: 3.4, windup: 0.75, depth: 0.5, exp: 15, coins: [2, 2], fly: { high: true, height: 118, bob: 10, dive: 0.4, rise: 0.8, near: 64, depth: 0.15 } },
+    crow:      { name: "Crow", hp: 15, speed: 74, reach: 150, hit: 8, every: 3.4, windup: 0.75, depth: 0.5, exp: 15, coins: [2, 2], fly: { high: true, height: 118, bob: 10, dive: 0.4, rise: 0.8, near: 64, depth: 0.15 } },
     bat:       { name: "Bat with bells on", hp: 10, speed: 92, reach: 120, hit: 6, every: 2.6, windup: 0.45, depth: 0.7, exp: 11, coins: [2, 2], fly: { high: false, height: 74, bob: 30, dive: 0.32, rise: 0.6, near: 56, depth: 0.15 } },
     bellringer: { name: "The Bellringer", hp: 200, speed: 26, reach: 120, hit: 13, every: 3, windup: 0.9, depth: 0.1, exp: 160, coins: [16, 16], boss: true, body: 70 },
+    // again     (snow mummy) beaten, it falls into three snowballs, which roll themselves together once:
+    //           after `time` it stands there with that share of its health
+    // hop       (frog) jumps `far` along and `side` in depth, `time` in the air, `rest` between, `high`
+    // throw.stroke (skeleton) a bow stroke, aimed from its own depth at where he stands as it winds up
+    // still     (hedge) it does nothing for so long after any note is played
+    // float, blink (opera ghost) floats at a height; every so often it is gone for `time`, and
+    //           back `far` nearer and at another depth. From the boxes it glides down
+    snowman:   { name: "Snow mummy", hp: 20, speed: 30, reach: 78, hit: 10, every: 2.2, windup: 0.55, depth: 0.18, exp: 20, coins: [2, 3], again: { share: 0.5, time: 1.8 } },
+    frog:      { name: "Lantern frog", hp: 20, speed: 60, reach: 82, hit: 11, every: 2.1, windup: 0.42, depth: 0.3, exp: 20, coins: [2, 3], hop: { time: 0.55, rest: 0.95, far: 135, side: 0.34, high: 64 } },
+    skeleton:  { name: "Fiddling skeleton", hp: 25, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.5, depth: 0.2, exp: 24, coins: [2, 3],
+      throw: { from: 690, keep: 480, every: 4.4, windup: 1.1, speed: 330, hit: 13, depth: 0.12, life: 1000, stroke: true } },
+    hedge:     { name: "Walking hedge", hp: 35, speed: 92, reach: 88, hit: 14, every: 2, windup: 0.5, depth: 0.34, exp: 28, coins: [3, 3], still: 0.9 },
+    operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
+    baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
+    king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
     jack:      { name: "Jack in the box", hp: 20, speed: 34, reach: 66, hit: 8, every: 2.4, windup: 0.5, depth: 0.2, exp: 18, coins: [2, 3],
       throw: { from: 660, keep: 430, every: 4.6, windup: 1.15, speed: 215, hit: 14, depth: 0.14, life: 1000 } },
   },
@@ -132,8 +147,9 @@ export const CONFIG = {
     stagger: 0.12,        // and delays a blow it was winding up by this many seconds
   },
 
-  // stronger every level: so much of the first level's health and blow is added for each
-  grow: { hp: 0.04, hit: 0.02 },
+  // stronger every level: so much of the first level's health and blow is added for each.
+  // after level `from` there is more of it: by then he has cards, a shield and a shop
+  grow: { hp: 0.04, hit: 0.02, from: 10, late: { hp: 0.02, hit: 0.09 } },
 
   /* ----------------------------------------------------------- the Bellringer */
   // one entry a phase. keep: how near he comes; ring: seconds between two pulls of
@@ -151,7 +167,46 @@ export const CONFIG = {
       { keep: 470, speed: 24, ring: 3.1, windup: 1.05, bells: 1, bell: { speed: 195, hit: 16, depth: 0.14, life: 1100 }, bats: 0 },
       { keep: 430, speed: 34, ring: 2.4, windup: 0.75, bells: 2, bell: { speed: 255, hit: 16, depth: 0.14, life: 1100 }, bats: 13 },
     ],
+    // the Carousel Baron rides round and round, out into the street and back: round: seconds a turn;
+    // far, out, wide, deep: where the middle of his turn is from you, and how wide and deep it is; he rides down
+    // whoever stands there (near, depth). turn: seconds between two times he turns his horse about (0: never), rear: the
+    // sign of it. His brass rings circle whoever he throws them at, and close in: from, close: how far out they begin, and
+    // how quickly they come; spin: how quickly they circle; high: half as far in depth. foals: seconds between two of them
+    baron: { phases: [
+      { round: 8.4, far: 300, wide: 285, deep: 0.36, near: 62, depth: 0.15, hit: 15, every: 1.4, turn: 0, rear: 0.9, ring: 4.2, windup: 1.0, rings: 1, loop: { from: 430, close: 66, spin: 1.5, hit: 15, near: 44, depth: 0.15, life: 9 }, foals: 0 },
+      { round: 6.2, far: 290, wide: 300, deep: 0.4, near: 62, depth: 0.15, hit: 15, every: 1.4, turn: 7.5, rear: 0.8, ring: 3.4, windup: 0.8, rings: 2, loop: { from: 430, close: 78, spin: 1.9, hit: 15, near: 44, depth: 0.15, life: 8 }, foals: 16 },
+    ], foal: "horse" },
+    // the Scarecrow King on his pole: what he does, in this order, over and over. crows: how many, each with its own
+    // note, swaying as they come; straw: so many whirls along the street; hop: a hop to his place; leap: high up, and
+    // down on the marked spot where you stood. pause: between two of them
+    king: { phases: [
+      { act: ["crows", "hop", "straw", "hop", "hop", "leap", "back", "rest"], pause: 0.75, rest: 1.5, keep: 450, hop: { time: 0.5, far: 150, high: 70 }, leap: { mark: 1.0, time: 0.75, high: 420, near: 105, depth: 0.2, hit: 20 }, crows: 2, windup: 0.95, crow: { speed: 190, hit: 14, depth: 0.12, life: 1200, sway: 0.13 }, straw: 1, whirl: { speed: 300, hit: 15, depth: 0.15, life: 1200 }, behind: 0 },
+      { act: ["crows", "hop", "leap", "back", "straw", "hop", "crows", "hop", "leap", "back", "rest"], pause: 0.5, rest: 1.2, keep: 420, hop: { time: 0.42, far: 170, high: 90 }, leap: { mark: 0.85, time: 0.62, high: 460, near: 105, depth: 0.2, hit: 20 }, crows: 3, windup: 0.75, crow: { speed: 230, hit: 14, depth: 0.12, life: 1200, sway: 0.15 }, straw: 2, whirl: { speed: 350, hit: 15, depth: 0.15, life: 1200 }, behind: 1 },
+    ] },
   },
+
+  /* ------------------------------------------------------------------ the ghosts */
+  // won from a boss, for good (the campaign): once a level, their notes call them.
+  // Beethoven knocks: every knock hits everybody on the screen. Mozart's run heals
+  ghosts: {
+    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.42, knocks: 4, damage: 3.2, grow: 0.04, stay: 3.4, says: "His four knocks shake the whole street: everybody on the screen is hit" },
+    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.7, heal: 0.5, party: 0.8, stay: 3.2, says: "His run heals you and everybody who walks with you" },
+  },
+
+  /* ------------------------------------------------------- the weather, the lamps */
+  // a place met again: fog, rain, snow, fireworks, or dark (a power cut: only the lamps
+  // he walks past are lit; each gives a little mana)
+  weather: { dark: { near: 150, mana: 1 } },
+  lamps: {
+    vineyard: [70, 1090, 1840, 2580], gate: [20, 560, 1560, 2560], street: [40, 760, 1430, 2440], alley: [1660], market: [60, 840, 1600, 2460], kaffeehaus: [80, 1290, 2420], fair: [20, 700, 1720, 2560], workshop: [60, 980, 1740, 2560], rooftops: [110, 1040, 1760], clocktower: [60, 860, 1400, 2330],
+    snow: [60, 800, 1480, 2420], river: [120, 980, 1760, 2500], cemetery: [90, 1010, 1700, 2500], maze: [60, 900, 1660, 2500], opera: [80, 900, 1600, 2500],
+  },
+
+  /* ------------------------------------------------------------------ the pace */
+  // somebody who reads quickly gets more of them at once: with so many left of a wave
+  // (as many as his pace is worth, up to `most`), the next one comes already, and everybody
+  // walks up to `haste` quicker (those that fly: `fly` of that). pace: seconds for a right note; at `slow` none of it, at `quick` all
+  pace: { slow: 1.95, quick: 0.95, most: 8, haste: 0.6, fly: 0.35, learn: 0.16, after: 5 },
 
   /* ------------------------------------------------------------------ the cards */
   // three after every level, for the whole campaign. Every list is one number a
@@ -173,8 +228,8 @@ export const CONFIG = {
       shoes:  { name: "Faster shoes", kind: "you", says: "You walk {quick%} faster", quick: [0.12, 0.24, 0.36, 0.48, 0.6] },
       magnet: { name: "Coin magnet", kind: "you", says: "Coins fly to you, each with {mana} mana", near: [210, 420, 2000], mana: [0.3, 0.5, 0.8] },
       bird:   { name: "Tin bird", kind: "friend", says: "Flies ahead and shoots: {damage}, every {every} seconds", damage: [2, 2, 3, 4], every: [4, 3.2, 2.9, 2.5] },
-      star:   { name: "Starfall", kind: "friend", says: "{n} stars fall on them every {every} seconds", n: [2, 3, 4, 5], damage: [4, 5, 6, 7], every: [12, 11, 10, 9], radius: 60 },
-      cloud:  { name: "Small thundercloud", kind: "friend", says: "Goes ahead: lightning, {damage}, every {every} seconds", n: [1, 1, 2, 2], damage: [5, 7, 7, 9], every: [7, 6, 5.2, 4.4], speed: 300, off: 150, near: 240 },
+      star:   { name: "Starfall", kind: "friend", says: "{n} stars fall on them every {every} seconds", n: [2, 3, 4, 5], damage: [4, 5, 5.5, 6], every: [12, 11.2, 10.5, 10], radius: 60 },
+      cloud:  { name: "Small thundercloud", kind: "friend", says: "Goes ahead: lightning, {damage}, every {every} seconds", n: [1, 1, 2, 2], damage: [5, 6, 6, 7], every: [7.4, 6.6, 6, 5.2], speed: 300, off: 150, near: 240 },
       cat:    { name: "Tin cat", kind: "friend", says: "Runs ahead and pounces for {damage}", damage: [1, 1, 1.5, 2], every: [2, 1.5, 1.5, 1.3], speed: 290, near: 760, reach: 46 },
       balm:   { name: "Quicker healing", kind: "friend", says: "Green notes are back {secs} seconds after a heal", secs: [4, 3, 2], allies: true },
       chorus: { name: "Green song", kind: "friend", says: "Green notes heal {heal} more", heal: [6, 12, 18], allies: true },
@@ -212,10 +267,14 @@ export const CONFIG = {
     longest: 120,
   },
   allies: {
+    health: 0.6,          // every soldier's health is this much of what its line says: the one number to change
     kinds: {
-      swordsman: { name: "Swordsman", hp: 36, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
-      archer:    { name: "Flute archer", hp: 24, damage: 1.5, every: 2.3, windup: 0.4, reach: 380, speed: 160, depth: 0.5, dart: 620 },
-      knight:    { name: "Knight", hp: 53, damage: 3.6, every: 3.4, windup: 0.5, reach: 300, speed: 175, depth: 0.6, charge: { speed: 430, past: 120, depth: 0.13 } },
+      swordsman: { name: "Swordsman", hp: 60, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
+      archer:    { name: "Flute archer", hp: 40, damage: 1.5, every: 2.3, windup: 0.4, reach: 380, speed: 160, depth: 0.5, dart: 620 },
+      knight:    { name: "Knight", hp: 88, damage: 3.6, every: 3.4, windup: 0.5, reach: 300, speed: 175, depth: 0.6, charge: { speed: 430, past: 120, depth: 0.13 } },
+      // a mage's star hits whoever it lands on and everybody near, and slows them; a cannon's cork hits a whole heap
+      mage:      { name: "Mage", hp: 44, damage: 2.6, every: 4.2, windup: 0.8, reach: 430, speed: 155, depth: 0.5, dart: 420, star: { radius: 130, slow: 0.35, time: 1.8 } },
+      cannon:    { name: "Cannon", hp: 96, damage: 6, every: 5.6, windup: 0.9, reach: 560, speed: 120, depth: 0.3, dart: 480, cork: { radius: 150, flight: 0.9 } },
     },
     gang: 2,              // no more than so many enemies set on one of them; the rest come on at the wizard
     crowd: 3, crowding: 0.75, // more than so many are in one another's way: each strikes (crowd / how many) to that power as hard
@@ -258,6 +317,8 @@ export const CONFIG = {
       swordsman: { name: "Swordsman", price: 100, more: 1, most: 99, unit: "swordsman", says: "Joins you at once" },
       archer:    { name: "Flute archer", price: 125, more: 1, most: 99, unit: "archer", says: "Shoots darts from afar" },
       knight:    { name: "Knight", price: 175, more: 1, most: 99, unit: "knight", says: "Charges through a whole line" },
+      mage:      { name: "Mage", price: 200, more: 1, most: 99, unit: "mage", level: 20, says: "His stars slow a whole crowd" },
+      cannon:    { name: "Cannon", price: 250, more: 1, most: 99, unit: "cannon", level: 20, says: "Corks, with a bang" },
     },
   },
 
@@ -273,7 +334,7 @@ export const CONFIG = {
     margin: 26,            // nobody starts closer than this to an end
     dropAt: 190,           // this close to the wizard, whoever is still up hops down
     //     seconds it takes, and how far along the street it leads
-    ways: { steps: { time: 1.5, run: 112 }, ladder: { time: 1.0, run: 12 }, plank: { time: 1.2, run: 128 }, hop: { time: 0.5, run: 46 } },
+    ways: { steps: { time: 1.5, run: 112 }, ladder: { time: 1.0, run: 12 }, plank: { time: 1.2, run: 128 }, hop: { time: 0.5, run: 46 }, glide: { time: 1.5, run: 190 } },
     settle: 2.4,           // how quickly somebody who came down walks out to his own lane
     period: 2640,
     places: {
@@ -316,6 +377,25 @@ export const CONFIG = {
       clocktower: [          // the beams the bells hang from
         { x0: 160, x1: 700, h: 1, down: "ladder" }, { x0: 300, x1: 620, h: 2, down: "ladder" },
         { x0: 1500, x1: 2180, h: 1, down: "ladder" }, { x0: 1660, x1: 2080, h: 2, down: "ladder" } ],
+      snow: [                // the steps of the frozen fountain, a stall, a low roof
+        { x0: 200, x1: 700, h: 1, down: "steps" }, { x0: 320, x1: 620, h: 2, down: "ladder" },
+        { x0: 1560, x1: 2300, h: 1, down: "ladder" }, { x0: 1740, x1: 2180, h: 2, down: "ladder" } ],
+      river: [               // the parapet, the toll house in the middle of the bridge
+        { x0: 240, x1: 900, h: 1, down: "steps" },
+        { x0: 1120, x1: 1680, h: 1, down: "steps" }, { x0: 1230, x1: 1580, h: 2, down: "ladder" },
+        { x0: 1900, x1: 2460, h: 1, down: "steps" } ],
+      cemetery: [            // the vaults, the chapel's low roof
+        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
+        { x0: 1140, x1: 1560, h: 1, down: "ladder" },
+        { x0: 1820, x1: 2420, h: 1, down: "steps" }, { x0: 1960, x1: 2320, h: 2, down: "ladder" } ],
+      maze: [                // clipped hedges with walks along their tops, the summer house
+        { x0: 180, x1: 820, h: 1, down: "ladder" }, { x0: 320, x1: 700, h: 2, down: "ladder" },
+        { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1180, x1: 1460, h: 2, down: "steps" },
+        { x0: 1780, x1: 2420, h: 1, down: "ladder" } ],
+      opera: [               // the boxes, one above the other
+        { x0: 180, x1: 800, h: 1, down: "ladder" }, { x0: 220, x1: 760, h: 2, down: "ladder" },
+        { x0: 1000, x1: 1500, h: 1, down: "steps" }, { x0: 1040, x1: 1460, h: 2, down: "ladder" },
+        { x0: 1700, x1: 2400, h: 1, down: "ladder" }, { x0: 1760, x1: 2340, h: 2, down: "ladder" } ],
     },
   },
 
@@ -349,7 +429,7 @@ export const CONFIG = {
   gold: {                 // gold after a level: the coins gathered, and
     accuracy: 20,         // times the share of right notes
     health: 20,           // times the share of health left
-    par: [75, 100, 130],  // a quick evening, in seconds, for the bar on the score
+    par: [75, 100, 130, 130, 140, 140, 150, 110, 130, 170, 150, 140, 160, 160, 170, 160, 150, 170, 160, 220, 160, 150, 180, 170, 180, 160, 180, 180, 170, 260],  // a quick evening, in seconds, for the bar on the score
   },
 
   /* ------------------------------------------------------------------ hands */

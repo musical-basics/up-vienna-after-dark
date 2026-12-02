@@ -39,8 +39,8 @@ function hung(s, x, z) { s.cyl("#3a2c4a", [x, 2.5, z], [x, 7.5, z], 0.02, 0.02, 
 const tree = (s, q, x, z, h, col) => { s.cyl("#4a2f2a", [x, 0, z], [x, h * 0.3, z], 0.12, 0.09, { seg: 8 }); for (let i = 0; i < 3; i++) s.cone(mix(col, "#ffffff", i * 0.05), [x, h * (0.2 + i * 0.24), z], [x, h * (0.62 + i * 0.2), z], (0.75 - i * 0.18) * h * 0.26, { seg: 9 }); };
 
 export function chunk(place) {
-  const s = new Solid(), pl = new Solid(), L = LEN, q = maker({ street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107 }[place]), N = PLACES[place];
-  for (const x of LAMPX[place]) { if (place === "workshop" || place === "clocktower") hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
+  const s = new Solid(), pl = new Solid(), L = LEN, q = maker({ street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173 }[place]), N = PLACES[place];
+  for (const x of LAMPX[place]) { if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
   ledges(s, place, maker(place === "gate" ? 61 : 19));
   const under = (x, m = 0) => LG.places[place].some((l) => l.h === 1 && x > l.x0 / 100 - 1.4 - m && x < l.x1 / 100 + 0.3 + m);
   if (N) N.build(s, pl, q, { house, tree, lampPost, L, under });
@@ -111,11 +111,11 @@ export function chunk(place) {
   const near = maker(5);
   if (!(N && (N.inside || N.high || N.bare))) for (let x = 1.2; x < L; x += 3.6 + near() * 2) {
     if (place === "vineyard") for (let j = 0; j < 7; j++) pl.cone(["#1f4a38", "#27573f"][j % 2], [x + j * 0.11, 0, 3.5], [x + j * 0.11 + (j - 3) * 0.06, 0.24 + near() * 0.16, 3.5], 0.06, { seg: 4 });
-    else { for (const d of [0, 1.1]) { pl.cyl("#23264e", [x + d, 0, 3.5], [x + d, 0.34, 3.5], 0.06); pl.ball("#2c3060", x + d, 0.39, 3.5, 0.085); } pl.tube("#23264e", [[x, 0.3, 3.5], [x + 0.55, 0.1, 3.5], [x + 1.1, 0.3, 3.5]], 0.022, { seg: 10 }); }
+    else { for (const d of [0, 1.1]) { pl.cyl("#23264e", [x + d, 0, 3.5], [x + d, 0.34, 3.5], 0.06); pl.ball((N && N.near) || "#2c3060", x + d, 0.39, 3.5, 0.085); } pl.tube("#23264e", [[x, 0.3, 3.5], [x + 0.55, 0.1, 3.5], [x + 1.1, 0.3, 3.5]], 0.022, { seg: 10 }); }
   }
   // the city behind it all
   const far = maker(77), fz = place === "vineyard" ? -33 : N && N.high ? -24 : -19, fc = place === "vineyard" ? "#4a4c9c" : "#34347c", top = place === "vineyard" ? 3.6 : N && N.high ? 1.6 : 4.2;
-  if (!(N && N.inside)) for (let x = 0; x < L; ) { const w = 1.2 + far() * 1.6, h = top + far() * 1.6; s.box(fc, x + w / 2, h / 2, fz, w, h, 1); const k = far(); if (k < 0.4) s.add(new T.CylinderGeometry(0.001, Math.SQRT1_2, 1, 4, 1), fc, { p: [x + w / 2, h + 0.5, fz], s: [w, 1, 1], r: [0, PI / 4, 0] }); else if (k < 0.52) s.ball(fc, x + w / 2, h, fz, [w * 0.5, w * 0.5, 0.5]); for (let i = 0; i < 5; i++) if (far() < 0.5) s.box("#ffca70", x + 0.2 + far() * (w - 0.4), h - 0.3 - far() * 1.2, fz + 0.52, 0.13, 0.22, 0.02, { glow: true }); x += w; }
+  if (!(N && (N.inside || N.city === false))) for (let x = 0; x < L; ) { const w = 1.2 + far() * 1.6, h = top + far() * 1.6; s.box(fc, x + w / 2, h / 2, fz, w, h, 1); const k = far(); if (k < 0.4) s.add(new T.CylinderGeometry(0.001, Math.SQRT1_2, 1, 4, 1), fc, { p: [x + w / 2, h + 0.5, fz], s: [w, 1, 1], r: [0, PI / 4, 0] }); else if (k < 0.52) s.ball(fc, x + w / 2, h, fz, [w * 0.5, w * 0.5, 0.5]); for (let i = 0; i < 5; i++) if (far() < 0.5) s.box("#ffca70", x + 0.2 + far() * (w - 0.4), h - 0.3 - far() * 1.2, fz + 0.52, 0.13, 0.22, 0.02, { glow: true }); x += w; }
   if (place !== "street" && !N) { const cx = L * 0.36; s.box(fc, cx, 3, fz + 0.4, 1.5, 7, 1.2); s.add(new T.ConeGeometry(1.0, 6, 4), fc, { p: [cx, 9.4, fz + 0.4], r: [0, PI / 4, 0] }); s.ball(fc, L * 0.8, 5.2, fz + 0.4, [1.7, 1.9, 1]); s.box(fc, L * 0.8, 2.6, fz + 0.4, 3.2, 5.2, 1); s.cyl(fc, [L * 0.8, 7, fz + 0.4], [L * 0.8, 7.9, fz + 0.4], 0.16, 0.05); }
   return { solid: weld(s.l), plain: pl.l.length ? weld(pl.l) : null, glow: s.glow.length ? weld(s.glow) : null };
 }
@@ -186,6 +186,8 @@ function thing(s, p, x, y, z) {
   else if (t === "balloon") { s.cyl("#c9c4dc", [x, y, z], [x + 0.04, y + 0.5, z], 0.008, 0.008, { seg: 4 }); s.ball(["#ff6f81", "#ffd24a", "#7be3ff", "#a4dd55"][p.seed % 4], x + 0.04, y + 0.64, z, [0.13, 0.16, 0.13]); }
   else if (t === "gear") { s.add(new T.CylinderGeometry(0.16, 0.16, 0.07, 18), "#a8764a", { p: [x, y + 0.17, z], r: [PI / 2, 0, 0] }); for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; s.box("#a8764a", x + Math.cos(a) * 0.18, y + 0.17 + Math.sin(a) * 0.18, z, 0.07, 0.06, 0.07, { r: [0, 0, a] }); } s.ball("#4a2f2c", x, y + 0.17, z + 0.04, 0.05); }
   else if (t === "chimney") { s.box("#8a5450", x, y + 0.18, z, 0.26, 0.36, 0.24); s.box("#b4a0b0", x, y + 0.37, z, 0.32, 0.05, 0.3); s.cyl("#a8563a", [x, y + 0.38, z], [x, y + 0.5, z], 0.06, 0.05, { seg: 8 }); }
+  else if (t === "urn") { s.lathe("#a4a8c0", [[0.001, 0], [0.1, 0], [0.06, 0.06], [0.14, 0.2], [0.1, 0.32], [0.13, 0.36], [0.001, 0.36]], { p: [x, y, z], seg: 14 }); for (let i = 0; i < 4; i++) s.ball(["#ff9ab0", "#fff6ff", "#c98bff"][(p.seed + i) % 3], x - 0.06 + i * 0.04, y + 0.39 + (i % 2) * 0.03, z, 0.04); }
+  else if (t === "chair") { s.box("#c8415a", x, y + 0.2, z, 0.22, 0.06, 0.2); for (const a of [-0.09, 0.09]) for (const b of [-0.08, 0.08]) s.cyl(GOLD_, [x + a, y, z + b], [x + a, y + 0.2, z + b], 0.016, 0.016, { seg: 5 }); s.box(GOLD_, x, y + 0.36, z - 0.09, 0.22, 0.28, 0.03); }
   else if (t === "cat") { const K = "#221c38"; s.ball(K, x, y + 0.11, z, [0.12, 0.13, 0.1]); s.ball(K, x + 0.05 * f, y + 0.27, z + 0.04, 0.085); for (const d of [-1, 1]) { s.cone(K, [x + 0.05 * f + 0.045 * d, y + 0.31, z + 0.04], [x + 0.05 * f + 0.06 * d, y + 0.41, z + 0.04], 0.035, { seg: 5 }); s.ball("#ffd24a", x + 0.05 * f + 0.03 * d, y + 0.285, z + 0.12, 0.018, { glow: true }); } s.tube(K, [[x - 0.1 * f, y + 0.04, z], [x - 0.24 * f, y + 0.06, z], [x - 0.25 * f, y + 0.24, z], [x - 0.33 * f, y + 0.28, z]], 0.026, { seg: 10 }); }
 }
 
