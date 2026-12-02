@@ -35,12 +35,29 @@ function fitToHand(p, H) {
 export function compileLevel(cfg, L, partials, settings = {}) {
   const hand = L.hand || "r", H = cfg.hands[hand];
   if (!H) throw new Error(`level ${L.n}: no hand called ${hand}`);
-  const set = buildPhrases(L.phrases, partials, hand);
-  for (const p of Object.values(set)) {
-    if (p.hand !== hand) throw new Error(`level ${L.n}: ${p.id} is for the other hand`);
-    for (const n of p.notes) if (n < H.low || n > H.high) throw new Error(`level ${L.n}: ${p.id} has a note (${n}) outside the ${H.name.toLowerCase()}'s range`);
+  const handsUsed = new Set([hand]);
+  for (const spec of Object.values(L.phrases || {})) if (spec && typeof spec === "object" && spec.hand) handsUsed.add(spec.hand);
+  for (const w of L.waves || []) if (w.hand) handsUsed.add(w.hand);
+  for (const b of L.bossDeck || []) if (b.hand) handsUsed.add(b.hand);
+
+  const sets = {}, extras = {};
+  for (const h of handsUsed) {
+    const Hh = cfg.hands[h];
+    if (!Hh) throw new Error(`level ${L.n}: no hand called ${h}`);
+    const bucket = {};
+    for (const [id, spec] of Object.entries(L.phrases || {})) {
+      const sh = (spec && typeof spec === "object" && spec.hand) || hand;
+      if (sh === h) bucket[id] = spec;
+    }
+    const built = buildPhrases(bucket, partials, h);
+    for (const p of Object.values(built)) {
+      if (p.hand !== h) throw new Error(`level ${L.n}: ${p.id} is for the other hand`);
+      for (const n of p.notes) if (n < Hh.low || n > Hh.high) throw new Error(`level ${L.n}: ${p.id} has a note (${n}) outside the ${Hh.name.toLowerCase()}'s range`);
+    }
+    sets[h] = built;
+    extras[h] = buildExtras(cfg, partials, h);
   }
-  const extra = buildExtras(cfg, partials, hand);
+  const set = sets[hand], extra = extras[hand];
   let switchHand = null, switchSet = null, switchExtra = null;
   if (L.handSwitchAt > 0) {
     switchHand = hand === "r" ? "l" : "r";
@@ -53,18 +70,33 @@ export function compileLevel(cfg, L, partials, settings = {}) {
       switchSet[id] = fitted;
     }
     switchExtra = buildExtras(cfg, partials, switchHand);
+    sets[switchHand] = { ...(sets[switchHand] || {}), ...switchSet };
+    extras[switchHand] = switchExtra;
   }
   const S = settings[L.setting] || { place: L.setting, name: L.name, music: null };
-  const waves = L.waves.map((w) => ({ ...w, foes: w.foes.map((f) => {
-    if (!cfg.enemies[f.kind]) throw new Error(`level ${L.n}: no enemy called ${f.kind}`);
-    const notes = f.notes && f.notes.length ? f.notes : Object.keys(set);
-    for (const id of notes) if (!set[id]) throw new Error(`level ${L.n}: no phrase called ${id}`);
-    return { ...f, notes };
-  }) }));
+  const waves = L.waves.map((w) => {
+    const wh = w.hand || hand, wSet = sets[wh] || set;
+    return {
+      ...w,
+      hand: wh,
+      foes: w.foes.map((f) => {
+        if (!cfg.enemies[f.kind]) throw new Error(`level ${L.n}: no enemy called ${f.kind}`);
+        const notes = f.notes && f.notes.length ? f.notes : Object.keys(wSet);
+        for (const id of notes) if (!wSet[id]) throw new Error(`level ${L.n}: no phrase called ${id} for hand ${wh}`);
+        return { ...f, notes };
+      }),
+    };
+  });
+  if (Array.isArray(L.bossDeck)) {
+    for (const b of L.bossDeck) {
+      const bh = b.hand || hand, bSet = sets[bh] || set;
+      if (!bSet[b.id]) throw new Error(`level ${L.n}: bossDeck missing phrase ${b.id} for hand ${bh}`);
+    }
+  }
   const every = cfg.recruit?.everyLevels || 5;
   const boss = L.boss || waves.some((w) => w.foes.some((f) => cfg.enemies[f.kind].boss));
   const recruit = (L.n % every === 0) ? (L.recruit || { phrasesOf: boss ? Math.max(1, L.n - 1) : L.n, who: ["swordsman", "archer"] }) : null;
-  return { pace: 1, letters: false, ...L, hand, set, extra, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
+  return { pace: 1, letters: false, ...L, hand, set, extra, sets, extras, bossDeck: L.bossDeck ? L.bossDeck.map((b) => ({ ...b })) : null, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
 }
 export function compileLevels(cfg, data, partials, settings) {
   return (data.levels || data).map((L) => compileLevel(cfg, L, partials, settings)).sort((a, b) => a.n - b.n);

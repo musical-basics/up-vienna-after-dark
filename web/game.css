@@ -522,6 +522,7 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 #hud-diff, #hud-hand { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font: 700 12px/1.2 Barlow, sans-serif; letter-spacing: .06em; vertical-align: middle; font-style: normal; box-shadow: 0 2px 6px #0006; }
 #hud-diff { background: #a81c2c; border: 1.5px solid #ffd46a; color: #fff6e0; }
 #hud-hand { background: #1c4a8a; border: 1.5px solid #9fe8ff; color: #eaf8ff; }
+#hud-hand.right { background: #4c236e; border-color: #ffe08a; color: #fff6dc; }
 #hud-diff[hidden], #hud-hand[hidden] { display: none; }
 
 /* mid-level hand switch & treasure chest challenge modals */
@@ -581,4 +582,7 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 .act-slot kbd { padding: 2px 6px; border-radius: 6px; background: #14060c; border: 1.5px solid #d9a441; color: #ffe6a8; font: 700 12px/1.2 Barlow, sans-serif; }
 .act-slot b { font: 700 16px/1 Cinzel, serif; color: #ffd46a; }
 .act-tip { font-size: 13px; color: #f0cf94cc; padding-left: 6px; border-left: 1px solid #d9a44155; white-space: nowrap; }
+.mp-camp { margin-bottom: 6px; display: inline-flex; }
+.mp-camp button { padding: 4px 10px; min-height: 28px; font-size: 13px; border-radius: 8px; }
+body[data-campaign="furelise"] #map { background: #081e1a; }
 @media (max-width: 900px) { .act-tip { display: none; } #action-bar { gap: 6px; padding: 6px 8px; } }

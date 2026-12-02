@@ -41,13 +41,14 @@ export const KIND = {
   operaghost: { col: "#cbb8ff", deep: "#4f3f94", rgb: "203,184,255", tall: 214, wide: 104 },
   baron: { col: "#ff8fc0", deep: "#a83a78", rgb: "255,143,192", tall: 520, wide: 300 },
   king: { col: "#ffcf5a", deep: "#8a5a1a", rgb: "255,207,90", tall: 520, wide: 280 },
+  maestro: { col: "#f2bd3f", deep: "#4a2a7a", rgb: "242,189,63", tall: 520, wide: 280 },
   mage: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 200, wide: 110 },
   cannon: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 150, wide: 160 },
   wildmage: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 200, wide: 110 },
   wildcannon: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 150, wide: 160 },
 };
 for (const k of Object.values(KIND)) { k.tall *= FIG; k.wide *= FIG; }
-for (const k of ["bellringer", "baron", "king"]) KIND[k].grand = true;
+for (const k of ["bellringer", "baron", "king", "maestro"]) KIND[k].grand = true;
 export const WIZ = { tall: 252 * FIG, scale: 1.14 * FIG, fig: FIG, staffH: 140 * FIG, staffX: 94 * FIG };
 
 export function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
@@ -92,11 +93,14 @@ const THINGS = {
   vineyard: ["barrel", "basket", "lantern", "crate", "cat", "pot"], gate: ["crate", "lantern", "barrel", "sack", "cat", "barrel"], street: ["pot", "lantern", "cat", "crate", "pot", "sack"], alley: ["crate", "sack", "barrel", "pot", "crate"], market: ["crate", "lantern", "basket", "cabbage", "barrel", "cat"], kaffeehaus: ["pot", "lantern", "cat", "paper", "pot", "paper"], fair: ["lantern", "balloon", "crate", "balloon", "sack", "cat"], workshop: ["crate", "gear", "barrel", "gear", "lantern", "sack"], rooftops: ["chimney", "cat", "pot", "chimney", "lantern"], clocktower: ["gear", "crate", "lantern", "gear", "cat"], snow: ["crate", "lantern", "barrel", "pot", "cat", "lantern"], river: ["lantern", "crate", "pot", "cat", "barrel"], cemetery: ["lantern", "pot", "cat", "urn", "urn"], maze: ["pot", "lantern", "urn", "pot", "cat"], opera: ["paper", "lantern", "chair", "paper", "cat"],
   library: ["paper", "lantern", "chair", "paper", "cat"], gloriette: ["urn", "pot", "lantern", "urn", "cat"], catacombs: ["lantern", "urn", "crate", "lantern", "cat"], naschmarkt: ["crate", "basket", "cabbage", "lantern", "sack"], carousel: ["balloon", "lantern", "crate", "balloon", "cat"], harbor: ["barrel", "crate", "sack", "lantern", "cat"], ridinghall: ["lantern", "chair", "pot", "urn", "cat"], palmhouse: ["pot", "lantern", "urn", "pot", "cat"],
   belvedere: ["urn", "pot", "lantern", "chair", "cat"], organloft: ["paper", "chair", "lantern", "paper", "cat"], tramdepot: ["gear", "crate", "lantern", "barrel", "cat"], theatre: ["chair", "paper", "lantern", "crate", "cat"], observatory: ["gear", "lantern", "paper", "urn", "cat"], canal: ["crate", "barrel", "lantern", "pot", "cat"], citadel: ["barrel", "crate", "lantern", "urn", "cat"],
+  meadow: ["pot", "basket", "lantern", "barrel", "cat"], birchgrove: ["basket", "crate", "lantern", "pot", "cat"], mossbridge: ["pot", "lantern", "crate", "barrel", "cat"], wildflower: ["pot", "basket", "lantern", "urn", "cat"], hollowoak: ["lantern", "pot", "barrel", "crate", "cat"],
+  pineravine: ["crate", "lantern", "barrel", "sack", "cat"], fireflybrook: ["lantern", "pot", "basket", "urn", "cat"], ruinglade: ["urn", "pot", "lantern", "crate", "cat"], moonravine: ["lantern", "urn", "pot", "paper", "cat"], thornwood: ["crate", "lantern", "barrel", "urn", "cat"], maestroglade: ["paper", "urn", "lantern", "chair", "cat"],
 };
 export function propsOf(place) {
   const q = maker({
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
+    meadow: 263, birchgrove: 269, mossbridge: 271, wildflower: 277, hollowoak: 281, pineravine: 283, fireflybrook: 293, ruinglade: 307, moonravine: 311, thornwood: 313, maestroglade: 317,
   }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place]) {

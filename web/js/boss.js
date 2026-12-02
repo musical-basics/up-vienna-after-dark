@@ -1,7 +1,7 @@
 // The bosses: an entrance, two phases and an end each. The Bellringer and his bells; the
 // Carousel Baron, whose horse will not stop turning; the Scarecrow King on his pole. Pure;
 // core.js calls in here. Numbers: config.boss.
-import { say, alive, clamp, givePhrase, gainNotes, hurtPrey, preyOf, spawnOne, onScreen, widthOf } from "./core.js";
+import { say, alive, clamp, givePhrase, gainNotes, hurtPrey, preyOf, spawnOne, onScreen, widthOf, setHandTo, harm } from "./core.js";
 
 export const bossOf = (g) => g.enemies.find((e) => e.K.boss) || null;
 const phasesOf = (cfg, kind) => (cfg.boss[kind] ? cfg.boss[kind].phases : cfg.boss.phases);
@@ -77,7 +77,7 @@ export function moveBoss(g, e, h) {
   // two bats, now and then
   if (F.bats) {
     B.bats -= h * ar;
-    if (B.bats <= 0 && g.enemies.filter((o) => alive(o) && o.kind === "bat").length === 0) { B.bats = F.bats; for (const k of [0, 1]) spawnOne(g, { kind: "bat", at: g.cam + widthOf(g) + 40 + k * 120 - g.wizard.x, notes: e.pool, plain: true, adds: true }, k); say(g, "boss-bats", { enemy: e.id, kind: e.kind }); }
+    if (B.bats <= 0 && g.enemies.filter((o) => alive(o) && o.kind === "bat").length === 0) { B.bats = F.bats; for (const k of [0, 1]) spawnOne(g, { kind: "bat", at: g.cam + widthOf(g) + 40 + k * 120 - g.wizard.x, notes: e.kind === "maestro" ? [] : e.pool, plain: true, adds: true }, k); say(g, "boss-bats", { enemy: e.id, kind: e.kind }); }
   }
   // too near: he swings the rope's end
   const reach = Math.abs(e.x - T.x);
@@ -113,7 +113,53 @@ function onRound(g, e, F, a = e.boss.a) { const B = e.boss; return { x: B.cx + M
 const START = {
   baron: (g) => ({ a: 0, dir: 1, cx: g.wizard.x + 300, grown: 0, turnIn: 5, rearT: -1, hitT: 0, foalIn: 6, ring: 3 }),
   king: (g, e) => ({ act: 0, wait: 1.2, doing: null, mark: null, hopT: 0, up: 0, spot: { x: e.x, z: 0.5 } }),
+  maestro: (g, e) => {
+    const deck = buildMaestroDeck(g.L.bossDeck, g.rng, g.cfg.boss.maestro?.handBlock || 4);
+    e.maxHp = Math.max(100, deck.length * 100);
+    e.hp = e.maxHp;
+    if (deck.length) e.pool = [deck[0].id];
+    return { deck, passageIdx: 0, handBlock: g.cfg.boss.maestro?.handBlock || 4, phaseRing: 2.8 };
+  },
 };
+
+function shuffleNonChrono(items, rng) {
+  const arr = items.map((x) => ({ ...x }));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (arr.length > 1 && arr.every((x, i) => x.id === items[i].id)) {
+    [arr[0], arr[1]] = [arr[1], arr[0]];
+  }
+  return arr;
+}
+
+export function buildMaestroDeck(rawDeck, rng, handBlock = 4) {
+  if (!Array.isArray(rawDeck) || !rawDeck.length) return [];
+  const rh = shuffleNonChrono(rawDeck.filter((p) => (p.hand || "r") === "r"), rng).slice(0, handBlock);
+  const lh = shuffleNonChrono(rawDeck.filter((p) => p.hand === "l"), rng).slice(0, handBlock);
+  return [...rh, ...lh];
+}
+
+export function advanceMaestroPassage(g, e) {
+  const B = e?.boss;
+  if (!B || e.kind !== "maestro" || !B.deck?.length) return false;
+  B.passageIdx++;
+  say(g, "maestro-passage", { done: B.passageIdx, total: B.deck.length, enemy: e.id });
+  if (B.passageIdx >= B.deck.length) {
+    e.hp = 1;
+    harm(g, e, 999, "fire");
+    return true;
+  }
+  const next = B.deck[B.passageIdx];
+  e.hp = Math.max(10, (B.deck.length - B.passageIdx) * 100);
+  e.pool = [next.id];
+  e.phrase = null;
+  e.last = null;
+  if (next.hand && next.hand !== g.hand) setHandTo(g, next.hand);
+  if (!e.phrase) givePhrase(g, e);
+  return true;
+}
 const ENTER = {
   // three turns, each wider than the one before, and no way of stopping
   baron(g, e, h) {
@@ -133,10 +179,18 @@ const ENTER = {
     B.up = clamp((B.t - C.enter * 0.35) / (C.enter * 0.4), 0, 1);
     if (B.up >= 1 && !B.landed) { B.landed = true; say(g, "boss-land", { enemy: e.id, kind: e.kind, x: e.x, z: e.z }); }
   },
+  maestro(g, e) {
+    const B = e.boss, C = g.cfg.boss, k = clamp(B.t / C.enter, 0, 1);
+    e.x = B.from + (B.to - B.from) * (1 - (1 - k) * (1 - k));
+    e.z = 0.5;
+    e.y = Math.sin(k * Math.PI) * 140;
+    if (k >= 0.9 && !B.landed) { B.landed = true; e.y = 0; say(g, "boss-land", { enemy: e.id, kind: e.kind, x: e.x, z: e.z }); }
+  },
 };
 const RAGE = {
   baron(g, e, h) { const B = e.boss, F = phaseOf(g, e); B.a += B.dir * ((Math.PI * 2) / F.round) * 0.5 * h; const p = onRound(g, e, F), was = e.x; e.x = p.x; e.z = p.z; e.vx = (e.x - was) / h; B.ring = 1.4; B.turnIn = F.turn; B.foalIn = 4; },
   king(g, e, h) { const B = e.boss; e.y = Math.max(0, e.y - 600 * h); B.doing = null; B.act = 0; B.wait = 0.8; },
+  maestro(g, e) { e.y = 0; e.boss.ring = 1.2; e.boss.pull = -1; },
 };
 const FIGHT = {
   baron(g, e, h, F) {

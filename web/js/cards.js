@@ -11,11 +11,16 @@ export function createCards(cfg) {
   const api = { list: [] };
   api.reset = () => { C.clear(); touch.clear(); api.list = []; };
 
-  // sizes, in screen units
-  function sizeOf(e, letters, role) {
-    const padX = 11 * z, top = Math.max(1.75, 0.9 - e.high) * sp, below = letters ? 2.0 * sp : 0.35 * sp, strip = (role === "bell" ? 9 : 26) * z;
-    const staffW = e.w * sp, low = Math.max(role === "bell" ? 5 : 5.65, e.low) * sp;
-    return { w: Math.max((role === "bell" ? 84 : 112) * z, staffW + padX * 2), h: top + low + below + strip, top, staffW, low, strip };
+  // sizes, in screen units (wide 4-measure boss passages scale gently to stay inside the viewport)
+  function sizeOf(e, letters, role, maxW = Infinity) {
+    const rawSp = sp;
+    const padX = 11 * z;
+    const rawStaff = e.w * rawSp;
+    const fit = rawStaff + padX * 2 > maxW ? Math.max(0.45, (maxW - padX * 2) / Math.max(1, rawStaff)) : 1;
+    const cs = rawSp * fit;
+    const top = Math.max(1.75, 0.9 - e.high) * cs, below = letters ? 2.0 * cs : 0.35 * cs, strip = (role === "bell" ? 9 : 26) * z;
+    const staffW = e.w * cs, low = Math.max(role === "bell" ? 5 : 5.65, e.low) * cs;
+    return { w: Math.max((role === "bell" ? 84 : 112) * z, staffW + padX * 2), h: top + low + below + strip, top, staffW, low, strip, sp: cs };
   }
   // which notes have been played, and which may come now
   const marks = (g, p) => { const A = g.attack, next = A.chord < p.chords.length ? wants(p, A) : []; return { next, done: p.notes.map((_, i) => (p.chords.findIndex((k) => k.includes(i)) < A.chord || A.got.includes(i))) }; };
@@ -45,7 +50,7 @@ export function createCards(cfg) {
       c.phrase = e.phrase;
       c.still = e.kind === "baron" ? e.boss : null;
       c.letters = letters;
-      Object.assign(c, sizeOf(eng, letters), { k: z });
+      Object.assign(c, sizeOf(eng, letters, null, V.w * 0.9), { k: z });
       c.hpTo = Math.max(0, e.hp); c.maxHp = e.maxHp;
       c.hp += (c.hpTo - c.hp) * Math.min(1, dt * 12);
       c.active = !!g.attack && g.attack.phrase === e.phrase && !spoken(g, e);
@@ -71,7 +76,7 @@ export function createCards(cfg) {
       if (!eng) return;
       let c = C.get(id);
       if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, fresh: true, done: 0, dx: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
-      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false }, sizeOf(eng, letters, role), { k: z });
+      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
       c.born += dt;
       c.hp += ((o.hp || 0) - c.hp) * Math.min(1, dt * 12);
       c.active = o.active; c.target = false; c.play = c.active ? marks(g, g.phrases[phrase]) : null;
@@ -194,7 +199,8 @@ export function createCards(cfg) {
   api.noteAt = (id, i) => {
     const c = C.get(id);
     if (!c || !c.eng || !c.eng.notes[i]) return null;
-    return { x: c.x - c.staffW / 2 + c.eng.notes[i].x * sp, y: c.y - c.h + c.top + c.eng.notes[i].y * sp };
+    const cs = c.sp || sp;
+    return { x: c.x - c.staffW / 2 + c.eng.notes[i].x * cs, y: c.y - c.h + c.top + c.eng.notes[i].y * cs };
   };
 
   // threads first, then plates: no thread ever crosses a card
@@ -203,6 +209,7 @@ export function createCards(cfg) {
     for (const c of api.list) drawCard(c2, c, f, art);
   };
   function drawCard(x, c, f, art) {
+    const cs = c.sp || sp;
     const pop = c.born < 0.28 ? 0.6 + 0.4 * (1 - (1 - c.born / 0.28) ** 3) + Math.sin(Math.min(1, c.born / 0.28) * Math.PI) * 0.08 : 1;
     const alpha = Math.min(1, c.born / 0.12) * (1 - c.done) * (c.gone ? Math.max(0, 1 - c.gone / 0.2) : 1);
     if (c.done > 0.6 && !c.gone && c.queued) art.chip(x, c, f);
@@ -217,35 +224,35 @@ export function createCards(cfg) {
     const I = art.ink, left = -c.staffW / 2, topY = -c.h + c.top;
     // the marks behind the notes: a halo on the next one, a light on the played
     if (c.active) c.eng.notes.forEach((n, i) => {
-      const nx = left + n.x * sp, ny = topY + n.y * sp;
-      if (c.play.done[i]) { x.fillStyle = I.doneGlow; x.beginPath(); x.arc(nx, ny, sp * 1.12, 0, TAU); x.fill(); }
+      const nx = left + n.x * cs, ny = topY + n.y * cs;
+      if (c.play.done[i]) { x.fillStyle = I.doneGlow; x.beginPath(); x.arc(nx, ny, cs * 1.12, 0, TAU); x.fill(); }
       else if (c.play.next[0] === i) {
         const k = 0.5 + 0.5 * Math.sin(f.t * 7);
-        x.fillStyle = I.nextGlow; x.beginPath(); x.roundRect(nx - sp * 1.1, topY - sp * 0.9, sp * 2.2, c.low + sp * 1.2, sp * 0.5);
+        x.fillStyle = I.nextGlow; x.beginPath(); x.roundRect(nx - cs * 1.1, topY - cs * 0.9, cs * 2.2, c.low + cs * 1.2, cs * 0.5);
         x.globalAlpha = alpha * (0.55 + 0.35 * k); x.fill(); x.globalAlpha = alpha;
       }
     });
     x.save();
     x.translate(left, topY);
-    x.scale(sp, sp);
+    x.scale(cs, cs);
     paint(x, c.eng, I.note, (i) => (c.play && c.play.done[i] ? I.done : c.play && c.play.next.includes(i) ? I.next : I.note), I.line);
     x.restore();
     if (c.letters) {
       x.textAlign = "center"; x.textBaseline = "alphabetic";
-      x.font = `${art.letterFont.replace("SIZE", cfg.look.letterSize * z)}`;
-      const fitted = c.eng.notes.length > 1 ? Math.min(1, ((c.eng.notes[1].x - c.eng.notes[0].x) * sp) / (cfg.look.letterSize * z * 0.95)) : 1;
+      x.font = `${art.letterFont.replace("SIZE", cfg.look.letterSize * z * (cs / sp))}`;
+      const fitted = c.eng.notes.length > 1 ? Math.min(1, ((c.eng.notes[1].x - c.eng.notes[0].x) * cs) / (cfg.look.letterSize * z * (cs / sp) * 0.95)) : 1;
       c.eng.notes.forEach((n, i) => {
         x.fillStyle = c.play && c.play.done[i] ? I.done : c.play && c.play.next.includes(i) ? I.next : I.letter;
         const mate = c.eng.notes.findIndex((o, j) => j !== i && Math.abs(o.x - n.x) < 0.6);      // two notes of one chord: side by side
-        x.save(); x.translate(left + n.x * sp + (mate < 0 ? 0 : (mate > i ? -1 : 1) * sp * 0.56), topY + c.low + sp * 1.62); x.scale(fitted, 1); x.fillText(n.name, 0, 0); x.restore();
+        x.save(); x.translate(left + n.x * cs + (mate < 0 ? 0 : (mate > i ? -1 : 1) * cs * 0.56), topY + c.low + cs * 1.62); x.scale(fitted, 1); x.fillText(n.name, 0, 0); x.restore();
       });
     }
     for (const fl of c.flashes) {
       const n = c.eng.notes[fl.i];
       if (!n) continue;
-      const k = fl.t / 0.5, r = sp * (0.8 + k * 2.4);
+      const k = fl.t / 0.5, r = cs * (0.8 + k * 2.4);
       x.strokeStyle = I.flash; x.globalAlpha = alpha * (1 - k); x.lineWidth = 4 * (1 - k) + 0.5;
-      x.beginPath(); x.arc(left + n.x * sp, topY + n.y * sp, r, 0, TAU); x.stroke(); x.globalAlpha = alpha;
+      x.beginPath(); x.arc(left + n.x * cs, topY + n.y * cs, r, 0, TAU); x.stroke(); x.globalAlpha = alpha;
     }
     art.strip(x, c, f);
     if (c.target) flame(x, 0, -c.h - 1, f.t);

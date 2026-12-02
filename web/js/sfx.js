@@ -40,7 +40,7 @@ export const CREATURE_FAMILIES = Object.freeze({
   scarecrow: "spooky", mummy: "spooky", bigmummy: "spooky", snowman: "spooky",
   skeleton: "spooky", hedge: "spooky", operaghost: "spooky",
   soldier: "clockwork", jack: "clockwork", cup: "clockwork",
-  bellringer: "boss", baron: "boss", king: "boss",
+  bellringer: "boss", baron: "boss", king: "boss", maestro: "boss",
 });
 
 export function voiceProfileFor(kind = "") {

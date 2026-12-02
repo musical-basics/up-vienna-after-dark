@@ -13,7 +13,7 @@
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
 import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, friends, landings, around, maybeDrop, moveDrops } from "./party.js";
-import { enterBoss, moveBoss, bellFor, counter, pop, endBoss } from "./boss.js";
+import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, advanceMaestroPassage } from "./boss.js";
 import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
 export { firsts, wants };
 export { ghostState as ghosts, useGhost } from "./ghosts.js";
@@ -70,6 +70,8 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   const g = {
     cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4,
     handSwitched: false, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
+    sets: L.sets || { [L.hand || "r"]: L.set || phrases },
+    extras: L.extras || { [L.hand || "r"]: L.extra || {} },
     phrases: { ...(L.set || phrases), ...(L.extra || {}) }, own: Object.keys(L.set || phrases),
     rng: rngOf(seed), luck: rngOf(seed * 31 + 5), t: 0, acc: 0, nextId: 1,
     phase: "intro", phaseT: 0, wave: 0, waveX: startX,
@@ -96,6 +98,7 @@ export const say = (g, type, data) => g.out.push({ type, t: g.t, ...data });
 // the next wave stands ahead while he walks on, and starts to move when he is there
 function spawnWave(g, i, ahead = 0) {
   const wave = g.L.waves[i], G = g.cfg.golden;
+  if (wave.hand && wave.hand !== g.hand) setHandTo(g, wave.hand);
   let golden = g.L.n === 1 && i === 0;                       // never in the very first wave; and one is enough
   g.wave = i;
   wave.foes.forEach((f, k) => {
@@ -150,7 +153,7 @@ export function pendingOn(g, e) {
   for (const q of g.queue) if (q.target === e.id) n += q.left * g.P.damage;
   return n;
 }
-export const spoken = (g, e) => pendingOn(g, e) >= e.hp;      // its end is already in the air
+export const spoken = (g, e) => (e.kind === "maestro" && e.boss?.deck?.length ? false : pendingOn(g, e) >= e.hp);      // its end is already in the air
 export const alive = (e) => e.hp > 0;
 // down in the street, where a sword can reach it
 export const inStreet = (e) => !e.up && !e.drop && !(e.K.fly && e.K.fly.high) && !e.safe;
@@ -181,8 +184,8 @@ export function openPhrases(g) {
 // phrase is given when an enemy comes into view, against everything that lives
 // with one, so nothing walking in or out can break it.
 // Green notes and bells keep the same promise, and make room for an enemy's.
-const sameNotes = (a, b) => a.notes.length === b.notes.length && a.notes.every((n, i) => n === b.notes[i]);
-const meet = (p, q) => firsts(p).some((n) => firsts(q).includes(n));
+const sameNotes = (a, b) => !!(a && b && a.notes.length === b.notes.length && a.notes.every((n, i) => n === b.notes[i]));
+const meet = (p, q) => !!(p && q && firsts(p).some((n) => firsts(q).includes(n)));
 export function fitsWith(g, id, o = {}) {
   const p = g.phrases[id];
   if (!p) return false;
@@ -424,7 +427,9 @@ function complete(g, A, P) {
   say(g, "complete", { phrase: A.phrase, clean, target: target ? target.id : A.target, n: P.notes.length });
   // a boss's music is another one after every hit
   const B = find(g, target ? target.id : A.target);
-  if (B && B.boss && B.boss.state === "fight" && B.phrase === A.phrase) givePhrase(g, B);
+  if (B && B.boss && B.boss.state === "fight" && B.phrase === A.phrase) {
+    if (!advanceMaestroPassage(g, B)) givePhrase(g, B);
+  }
 }
 function lose(g, A) { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i }); }
 // how quickly he reads: seconds for a right note (or chord) while somebody is in reach
@@ -833,20 +838,29 @@ export function awardChestCoins(g, coins) {
   }
 }
 
-export function switchHand(g) {
-  if (g.handSwitched || !g.L.switchSet) return false;
-  g.handSwitched = true;
-  g.hand = g.L.switchHand || "l";
-  g.H = g.cfg.hands[g.hand];
-  g.phrases = { ...g.L.switchSet, ...(g.L.switchExtra || {}) };
-  g.own = Object.keys(g.L.switchSet);
+export function setHandTo(g, nextHand) {
+  const nextSet = g.sets?.[nextHand] || (nextHand === g.L.switchHand ? g.L.switchSet : null);
+  if (!nextSet || !g.cfg.hands[nextHand] || g.hand === nextHand) return false;
+  const nextExtra = g.extras?.[nextHand] || (nextHand === g.L.switchHand ? g.L.switchExtra : g.L.extra) || {};
+  g.hand = nextHand;
+  g.H = g.cfg.hands[nextHand];
+  g.phrases = { ...nextSet, ...nextExtra };
+  g.own = Object.keys(nextSet);
   g.attack = null;
   g.queue.length = 0;
   letGo(g);
   for (const a of g.allies) a.phrase = null;
-  for (const e of g.enemies) if (alive(e) && e.phrase) givePhrase(g, e);
+  const hadPhrase = new Set();
+  for (const e of g.enemies) if (alive(e) && e.phrase) { hadPhrase.add(e.id); e.phrase = null; e.last = null; }
+  for (const e of g.enemies) if (hadPhrase.has(e.id)) givePhrase(g, e);
   say(g, "hand-switch", { hand: g.hand, clef: g.H.clef });
   return true;
+}
+
+export function switchHand(g) {
+  if (g.handSwitched || !g.L.switchSet) return false;
+  g.handSwitched = true;
+  return setHandTo(g, g.L.switchHand || "l");
 }
 
 function hitSpellTarget(g, s, o) {
@@ -1165,10 +1179,18 @@ function land(g, b, e) {
 export function harm(g, e, n, by) {
   if (e.safe || e.hp <= 0) return;
   if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
+  if (e.kind === "maestro" && e.boss?.deck?.length && g.control !== "mouse" && n < 900) {
+    const floor = Math.max(10, (e.boss.deck.length - e.boss.passageIdx - 1) * 100 + 10);
+    n = Math.min(n, Math.max(0, e.hp - floor));
+    if (n <= 0) return;
+  }
   const done = Math.min(e.hp, n);
   if (by !== "fire" && by !== "sword") { g.stats.helped += done; g.stats.by[by] = (g.stats.by[by] || 0) + done; }
   e.hp -= n;
   if (e.hp > 0 && e.hp < 0.05) e.hp = 0;
+  if (e.kind === "maestro" && e.boss?.deck?.length && g.control === "mouse" && e.hp > 0) {
+    e.boss.passageIdx = Math.min(e.boss.deck.length - 1, Math.floor((e.maxHp - e.hp) / 100));
+  }
   e.hurt = 0.25;
   g.stats.hpDown += done;
   if (by === "fire" && !e.up && !e.drop && !e.K.boss && !e.K.fly && e.mode !== "charge") { e.x += Math.sign(e.x - g.wizard.x) * g.cfg.crowd.knock; if (e.wind > 0) e.wind = Math.min(e.K.windup, e.wind + g.cfg.crowd.stagger); if (e.cast > 0 && e.K.throw) e.cast = Math.min(e.K.throw.windup, e.cast + g.cfg.crowd.stagger); }
@@ -1221,7 +1243,7 @@ function phases(g) {
 // a quick reader gets the next wave before the last of this one is gone (never the boss)
 function rush(g) {
   const next = g.L.waves[g.wave + 1], n = Math.round(briskness(g) * g.cfg.pace.most);
-  if (!next || !n || next.foes.some((f) => g.cfg.enemies[f.kind].boss) || g.enemies.some((e) => e.K.boss)) return;
+  if (!next || !n || (next.hand && next.hand !== g.hand) || next.foes.some((f) => g.cfg.enemies[f.kind].boss) || g.enemies.some((e) => e.K.boss)) return;
   if (g.enemies.filter((e) => alive(e) && !e.adds).length > n) return;
   spawnWave(g, g.wave + 1, g.cfg.ahead);
   g.waveX = g.wizard.x;

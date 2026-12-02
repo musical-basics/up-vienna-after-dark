@@ -44,12 +44,13 @@
   <section id="title" class="screen">
     <a class="back-link" href="/" title="Back to Ultimate Pianist" aria-label="Back to Ultimate Pianist" onkeydown="if(event.key==='Enter')event.stopPropagation()">‹<span class="long"> Back to Ultimate Pianist</span></a>
     <div class="panel">
-      <h1><span>Vienna</span><em>After Dark</em></h1>
-      <p class="tag">The city is asleep. Something is walking in from the fields.</p>
+      <h1 id="title-head"><span>Vienna</span><em>After Dark</em></h1>
+      <p class="tag" id="title-tag">The city is asleep. Something is walking in from the fields.</p>
       <div class="go"><button type="button" id="btn-play" class="big"><span>Play</span><small id="play-sub">Level 1, the vineyard</small></button><span id="play-key"></span></div>
-      <div class="row doors"><button type="button" id="btn-wizard" class="door"><i id="wiz-mark"></i><span>Wizard</span><b id="wiz-name">Edward</b></button><button type="button" id="btn-map" class="door"><svg viewBox="0 0 48 48"><path d="M6 12l12-4 12 5 12-4v28l-12 4-12-5-12 4z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 8v28M30 13v28" stroke="currentColor" stroke-width="2.4"/></svg><span>Street map</span><b id="map-name"></b></button></div>
+      <div class="row doors"><button type="button" id="btn-wizard" class="door"><i id="wiz-mark"></i><span>Wizard</span><b id="wiz-name">Edward</b></button><button type="button" id="btn-map" class="door"><svg viewBox="0 0 48 48"><path d="M6 12l12-4 12 5 12-4v28l-12 4-12-5-12 4z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 8v28M30 13v28" stroke="currentColor" stroke-width="2.4"/></svg><span id="map-door-lab">Street map</span><b id="map-name"></b></button></div>
       <div class="row foot"><span id="who"></span><button type="button" id="btn-shop" class="link">Shop</button><button type="button" id="btn-new" class="link">New campaign</button><span id="midi-line"></span></div>
       <div class="title-modes">
+        <div class="tm-row"><span class="lab">Campaign</span><span class="seg" id="title-opt-campaign"><button type="button" data-v="vienna">Vienna (50)</button><button type="button" data-v="furelise">Für Elise (10 + Boss)</button></span></div>
         <div class="tm-row"><span class="lab">Controls</span><span class="seg" id="title-opt-control"><button type="button" data-v="piano">Piano</button><button type="button" data-v="mouse">Keyboard + Mouse</button></span></div>
         <div class="tm-row"><span class="lab">Difficulty</span><span class="seg" id="title-opt-difficulty"><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard</button></span></div>
       </div>
@@ -138,7 +139,7 @@
   <section id="map" class="screen">
     <div id="map-sheet"></div>
     <div class="mapbar">
-      <div class="mp-what"><small id="mp-hand"></small><h3 id="mp-name"></h3><p id="mp-notes"></p></div>
+      <div class="mp-what"><span class="seg mp-camp" id="mp-campaign"><button type="button" data-v="vienna">Vienna (50)</button><button type="button" data-v="furelise">Für Elise (10 + Boss)</button></span><small id="mp-hand"></small><h3 id="mp-name"></h3><p id="mp-notes"></p></div>
       <div class="mp-run"><div id="mp-line"></div><div id="mp-cards" class="kitrow"></div></div>
       <div class="mp-go"><button type="button" id="mp-ok" class="big small" data-nav="no"><span class="nc" id="mp-note"></span><span>Begin</span></button><span class="two"><button type="button" id="mp-shop" class="link">Shop</button><button type="button" id="mp-wiz" class="link">Wizard</button><button type="button" id="mp-title" class="link">Title</button></span></div>
     </div>
@@ -177,7 +178,7 @@
   <section id="hand-switch" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="hs-head">
     <div class="panel hs-panel">
       <h2 id="hs-head">Switch to left hand now!</h2>
-      <p class="lead">Bass clef / left-hand notes now fire your staff, and your right hand moves.</p>
+      <p class="lead" id="hs-lead">Bass clef / left-hand notes now fire your staff, and your right hand moves.</p>
       <div class="go"><button type="button" id="hs-go" class="big small" data-first>Go on</button><small class="small">or press any piano key</small></div>
     </div>
   </section>

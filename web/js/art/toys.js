@@ -115,7 +115,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     t.root.scale.setScalar(K * FIG * Math.max(0.01, born));
     t.body.color.setScalar(1 - a.calm * 0.55);              // waiting its turn: quieter
     if (a.slow > 0.02) { t.body.color.r *= 1 - a.slow * 0.5; t.body.color.g *= 1 - a.slow * 0.14; t.body.color.b *= 1 + a.slow * 0.3; }
-    const turn = a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8, yaw = a.face > 0 ? -turn : -PI + turn;
+    const turn = a.kind === "bellringer" || a.kind === "king" || a.kind === "maestro" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8, yaw = a.face > 0 ? -turn : -PI + turn;
     t.yaw = t.yaw == null ? yaw : t.yaw + (yaw - t.yaw) * Math.min(1, f.dt * 10);
     t.root.rotation.set(0, t.yaw, 0);
     if (J.key) J.key.rotation.x = -a.walk * 1.4 - tt * 1.5;

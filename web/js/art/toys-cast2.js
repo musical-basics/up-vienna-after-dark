@@ -3,7 +3,7 @@ import { PI, TAU, smooth, clamp, lerp, hash } from "./kit.js";
 
 const walkLegs = (J, q, k = 0.8) => { J.legL.rotation.z = Math.sin(q) * k; J.legR.rotation.z = -Math.sin(q) * k; };
 const rest = (j) => j.userData.rest;
-export const SCALE2 = { snowman: 1.04, frog: 1.16, skeleton: 1.02, hedge: 1.02, operaghost: 1.06, baron: 1.22, king: 1.16, mage: 1.12, wildmage: 1.12, cannon: 1.12, wildcannon: 1.12 };
+export const SCALE2 = { snowman: 1.04, frog: 1.16, skeleton: 1.02, hedge: 1.02, operaghost: 1.06, baron: 1.22, king: 1.16, maestro: 1.18, mage: 1.12, wildmage: 1.12, cannon: 1.12, wildcannon: 1.12 };
 export const GHOSTLY = { operaghost: 0.9, beethoven: 0.82, mozart: 0.84 };
 export const CAST2 = {
   snowman(a, t, J, f, M) {
@@ -105,6 +105,26 @@ export const CAST2 = {
     J.wheelF.rotation.z = J.wheelB.rotation.z = -a.roll2; t.root.position.y = mv ? Math.abs(Math.sin(f.t * 14)) * 0.02 : 0; t.root.position.x -= s * a.face * 0.14;
     J.barrel.rotation.z = 0.1 + w * 0.34 + s * 0.1; J.barrel.scale.x = 1 - w * 0.1 + s * 0.16; J.man.rotation.z = (mv ? Math.sin(f.t * 8) * 0.06 : 0) - w * 0.2 + s * 0.3; J.man.position.y = mv ? Math.abs(Math.sin(f.t * 8)) * 0.05 : 0;
     if (f.dt > 0 && w > 0.1) M.dust(M.wx(a.x) - a.face * 0.35, 0.85, M.wz(a.z) + 0.1, { vy: 0.8, vx: (Math.random() - 0.5), s: 0.2, col: "#ffb03a", life: 0.3 });
+  },
+  maestro(a, t, J, f, M) {
+    const B = a.boss, tt = f.t, p = a.pull || 0, R = a.rage, enter = B && B.state === "enter", end = a.dead >= 0 ? a.dead : 0;
+    const hover = Math.sin(tt * 2.2) * 0.08 + (enter ? Math.sin((B.t / 4.2) * PI) * 0.8 : 0);
+    t.root.position.y += hover;
+    t.root.rotation.z = Math.sin(tt * 1.6) * 0.04;
+    J.cape.rotation.z = -0.14 + Math.sin(tt * 2.6) * 0.1;
+    J.halo.rotation.y = tt * (1.4 + R * 1.4);
+    J.halo.position.y = rest(J.halo).y + Math.sin(tt * 3) * 0.06;
+    J.armF.rotation.z = Math.sin(tt * (4.2 + R * 2.2)) * 0.35 + p * 0.9;
+    J.armB.rotation.z = Math.cos(tt * (3.6 + R * 1.8)) * 0.25 - p * 0.4;
+    J.head.rotation.set(Math.sin(tt * 1.4) * 0.09, Math.sin(tt * 0.9) * 0.2, Math.sin(tt * 2.1) * 0.08);
+    t.body.emissive.add(M.col("#6a4ac8").multiplyScalar(R * (0.08 + Math.sin(tt * 5) * 0.04)));
+    if (f.dt > 0 && Math.random() < (R > 0.5 ? 0.36 : 0.16)) {
+      M.dust(M.wx(a.x) + (Math.random() - 0.5) * 1.4, 0.8 + Math.random() * 2.4, M.wz(a.z) + 0.3, { vy: 0.7, s: 0.28, col: Math.random() < 0.5 ? "#ffe88a" : "#b8a8ff", life: 0.7 });
+    }
+    if (end) {
+      J.halo.position.y = rest(J.halo).y + end * 1.8;
+      J.coat.rotation.z = Math.sin(end * 10) * 0.1;
+    }
   },
 };
 for (const k of ["mage", "cannon"]) CAST2["wild" + k] = CAST2[k];
