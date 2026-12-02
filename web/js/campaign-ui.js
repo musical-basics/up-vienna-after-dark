@@ -120,9 +120,13 @@ export function createCampaignUI(X) {
   /* ---------------------------------------------------------------- the cards -- */
   U.openCards = (level, loose = null) => {
     const r = loose || run(), ids = camp.offer(CONFIG, r, level), L = levelOf(level), hand = L.hand, notes = hand === "l" ? [53, 55, 57] : [62, 65, 67];
-    U.deal = { level, ids, notes, hand, at: performance.now(), done: false, loose, run: r };
+    U.deal = { level, ids, notes, hand, at: performance.now(), done: false, pickedAt: 0, loose, run: r };
     X.letGo(); X.layFor(L);
     show("cards");
+    $("cards").classList.remove("chosen");
+    for (const btn of document.querySelectorAll("#cd-nav button")) btn.disabled = true;
+    const hint = $("cd-hint");
+    if (hint) hint.textContent = X.controlMode?.() === "mouse" ? "Click a card or press 1, 2 or 3" : "Play its note, press 1, 2 or 3, or click";
     $("cd-lead").textContent = `${L.name.replace(/^The/, "the").replace(/^./, (c) => c.toUpperCase())} is yours. It lasts for the whole campaign.`;
     $("cd-row").innerHTML = ids.map((id, i) => { const K = CONFIG.cards.list[id], lv = levelOfCard(CONFIG, r.cards, id) + 1, max = mostOf(CONFIG, id); return `<button type="button" class="card ${K.kind}" data-i="${i}" data-note="${notes[i]}" ${i === 1 ? "data-first" : ""}><span class="num">${i + 1}</span><span class="nc"></span><span class="ico">${CARD[id]}</span><b>${esc(cap(nameOfCard(CONFIG, id, many())))}</b><span class="pips">${Array.from({ length: max }, (_, k) => `<i class="${k < lv - 1 ? "had" : k === lv - 1 ? "now" : ""}"></i>`).join("")}</span><p>${esc(words(CONFIG, id, lv, many()))}</p></button>`; }).join("");
     for (const b of document.querySelectorAll("#cd-row .card")) { const i = +b.dataset.i; b.onclick = () => U.take(i); noteInto(b.querySelector(".nc"), notes[i], hand, 88); }
@@ -133,13 +137,47 @@ export function createCampaignUI(X) {
     const D = U.deal;
     if (!D || D.done || !D.ids[i] || performance.now() - D.at < 350) return;
     D.done = true;
+    D.pickedAt = performance.now();
     const b = document.querySelectorAll("#cd-row .card");
     b.forEach((x, k) => x.classList.add(k === i ? "won" : "lost"));
     sfx.levelup();
     if (!D.run.todo.includes("cards:" + D.level)) D.run.todo.push("cards:" + D.level);
     camp.pick(CONFIG, D.run, D.level, D.ids[i]);
     if (!D.loose) X.saveRun();
-    setTimeout(() => { if (U.deal === D) { U.deal = null; D.loose ? X.toTitle() : X.proceed(); } }, 950);
+    $("cards").classList.add("chosen");
+    for (const btn of document.querySelectorAll("#cd-nav button")) btn.disabled = false;
+    const hint = $("cd-hint");
+    if (hint) hint.textContent = X.controlMode?.() === "mouse"
+      ? "Choose next: Continue (Enter), Shop (S), or Map (M)"
+      : "Choose next: press any key above C4 to Continue, F#3 for Shop, or F3 for Map";
+    X.nav().refresh($("cd-next"));
+  };
+  U.cardsReady = () => !!(U.deal && U.deal.done && performance.now() - U.deal.pickedAt > 350);
+  U.postCard = (action, { force = false } = {}) => {
+    const D = U.deal;
+    if (!D || !D.done) return false;
+    if (!force && performance.now() - D.pickedAt <= 350) return false;
+    U.deal = null;
+    X.letGo();
+    X.clearShopDue?.();
+    if (action === "shop") {
+      sfx.tick();
+      U.openShop(() => (D.loose ? X.toTitle() : X.nextThing?.()));
+      return true;
+    }
+    if (action === "map") {
+      sfx.tick();
+      U.openMap(D.loose ? D.level : run().reached);
+      return true;
+    }
+    if (action === "next") {
+      sfx.wave();
+      if (D.loose) { X.playNextLoose?.(D.level); return true; }
+      if (camp.nextTodo(run())) X.proceed();
+      else X.play(run().reached);
+      return true;
+    }
+    return false;
   };
   /* ------------------------------------------------------- a ghost, won from a boss -- */
   U.openGhost = (who) => {
@@ -192,6 +230,16 @@ export function createCampaignUI(X) {
   U.leaveRecruit = () => { const Q = U.rec; if (!Q) return; if (Q.r.phase === "run") { if (Q.paused) return U.goRecruit(); Q.paused = true; Q.r.walk.up = Q.r.walk.down = false; box("Paused", "Those you have converted stay yours.", "Go on", true); } else if (Q.done) U.goRecruit(); else { U.rec = null; X.unpriest(); X.toTitle(); } };
   U.endRecruit = () => { const Q = U.rec; if (!Q) return; Q.paused = false; $("rc-box").classList.remove("show"); con.leave(Q.r); events(); };
   U.recNote = (p) => { const Q = U.rec; if (!U.running()) return "free"; const r = con.noteConversion(Q.r, p); events(); return r; };
+  U.recClick = () => {
+    const Q = U.rec;
+    if (!U.running()) return "free";
+    const u = (Q.r.attack && Q.r.units.find((x) => !x.turned && x.id === Q.r.attack.unit)) || Q.r.units.find((x) => !x.turned && x.phrase);
+    if (!u || !u.phrase) return "free";
+    const p = Q.r.phrases[u.phrase], idx = Q.r.attack && Q.r.attack.unit === u.id ? Q.r.attack.i : 0;
+    const r = con.noteConversion(Q.r, p.notes[idx]);
+    events();
+    return r;
+  };
   U.recWalk = (dir, on) => { if (U.rec) con.walkConversion(U.rec.r, dir, on); };
   U.stepRecruit = (dt) => { const Q = U.rec; if (!Q || Q.paused) return; Q.t += dt; con.stepConversion(Q.r, dt); events(); paintTop(); };
   function events() {
@@ -225,7 +273,7 @@ export function createCampaignUI(X) {
   function paintShop(keep) {
     const r = run(), S = CONFIG.shop, names = { items: "To take along", upgrades: "For good", barracks: "The barracks" };
     $("sh-coins").textContent = r.gold;
-    $("sh-shelves").innerHTML = camp.SHELVES.map((k) => `<div class="shelf"><h3>${names[k]}</h3><div class="row">${Object.entries(S[k]).map(([id, t]) => { const no = camp.refused(CONFIG, r, id), n = camp.owned(CONFIG, r, id), end = no === "all" || no === "full", pips = t.unit ? `<em>${n ? `${n} with you` : ""}</em>` : Array.from({ length: t.most }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join(""); return `<button type="button" class="ware ${no || ""}" data-id="${id}"><span class="ico">${SHOP[id]}</span><b>${t.name}</b><p>${esc(t.says.replace("{gives}", t.gives))}</p><span class="own">${pips}</span><span class="price">${end ? (k === "items" ? "full" : "all yours") : `<u></u>${camp.priceOf(CONFIG, r, id)}`}</span></button>`; }).join("")}</div></div>`).join("");
+    $("sh-shelves").innerHTML = camp.SHELVES.map((k) => `<div class="shelf"><h3>${names[k]}</h3><div class="row">${Object.entries(S[k]).map(([id, t]) => { const no = camp.refused(CONFIG, r, id), n = camp.owned(CONFIG, r, id), end = no === "all" || no === "full", pips = t.unit ? `<em>${n ? `${n} with you` : ""}</em>` : !Number.isFinite(t.most) ? `<em>${n ? `${n} in bag` : "no limit"}</em>` : Array.from({ length: t.most }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join(""); return `<button type="button" class="ware ${no || ""}" data-id="${id}"><span class="ico">${SHOP[id]}</span><b>${t.name}</b><p>${esc(t.says.replace("{gives}", t.gives))}</p><span class="own">${pips}</span><span class="price">${end ? (k === "items" ? "full" : "all yours") : `<u></u>${camp.priceOf(CONFIG, r, id)}`}</span></button>`; }).join("")}</div></div>`).join("");
     for (const b of document.querySelectorAll("#sh-shelves .ware")) b.onclick = () => U.buy(b.dataset.id);
     $("sh-party").innerHTML = `<span class="lab">With you</span>${Object.keys(CONFIG.allies.kinds).map((k) => [k, r.allies.filter((a) => a.kind === k).length]).filter(([, n]) => n).map(([k, n]) => `<span class="ros on">${SHOP[k]}<b>${n}</b></span>`).join("") || `<span class="lab dim">nobody</span>`}<span class="lab">${r.allies.length} of ${CONFIG.recruit.party}</span>`;
     if (keep) X.nav().refresh(document.querySelector(`#sh-shelves [data-id="${keep}"]`));

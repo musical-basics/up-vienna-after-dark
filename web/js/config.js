@@ -26,6 +26,14 @@ export const CONFIG = {
     flightPerUnit: 1 / 1650, // and for each unit of distance
   },
   fire: "each",           // rule 2, when nothing else is chosen: "each" (one a note; Lionel, #2062) or "charge" (all at the last note)
+  controls: {
+    piano: { label: "Piano" },
+    mouse: { label: "Keyboard + Mouse" },
+  },
+  difficulty: {
+    normal: { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 },
+    hard:   { label: "Hard",   attackRate: 2, damage: 2, moveSpeed: 2, hp: 1 },
+  },
   // a note that is over nobody's head fires all the same: with nobody in range the way he
   // faces, with somebody in range anywhere; from..to: how far, as a share of his range;
   // near, depth: how near it must land to somebody to hit him
@@ -187,10 +195,28 @@ export const CONFIG = {
 
   /* ------------------------------------------------------------------ the ghosts */
   // won from a boss, for good (the campaign): once a level, their notes call them.
-  // Beethoven knocks: every knock hits everybody on the screen. Mozart's run heals
+  // Beethoven knocks: every knock hits everybody on the screen. Mozart's run heals and sends golden bolts.
   ghosts: {
-    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.42, knocks: 4, damage: 3.2, grow: 0.04, stay: 3.4, says: "His four knocks shake the whole street: everybody on the screen is hit" },
-    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.7, heal: 0.5, party: 0.8, stay: 3.2, says: "His run heals you and everybody who walks with you" },
+    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
+    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, heal: 0.65, party: 1.0, mana: 8, damage: 4.5, grow: 0.04, stay: 4.6, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy" },
+  },
+
+  taunts: {
+    chance: 0.28,
+    cooldown: 4.5,
+    deathSfxChance: 0.42,
+    lines: [
+      "Flat!",
+      "Sharp!",
+      "Out of tune!",
+      "Too slow!",
+      "Wrong tempo!",
+      "My turn!",
+      "Mind your fingers!",
+      "Watch the beat!",
+      "Off key!",
+      "Encore, wizard!",
+    ],
   },
 
   /* ------------------------------------------------------- the weather, the lamps */
@@ -242,7 +268,7 @@ export const CONFIG = {
     weights: { splash: 5, grenade: 5, staff: 1 },
     splash: { time: 15, share: 0.5, radius: 145 },                             // a splash fireball, for a while
     // kept; thrown the way he faces, as far as its key is held: tap: less than this is at his feet; full: this long is as far as it goes
-    grenade: { most: 3, damage: 14, radius: 250, range: 900, tap: 0.15, full: 3, flight: 0.5, more: 0.4 },
+    grenade: { most: Infinity, damage: 14, radius: 360, range: 900, tap: 0.1, full: 1.0, flight: 0.5, more: 0.4 },
     staff: { damage: 1, most: 3 },                                             // a better staff: for the campaign
     life: 26,             // seconds it lies there
   },
@@ -252,6 +278,7 @@ export const CONFIG = {
   // no more; units walk at him, and each must be sung over three or four times. It ends as
   // soon as he has his soldiers, or at the first wrong note, or when one of them hits him
   recruit: {
+    everyLevels: 5,       // recruitment runs after every 5th level (5, 10, 15, 20, 25, 30, ...)
     soldiers: 2,          // so many to begin with; every bigger barracks is one more
     party: 12,            // no more than this many walk with him
     start: 1.6,           // seconds before the first
@@ -269,9 +296,9 @@ export const CONFIG = {
   allies: {
     health: 0.6,          // every soldier's health is this much of what its line says: the one number to change
     kinds: {
-      swordsman: { name: "Swordsman", hp: 60, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
+      swordsman: { name: "Swordsman", hp: 90, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
       archer:    { name: "Flute archer", hp: 40, damage: 1.5, every: 2.3, windup: 0.4, reach: 380, speed: 160, depth: 0.5, dart: 620 },
-      knight:    { name: "Knight", hp: 88, damage: 3.6, every: 3.4, windup: 0.5, reach: 300, speed: 175, depth: 0.6, charge: { speed: 430, past: 120, depth: 0.13 } },
+      knight:    { name: "Knight", hp: 132, damage: 3.6, every: 3.4, windup: 0.5, reach: 300, speed: 175, depth: 0.6, charge: { speed: 430, past: 120, depth: 0.13 } },
       // a mage's star hits whoever it lands on and everybody near, and slows them; a cannon's cork hits a whole heap
       mage:      { name: "Mage", hp: 44, damage: 2.6, every: 4.2, windup: 0.8, reach: 430, speed: 155, depth: 0.5, dart: 420, star: { radius: 130, slow: 0.35, time: 1.8 } },
       cannon:    { name: "Cannon", hp: 96, damage: 6, every: 5.6, windup: 0.9, reach: 560, speed: 120, depth: 0.3, dart: 480, cork: { radius: 150, flight: 0.9 } },
@@ -299,9 +326,9 @@ export const CONFIG = {
   // many; gives: what one level of it is worth
   shop: {
     items: {
-      mana:    { name: "Mana potion", price: 30, more: 1.15, most: 3, says: "Full mana, drunk in the fight with its key" },
-      health:  { name: "Health potion", price: 38, more: 1.15, most: 3, says: "Half his health, drunk in the fight with its key", share: 0.5 },
-      grenade: { name: "Grenade", price: 34, more: 1.15, most: 3, says: "Hold its key: the longer, the farther" },
+      mana:    { name: "Mana potion", price: 30, more: 1.15, most: Infinity, says: "Full mana, drunk in the fight with its key" },
+      health:  { name: "Health potion", price: 38, more: 1.15, most: Infinity, says: "Half his health, drunk in the fight with its key", share: 0.5 },
+      grenade: { name: "Grenade", price: 34, more: 1.15, most: Infinity, says: "Hold its key: the longer, the farther" },
       revive:  { name: "Spare spring", price: 140, more: 1.6, most: 1, says: "When he falls it winds him up again, once", share: 0.5, safe: 2 },
     },
     upgrades: {
@@ -425,7 +452,7 @@ export const CONFIG = {
     scatter: 55, pop: 190, gravity: 620, // how they spring out of a fallen enemy
     roll: 0.5,            // from a ledge they roll out, streets a second
   },
-  gather: 9,              // seconds to gather what is left after the last enemy; over at once when all is gathered
+  gather: 7,              // seconds to gather what is left after the last enemy; over at once when all is gathered
   gold: {                 // gold after a level: the coins gathered, and
     accuracy: 20,         // times the share of right notes
     health: 20,           // times the share of health left

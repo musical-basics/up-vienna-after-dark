@@ -178,7 +178,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   const marbleG = new T.IcosahedronGeometry(0.17, 2), marbleM = new T.MeshBasicMaterial({ color: "#fff0c0" }), shellM = outline("#ff7a1e", 0.085), shell2 = outline("#c5301a", 0.15);
   marbleG.setAttribute("sn", marbleG.attributes.normal.clone());
   const shardG = new T.OctahedronGeometry(0.15, 0); shardG.scale(2.1, 0.8, 0.8); shardG.setAttribute("sn", shardG.attributes.normal.clone());
-  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"] };
+  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"] };
   const MATS = Object.fromEntries(Object.entries(LOOK).map(([k, [a, b, d]]) => [k, [new T.MeshBasicMaterial({ color: a }), outline(b, 0.085), outline(d, 0.15)]]));
   const marbles = Array.from({ length: 12 }, () => { const g = new T.Group(); g.add(new T.Mesh(marbleG, marbleM), new T.Mesh(marbleG, shellM), new T.Mesh(marbleG, shell2)); const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ff8a30", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(1.9, 1.9, 1); g.add(s); g.userData.s = s; g.visible = false; scene.add(g); return g; });
   // rings of light where one lands
@@ -203,6 +203,16 @@ export async function create({ cfg, gl, wizard = 1 }) {
   function project(x, z, h, f) {
     tmp.set(wx(x), h * U, wz(z)).project(cam);
     return { x: ((tmp.x + 1) / 2) * view.w, y: ((1 - tmp.y) / 2) * view.h, k: 1 + (z - 0.5) * 0.22 };
+  }
+  const uA = new T.Vector3(), uB = new T.Vector3();
+  function unproject(lx, ly, f, h = 0) {
+    aimCamera(f);
+    const nx = (lx / view.w) * 2 - 1, ny = 1 - (ly / view.h) * 2;
+    uA.set(nx, ny, -1).unproject(cam);
+    uB.set(nx, ny, 1).unproject(cam);
+    const dy = uB.y - uA.y, t = Math.abs(dy) > 1e-5 ? (h * U - uA.y) / dy : 0.5;
+    const hitX = uA.x + (uB.x - uA.x) * t, hitZ = uA.z + (uB.z - uA.z) * t;
+    return { x: clamp(hitX / U, f.cam - 120, f.cam + view.w + 120), z: clamp(0.5 + hitZ / LANES, -0.35, 1.05) };
   }
 
   function resize(v) {
@@ -261,7 +271,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     for (const l of fireL) l.intensity = 0;
     for (const B of f.stage.bolts.values()) {
       const x = wx(B.at.x), y = B.at.h * U, z = wz(B.at.z) + (1 - (B.p || 0)) * 0.3, m = marbles[i];
-      const look = B.by === "bird" || B.by === "dart" || B.by === "mage" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird"), L = LOOK[look] || LOOK.fire;
+      const look = B.by === "bird" || B.by === "dart" || B.by === "mage" || B.by === "mozart" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird" && B.by !== "mozart"), L = LOOK[look] || LOOK.fire;
       if (m) { m.visible = true; m.position.set(x, y, z); if (ice) m.rotation.set(f.t * 5, 0, Math.atan2((B.h1 - B.h0) * U, wx(B.x1) - wx(B.x0))); else m.rotation.set(f.t * 9, f.t * 7, 0); const s = (B.by === "bird" ? 0.5 : B.by === "dart" ? 0.62 : B.spell === "lightning" ? 0.6 : 0.82) + Math.sin(f.t * 30 + B.id) * 0.1; m.scale.setScalar(s); if (m.userData.look !== look + ice) { m.userData.look = look + ice; const M3 = MATS[look] || MATS.fire; m.children.slice(0, 3).forEach((o, k) => { o.material = M3[k]; o.geometry = ice ? shardG : marbleG; }); m.userData.s.material.color.set(L[3]); } }
       const little = B.by === "dart" ? 0 : B.by === "bird" ? 1 : 3;
       if (m) m.userData.s.visible = little > 0;
@@ -427,12 +437,23 @@ export async function create({ cfg, gl, wizard = 1 }) {
     if (k.queued && k.w > tw + step * n + 150) { c.fillStyle = "#ffd27a"; c.textAlign = "right"; c.font = `600 14px Cinzel, serif`; c.fillText("on its way", k.w / 2 - 15, y + 1); }
   }
   function floatText(c, o, x, y, s) {
-    c.save(); c.translate(x, y); c.scale(s, s); c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; const big = { hit: 38, ko: 34, hurt: 32, exp: 25, level: 40, dodge: 26, help: 25, heal: 36, take: 30, gone: 30 }[o.kind] || 20; c.font = `700 ${big}px Cinzel, serif`; c.lineWidth = 7; c.strokeStyle = "#04050d"; c.fillStyle = o.col || { hit: "#ffd24a", hurt: "#ff6b6b", sword: "#e8f4ff", clean: "#9fe8ff", exp: "#d9b8ff", level: "#ffe08a", dodge: "#bff6ff", help: "#dfe6f4", heal: "#6cf0a4", take: "#ffe08a", gone: "#c9d2e4" }[o.kind] || "#fff"; const tx = o.kind === "clean" ? "+ mana" : o.text; c.strokeText(tx, 0, 0); c.fillText(tx, 0, 0); c.restore();
+    c.save(); c.translate(x, y); c.scale(s, s); c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+    if (o.kind === "taunt") {
+      c.font = "700 17px Barlow, sans-serif";
+      const w = Math.max(54, c.measureText(o.text).width + 22), h = 28;
+      c.fillStyle = "#14060c"; c.beginPath(); c.roundRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 4, 12); c.fill();
+      c.fillStyle = "#fff6e0"; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 10); c.fill();
+      c.beginPath(); c.moveTo(-6, h / 2 - 1); c.lineTo(0, h / 2 + 8); c.lineTo(6, h / 2 - 1); c.closePath(); c.fill();
+      c.fillStyle = "#2b1218"; c.fillText(o.text, 0, 1);
+      c.restore();
+      return;
+    }
+    const big = { hit: 38, ko: 34, hurt: 32, exp: 25, level: 40, dodge: 26, help: 25, heal: 36, take: 30, gone: 30 }[o.kind] || 20; c.font = `700 ${big}px Cinzel, serif`; c.lineWidth = 7; c.strokeStyle = "#04050d"; c.fillStyle = o.col || { hit: "#ffd24a", hurt: "#ff6b6b", sword: "#e8f4ff", clean: "#9fe8ff", exp: "#d9b8ff", level: "#ffe08a", dodge: "#bff6ff", help: "#dfe6f4", heal: "#6cf0a4", take: "#ffe08a", gone: "#c9d2e4" }[o.kind] || "#fff"; const tx = o.kind === "clean" ? "+ mana" : o.text; c.strokeText(tx, 0, 0); c.fillText(tx, 0, 0); c.restore();
   }
   function mote(c, x, y, k) { c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.95; c.drawImage(GOLD, x - 24, y - 24, 48, 48); c.drawImage(GOLD, x - 10, y - 10, 20, 20); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; }
 
   return {
-    n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), ink, letterFont: '700 SIZEpx Cinzel, serif', project, draw, event, thread, plate, strip, chip, floatText, mote, resize,
+    n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
     enter(p, w = null) { place = p; sky = w; use(p); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
   };
 }

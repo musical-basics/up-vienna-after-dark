@@ -2,3 +2,5 @@
 .vercel
 *repomix*
 !repomix.config*
+
+_backup_files/

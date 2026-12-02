@@ -57,11 +57,31 @@ export function createSfx(audio) {
       tone({ f0: 150, f1: 42, peak: 0.6, d: 0.2, pan });
       air({ f0: 1500, f1: 220, q: 0.7, peak: 0.5, a: 0.003, d: 0.22, pan });
     },
-    kill(kind, pan = 0) {
+    kill(kind, pan = 0, yelp = false) {
       if (kind === "mouse") { tone({ f0: 900, f1: 2100, peak: 0.16, d: 0.12, type: "triangle", pan }); air({ at: 0.04, f0: 2400, f1: 600, q: 1, peak: 0.3, d: 0.24, pan }); }
       else if (kind === "hedgehog") { for (let i = 0; i < 4; i++) air({ at: i * 0.035, f0: 3200 - i * 500, f1: 900, q: 3, peak: 0.28, a: 0.002, d: 0.07, pan }); tone({ f0: 180, f1: 60, peak: 0.4, d: 0.2, pan }); }
       else if (kind === "scarecrow") { air({ f0: 2600, f1: 500, q: 0.6, peak: 0.5, a: 0.02, d: 0.5, type: "highpass", pan }); tone({ at: 0.18, f0: 120, f1: 50, peak: 0.5, d: 0.18, pan }); }
       else { air({ f0: 700, f1: 160, q: 0.8, peak: 0.7, a: 0.05, d: 0.7, pan }); tone({ f0: 110, f1: 38, peak: 0.6, a: 0.01, d: 0.5, pan }); }
+      if (yelp) this.yelp(kind, pan);
+    },
+    yelp(kind = "", pan = 0) {
+      if (!ready()) return;
+      const c = ctx(), t = c.currentTime, v = (S.yelps = ((S.yelps || 0) + 1) % 5);
+      const small = /mouse|hedgehog|bat|crow|bluerat|cup/.test(kind);
+      const f0 = (small ? 760 : 410) * [1, 1.18, 0.88, 1.32, 0.96][v], f1 = f0 * 0.34, d = small ? 0.32 : 0.44;
+      const o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner();
+      o.type = v % 2 ? "sawtooth" : "triangle";
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + d);
+      flt.type = "bandpass";
+      flt.Q.value = 3.2;
+      flt.frequency.setValueAtTime(small ? 1250 : 860, t);
+      flt.frequency.exponentialRampToValueAtTime(small ? 620 : 420, t + d);
+      p.pan.value = Math.max(-1, Math.min(1, pan));
+      env(g, t, 0.42, 0.014, d);
+      o.connect(flt); flt.connect(g); g.connect(p); p.connect(out);
+      o.start(t); o.stop(t + d + 0.05);
+      unplugWhenDone([o], p);
     },
     slash() { air({ f0: 5200, f1: 1400, q: 2.2, peak: 0.26, a: 0.012, d: 0.14 }); },
     block() { air({ f0: 900, f1: 500, q: 8, peak: 0.6, a: 0.002, d: 0.12 }); tone({ f0: 170, f1: 80, peak: 0.6, d: 0.14 }); },

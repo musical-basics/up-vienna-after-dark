@@ -31,9 +31,13 @@ const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ------------------------------------------------------------ what is kept -- */
 const KEY = "vienna-after-dark-cc";
 const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, ...kept };
+const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
 if (opt.fireSet !== 2) { opt.fire = CONFIG.fire; opt.fireSet = 2; }      // the default changed to each note (#2062): a charge kept from before it goes with it, once
 if (Q.get("fire") === "each" || Q.get("fire") === "charge") opt.fire = Q.get("fire");
+if (LOCAL && CONFIG.difficulty?.[Q.get("difficulty")]) opt.difficulty = Q.get("difficulty");
+if (LOCAL && CONFIG.controls?.[Q.get("control")]) opt.control = Q.get("control");
+if (!CONFIG.difficulty?.[opt.difficulty]) opt.difficulty = "normal";
+if (!CONFIG.controls?.[opt.control]) opt.control = "piano";
 // the moving keys are chosen for each hand. A choice made before that he never touched ("c") goes with the new
 // defaults; one he made himself ("b", or an answer for one hand) stays
 opt.moves = opt.moves === "b" ? { r: "b", l: "b" } : { ...CONFIG.moves.first, ...(opt.moves && typeof opt.moves === "object" ? opt.moves : {}) };
@@ -78,6 +82,7 @@ const G = {
   stage: createStage(), cards: createCards(CONFIG), view: null, t: 0, last: 0, down: new Map(),
   toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
   pauseState: createPauseState(),
+  mouse: { lx: 0, ly: 0, ax: 0, az: 0.5, active: false, hover: null },
 };
 const sfx = createSfx(audio);
 const music = createMusic(audio, CONFIG.music);                                        // the settings' music
@@ -132,17 +137,29 @@ const input = createInput({
   command: (code) => {
     if (code === "Escape") return back();
     if (G.screen === "play" && G.game) {
-      if (code === "KeyQ") { core.holdGrenade(G.game); keyLit(G.game.H.grenade, "down"); return true; }
-      if (/^(Digit|Numpad)[12]$/.test(code)) { core.drink(G.game, /1$/.test(code) ? "health" : "mana"); return true; }
+      if (code === "KeyQ") { core.holdGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); keyLit(G.game.H.grenade, "down"); return true; }
+      if (opt.control === "mouse" && code === "KeyE") { core.useGhost(G.game); handle(); return true; }
+      if (opt.control === "mouse" && code === "Space") { const pt = G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null; core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null); handle(); return true; }
+      if (/^(Digit|Numpad)1$/.test(code)) { core.drink(G.game, "health"); handle(); return true; }
+      if (/^(Digit|Numpad)2$/.test(code)) { core.drink(G.game, "mana"); handle(); return true; }
+      if (opt.control === "mouse" && /^(Digit|Numpad)3$/.test(code)) { core.instantGrenade(G.game, G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); handle(); return true; }
+      if (opt.control === "mouse" && /^(Digit|Numpad)4$/.test(code)) { toast(G.game.bag.revive ? `<span>Spare spring (${G.game.bag.revive})</span>: revives you if you fall` : "No spare springs in bag", "soft", 1.8); return true; }
     }
-    if (G.screen === "cards" && /^(Digit|Numpad)[123]$/.test(code)) { UI.take(+code.slice(-1) - 1); return true; }
+    if (G.screen === "recruit" && UI.running() && opt.control === "mouse" && code === "Space") { UI.recClick(); return true; }
+    if (G.screen === "cards") {
+      if (!UI.deal?.done && /^(Digit|Numpad)[123]$/.test(code)) { UI.take(+code.slice(-1) - 1); return true; }
+      if (UI.cardsReady()) {
+        if (code === "KeyS") { UI.postCard("shop"); return true; }
+        if (code === "KeyM") { UI.postCard("map"); return true; }
+      }
+    }
     if (code === "Enter" || (code === "Space" && G.screen !== "play")) {
       if (G.screen === "teach") { endTeach(); return true; }
       if (menu()) { nav.press(); return true; }
     }
     return false;
   },
-  commandUp: (code) => { if (code === "KeyQ" && G.game) { core.throwGrenade(G.game); unlit(G.game.H.grenade); } },
+  commandUp: (code) => { if (code === "KeyQ" && G.game) { core.throwGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); unlit(G.game.H.grenade); handle(); } },
   status: () => paintMidi(),
 });
 
@@ -211,6 +228,24 @@ function press(p, v, from) {
     audio.noteOn(p, v); G.down.set(p, true);
     const r = UI.recNote(p);
     keyLit(p, r === "right" ? "right" : r === "wrong" ? "wrong" : "down");
+    return;
+  }
+  if (G.screen === "result") {
+    if (since > 350) { audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); $("res-next").click(); }
+    return;
+  }
+  if (G.screen === "cards") {
+    if (UI.cardsReady()) {
+      const act = camp.postCardAction(p);
+      if (act) { audio.noteOn(p, v); G.down.set(p, true); UI.postCard(act); return; }
+    }
+    const d = dirOf(p);
+    if (d) { if (since > 200) nav.move(d); G.down.set(p, "menu"); return; }
+    if (isMenu(p) && since > 300) { back(); return; }
+    if (!UI.deal?.done && since > 350) {
+      if (nav.items().some((el) => el.dataset.note === String(p))) { audio.noteOn(p, v); G.down.set(p, true); nav.note(p); return; }
+    }
+    if (p === 60 && since > 350) { nav.press(); }
     return;
   }
   // a menu
@@ -310,7 +345,7 @@ function dressKeys() {
   const m = keys?.map.get(H.menu);
   if (m) { m.classList.remove("mute"); m.classList.add("menuk"); m.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`; }
 }
-function paintKeysVisible() { body.classList.toggle("keys-off", opt.keys === "off" && G.screen !== "teach"); }
+function paintKeysVisible() { body.classList.toggle("keys-off", (opt.keys === "off" || opt.control === "mouse") && G.screen !== "teach"); }
 
 function toTitle() {
   bankBag();
@@ -336,12 +371,14 @@ function paintTitle() {
   nav.refresh();
   $("who").textContent = begun() ? `Level ${run.xp.level}, ${run.gold} coins${run.allies.length ? `, ${run.allies.length} ${run.allies.length === 1 ? "ally" : "allies"}` : ""}` : "";
   if ($("title-vol-music")) $("title-vol-music").value = opt.music;
+  if ($("title-opt-control")) seg($("title-opt-control"), opt.control);
+  if ($("title-opt-difficulty")) seg($("title-opt-difficulty"), opt.difficulty);
   paintMidi();
 }
 function paintMidi() {
   const s = input.status;
   $("midi-line").textContent = s.ok ? s.text : "";
-  if (G.screen === "title" && CONFIG.levels.length) $("play-key").textContent = s.ok ? "or press middle C" : "";
+  if (G.screen === "title" && CONFIG.levels.length) $("play-key").textContent = opt.control === "mouse" ? "Keyboard + Mouse" : s.ok ? "or press middle C" : "";
   const sel = $("opt-midi");
   sel.innerHTML = `<option value="all">Every input</option>` + (s.devices || []).map((d) => `<option value="${d.id}">${d.name.replace(/</g, "&lt;")}</option>`).join("");
   sel.value = opt.midi;
@@ -435,7 +472,7 @@ function leavePlay() { bankBag(); letEverythingGo(); G.game = null; music.stop()
 function play(level) {
   G.level = level;
   const L = levelOf(level);
-  if (!opt.taught[L.hand] && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
+  if (!opt.taught[L.hand] && opt.control !== "mouse" && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
   G.attract = null;
   stopGalop();
   beginLevel(level);
@@ -459,7 +496,7 @@ function beginLevel(level) {
   G.seed = Q.has("seed") ? +Q.get("seed") : (Math.floor(performance.now()) % 99991) + 1;
   layLevelKeys();
   saveRun();
-  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom });
+  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
   G.stage.reset(G.game);
@@ -523,6 +560,8 @@ function exitGame() {
   location.assign("/");
 }
 function paintPause() {
+  if ($("opt-control")) seg($("opt-control"), opt.control);
+  if ($("opt-difficulty")) seg($("opt-difficulty"), opt.difficulty);
   seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys);
   $("vol-piano").value = opt.piano; $("vol-sfx").value = opt.sfx; $("vol-music").value = opt.music;
   paintMoves($("opt-moves"), (levelOf(G.level) || CONFIG.levels[0]).hand);
@@ -559,6 +598,7 @@ function result() {
   const todo = G.loose ? null : camp.nextTodo(run);
   $("res-next").textContent = r.won ? (G.loose ? (next ? `Level ${next.n}` : "Title") : todo ? ({ cards: "Choose a card", ghost: "Somebody is there" }[todo.what] || "Recruitment") : "To the shop") : "Try again";
   $("res-again").hidden = !r.won || (!G.loose && !!todo);
+  if ($("res-hint")) $("res-hint").textContent = opt.control === "mouse" ? "Click or press Enter to continue" : "Press any piano key or click to continue";
   letEverythingGo();
   show("result");
   if (r.won) for (let i = 0; i < Math.min(5, gd.total); i++) setTimeout(() => sfx.kaching(), 250 + i * 160);
@@ -607,6 +647,7 @@ function handle() {
       case "ghost": sfx.ghost(); break;
       case "knock": sfx.knock(ev.n, ev.of); break;
       case "ghostheal": sfx.ghostheal(); break;
+      case "mozart": sfx.twinkle(0); sfx.star(0); break;
       case "allystar": sfx.twinkle(pan); break;
       case "allyshot": sfx.pop(0); break;
       case "cork": sfx.boom(); break;
@@ -618,7 +659,7 @@ function handle() {
       case "boss-hop": sfx.hop(pan); break;
       case "boss-thump": sfx.thump(ev.big ? 1.4 : 0.7); break;
       case "straw": sfx.straw(pan); break;
-      case "hit": if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
+      case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
       case "splash": sfx.splash(pan); break;
       case "leap": sfx.spark(pan); break;
       case "bird": sfx.bird(0.1); break;
@@ -657,7 +698,7 @@ function handle() {
       case "bellmet": sfx.ding(0); sfx.hit(0); break;
       case "boss-rage": if (ev.kind === "bellringer") sfx.rage(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.rattle(); sfx.caw(-0.4); sfx.caw(0.5); } banner(BOSS[ev.kind].rage[0], BOSS[ev.kind].rage[1], 2.4, "bossin"); break;
       case "boss-bats": sfx.flap(0.6); break;
-      case "kill": if (BOSS[ev.kind]) { if (ev.kind === "bellringer") sfx.unwind(); else if (ev.kind === "baron") { sfx.organ(); sfx.thump(1.4); } else for (let i = 0; i < 6; i++) setTimeout(() => sfx.caw(Math.sin(i * 2) * 0.7), i * 260); banner(BOSS[ev.kind].end, CONFIG.enemies[ev.kind].name, 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan); if (ev.by === "fire") G.kills++; break;
+      case "kill": if (BOSS[ev.kind]) { if (ev.kind === "bellringer") sfx.unwind(); else if (ev.kind === "baron") { sfx.organ(); sfx.thump(1.4); } else for (let i = 0; i < 6; i++) setTimeout(() => sfx.caw(Math.sin(i * 2) * 0.7), i * 260); banner(BOSS[ev.kind].end, CONFIG.enemies[ev.kind].name, 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan, ev.yelp); if (ev.by === "fire") G.kills++; break;
       case "roll": sfx.roll(pan); break;
       case "slash": sfx.slash(); break;
       case "hurt": sfx.hurt(); sfx.block(); break;
@@ -725,9 +766,25 @@ function hud(all) {
   if (bo) set("boss", "bossname", bo.K.name, (el, v) => { el.querySelector("b").textContent = v; });
   $("boss").classList.toggle("show", !!bo && bo.boss.state !== "enter" || !!(bo && bo.boss.landed));
   if (bo) set("boss", "boss", Math.ceil(bo.hp) + ":" + bo.boss.phase, (el) => { const k = clamp(bo.hp / bo.maxHp); el.querySelector("i").style.transform = el.querySelector("u").style.transform = `scaleX(${k})`; el.classList.toggle("two", bo.boss.phase === 2); });
+  $("hud-diff").hidden = g.difficulty !== "hard";
   const gather = g.phase === "gather" && g.coins.length > 0;
   $("gather").classList.toggle("show", gather);
   if (gather) { const left = Math.max(0, CONFIG.gather - g.phaseT), el = $("gather"); el.firstElementChild.textContent = g.coins.length; el.children[1].textContent = g.coins.length === 1 ? "coin left" : "coins left"; el.querySelector("u").style.transform = `scaleX(${left / CONFIG.gather})`; }
+  const actKey = g.control === "mouse" ? `${g.bag.health}/${g.bag.mana}/${g.grenades}/${g.bag.revive}/${gh.map((o) => o.who + (o.used ? "u" : o.ready ? "r" : "w")).join(",")}` : "piano";
+  set("action-bar", "act", actKey, (el) => {
+    if (g.control !== "mouse") { el.innerHTML = ""; return; }
+    const ghOpen = gh.find((o) => o.ready), ghAny = gh.length > 0;
+    const ghLabel = ghOpen ? CONFIG.ghosts[ghOpen.who].short : ghAny ? "Used" : "None";
+    const ghSvg = ghOpen ? GHOST[ghOpen.who] : ghAny ? GHOST[gh[0].who] : GHOST.beethoven;
+    el.innerHTML = [
+      `<button type="button" class="act-slot ${g.bag.health ? "" : "empty"}" data-act="health"><kbd>1</kbd>${SHOPI.health}<b>${g.bag.health}</b></button>`,
+      `<button type="button" class="act-slot ${g.bag.mana ? "" : "empty"}" data-act="mana"><kbd>2</kbd>${SHOPI.mana}<b>${g.bag.mana}</b></button>`,
+      `<button type="button" class="act-slot ${g.grenades ? "" : "empty"}" data-act="grenade"><kbd>Q/3</kbd>${DROP.grenade}<b>${g.grenades}</b></button>`,
+      `<button type="button" class="act-slot ${g.bag.revive ? "" : "empty"}" data-act="revive"><kbd>4</kbd>${SHOPI.revive}<b>${g.bag.revive}</b></button>`,
+      `<button type="button" class="act-slot ${ghOpen ? "ready" : "empty"}" data-act="ghost"><kbd>E</kbd>${ghSvg}<span>${ghLabel}</span></button>`,
+      `<span class="act-tip">WASD Move · Click / Space Fire</span>`,
+    ].join("");
+  });
 }
 
 // the ghosts he may call: a small portrait each, with its notes
@@ -818,6 +875,7 @@ function frame(now) {
 let stepAt = 0;
 function steps() { const w = G.stage.wiz; const n = Math.floor(w.walk / Math.PI); if (n !== stepAt && Math.hypot(w.vx, w.vz * 200) > 10) sfx.step(-0.3); stepAt = n; }
 function hints(g) {
+  if (g.control === "mouse") { hintTo(null); return; }
   let p = null;
   if (g.L.letters && G.kills < CONFIG.look.hintKills && g.phase === "fight") {
     if (g.attack) { const P = g.phrases[g.attack.phrase]; p = P.notes[core.wants(P, g.attack)[0]]; }
@@ -866,17 +924,23 @@ function draw(dt) {
   c2.setTransform(k, 0, 0, k, 0, 0);
   if (g) {
     if (!G.art.loot) plainLoot(c2, f, g);
-    const letters = opt.letters === "on" || (opt.letters === "auto" && g.L.letters);
-    G.cards.step(g, S, f, G.engraved, letters, dt); if (g.P.cloud) S.liftCloud(f, G.cards.list, dt);
-    drawFloats(c2, f, true);        // words go behind the music
-    G.cards.draw(c2, f, G.art);
+    if (g.control !== "mouse") {
+      const letters = opt.letters === "on" || (opt.letters === "auto" && g.L.letters);
+      G.cards.step(g, S, f, G.engraved, letters, dt); if (g.P.cloud) S.liftCloud(f, G.cards.list, dt);
+      drawFloats(c2, f, true);        // words go behind the music
+      G.cards.draw(c2, f, G.art);
+    } else {
+      drawFloats(c2, f, true);
+      drawMouseUI(c2, f, g);
+    }
     drawFloats(c2, f, false);
     drawMotes(c2, f);
     drawRest(c2, f, g);
     drawAim(c2, f, g);
     if (g.phase === "gather") pointers(c2, f, g);
   }
-  if (A_(G)) { const Z = UI.rec; G.cards.step(conversionGame(Z.r), S, f, G.engraved, Z.F.letters && opt.letters !== "off", dt); drawFloats(c2, f, true); G.cards.draw(c2, f, G.art); drawFloats(c2, f, false); }
+  if (A_(G) && opt.control !== "mouse") { const Z = UI.rec; G.cards.step(conversionGame(Z.r), S, f, G.engraved, Z.F.letters && opt.letters !== "off", dt); drawFloats(c2, f, true); G.cards.draw(c2, f, G.art); drawFloats(c2, f, false); }
+  else if (A_(G)) { drawFloats(c2, f, true); drawFloats(c2, f, false); }
   G.art.after?.(c2, f);
 }
 const A_ = (G) => G.screen === "recruit" && UI.rec && G.attract?.recruit;
@@ -929,6 +993,49 @@ function recruitEvent(ev, Z) {
 function conversionGame(r) {
   return { cfg: CONFIG, phrases: r.phrases, P: { damage: 1, range: 9 }, view: 1440, cam: 0, phase: "fight", bolts: [], queue: [], spells: [], allies: [], wizard: { x: CONFIG.recruit.at, z: r.priest.z }, attack: r.attack ? { ...r.attack, phrase: r.units.find((u) => u.id === r.attack.unit)?.phrase, target: r.attack.unit } : null, enemies: r.units.filter((u) => !u.turned).map((u) => ({ id: u.id, kind: u.kind, K: {}, hp: u.left, maxHp: u.of, phrase: r.phase === "run" ? u.phrase : null, x: u.x, z: u.z, y: 0, up: 0, golden: false })) };
 }
+function aimPoint(clientX, clientY) {
+  const V = G.view, g = G.game, f = G.fr;
+  if (!V || !g || !f) return null;
+  const lx = clientX / V.S, ly = clientY / V.S;
+  let pt = G.art?.unproject ? G.art.unproject(lx, ly, f, 0) : { x: g.cam + (lx / V.w) * core.widthOf(g), z: 0.5 };
+  let hover = null, best = 46;
+  for (const e of g.enemies) {
+    if (!core.alive(e) || e.safe || !core.onScreen(g, e)) continue;
+    const p = f.project(e.x, Math.max(0, e.z), e.y + (e.K.boss ? 90 : 48));
+    const d = Math.hypot(p.x - lx, p.y - ly);
+    if (d < best) { best = d; hover = e; }
+  }
+  if (hover) pt = { x: hover.x, z: Math.max(0, hover.z) };
+  G.mouse = { lx, ly, ax: pt.x, az: pt.z, active: true, hover: hover ? hover.id : null };
+  g.aimTarget = { x: pt.x, z: pt.z };
+  return pt;
+}
+function drawMouseUI(c, f, g) {
+  for (const e of g.enemies) {
+    if (!core.alive(e) || e.safe || e.K.boss || !core.onScreen(g, e)) continue;
+    const a = f.stage.actors.get(e.id), h = (a ? a.tall : 90) + 18;
+    const p = f.project(e.x, Math.max(0, e.z), e.y + h);
+    const w = e.maxHp > 20 ? 64 : 48, barH = 8, x = p.x - w / 2, y = p.y - 12;
+    c.save();
+    c.fillStyle = "#14060c"; c.beginPath(); c.roundRect(x - 2, y - 2, w + 4, barH + 4, 5); c.fill();
+    c.fillStyle = "#4a222a"; c.beginPath(); c.roundRect(x, y, w, barH, 4); c.fill();
+    c.fillStyle = e.golden ? "#ffd46a" : "#ff5a6a";
+    c.beginPath(); c.roundRect(x, y, Math.max(3, w * clamp(e.hp / e.maxHp)), barH, 4); c.fill();
+    if (G.mouse.hover === e.id) { c.strokeStyle = "#ffe08a"; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y + 34, 24, 0, TAU); c.stroke(); }
+    c.restore();
+  }
+  if (G.screen !== "play" || !G.mouse.active || g.phase === "won" || g.phase === "lost") return;
+  const from = f.project(g.wizard.x, g.wizard.z, f.wiz.tall * 0.56);
+  const to = f.project(G.mouse.ax, G.mouse.az, 24);
+  c.save();
+  c.strokeStyle = "rgba(255, 224, 138, 0.32)"; c.lineWidth = 2; c.setLineDash([7, 7]);
+  c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(to.x, to.y); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = "#14060c"; c.lineWidth = 4.5; c.beginPath(); c.arc(to.x, to.y, 13, 0, TAU); c.stroke();
+  c.strokeStyle = "#ffe08a"; c.lineWidth = 2.2; c.beginPath(); c.arc(to.x, to.y, 13, 0, TAU); c.stroke();
+  c.fillStyle = "#ff8a3d"; c.beginPath(); c.arc(to.x, to.y, 3.5, 0, TAU); c.fill();
+  c.restore();
+}
+
 function drawFloats(c, f, words) {
   for (const o of f.stage.floats) {
     if (/^(ko|clean|clean2|exp|level|dodge|take|gone)$/.test(o.kind) !== words) continue;
@@ -1036,8 +1143,10 @@ function oops(e) { console.error(e); }
 const UI = createCampaignUI({
   G, CONFIG, sfx, show, run: () => run, saveRun, play: (n) => play(n), toTitle: () => toTitle(), proceed: () => proceed(), leavePlay: () => leavePlay(), letGo: () => letEverythingGo(), startGalop, stopGalop,
   wizards: () => WIZARDS, setWizard: (n) => { if (!WIZARD) G.art.setWizard?.(n); }, settings: () => G.settings, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))),
-  notesOn, engraved: (p) => G.engraved.get(p.sheet), showGhost: (who) => G.art?.event({ type: "ghost", who }, G.fr, null),
+  notesOn, engraved: (p) => G.engraved.get(p.sheet), showGhost: (who) => G.art?.event({ type: "ghost", who, stay: CONFIG.ghosts[who]?.stay }, G.fr, null),
   recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
+  controlMode: () => opt.control, clearShopDue: () => { G.shopDue = false; }, nextThing: () => nextThing(),
+  playNextLoose: (lvl) => { const next = nextOf(lvl); if (next) play(next.n); else toTitle(); },
 });
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
@@ -1089,6 +1198,54 @@ $("teach-moves").addEventListener("click", (e) => {
   paintTeach();
 });
 wireSeg("opt-keys", (v) => { opt.keys = v; paintKeysVisible(); size(); });
+function setControl(v) {
+  opt.control = CONFIG.controls?.[v] ? v : "piano";
+  body.dataset.control = opt.control;
+  input.setMode(opt.control);
+  if (G.game) G.game.control = opt.control;
+  if (opt.control === "mouse") G.cards.reset();
+  paintKeysVisible();
+  size();
+  if ($("opt-control")) seg($("opt-control"), opt.control);
+  if ($("title-opt-control")) seg($("title-opt-control"), opt.control);
+  if (G.screen === "title") paintTitle();
+  save();
+}
+function setDifficulty(v) {
+  opt.difficulty = CONFIG.difficulty?.[v] ? v : "normal";
+  body.dataset.difficulty = opt.difficulty;
+  if (G.game) { core.setDifficulty(G.game, opt.difficulty); hud(true); }
+  if ($("opt-difficulty")) seg($("opt-difficulty"), opt.difficulty);
+  if ($("title-opt-difficulty")) seg($("title-opt-difficulty"), opt.difficulty);
+  save();
+}
+for (const id of ["opt-control", "title-opt-control"]) wireSeg(id, (v) => setControl(v));
+for (const id of ["opt-difficulty", "title-opt-difficulty"]) wireSeg(id, (v) => setDifficulty(v));
+for (const btn of document.querySelectorAll("#cd-nav button")) btn.onclick = () => UI.postCard(btn.dataset.act, { force: true });
+$("action-bar").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (!b || !G.game || G.screen !== "play") return;
+  const act = b.dataset.act;
+  if (act === "health" || act === "mana") core.drink(G.game, act);
+  else if (act === "grenade") core.instantGrenade(G.game, G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null);
+  else if (act === "revive") toast(G.game.bag.revive ? `<span>Spare spring (${G.game.bag.revive})</span>: revives you if you fall` : "No spare springs in bag", "soft", 1.8);
+  else if (act === "ghost") core.useGhost(G.game);
+  handle();
+});
+$("game").addEventListener("pointermove", (e) => {
+  if (opt.control !== "mouse" || G.screen !== "play") return;
+  aimPoint(e.clientX, e.clientY);
+});
+$("game").addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 || opt.control !== "mouse") return;
+  if (G.screen === "recruit" && UI.running() && !e.target.closest("#rc-box, .screen button")) { firstPress(true); UI.recClick(); return; }
+  if (G.screen !== "play" || !G.game) return;
+  if (e.target.closest("#hud, #action-bar, #ghosts, .screen, #keys, button, a, input, select")) return;
+  firstPress(true);
+  const pt = aimPoint(e.clientX, e.clientY);
+  core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null);
+  handle();
+});
 const galopScreen = () => /^(title|shop|map|wizards)$/.test(G.screen) || (G.screen === "pause" && G.pauseState.from === "shop");
 function setMusicVolume(val, { immediate = false } = {}) {
   opt.music = Math.max(0, Math.min(100, Math.round(+val || 0)));
@@ -1130,6 +1287,8 @@ const maybe = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(()
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
+  setControl(opt.control);
+  setDifficulty(opt.difficulty);
   layLevelKeys();
   size();
   await setArt(ART);
@@ -1140,7 +1299,7 @@ const maybe = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(()
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
-    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast,
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },

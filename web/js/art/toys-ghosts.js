@@ -12,7 +12,7 @@ export function createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, 
   return {
     clear() { live.length = 0; for (const t of Object.values(toys)) { t.root.visible = t.halo.visible = false; } wave.visible = false; },
     event(ev, f) {
-      if (ev.type === "ghost") live.push({ who: ev.who, t: 0, knock: 0, stay: ev.who === "beethoven" ? 3.4 : 3.2 });
+      if (ev.type === "ghost") live.push({ who: ev.who, t: 0, knock: 0, stay: ev.stay || (ev.who === "beethoven" ? 6.8 : 4.6) });
       if (ev.type === "knock") { const g = live.find((o) => o.who === "beethoven"); if (g) g.knock = 1; wave.userData.t = 0; const cx = cam.position.x; for (let i = 0; i < 26; i++) dust(cx + (Math.random() - 0.5) * 13, 0.05, -2.6 + Math.random() * 5, { vy: 1.6 + Math.random() * 2, g: 5, s: 0.34, col: i % 2 ? "#bcd6ff" : "#ffffff", life: 0.6 }); }
       if (ev.type === "ghostheal") { const w = f.wiz; for (let i = 0; i < 30; i++) { const a = (i / 30) * TAU; dust(w.x * 0.01 + Math.cos(a) * 0.8, 0.2 + (i % 5) * 0.2, (w.z - 0.5) * 5 + Math.sin(a) * 0.6, { vy: 1.6 + Math.random(), s: 0.32, col: ["#ff9ad8", "#ffffff", "#46e08a"][i % 3], life: 0.9, drag: 0.5 }); } }
     },

@@ -126,3 +126,11 @@ export function buy(cfg, run, id) {
 // what everything there is would cost (once each item, every upgrade to its end; soldiers apart)
 export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : t.most); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }
 export const nextTodo = (run) => { const t = run.todo[0]; if (!t) return null; const [what, n] = t.split(":"); return what === "ghost" ? { what, who: n } : { what, level: +n }; };
+
+export function postCardAction(midi) {
+  if (typeof midi !== "number" || !Number.isFinite(midi)) return null;
+  if (midi > 60) return "next";
+  if (midi <= 60 && ((midi % 12) + 12) % 12 === 6) return "shop";
+  if (midi <= 60 && ((midi % 12) + 12) % 12 === 5) return "map";
+  return null;
+}

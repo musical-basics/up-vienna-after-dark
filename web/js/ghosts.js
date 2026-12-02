@@ -1,6 +1,6 @@
 // The two ghosts, won from a boss: once a level, their notes call them. Beethoven knocks
-// four times, and every knock hits everybody on the screen; Mozart's run heals the wizard
-// and all who walk with him. Pure; core.js calls in here. Numbers: config.ghosts.
+// eight times, and every knock hits everybody on the screen; Mozart heals you and your
+// allies, restores mana, and sends bursts of golden bolts into enemies.
 import { say, alive, onScreen, harm, firsts } from "./core.js";
 
 export const isGhost = (id) => typeof id === "string" && id.startsWith("ghost:");
@@ -14,14 +14,21 @@ function taken(g) {
   for (const k of g.spells) if (k.note != null && k.met == null) s.add(k.note);
   return s;
 }
-// for the portraits: { who, phrase, used, ready }: ready when its first note is nobody else's
+// for the portraits: { who, phrase, used, ready }: ready when its first note is nobody else's (or any time in mouse mode)
 export function ghostState(g) {
   const list = Object.entries(g.ghosts);
   if (!list.length) return [];
-  const no = taken(g);
-  return list.map(([who, o]) => ({ who, phrase: "ghost:" + who, used: o.used, ready: !o.used && g.phase === "fight" && (g.attack?.phrase === "ghost:" + who || !firsts(g.phrases["ghost:" + who]).some((n) => no.has(n))) }));
+  const no = g.control === "mouse" ? null : taken(g);
+  return list.map(([who, o]) => ({ who, phrase: "ghost:" + who, used: o.used, ready: !o.used && g.phase === "fight" && (g.control === "mouse" || g.attack?.phrase === "ghost:" + who || !firsts(g.phrases["ghost:" + who]).some((n) => no.has(n))) }));
 }
 export const ghostsOpen = (g) => (g.phase === "fight" ? ghostState(g).filter((o) => o.ready).map((o) => o.phrase) : []);
+export function useGhost(g) {
+  if (g.phase !== "fight") return false;
+  const open = ghostState(g).filter((o) => o.ready).map((o) => o.who);
+  if (!open.length) return false;
+  const prefer = open.includes("mozart") && g.wizard.hp < g.wizard.maxHp * 0.65 ? "mozart" : open[0];
+  return callGhost(g, prefer);
+}
 // phrases that leave a waiting ghost its first note, if there are any
 export function spared(g, ids) {
   if (!ids.length) return ids;
@@ -36,7 +43,7 @@ export function callGhost(g, who) {
   o.used = true;
   g.stats.ghosts++;
   g.haunts.push({ who, t: 0, n: 0 });
-  say(g, "ghost", { who });
+  say(g, "ghost", { who, stay: g.cfg.ghosts[who]?.stay });
   return true;
 }
 export function haunt(g, h) {
@@ -49,14 +56,30 @@ export function haunt(g, h) {
       const d = Math.round(K.damage * (1 + K.grow * g.grow) * 10) / 10;
       if (g.phase === "fight") for (const e of [...g.enemies]) if (alive(e) && !e.safe && onScreen(g, e)) harm(g, e, d, "ghost");
     }
-    else if (H.who === "mozart" && !H.n && H.t >= K.first) {
-      H.n = 1;
-      const w = g.wizard, n = Math.min(w.maxHp - w.hp, w.maxHp * K.heal);
-      w.hp += n;
-      let all = n;
-      for (const a of g.allies) if (a.hp > 0) { const m = Math.min(a.maxHp - a.hp, a.maxHp * K.party); a.hp += m; all += m; if (a.hp >= a.maxHp) a.phrase = null; say(g, "heal", { ally: a.id, n: m, hp: a.hp, ghost: true }); }
-      g.stats.healed += all;
-      say(g, "ghostheal", { n, all });
+    else if (H.who === "mozart") while (H.n < (K.bursts || 1) && H.t >= K.first + H.n * (K.gap || 0.5)) {
+      H.n++;
+      if (H.n === 1) {
+        const w = g.wizard, n = Math.min(w.maxHp - w.hp, w.maxHp * K.heal);
+        const mana = Math.min(w.maxMana - w.mana, K.mana || 0);
+        w.hp += n;
+        w.mana += mana;
+        let all = n;
+        for (const a of g.allies) if (a.hp > 0) { const m = Math.min(a.maxHp - a.hp, a.maxHp * K.party); a.hp += m; all += m; if (a.hp >= a.maxHp) a.phrase = null; say(g, "heal", { ally: a.id, n: m, hp: a.hp, ghost: true }); }
+        g.stats.healed += all;
+        say(g, "ghostheal", { n, mana, all });
+      }
+      say(g, "mozart", { burst: H.n, of: K.bursts || 1 });
+      if (g.phase === "fight" && K.damage > 0) {
+        const foes = g.enemies.filter((e) => alive(e) && !e.safe && onScreen(g, e));
+        if (foes.length) {
+          const d = Math.round(K.damage * (1 + (K.grow || 0) * g.grow) * 10) / 10;
+          for (let k = 0; k < Math.min(3, foes.length); k++) {
+            const e = foes[(H.n - 1 + k) % foes.length];
+            const b = { id: g.nextId++, target: e.id, phrase: null, by: "mozart", burst: H.n, dmg: d, x0: g.cam + 260 + H.n * 190, z0: 0.25, t: 0, dur: 0.24 + k * 0.06, left: 0, fire: null };
+            g.bolts.push(b);
+          }
+        }
+      }
     }
     if (H.t >= K.stay) g.haunts.splice(i, 1);
   }

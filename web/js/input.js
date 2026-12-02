@@ -8,27 +8,33 @@ export const QWERTY = { KeyZ: 48, KeyX: 50, KeyC: 52, KeyV: 53, KeyB: 55, KeyN: 
   KeyH: 69, KeyU: 70, KeyJ: 71, KeyK: 72, KeyO: 73, KeyL: 74, KeyP: 75, Semicolon: 76, Quote: 77, BracketRight: 78, Backslash: 79, Comma: 58, Period: 54, Slash: 56 };
 const LETTER = Object.fromEntries(Object.entries(QWERTY).map(([c, p]) => [p, c.replace("Key", "").replace("Semicolon", ";").replace("Quote", "'").replace("BracketRight", "]").replace("Backslash", "\\").replace("Comma", ",").replace("Period", ".").replace("Slash", "/")]));
 const ARROW = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+const WASD = { KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right" };
 
 // on: { down(midi, vel, from), up(midi, from), arrow(dir, down), command(code) -> true when used }
 export function createInput(on) {
   const held = new Map();
   let shift = 0;                                             // the letters, some octaves away (a left-hand level)
+  let mode = "piano";
   let status = { text: "", ok: false, devices: [] }, live = false;
+
+  const walkDirOf = (code) => ARROW[code] || (mode === "mouse" ? WASD[code] : null);
 
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.code !== "Escape") return;
-    if (ARROW[e.code]) { if (on.arrow(ARROW[e.code], true, e.repeat)) e.preventDefault(); return; }
-    if (e.repeat) { if (QWERTY[e.code] != null && on.playing()) e.preventDefault(); return; }
+    const walkDir = walkDirOf(e.code);
+    if (walkDir) { if (on.arrow(walkDir, true, e.repeat)) e.preventDefault(); return; }
+    if (e.repeat) { if (mode === "piano" && QWERTY[e.code] != null && on.playing()) e.preventDefault(); return; }
     if (on.command(e.code, e)) { e.preventDefault(); return; }
-    if (QWERTY[e.code] == null) return;
+    if (mode !== "piano" || QWERTY[e.code] == null) return;
     const p = QWERTY[e.code] + shift;
     e.preventDefault();
     held.set(e.code, p);
     on.down(p, 0.66, "computer");
   });
   addEventListener("keyup", (e) => {
-    if (ARROW[e.code]) { on.arrow(ARROW[e.code], false); return; }
+    const walkDir = walkDirOf(e.code);
+    if (walkDir) { on.arrow(walkDir, false); return; }
     on.commandUp?.(e.code);
     if (!held.has(e.code)) return;
     on.up(held.get(e.code), "computer");
@@ -59,6 +65,14 @@ export function createInput(on) {
     async quiet() { try { const s = await navigator.permissions.query({ name: "midi" }); if (s.state === "granted") await this.connect(); } catch { /* not a Chromium browser */ } },
     select(id) { midi.select(id); },
     setLetters(semitones) { for (const p of held.values()) on.up(p, "computer"); held.clear(); shift = semitones; },
+    setMode(m) {
+      const next = m === "mouse" ? "mouse" : "piano";
+      if (next === mode) return;
+      for (const p of held.values()) on.up(p, "computer");
+      held.clear();
+      for (const d of Object.values(ARROW)) on.arrow(d, false);
+      mode = next;
+    },
   };
 }
 
