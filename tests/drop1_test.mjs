@@ -382,3 +382,30 @@ test("E2E Playwright: Piano flow (#result->#cards->F/F#/>C4), Mouse+WASD+Hard Mo
     server.kill();
   }
 });
+
+test("Gaining a wizard level immediately restores health and mana to full post-level-up maximums", () => {
+  const g = core.createGame({ cfg: CONFIG, level: 3, seed: 11, control: "mouse" });
+  stepSecs(g, 2.0);
+  const startLevel = g.wizard.level;
+  const startMaxHp = g.wizard.maxHp;
+  const startMaxMana = g.wizard.maxMana;
+  const need = CONFIG.exp.first + CONFIG.exp.more * (startLevel - 1);
+
+  // Damage wizard and drain mana just shy of leveling up
+  g.wizard.hp = 22;
+  g.wizard.mana = 3;
+  g.wizard.xp = need - 1;
+
+  const foe = g.enemies[0];
+  foe.hp = 5;
+  core.harm(g, foe, 10, "fire");
+  const evs = core.drain(g);
+  const lvlEv = evs.find((e) => e.type === "levelup");
+
+  assert.ok(lvlEv, "Killing enemy past XP threshold must emit levelup event");
+  assert.equal(g.wizard.level, startLevel + 1);
+  assert.equal(g.wizard.maxHp, startMaxHp + CONFIG.exp.hp);
+  assert.equal(g.wizard.maxMana, startMaxMana + CONFIG.exp.mana);
+  assert.equal(g.wizard.hp, g.wizard.maxHp, "Health must regen to full updated maxHp on level-up");
+  assert.equal(g.wizard.mana, g.wizard.maxMana, "Mana must regen to full updated maxMana on level-up");
+});

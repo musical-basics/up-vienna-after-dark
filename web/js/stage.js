@@ -177,7 +177,7 @@ export function createStage() {
       case "coin": w.got = 1; if (ev.chest) S.float(`+${ev.chest} coins!`, w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.9, col: "#ffd46a" }); else if ((ev.value || 1) > 1) S.float(`+${ev.value}`, w.x + ((ev.coin % 3) - 1) * 18, w.z, w.tall * 1.04, { kind: "take", life: 1.0, col: ev.kind === "diamond" ? "#9ef6ff" : ev.kind === "gem" ? "#6cf0a4" : "#ffd46a" }); break;
       case "chest": S.float("Treasure!", ev.x, ev.z, 76, { kind: "level", life: 1.8, col: "#ffd46a" }); break;
       case "hand-switch": S.float("Left hand!", w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.8, col: "#9fe8ff" }); break;
-      case "levelup": w.up = 1; S.float(`Level ${ev.level}!`, w.x, w.z, w.tall * 1.15, { kind: "level", life: 1.9 }); break;
+      case "levelup": w.up = 1; S.float(`Level ${ev.level}! HP & Mana Full`, w.x, w.z, w.tall * 1.15, { kind: "level", life: 1.9 }); break;
       case "throw": if (a) a.strike = 1; break;
       case "dodged": if (ev.by === "spell" || ev.by === "charge" || ev.by === "leap") S.float("dodged!", w.x, w.z, w.tall * 1.1, { kind: "dodge", life: 1.1 }); break;
       case "complete": if (ev.clean && !ev.heal && ev.n > 2 && g.wizard.mana < g.wizard.maxMana - 2) S.float("clean", w.x - w.face * 30, w.z, w.tall * 1.08, { kind: "clean" }); break;

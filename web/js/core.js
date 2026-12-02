@@ -990,9 +990,11 @@ function gainExp(g, e) {
   while (w.xp >= needFor(g.cfg, w.level)) {
     w.xp -= needFor(g.cfg, w.level);
     w.level++;
-    w.maxHp += E.hp; w.hp += E.hp;
-    w.maxMana += E.mana; w.mana += E.mana;
-    say(g, "levelup", { level: w.level });
+    w.maxHp += E.hp;
+    w.maxMana += E.mana;
+    w.hp = w.maxHp;
+    w.mana = w.maxMana;
+    say(g, "levelup", { level: w.level, hp: w.hp, mana: w.mana });
   }
 }
 

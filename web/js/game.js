@@ -780,7 +780,7 @@ function handle() {
       case "dodged": if (/spell|charge|leap/.test(ev.by)) sfx.dodge(); break;
       case "coin": sfx.kaching(); break;
       case "drop": if (!opt.toldCoins && g.phase === "fight") { opt.toldCoins = true; save(); toast("Walk to a <span>coin</span> and it is yours", "soft", 3); } break;
-      case "levelup": sfx.levelup(); if (!(G.hold > performance.now())) banner("Your wizard is", `Level ${ev.level}`, 1.7, "lvlup"); break;
+      case "levelup": sfx.levelup(); hud(true); if (!(G.hold > performance.now())) banner("Your wizard is", `Level ${ev.level} · HP & Mana Full`, 1.8, "lvlup"); break;
       case "gather": if (ev.n && !g.L.boss) banner("The street is quiet", "Gather the coins", 1.6); break;
       case "coinslost": toast(`${ev.n} left behind`, "soft", 1.4); break;
       case "wrong": {
