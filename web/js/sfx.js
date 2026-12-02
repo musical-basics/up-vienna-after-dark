@@ -4,10 +4,114 @@
 import { unplugWhenDone } from "./unplug.js";
 
 const SFX = 0.34;
+const TAUNT_COOLDOWN_S = 2.8;
+
+export const REVIEW_CLIPS = Object.freeze({
+  ribbit: "sfx/review/frog-croak-b.mp3",
+  hop: "sfx/review/frog-hop-a.mp3",
+  yelp: "sfx/review/enemy-death-yelp-c.mp3",
+  "taunt-flat": "sfx/review/taunt-flat-c.mp3",
+  "taunt-out-of-tune": "sfx/review/taunt-out-of-tune-a.mp3",
+  "taunt-too-slow": "sfx/review/taunt-too-slow-b.mp3",
+  "taunt-my-turn": "sfx/review/taunt-my-turn-a.mp3",
+  "taunt-watch-the-beat": "sfx/review/taunt-watch-the-beat-b.mp3",
+  "taunt-encore-wizard": "sfx/review/taunt-encore-wizard-c.mp3",
+});
+
+export const TAUNT_CLIP = Object.freeze({
+  "Flat!": "taunt-flat",
+  "Out of tune!": "taunt-out-of-tune",
+  "Too slow!": "taunt-too-slow",
+  "My turn!": "taunt-my-turn",
+  "Watch the beat!": "taunt-watch-the-beat",
+  "Encore, wizard!": "taunt-encore-wizard",
+});
+
+export const CREATURE_PROFILES = Object.freeze({
+  critter: { family: "critter", rate: [1.26, 1.38], filter: "bandpass", freq: 1450, Q: 2.6, drive: 18, gain: 0.92, delay: 0, wet: 0 },
+  spooky: { family: "spooky", rate: [0.82, 0.90], filter: "bandpass", freq: 720, Q: 2.2, drive: 24, gain: 0.95, delay: 0.085, wet: 0.34 },
+  clockwork: { family: "clockwork", rate: [1.06, 1.14], filter: "bandpass", freq: 1750, Q: 4.5, drive: 32, gain: 0.85, delay: 0.022, wet: 0.42 },
+  boss: { family: "boss", rate: [0.72, 0.78], filter: "lowpass", freq: 980, Q: 1.8, drive: 38, gain: 1.05, delay: 0.11, wet: 0.38 },
+});
+
+export const CREATURE_FAMILIES = Object.freeze({
+  mouse: "critter", bluerat: "critter", hedgehog: "critter", crow: "critter",
+  bat: "critter", frog: "critter", cabbage: "critter", horse: "critter",
+  scarecrow: "spooky", mummy: "spooky", bigmummy: "spooky", snowman: "spooky",
+  skeleton: "spooky", hedge: "spooky", operaghost: "spooky",
+  soldier: "clockwork", jack: "clockwork", cup: "clockwork",
+  bellringer: "boss", baron: "boss", king: "boss",
+});
+
+export function voiceProfileFor(kind = "") {
+  return CREATURE_PROFILES[CREATURE_FAMILIES[kind] || "spooky"];
+}
 
 export function createSfx(audio) {
-  let out = null, noise = null, vol = 0.7, stepped = 0;
+  let out = null, noise = null, vol = 0.7, stepped = 0, preloaded = false, lastTauntAt = -9;
+  const buffers = new Map(), loading = new Map(), curves = new Map();
   const ctx = () => audio.ctx;
+  function curveFor(drive) {
+    if (curves.has(drive)) return curves.get(drive);
+    const n = 256, c = new Float32Array(n), deg = Math.PI / 180;
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      c[i] = ((3 + drive) * x * 20 * deg) / (Math.PI + drive * Math.abs(x));
+    }
+    curves.set(drive, c);
+    return c;
+  }
+  function loadClip(key) {
+    const rel = REVIEW_CLIPS[key];
+    if (!rel || !ctx() || typeof fetch !== "function") return null;
+    if (buffers.has(key) || loading.has(key)) return loading.get(key) || null;
+    const job = fetch(new URL(`../${rel}`, import.meta.url))
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((ab) => ctx().decodeAudioData(ab))
+      .then((buf) => { buffers.set(key, buf); return buf; })
+      .catch(() => null)
+      .finally(() => loading.delete(key));
+    loading.set(key, job);
+    return job;
+  }
+  function preloadClips() {
+    if (preloaded || !ctx() || typeof fetch !== "function") return;
+    preloaded = true;
+    for (const k of Object.keys(REVIEW_CLIPS)) loadClip(k);
+  }
+  function playClip(key, { pan = 0, rate = 1, gain = 1, profile = null } = {}) {
+    if (!ready()) return false;
+    const buf = buffers.get(key);
+    if (!buf) { loadClip(key); return false; }
+    const c = ctx(), t = c.currentTime, src = c.createBufferSource(), p = c.createStereoPanner();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    if (profile) {
+      const flt = c.createBiquadFilter(), shaper = c.createWaveShaper(), post = c.createGain();
+      flt.type = profile.filter;
+      flt.frequency.value = profile.freq;
+      flt.Q.value = profile.Q;
+      shaper.curve = curveFor(profile.drive);
+      shaper.oversample = "2x";
+      post.gain.value = (profile.gain ?? 1) * gain;
+      src.connect(flt); flt.connect(shaper); shaper.connect(post); post.connect(p);
+      if (profile.delay > 0 && profile.wet > 0) {
+        const dly = c.createDelay(0.5), wet = c.createGain();
+        dly.delayTime.value = profile.delay;
+        wet.gain.value = profile.wet;
+        post.connect(dly); dly.connect(wet); wet.connect(p);
+      }
+    } else {
+      const g = c.createGain();
+      g.gain.value = gain;
+      src.connect(g); g.connect(p);
+    }
+    p.connect(out);
+    src.start(t);
+    unplugWhenDone([src], p);
+    return true;
+  }
   function ready() {
     if (!ctx() || ctx().state !== "running") return false;
     if (!out) {
@@ -20,6 +124,7 @@ export function createSfx(audio) {
       let s = 7;
       for (let i = 0; i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) | 0; d[i] = s / 2147483648; }
     }
+    preloadClips();
     return true;
   }
   function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
@@ -65,6 +170,7 @@ export function createSfx(audio) {
       if (yelp) this.yelp(kind, pan);
     },
     yelp(kind = "", pan = 0) {
+      if (playClip("yelp", { pan, rate: 0.95 + Math.random() * 0.1, gain: 1.05 })) return;
       if (!ready()) return;
       const c = ctx(), t = c.currentTime, v = (S.yelps = ((S.yelps || 0) + 1) % 5);
       const small = /mouse|hedgehog|bat|crow|bluerat|cup/.test(kind);
@@ -171,8 +277,25 @@ export function createSfx(audio) {
     /* stage 2d */
     poof(pan = 0) { air({ f0: 1600, f1: 300, q: 0.5, peak: 0.5, a: 0.004, d: 0.3, pan }); for (let i = 0; i < 3; i++) tone({ at: 0.06 + i * 0.09, f0: 130 - i * 20, f1: 60, peak: 0.4, a: 0.003, d: 0.1, pan }); },
     rollup(pan = 0) { for (let i = 0; i < 3; i++) { air({ at: i * 0.14, f0: 260 + i * 90, f1: 420 + i * 90, q: 1.6, peak: 0.34, a: 0.03, d: 0.1, pan }); tone({ at: 0.1 + i * 0.14, f0: 110 + i * 20, f1: 80, peak: 0.4, a: 0.003, d: 0.08, pan }); } },
-    ribbit(pan = 0) { for (const at of [0, 0.1]) { tone({ at, f0: 130, f1: 190, peak: 0.34, a: 0.01, d: 0.07, type: "sawtooth", pan }); air({ at, f0: 700, f1: 1100, q: 5, peak: 0.24, a: 0.01, d: 0.07, pan }); } },
-    hop(pan = 0) { air({ f0: 300, f1: 800, q: 1.2, peak: 0.16, a: 0.02, d: 0.12, pan }); },
+    ribbit(pan = 0) {
+      if (playClip("ribbit", { pan, rate: 0.94 + Math.random() * 0.12, gain: 1.05 })) return;
+      for (const at of [0, 0.1]) { tone({ at, f0: 130, f1: 190, peak: 0.34, a: 0.01, d: 0.07, type: "sawtooth", pan }); air({ at, f0: 700, f1: 1100, q: 5, peak: 0.24, a: 0.01, d: 0.07, pan }); }
+    },
+    hop(pan = 0) {
+      if (playClip("hop", { pan, rate: 0.94 + Math.random() * 0.12, gain: 0.9 })) return;
+      air({ f0: 300, f1: 800, q: 1.2, peak: 0.16, a: 0.02, d: 0.12, pan });
+    },
+    taunt(text, kind = "", pan = 0) {
+      const key = TAUNT_CLIP[text];
+      if (!key || !ready()) return false;
+      const now = ctx().currentTime;
+      if (now - lastTauntAt < TAUNT_COOLDOWN_S) return false;
+      const prof = voiceProfileFor(kind);
+      const [lo, hi] = prof.rate;
+      const ok = playClip(key, { pan, rate: lo + Math.random() * (hi - lo), gain: 1.15, profile: prof });
+      if (ok) lastTauntAt = now;
+      return ok;
+    },
     bow(pan = 0) { air({ f0: 1200, f1: 2600, q: 6, peak: 0.36, a: 0.25, d: 0.35, pan, rate: 0.7 }); air({ f0: 640, f1: 900, q: 9, peak: 0.3, a: 0.3, d: 0.35, pan, rate: 0.5 }); },
     stroke(pan = 0) { air({ f0: 3600, f1: 900, q: 1.6, peak: 0.44, a: 0.008, d: 0.24, pan }); },
     bones(pan = 0) { for (let i = 0; i < 7; i++) air({ at: i * 0.045, f0: 2200 - i * 160, f1: 1500, q: 12, peak: 0.4, a: 0.001, d: 0.05, pan }); },

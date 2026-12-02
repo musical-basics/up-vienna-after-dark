@@ -754,6 +754,7 @@ function handle() {
       case "boss-rage": if (ev.kind === "bellringer") sfx.rage(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.rattle(); sfx.caw(-0.4); sfx.caw(0.5); } banner(BOSS[ev.kind].rage[0], BOSS[ev.kind].rage[1], 2.4, "bossin"); break;
       case "boss-bats": sfx.flap(0.6); break;
       case "kill": if (BOSS[ev.kind]) { if (ev.kind === "bellringer") sfx.unwind(); else if (ev.kind === "baron") { sfx.organ(); sfx.thump(1.4); } else for (let i = 0; i < 6; i++) setTimeout(() => sfx.caw(Math.sin(i * 2) * 0.7), i * 260); banner(BOSS[ev.kind].end, CONFIG.enemies[ev.kind].name, 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan, ev.yelp); if (ev.by === "fire") G.kills++; break;
+      case "taunt": sfx.taunt(ev.text, ev.kind || a?.kind, pan); break;
       case "roll": sfx.roll(pan); break;
       case "slash": sfx.slash(); break;
       case "hurt": sfx.hurt(); sfx.block(); break;
