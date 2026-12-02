@@ -221,5 +221,6 @@ export function createCampaignUI(X) {
     paintShop(id);
   };
   U.leaveShop = () => { const t = U.shopThen; U.shopThen = null; (t || (() => U.openMap()))(); };
+  U.clearShop = () => { U.shopThen = null; };
   return U;
 }

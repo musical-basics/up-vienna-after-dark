@@ -22,7 +22,7 @@ body { font: 500 17px/1.45 Barlow, system-ui, sans-serif; color: #f4f7fb; -webki
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .play-only { opacity: 0; pointer-events: none; transition: opacity .2s; }
-body:is([data-screen="play"], [data-screen="pause"], [data-screen="result"]) #hud { opacity: 1; }
+body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]), [data-screen="result"]) #hud { opacity: 1; }
 body[data-screen="play"] #hud button { pointer-events: auto; }
 body:is([data-screen="title"], [data-screen="teach"]) #hud { visibility: hidden; }
 
@@ -285,8 +285,8 @@ body { --left: #ff9db8; --right: #7fd4ee; --up: #cfa4ff; --down: #9fdc7a; }
 @media (prefers-reduced-motion: reduce) { #toast.bad.show, .wk.hint, .wk.hint::after, #keys .mv.hint { animation: none; } }
 
 /* ============================================ stage 2b: wizards, map, cards, recruitment, the boss */
-:is(body[data-screen="map"], body[data-screen="wizards"], body[data-screen="shop"]) #keys { transform: translateY(105%); }
-body:is([data-screen="map"], [data-screen="wizards"], [data-screen="recruit"], [data-screen="cards"], [data-screen="shop"]) #hud { visibility: hidden; }
+:is(body[data-screen="map"], body[data-screen="wizards"], body[data-screen="shop"], body[data-screen="pause"][data-pause-from="shop"]) #keys { transform: translateY(105%); }
+body:is([data-screen="map"], [data-screen="wizards"], [data-screen="recruit"], [data-screen="cards"], [data-screen="shop"], [data-screen="pause"][data-pause-from="shop"]) #hud { visibility: hidden; }
 body:is([data-screen="recruit"], [data-screen="cards"]) #keys { z-index: 9; }
 h3 { margin: 0; }
 .doors { gap: 12px; }
@@ -300,7 +300,7 @@ h3 { margin: 0; }
 
 /* on the street: cards, allies, the boss's bar */
 #party { position: absolute; left: 20px; top: 124px; display: grid; gap: 8px; justify-items: start; z-index: 3; }
-body:is([data-screen="play"], [data-screen="pause"]) #party { opacity: 1; }
+body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"])) #party { opacity: 1; }
 #kit, .kitrow { display: flex; flex-wrap: wrap; gap: 5px; max-width: 356px; }
 .k { position: relative; width: 36px; height: 36px; border-radius: 9px; background: #2a0d18e0; border: 2px solid #d9a441aa; padding: 3px; display: block; }
 .k svg { width: 100%; height: 100%; display: block; }
@@ -475,3 +475,22 @@ button.navon { filter: brightness(1.16); }
 #title .credit a:hover { color: #fff; }
 a.link { display: inline-flex; align-items: center; color: inherit; }
 @media (max-width: 600px) { .back-link .long { display: none; } .back-link { padding: 6px 12px; font-size: 18px; } }
+
+/* pause over shop & exit confirmation modal */
+#pause { z-index: 10; }
+#confirm-exit { z-index: 12; }
+body[data-screen="pause"][data-pause-from="shop"] #shop { pointer-events: none; }
+body[data-confirm-exit="true"] #pause { pointer-events: none; }
+#confirm-exit .confirm-panel { max-width: 480px; }
+#confirm-exit .go.two { margin-top: 24px; justify-content: flex-end; gap: 14px; }
+.btn-stay { padding: 11px 22px; min-height: 46px; font-weight: 600; font-size: 18px; border: 2px solid #d9a44199; border-radius: 14px; background: #2a0d18d9; color: #fff3d8; }
+.btn-stay:hover { border-color: #ffe1a0; background: #3d1524; }
+[data-art="1"] .btn-stay { border-color: #3a4580; border-radius: 10px; background: #0a0e2acc; color: #eaf9ff; }
+[data-art="1"] .btn-stay:hover { border-color: #9beaff; }
+[data-art="2"] .btn-stay { background: #f0e0b8; border-color: #6d5238; border-radius: 3px; color: #241612; }
+[data-art="2"] .btn-stay:hover { background: #f8edd0; }
+
+/* title backing track volume */
+.title-audio { display: inline-flex; align-items: center; gap: 12px; margin-top: 14px; padding: 7px 16px; border-radius: 999px; border: 2px solid #d9a44199; background: #2a0d18d9; max-width: 280px; width: 100%; }
+.title-audio .lab { font: 600 15px/1 Barlow, sans-serif; color: #ffe6b8; opacity: 1; white-space: nowrap; }
+.title-audio input[type=range] { height: 22px; margin: 0; accent-color: var(--focus); }

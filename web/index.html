@@ -47,6 +47,10 @@
       <div class="go"><button type="button" id="btn-play" class="big"><span>Play</span><small id="play-sub">Level 1, the vineyard</small></button><span id="play-key"></span></div>
       <div class="row doors"><button type="button" id="btn-wizard" class="door"><i id="wiz-mark"></i><span>Wizard</span><b id="wiz-name">Edward</b></button><button type="button" id="btn-map" class="door"><svg viewBox="0 0 48 48"><path d="M6 12l12-4 12 5 12-4v28l-12 4-12-5-12 4z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><path d="M18 8v28M30 13v28" stroke="currentColor" stroke-width="2.4"/></svg><span>Street map</span><b id="map-name"></b></button></div>
       <div class="row foot"><span id="who"></span><button type="button" id="btn-shop" class="link">Shop</button><button type="button" id="btn-new" class="link">New campaign</button><span id="midi-line"></span></div>
+      <div class="title-audio">
+        <label for="title-vol-music" class="lab">Music</label>
+        <input type="range" id="title-vol-music" min="0" max="100" aria-label="Music volume">
+      </div>
       <p class="credit">Piano: Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0) · Notation: Verovio (LGPL-3.0) · 3D: three.js (MIT) · Fonts: Barlow, Cinzel, EB Garamond, Alegreya (OFL) · <a href="lab-assets/sfx-samples/CREDITS.md" target="_blank" rel="noopener">Sound credits</a></p>
     </div>
   </section>
@@ -79,6 +83,17 @@
         <div class="opt" id="opt-midi-row"><span class="lab">MIDI input</span><select id="opt-midi"></select></div>
       </div>
       <div class="go two"><span><button type="button" id="btn-restart" class="link">Start the level again</button><button type="button" id="btn-street" class="link">Street map</button><button type="button" id="btn-quit" class="link">Title</button><a class="link" href="/">Ultimate Pianist</a></span><button type="button" id="btn-resume" class="big small">Go on</button></div>
+    </div>
+  </section>
+
+  <section id="confirm-exit" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="confirm-exit-head" aria-describedby="confirm-exit-lead">
+    <div class="panel confirm-panel">
+      <h2 id="confirm-exit-head">Exit the game?</h2>
+      <p class="lead" id="confirm-exit-lead">Are you sure you want to exit the game?</p>
+      <div class="go two">
+        <button type="button" id="btn-exit-no" class="btn-stay" data-first>Cancel</button>
+        <button type="button" id="btn-exit-yes" class="big small">Exit game</button>
+      </div>
     </div>
   </section>
 

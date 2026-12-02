@@ -15,6 +15,7 @@ import * as camp from "./campaign.js";
 import { nameOfCard } from "./powers.js";
 import { createCampaignUI } from "./campaign-ui.js";
 import { createNav } from "./nav.js";
+import { createPauseState, transitionOnBack, transitionOnResume, transitionOnCancelExit, transitionOnConfirmExit } from "./pause-flow.js";
 import * as con from "./convert.js";
 import { WIZARDS } from "./art/toys-wizards.js";
 import { CARD, DROP, SPELL, SHOP as SHOPI } from "./icons.js";
@@ -74,6 +75,7 @@ const G = {
   screen: "load", game: null, level: 1, art: null, arts: new Map(), engraved: new Map(),
   stage: createStage(), cards: createCards(CONFIG), view: null, t: 0, last: 0, down: new Map(),
   toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
+  pauseState: createPauseState(),
 };
 const sfx = createSfx(audio);
 const music = createMusic(audio, CONFIG.music);                                        // the settings' music
@@ -144,20 +146,30 @@ const input = createInput({
 
 // every menu from the piano alone (nav.js): the moving keys of both hands, middle C, and the two menu keys
 const menu = () => G.screen !== "play" && G.screen !== "teach" && G.screen !== "load" && !(G.screen === "recruit" && UI.running());
-const nav = createNav({ root: () => $(G.screen), onMove: () => sfx.tick(), onPress: () => sfx.tick() });
+const nav = createNav({ root: () => (G.screen === "pause" && G.pauseState.confirmExit ? $("confirm-exit") : $(G.screen)), onMove: () => sfx.tick(), onPress: () => sfx.tick() });
 const dirOf = (p) => { for (const h of [laid || "r", laid === "l" ? "r" : "l"]) for (const d of Object.keys(NAMES)) if (CONFIG.hands[h].move[d] === p) return d; return null; };
 const isMenu = (p) => p === CONFIG.hands.r.menu || p === CONFIG.hands.l.menu;
+const SCREEN_BACK = {
+  teach: () => endTeach(),
+  result: () => toTitle(),
+  map: () => toTitle(),
+  wizards: () => $("wz-back").click(),
+  recruit: () => UI.leaveRecruit(),
+};
 function back() {
-  switch (G.screen) {
-    case "play": pause(); return true;
-    case "pause": resume(); return true;
-    case "teach": endTeach(); return true;
-    case "result": case "map": toTitle(); return true;
-    case "wizards": $("wz-back").click(); return true;
-    case "shop": UI.leaveShop(); return true;
-    case "recruit": UI.leaveRecruit(); return true;
+  const next = transitionOnBack({ screen: G.screen, pause: G.pauseState });
+  switch (next.action) {
+    case "open-pause": pause(next.pause); return true;
+    case "open-confirm": openConfirmExit(next.pause); return true;
+    case "close-confirm": closeConfirmExit(next.pause); return true;
+    case "resume": resume(next); return true;
+    default: {
+      const fn = SCREEN_BACK[G.screen];
+      if (!fn) return false;
+      fn();
+      return true;
+    }
   }
-  return false;
 }
 document.addEventListener("focusin", (e) => { if (menu() && nav.items().includes(e.target)) nav.set(e.target); });
 function press(p, v, from) {
@@ -261,11 +273,26 @@ function hintTo(p) {
 }
 
 /* ------------------------------------------------------------------ screens -- */
+function syncScreens() {
+  const pausedFromShop = G.screen === "pause" && G.pauseState.from === "shop";
+  const confirmingExit = G.screen === "pause" && G.pauseState.confirmExit;
+  body.dataset.screen = G.screen;
+  body.dataset.pauseFrom = G.screen === "pause" ? (G.pauseState.from || "play") : "";
+  body.dataset.confirmExit = confirmingExit ? "true" : "false";
+  for (const s of document.querySelectorAll(".screen")) {
+    const visible = s.id === G.screen
+      || (pausedFromShop && s.id === "shop")
+      || (confirmingExit && s.id === "confirm-exit");
+    s.classList.toggle("show", visible);
+  }
+}
 function show(name) {
+  if (name !== "pause" && !(name === "teach" && G.teach?.then === "pause")) {
+    G.pauseState = createPauseState();
+  }
   G.screen = name;
   G.shownAt = performance.now();
-  body.dataset.screen = name;
-  for (const s of document.querySelectorAll(".screen")) s.classList.toggle("show", s.id === name);
+  syncScreens();
   nav.clear();
   music.hush(name === "pause" || name === "result" || name === "cards");
   hint();
@@ -305,6 +332,7 @@ function paintTitle() {
   $("btn-shop").hidden = !begun();
   nav.refresh();
   $("who").textContent = begun() ? `Level ${run.xp.level}, ${run.gold} coins${run.allies.length ? `, ${run.allies.length} ${run.allies.length === 1 ? "ally" : "allies"}` : ""}` : "";
+  if ($("title-vol-music")) $("title-vol-music").value = opt.music;
   paintMidi();
 }
 function paintMidi() {
@@ -442,13 +470,51 @@ function beginLevel(level) {
 }
 // the two looks that were not chosen know only the first five
 const ALIAS = { cabbage: "hedgehog", cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow" };
-function pause() { if (G.screen !== "play") return; letEverythingGo(); show("pause"); paintPause(); audio.allNotesOff(); }
-function resume() { show("play"); G.last = performance.now(); }
+function pause(nextPause) {
+  if (G.screen !== "play" && G.screen !== "shop") return;
+  G.pauseState = nextPause || { from: G.screen, confirmExit: false };
+  letEverythingGo();
+  show("pause");
+  paintPause();
+  audio.allNotesOff();
+}
+function resume(next) {
+  const step = next || transitionOnResume(G.pauseState);
+  G.pauseState = step.pause;
+  show(step.targetScreen);
+  if (step.targetScreen === "shop") nav.refresh($("sh-out"));
+  G.last = performance.now();
+}
+function openConfirmExit(nextPause) {
+  G.pauseState = nextPause || { from: G.pauseState.from, confirmExit: true };
+  G.shownAt = performance.now();
+  document.activeElement?.blur?.();
+  syncScreens();
+  nav.clear();
+  nav.refresh($("btn-exit-no"));
+  $("btn-exit-no")?.focus?.({ preventScroll: true });
+}
+function closeConfirmExit(nextPause) {
+  G.pauseState = nextPause || transitionOnCancelExit(G.pauseState).pause;
+  G.shownAt = performance.now();
+  syncScreens();
+  nav.clear();
+  nav.refresh($("btn-resume"));
+  $("btn-resume")?.focus?.({ preventScroll: true });
+}
+function exitGame() {
+  G.pauseState = transitionOnConfirmExit().pause;
+  stopGalop();
+  letEverythingGo();
+  audio.allNotesOff();
+  location.assign("/");
+}
 function paintPause() {
   seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys);
   $("vol-piano").value = opt.piano; $("vol-sfx").value = opt.sfx; $("vol-music").value = opt.music;
-  paintMoves($("opt-moves"), levelOf(G.level).hand);
+  paintMoves($("opt-moves"), (levelOf(G.level) || CONFIG.levels[0]).hand);
   $("opt-zoom").value = Math.round(opt.zoom * 100); $("zoom-n").textContent = opt.zoom > 1 ? `${opt.zoom.toFixed(2).replace(/0$/, "")} times out` : "near";
+  $("btn-restart").hidden = G.pauseState.from === "shop";
   nav.refresh();
   $("opt-teach").textContent = "Show them";
   paintMidi();
@@ -626,12 +692,13 @@ function hud(all) {
 const cv = $("cv"), gl = $("gl"), c2 = cv.getContext("2d");
 function size() {
   const W = innerWidth, H_ = innerHeight, minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
-  const zoom = /^(play|pause|result|cards)$/.test(G.screen) ? opt.zoom : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
+  const inPlayLook = G.screen === "pause" && G.pauseState.from !== "shop";
+  const zoom = /^(play|result|cards)$/.test(G.screen) || inPlayLook ? opt.zoom : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
   const dpr = Math.min(devicePixelRatio || 1, 2) * G.quality;
   const cap = Math.min(dpr, Math.sqrt(5.2e6 / (W * H_)));
   const pw = Math.round(W * cap), ph = Math.round(H_ * cap);
   if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
-  const keysH = /^(play|pause|result|cards|recruit)$/.test(G.screen) ? (opt.keys === "off" ? 0 : CONFIG.look.keysHeight) : 0;
+  const keysH = /^(play|result|cards|recruit)$/.test(G.screen) || inPlayLook ? (opt.keys === "off" ? 0 : CONFIG.look.keysHeight) : 0;
   document.documentElement.style.setProperty("--S", S * zoom);
   document.documentElement.style.setProperty("--keys", CONFIG.look.keysHeight + "px");
   const w = W / S, h = H_ / S;
@@ -645,7 +712,7 @@ function size() {
 addEventListener("resize", size);
 function setZoom(v) { const z = Math.min(CONFIG.zoom.most, Math.max(1, v)); if (Math.abs(z - opt.zoom) < 1e-4) return; opt.zoom = z; save(); size(); if (G.screen === "pause") paintPause(); }
 // the wheel, and two fingers (a trackpad's pinch comes as a wheel with the control key)
-addEventListener("wheel", (e) => { if (!/^(play|pause)$/.test(G.screen) || e.target.closest?.(".panel")) return; e.preventDefault(); setZoom(opt.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0012))); }, { passive: false });
+addEventListener("wheel", (e) => { if (!(G.screen === "play" || (G.screen === "pause" && G.pauseState.from !== "shop")) || e.target.closest?.(".panel")) return; e.preventDefault(); setZoom(opt.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0012))); }, { passive: false });
 let pinch = null;
 const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", (e) => { pinch = e.touches.length === 2 && G.screen === "play" && !e.target.closest?.("#keys") ? { d: gap(e), z: opt.zoom } : null; }, { passive: true });
@@ -662,7 +729,7 @@ function frame(now) {
   const live = G.screen === "play";
   const dt = G.frozen ? 0 : raw;
   if (G.screen === "map") return;
-  if (G.screen === "shop" && G.art.shop) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.shop(c2, { view: V, t: G.t, dt }); return; }
+  if ((G.screen === "shop" || (G.screen === "pause" && G.pauseState.from === "shop")) && G.art.shop) { const V = G.view, k = V.dpr * V.S, shopDt = G.screen === "pause" ? 0 : dt; G.t += shopDt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.shop(c2, { view: V, t: G.t, dt: shopDt }); return; }
   if (G.screen === "wizards" && G.art.gallery) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.gallery(c2, { view: V, t: G.t, dt, sel: UI.pick }); return; }
   if (G.screen === "recruit" && !G.frozen) UI.stepRecruit(dt * (G.speed || 1));
   if (live && G.game && !G.frozen) { core.step(G.game, dt * (G.speed || 1)); handle(); }
@@ -917,15 +984,17 @@ $("mp-shop").onclick = () => { const at = UI.mapSel; UI.openShop(() => UI.openMa
 $("btn-shop").onclick = () => UI.openShop(() => toTitle());
 $("sh-out").onclick = () => UI.leaveShop();
 $("rc-end").onclick = () => UI.endRecruit();
-$("btn-street").onclick = () => { if (G.loose) toTitle(); else UI.openMap(G.level); };
+$("btn-street").onclick = () => { const fromShop = G.pauseState.from === "shop"; UI.clearShop(); if (G.loose) toTitle(); else UI.openMap(fromShop ? run.reached : G.level); };
 $("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
 $("rc-go").onclick = () => UI.goRecruit();
 $("teach-skip").onclick = () => endTeach();
 $("btn-pause").onclick = () => pause();
 $("btn-resume").onclick = () => resume();
 $("btn-restart").onclick = () => { beginLevel(G.level); show("play"); };
-$("btn-quit").onclick = () => toTitle();
-$("opt-teach").onclick = () => openTeach(levelOf(G.level).hand, "pause");
+$("btn-quit").onclick = () => { UI.clearShop(); toTitle(); };
+$("btn-exit-no").onclick = () => closeConfirmExit();
+$("btn-exit-yes").onclick = () => exitGame();
+$("opt-teach").onclick = () => openTeach((levelOf(G.level) || CONFIG.levels[0]).hand, "pause");
 $("res-again").onclick = () => { beginLevel(G.level); show("play"); };
 $("res-title").onclick = () => toTitle();
 $("res-next").onclick = () => {
@@ -946,9 +1015,23 @@ $("teach-moves").addEventListener("click", (e) => {
   paintTeach();
 });
 wireSeg("opt-keys", (v) => { opt.keys = v; paintKeysVisible(); size(); });
+const galopScreen = () => /^(title|shop|map|wizards)$/.test(G.screen) || (G.screen === "pause" && G.pauseState.from === "shop");
+function setMusicVolume(val, { immediate = false } = {}) {
+  opt.music = Math.max(0, Math.min(100, Math.round(+val || 0)));
+  music.setVolume(opt.music / 100);
+  if (galopTo > 0 || (galopScreen() && G.pressed)) {
+    galopTo = clamp(galopVol());
+    if (galopTo > 0 && galop.paused && G.pressed) galop.play().catch(() => {});
+    if (immediate) galop.volume = galopTo;
+  }
+  $("vol-music").value = opt.music;
+  if ($("title-vol-music")) $("title-vol-music").value = opt.music;
+  save();
+}
 $("vol-piano").oninput = (e) => { opt.piano = +e.target.value; audio.setMix("player", (opt.piano / 100) * 1.15); save(); };
 $("vol-sfx").oninput = (e) => { opt.sfx = +e.target.value; sfx.setVolume(opt.sfx / 100); save(); };
-$("vol-music").oninput = (e) => { opt.music = +e.target.value; music.setVolume(opt.music / 100); save(); };
+$("vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true });
+if ($("title-vol-music")) $("title-vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true });
 $("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
 
