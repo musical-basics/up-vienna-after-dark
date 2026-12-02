@@ -148,10 +148,13 @@ export const inRange = (g, e, more = 0) => dist(g, e) <= rangeOf(g) + more;
 export const dist = (g, e) => Math.abs(e.x - g.wizard.x);
 // what is already on its way to an enemy: fireballs in the air and phrases waiting to be fired
 export function pendingOn(g, e) {
-  let n = 0;
-  for (const b of g.bolts) if (b.target === e.id) n += b.dmg;
-  for (const q of g.queue) if (q.target === e.id) n += q.left * g.P.damage;
-  return n;
+  let fin = 0, step = 0;
+  for (const b of g.bolts) if (b.target === e.id) {
+    if (b.finisher === false) step += b.dmg;
+    else fin += b.dmg + (b.finisher && b.atk ? b.atk.deferred || 0 : 0);
+  }
+  for (const q of g.queue) if (q.target === e.id) fin += q.left * g.P.damage;
+  return fin + Math.min(step, Math.max(0, e.hp - 0.5));
 }
 export const spoken = (g, e) => (e.kind === "maestro" && e.boss?.deck?.length ? false : pendingOn(g, e) >= e.hp);      // its end is already in the air
 export const alive = (e) => e.hp > 0;
@@ -383,7 +386,14 @@ function rightNote(g, A, midi, count = true) {
   say(g, "right", { midi, phrase: A.phrase, at, of: P.notes.length, last, heal: !!A.heal, ghost: !!A.ghost });
   if (g.fire === "each" && !A.heal && !A.ghost) {                                   // rule 2: every right note sends its fireball at once
     const e = targetOf(g, A);
-    if (e) launch(g, e, A.phrase, 0); else empty(g, midi);           // whoever carried it is gone: it flies all the same
+    const b = e ? launch(g, e, A.phrase, 0) : null;
+    if (!e) empty(g, midi);                                          // whoever carried it is gone: it flies all the same
+    if (b) {
+      b.noteIdx = A.i;
+      b.totalNotes = P.notes.length;
+      b.finisher = last;
+      b.atk = A;
+    }
     A.sent++;
   }
   if (last) complete(g, A, P);
@@ -1159,7 +1169,19 @@ function land(g, b, e) {
   if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? "ally" : "bird"); return; }
   if (b.by === "mozart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mozart" }); harm(g, e, b.dmg, "ghost"); say(g, "star", { x, z, r: 90 }); return; }
   if (b.by === "mage") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mage" }); around(g, x, z, b.star.radius, (o) => { if (!o.K.boss && o.slowT <= b.star.time) { o.slow = Math.max(o.slowT > 0 ? o.slow : 0, b.star.slow); o.slowT = b.star.time; } harm(g, o, b.dmg, "mage"); }); say(g, "starburst", { x, z, y: e.y, r: b.star.radius }); return; }
-  const n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 10) / 10;
+  let n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 10) / 10;
+  if (b.finisher === false && !e.K.boss && g.control !== "mouse") {
+    const rem = Math.max(1, (b.totalNotes || 2) - (b.noteIdx || 1));
+    const maxStep = Math.max(0, e.hp - 0.5);
+    if (n > maxStep) {
+      const actual = maxStep > 0.05 ? Math.max(Math.min(n, 0.15), maxStep / (rem + 1)) : 0;
+      if (b.atk) b.atk.deferred = (b.atk.deferred || 0) + (n - actual);
+      n = Math.round(actual * 100) / 100;
+    }
+  } else if (b.finisher === true && b.atk?.deferred) {
+    n = Math.round((n + b.atk.deferred) * 100) / 100;
+    b.atk.deferred = 0;
+  }
   say(g, "hit", { bolt: b.id, enemy: e.id, n, by: "fire", fire: b.fire, spell: b.spell });
   // the wizard's own: an ember burns on, frost slows, lightning jumps on
   if (P.spell === "ember") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.S.burn); e.burnT = Math.max(e.burnT, P.S.time); }
@@ -1178,6 +1200,10 @@ function land(g, b, e) {
 }
 export function harm(g, e, n, by) {
   if (e.safe || e.hp <= 0) return;
+  if (g.attack && g.attack.target === e.id && !e.K.boss && g.control !== "mouse" && by !== "fire" && g.phrases[g.attack.phrase]?.notes.length > 1) {
+    n = Math.min(n, Math.max(0, e.hp - 0.5));
+    if (n <= 0) return;
+  }
   if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
   if (e.kind === "maestro" && e.boss?.deck?.length && g.control !== "mouse" && n < 900) {
     const floor = Math.max(10, (e.boss.deck.length - e.boss.passageIdx - 1) * 100 + 10);
