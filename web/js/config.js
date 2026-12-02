@@ -456,7 +456,36 @@ export const CONFIG = {
   gold: {                 // gold after a level: the coins gathered, and
     accuracy: 20,         // times the share of right notes
     health: 20,           // times the share of health left
-    par: [75, 100, 130, 130, 140, 140, 150, 110, 130, 170, 150, 140, 160, 160, 170, 160, 150, 170, 160, 220, 160, 150, 180, 170, 180, 160, 180, 180, 170, 260],  // a quick evening, in seconds, for the bar on the score
+    par: [
+      75, 100, 130, 130, 140, 140, 150, 110, 130, 170,
+      150, 140, 160, 160, 170, 160, 150, 170, 160, 220,
+      160, 150, 180, 170, 180, 160, 180, 180, 170, 260,
+      170, 170, 180, 175, 185, 180, 185, 185, 180, 250,
+      185, 185, 190, 185, 195, 190, 195, 190, 200, 280,
+    ],  // a quick evening, in seconds, for the bar on the score
+  },
+
+  chests: {
+    gapMin: 2,            // chest spawns every 2 to 5 levels per run
+    gapMax: 5,
+    countdown: 3,         // 3 -> 2 -> 1 -> GO!
+    durations: [5, 6, 7, 8],
+    chordWindowMs: 220,   // simultaneous chord press window (ms)
+    mouseDuration: 5,
+    mouseCoinsPerTap: 3,
+    challenges: [
+      { id: "cmaj-chord", kind: "chord", name: "C Major Chord (C-E-G)", notes: [60, 64, 67], lesson: "Press C, E, and G together" },
+      { id: "gmaj-chord", kind: "chord", name: "G Major Chord (G-B-D)", notes: [67, 71, 74], lesson: "Press G, B, and D together" },
+      { id: "cmaj-inv1", kind: "chord", name: "C Major 1st Inversion (E-G-C)", notes: [64, 67, 72], lesson: "E at the bottom, then G and high C together" },
+      { id: "dmin-chord", kind: "chord", name: "D Minor Chord (D-F-A)", notes: [62, 65, 69], lesson: "Press D, F, and A together" },
+      { id: "fmaj-chord", kind: "chord", name: "F Major Chord (F-A-C)", notes: [65, 69, 72], lesson: "Press F, A, and high C together" },
+      { id: "amin-chord", kind: "chord", name: "A Minor Chord (A-C-E)", notes: [57, 60, 64], lesson: "Press A, C, and E together" },
+      { id: "gmaj-inv1", kind: "chord", name: "G Major 1st Inversion (B-D-G)", notes: [59, 62, 67], lesson: "B at the bottom, then D and G together" },
+      { id: "cmaj-5", kind: "scale", name: "C Major 5-Note Scale (C-D-E-F-G)", notes: [60, 62, 64, 65, 67], lesson: "Play C, D, E, F, G smoothly up in order" },
+      { id: "cmaj-7", kind: "scale", name: "C Major Full Scale (C-D-E-F-G-A-B)", notes: [60, 62, 64, 65, 67, 69, 71], lesson: "Play C, D, E, F, G, A, B ascending in order" },
+      { id: "gmaj-5", kind: "scale", name: "G Major 5-Note Scale (G-A-B-C-D)", notes: [67, 69, 71, 72, 74], lesson: "Play G, A, B, C, D smoothly up in order" },
+      { id: "dmin-5", kind: "scale", name: "D Minor 5-Note Scale (D-E-F-G-A)", notes: [62, 64, 65, 67, 69], lesson: "Play D, E, F, G, A smoothly up in order" },
+    ],
   },
 
   /* ------------------------------------------------------------------ hands */
@@ -490,9 +519,9 @@ export const CONFIG = {
   /* ----------------------------------------------------------------- the look */
   look: {
     keysHeight: 92,       // the on-screen piano
-    ground: 236,          // how deep the ground you look down on is
-    horizon: 40,          // how far up it the walking lanes begin
-    laneDepth: 118,       // how far apart on the screen the farthest and the nearest lane are
+    ground: 282,          // how deep the ground you look down on is (tilted 2.5D arena)
+    horizon: 34,          // how far up it the walking lanes begin
+    laneDepth: 170,       // how far apart on the screen the farthest and the nearest lane are
     figure: 0.66,         // how big everybody is drawn: the view is wide, the wizard about a fifth of the screen high
     staffSpace: 16,       // a staff space on the cards: the size of the printed music
     letterSize: 25,       // the letter names under the notes

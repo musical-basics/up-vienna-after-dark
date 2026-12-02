@@ -95,8 +95,14 @@ export function createCampaignUI(X) {
       if (L && L.boss) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="17" fill="#a81c2c" stroke="#080a24" stroke-width="3"/><path d="M-8 6a8 9 0 0 1 16 0l2 4h-20zM-2-6a2 2 0 0 1 4 0" fill="#ffe08a"/></g>`;
       if (L && L.recruit) s += `<g transform="translate(${-R * 0.8} ${R * 0.66})"><circle r="16" fill="#2fae6a" stroke="#080a24" stroke-width="3"/><path d="M-6 7L6-7M2-9l6 6M-8 3l6 6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g>`;
       s += "</g>";
-      // its other levels, along its rim
-      again.forEach((l, k) => { const on = l.n <= r.reached, a = (-8 + k * 33) * (Math.PI / 180), px = x + Math.cos(a) * (R + 9), py = y + Math.sin(a) * (R + 9), me = l.n === U.mapSel, done = r.won.includes(l.n); s += `<g class="lv ${on ? "open" : "dark"} ${me ? "sel" : ""}" data-n="${on ? l.n : ""}" ${on ? 'data-nav="pick"' : ""} ${me ? "data-first" : ""} transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${me ? 23 : 19}" fill="#080a24"/><circle class="disc" r="${me ? 20 : 16}" fill="${!on ? "#2c3468" : l.boss ? "#c8323f" : done ? "#1f9a58" : "#d9a6ff"}" stroke="${me ? "#ffe9b0" : on ? "#ffffff66" : "#4a5494"}" stroke-width="${me ? 4 : 2}"/><text class="no" y="7" text-anchor="middle" fill="${on ? "#fff" : "#8a92c8"}">${l.n}</text></g>`; });
+      // its other levels, along its rim (31-50 spaced cleanly around the node)
+      again.forEach((l, k) => {
+        const on = l.n <= r.reached;
+        const step = again.length >= 3 ? 40 : 34, start = again.length >= 3 ? -32 : -10;
+        const a = (start + k * step) * (Math.PI / 180), rad = R + (again.length >= 3 ? 17 : 11);
+        const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad, me = l.n === U.mapSel, done = r.won.includes(l.n);
+        s += `<g class="lv ${on ? "open" : "dark"} ${me ? "sel" : ""}" data-n="${on ? l.n : ""}" ${on ? 'data-nav="pick"' : ""} ${me ? "data-first" : ""} transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><circle r="${me ? 21 : 17}" fill="#080a24"/><circle class="disc" r="${me ? 18 : 14.5}" fill="${!on ? "#2c3468" : l.boss ? "#c8323f" : done ? "#1f9a58" : "#d9a6ff"}" stroke="${me ? "#ffe9b0" : on ? "#ffffff66" : "#4a5494"}" stroke-width="${me ? 3.5 : 2}"/><text class="no" y="6" text-anchor="middle" fill="${on ? "#fff" : "#8a92c8"}">${l.n}</text></g>`;
+      });
     });
     const [tx, ty] = AT[placeOfLevel(U.mapSel)] || AT.vineyard;
     s += `<g id="map-hat" transform="translate(${tx} ${ty - 62})"><g class="bobhat">${HAT}</g></g></svg>`;

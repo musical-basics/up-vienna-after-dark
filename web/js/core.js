@@ -57,7 +57,7 @@ function ledgeNear(g, x, h) {
 // level }; staff: 0 to 3; allies: [{ id, kind, name, power }]; wizard: 1 to 7; shop:
 // what was bought for good; bag: { mana, health, grenade, revive }; ghosts:
 // { beethoven: true } those he has won; view: how much of the street is in view
-export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano" } = {}) {
+export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano", chest = false } = {}) {
   const L = cfg.levels.find((l) => l.n === level);
   if (!L) throw new Error(`no level ${level}`);
   const W = cfg.wizard, startX = cfg.screen.width * cfg.screen.wizardAt, lv = Math.max(1, (xp && xp.level) | 0), E = cfg.exp;
@@ -68,7 +68,8 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   const diff = cfg.difficulty?.[diffKey] || { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 };
   const ctrlKey = cfg.controls?.[control] ? control : "piano";
   const g = {
-    cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
+    cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4,
+    handSwitched: false, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
     phrases: { ...(L.set || phrases), ...(L.extra || {}) }, own: Object.keys(L.set || phrases),
     rng: rngOf(seed), luck: rngOf(seed * 31 + 5), t: 0, acc: 0, nextId: 1,
     phase: "intro", phaseT: 0, wave: 0, waveX: startX,
@@ -454,6 +455,14 @@ function tick(g, h) {
   g.safe = Math.max(0, g.safe - h);
   g.tauntCd = Math.max(0, (g.tauntCd || 0) - h);
   if (g.hold >= 0) g.hold += h;
+  if (g.L.handSwitchAt > 0 && !g.handSwitched && g.L.switchSet && g.stats.killed >= Math.ceil(g.stats.total * g.L.handSwitchAt)) {
+    switchHand(g);
+  }
+  if (g.chest && !g.chest.open && /intro|fight|between/.test(g.phase) && Math.hypot(g.chest.x - w.x, (g.chest.z - w.z) * C.street.depth) <= 82) {
+    g.chest.open = true;
+    letGo(g);
+    say(g, "chest", { x: g.chest.x, z: g.chest.z });
+  }
   w.mana = Math.min(w.maxMana, w.mana + (C.mana.trickle + g.P.trickle) * h);
   if (g.attack) {
     g.attack.idle += h;
@@ -815,6 +824,37 @@ function throwing(g, e, h, gap, deep, side) {
   }
   return gap <= T.keep && gap > e.K.reach * 1.6;             // near enough: it stays where it is
 }
+export function awardChestCoins(g, coins) {
+  if (g.chest) g.chest.done = true;
+  g.safe = Math.max(g.safe, 1.0);
+  if (coins > 0) {
+    g.stats.coins += coins;
+    say(g, "coin", { coin: 0, n: g.stats.coins, chest: coins });
+  }
+}
+
+export function switchHand(g) {
+  if (g.handSwitched || !g.L.switchSet) return false;
+  g.handSwitched = true;
+  g.hand = g.L.switchHand || "l";
+  g.H = g.cfg.hands[g.hand];
+  g.phrases = { ...g.L.switchSet, ...(g.L.switchExtra || {}) };
+  g.own = Object.keys(g.L.switchSet);
+  g.attack = null;
+  g.queue.length = 0;
+  letGo(g);
+  for (const a of g.allies) a.phrase = null;
+  for (const e of g.enemies) if (alive(e) && e.phrase) givePhrase(g, e);
+  say(g, "hand-switch", { hand: g.hand, clef: g.H.clef });
+  return true;
+}
+
+function hitSpellTarget(g, s, o) {
+  say(g, "spellhit", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell, ally: o.ally ? o.id : 0 });
+  if (o.ally) hurtAlly(g, o, s.hit, { enemy: s.from, kind: "spell" });
+  else hurtWizard(g, s.hit, { enemy: s.from, kind: "spell" });
+}
+
 function flySpells(g, h) {
   const w = g.wizard;
   for (let i = g.spells.length - 1; i >= 0; i--) {
@@ -825,10 +865,19 @@ function flySpells(g, h) {
     s.went += s.K.speed * h;
     if (s.vz) s.z += s.vz * h;
     if (s.sway) s.z = clamp(s.z0 + Math.sin(s.went / 92 + s.swing) * s.sway, g.edge[0], g.edge[1]);
-    if (s.met == null && (was - w.x) * (s.x - w.x) <= 0 && g.phase === "fight") {    // it reaches him: only what stands on its line is hit
-      if (Math.abs(s.z - w.z) <= s.K.depth) { g.spells.splice(i, 1); say(g, "spellhit", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell }); hurtWizard(g, s.hit, { enemy: 0, kind: "spell" }); continue; }
-      g.stats.dodged++;
-      say(g, "dodged", { enemy: s.from, by: "spell" });
+    if (s.met == null && g.phase === "fight") {
+      const candidates = [...g.allies.filter((a) => a.hp > 0), w]
+        .filter((o) => (was - o.x) * (s.x - o.x) <= 0 && Math.abs(s.z - o.z) <= s.K.depth + (o.ally ? 0.06 : 0))
+        .sort((a, b) => (a.x - was) * s.dir - (b.x - was) * s.dir);
+      if (candidates.length) {
+        g.spells.splice(i, 1);
+        hitSpellTarget(g, s, candidates[0]);
+        continue;
+      }
+      if ((was - w.x) * (s.x - w.x) <= 0) {
+        g.stats.dodged++;
+        say(g, "dodged", { enemy: s.from, by: "spell" });
+      }
     }
     if (s.went > s.K.life || s.z < -0.2 || s.z > 1.2 || g.phase === "won" || g.phase === "lost") { g.spells.splice(i, 1); say(g, "spellgone", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell }); }
   }
@@ -842,7 +891,10 @@ function circle(g, s, h) {
   s.t += h;
   s.x = s.cx + Math.cos(s.a) * s.r;
   s.z = s.cz + (Math.sin(s.a) * s.r * 0.55) / g.cfg.street.depth;
-  if (s.met == null && g.phase === "fight" && Math.abs(s.x - w.x) <= L.near && Math.abs(s.z - w.z) <= L.depth) { g.spells.splice(g.spells.indexOf(s), 1); say(g, "spellhit", { spell: s.id, x: s.x, z: s.z, bell: true }); hurtWizard(g, s.hit, { enemy: 0, kind: "spell" }); return; }
+  if (s.met == null && g.phase === "fight") {
+    const hit = [...g.allies.filter((a) => a.hp > 0), w].find((o) => Math.abs(s.x - o.x) <= L.near && Math.abs(s.z - o.z) <= L.depth + (o.ally ? 0.04 : 0));
+    if (hit) { g.spells.splice(g.spells.indexOf(s), 1); hitSpellTarget(g, s, hit); return; }
+  }
   if (s.r <= 16 || g.phase === "won" || g.phase === "lost") { if (s.met == null) { g.stats.dodged++; say(g, "dodged", { enemy: s.from, by: "spell" }); } g.spells.splice(g.spells.indexOf(s), 1); say(g, "spellgone", { spell: s.id, x: s.x, z: s.z, bell: true }); }
 }
 

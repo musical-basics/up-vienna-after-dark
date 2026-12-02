@@ -19,7 +19,7 @@ import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-wo
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween } from "./kit.js";
 
 const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
-const D = 22, EYE = 4.7, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high
+const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1 }) {
   let D_ = WIZARDS[wizard] || WIZARDS[1];
   const R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: "high-performance" });
@@ -248,7 +248,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
     for (const a of f.stage.actors.values()) { if (a.dead >= 0 && !(a.K.grand && toys.has(a.id) && (a.dead < 3.1 || !breakUp(a)))) continue; if (a.x < f.cam - 260 || a.x > f.cam + view.w + 320) { continue; } seen.add(a.id); poseEnemy(a, f); toys.get(a.id).root.visible = true; }
     for (const id of [...toys.keys()]) if (!seen.has(id)) drop(id);
     poseWizard(f.wiz, f);
-    ring.visible = !f.title; ring.position.x = wx(f.wiz.x); ring.position.z = wz(f.wiz.z); ring.scale.set(f.range * U * 2, 6.4, 1); ring.material.uniforms.t.value = t;
+    ring.visible = !f.title; ring.position.x = wx(f.wiz.x); ring.position.z = wz(f.wiz.z); ring.scale.set(f.range * U * 2, 6.8, 1); ring.material.uniforms.t.value = t;
     const w = f.wiz; starGlow.position.copy(starAt); starGlow.scale.setScalar(w.fall > 0.5 ? 0.01 : 0.8 + w.cast * 0.9 + w.lights * 0.1);
     gather.forEach((s, i) => { s.visible = i < w.lights; if (!s.visible) return; const a = t * 3 + (i / w.lights) * TAU; s.position.set(starAt.x + Math.cos(a) * 0.26, starAt.y + Math.sin(a) * 0.23, starAt.z + Math.sin(a) * 0.23 + 0.1); s.scale.setScalar(0.42); });
     bolts(f);

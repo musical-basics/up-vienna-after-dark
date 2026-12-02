@@ -1,7 +1,7 @@
 // VIENNA AFTER DARK, the page: screens, input, sound, and the loop that feeds
 // the rules (core.js) and shows them in the toy town.
 import { CONFIG } from "./config.js";
-import { letterOf, nameOf } from "./phrases.js";
+import { letterOf, nameOf, buildPhrase } from "./phrases.js";
 import { compileLevels, settingsOf } from "./levels.js";
 import * as core from "./core.js";
 import { engrave, paint } from "./notation.js";
@@ -16,6 +16,7 @@ import { nameOfCard } from "./powers.js";
 import { createCampaignUI } from "./campaign-ui.js";
 import { createNav } from "./nav.js";
 import { createPauseState, transitionOnBack, transitionOnResume, transitionOnCancelExit, transitionOnConfirmExit } from "./pause-flow.js";
+import { isChestLevel, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap, treasureKeyboardSvg } from "./treasure.js";
 import * as con from "./convert.js";
 import { WIZARDS } from "./art/toys-wizards.js";
 import { CARD, DROP, SPELL, SHOP as SHOPI, GHOST } from "./icons.js";
@@ -83,6 +84,8 @@ const G = {
   toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
   pauseState: createPauseState(),
   mouse: { lx: 0, ly: 0, ax: 0, az: 0.5, active: false, hover: null },
+  handSwitchOpen: 0,
+  treasure: null,
 };
 const sfx = createSfx(audio);
 const music = createMusic(audio, CONFIG.music);                                        // the settings' music
@@ -135,6 +138,20 @@ const input = createInput({
     return true;
   },
   command: (code) => {
+    if (G.handSwitchOpen) {
+      if (code === "Enter" || code === "Space" || code === "Escape") { closeHandSwitch({ force: true }); return true; }
+      return false;
+    }
+    if (G.treasure) {
+      if (G.treasure.phase === "active" && G.treasure.kind === "burst" && code === "Space") {
+        treasureTap(G.treasure); sfx.kaching(); paintTreasure(); return true;
+      }
+      if (G.treasure.phase === "done" && (code === "Enter" || code === "Space" || code === "Escape")) {
+        closeTreasure(); return true;
+      }
+      if (code === "Escape") return true;
+      return false;
+    }
     if (code === "Escape") return back();
     if (G.screen === "play" && G.game) {
       if (code === "KeyQ") { core.holdGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); keyLit(G.game.H.grenade, "down"); return true; }
@@ -194,6 +211,17 @@ function back() {
 document.addEventListener("focusin", (e) => { if (menu() && nav.items().includes(e.target)) nav.set(e.target); });
 function press(p, v, from) {
   soundOn(from !== "midi");
+  if (G.handSwitchOpen) {
+    if (performance.now() - G.handSwitchOpen > 400) { audio.noteOn(p, v); G.down.set(p, true); closeHandSwitch(); }
+    return;
+  }
+  if (G.treasure) {
+    audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down");
+    const res = treasureNoteOn(G.treasure, p);
+    if (res.repScored) { sfx.kaching(); paintTreasure(); }
+    else if (res.matched) { sfx.gather(G.treasure.step); paintTreasure(); }
+    return;
+  }
   if (G.screen === "teach") {
     const H = CONFIG.hands[G.teach.hand], dir = Object.keys(H.move).find((d) => H.move[d] === p), b = document.querySelector(`#teach [data-note="${p}"]`);
     if (dir) { taught(dir); G.down.set(p, dir); moveLit(dir, true); return; }
@@ -320,7 +348,9 @@ function syncScreens() {
   for (const s of document.querySelectorAll(".screen")) {
     const visible = s.id === G.screen
       || (pausedFromShop && s.id === "shop")
-      || (confirmingExit && s.id === "confirm-exit");
+      || (confirmingExit && s.id === "confirm-exit")
+      || (!!G.handSwitchOpen && s.id === "hand-switch")
+      || (!!G.treasure && s.id === "treasure");
     s.classList.toggle("show", visible);
   }
 }
@@ -350,6 +380,9 @@ function paintKeysVisible() { body.classList.toggle("keys-off", (opt.keys === "o
 function toTitle() {
   bankBag();
   letEverythingGo();
+  G.handSwitchOpen = 0;
+  G.treasure = null;
+  G.frozen = false;
   G.game = null;
   UI.rec = UI.deal = null;
   music.stop();
@@ -468,14 +501,14 @@ function proceed() {
 const unpriest = () => G.art?.setWizard?.(wizardNow());
 // a level left half way: what was drunk or thrown in it is gone
 function bankBag() { const g = G.game; if (!g || G.loose || /won|lost/.test(g.phase)) return; for (const k of ["mana", "health", "revive"]) run.bag[k] = Math.min(run.bag[k], g.bag[k]); run.bag.grenade = Math.min(run.bag.grenade, g.grenades); saveRun(); }
-function leavePlay() { bankBag(); letEverythingGo(); G.game = null; music.stop(); G.attract = null; }
-function play(level) {
+function leavePlay() { bankBag(); letEverythingGo(); G.handSwitchOpen = 0; G.treasure = null; G.frozen = false; G.game = null; music.stop(); G.attract = null; }
+function play(level, opts = {}) {
   G.level = level;
   const L = levelOf(level);
   if (!opt.taught[L.hand] && opt.control !== "mouse" && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
   G.attract = null;
   stopGalop();
-  beginLevel(level);
+  beginLevel(level, opts);
   show("play");
 }
 // the music of a level that is not engraved yet; the rest is engraved while nobody is playing
@@ -488,15 +521,19 @@ async function idleEngrave() {
   }
 }
 function layLevelKeys() { const L = levelOf(G.level); layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))); }
-function beginLevel(level) {
+function beginLevel(level, opts = {}) {
   bankBag();
   letEverythingGo();
+  G.handSwitchOpen = 0;
+  G.treasure = null;
+  G.frozen = false;
   G.level = level;
   const L = levelOf(level);
   G.seed = Q.has("seed") ? +Q.get("seed") : (Math.floor(performance.now()) % 99991) + 1;
   layLevelKeys();
   saveRun();
-  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control });
+  const hasChest = opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
+  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
   G.stage.reset(G.game);
@@ -728,6 +765,16 @@ function handle() {
       case "cleared": sfx.clear(); if (!ev.last) banner("All clear", "On to the next", 1.6); break;
       case "won": banner("All clear", "The night is quiet", 1.6); break;
       case "lost": sfx.fall(); letEverythingGo(); break;
+      case "hand-switch": {
+        letEverythingGo();
+        layKeys(g.hand, new Set(Object.values(g.phrases).flatMap((p) => p.notes)));
+        G.cards.reset();
+        for (const p of Object.values(g.phrases)) if (p.sheet && !G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
+        hud(true);
+        if (opt.control !== "mouse") openHandSwitch();
+        break;
+      }
+      case "chest": openChest(); break;
     }
     G.art.event(ev, G.fr, a);
   }
@@ -767,6 +814,7 @@ function hud(all) {
   $("boss").classList.toggle("show", !!bo && bo.boss.state !== "enter" || !!(bo && bo.boss.landed));
   if (bo) set("boss", "boss", Math.ceil(bo.hp) + ":" + bo.boss.phase, (el) => { const k = clamp(bo.hp / bo.maxHp); el.querySelector("i").style.transform = el.querySelector("u").style.transform = `scaleX(${k})`; el.classList.toggle("two", bo.boss.phase === 2); });
   $("hud-diff").hidden = g.difficulty !== "hard";
+  $("hud-hand").hidden = g.hand !== "l";
   const gather = g.phase === "gather" && g.coins.length > 0;
   $("gather").classList.toggle("show", gather);
   if (gather) { const left = Math.max(0, CONFIG.gather - g.phaseT), el = $("gather"); el.firstElementChild.textContent = g.coins.length; el.children[1].textContent = g.coins.length === 1 ? "coin left" : "coins left"; el.querySelector("u").style.transform = `scaleX(${left / CONFIG.gather})`; }
@@ -859,6 +907,20 @@ function frame(now) {
   if ((G.screen === "shop" || (G.screen === "pause" && G.pauseState.from === "shop")) && G.art.shop) { const V = G.view, k = V.dpr * V.S, shopDt = G.screen === "pause" ? 0 : dt; G.t += shopDt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.shop(c2, { view: V, t: G.t, dt: shopDt }); return; }
   if (G.screen === "wizards" && G.art.gallery) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.gallery(c2, { view: V, t: G.t, dt, sel: UI.pick }); return; }
   if (G.screen === "recruit" && !G.frozen) UI.stepRecruit(dt * (G.speed || 1));
+  if (G.treasure && G.screen === "play") {
+    const prev = G.treasure.phase;
+    stepTreasure(G.treasure, raw);
+    if (prev === "countdown" && G.treasure.phase === "active") sfx.wave();
+    if (prev === "active" && G.treasure.phase === "done") {
+      core.awardChestCoins(G.game, G.treasure.coins);
+      handle();
+      hud(true);
+      sfx.kaching();
+      const ch = G.treasure;
+      setTimeout(() => { if (G.treasure === ch) closeTreasure(); }, 1600);
+    }
+    paintTreasure();
+  }
   if (live && G.game && !G.frozen) { core.step(G.game, dt * (G.speed || 1)); handle(); }
   draw(live || /^(title|result|teach|cards|recruit|wizards|shop|ghost)$/.test(G.screen) ? dt * (live ? G.speed || 1 : 1) : 0);
   if (live) {
@@ -1177,6 +1239,73 @@ $("btn-restart").onclick = () => { beginLevel(G.level); show("play"); };
 $("btn-quit").onclick = () => { UI.clearShop(); toTitle(); };
 $("btn-exit-no").onclick = () => closeConfirmExit();
 $("btn-exit-yes").onclick = () => exitGame();
+$("hs-go").onclick = () => closeHandSwitch({ force: true });
+$("tr-go").onclick = () => closeTreasure();
+$("tr-tap").onclick = () => { if (G.treasure?.phase === "active" && G.treasure.kind === "burst") { treasureTap(G.treasure); sfx.kaching(); paintTreasure(); } };
+
+function openHandSwitch() {
+  G.handSwitchOpen = performance.now();
+  G.frozen = true;
+  sfx.wave();
+  syncScreens();
+  $("hs-go")?.focus?.({ preventScroll: true });
+}
+function closeHandSwitch({ force = false } = {}) {
+  if (!G.handSwitchOpen) return;
+  if (!force && performance.now() - G.handSwitchOpen <= 400) return;
+  G.handSwitchOpen = 0;
+  G.frozen = false;
+  G.last = performance.now();
+  sfx.tick();
+  syncScreens();
+}
+function openChest() {
+  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control });
+  G.treasure = ch;
+  G.frozen = true;
+  letEverythingGo();
+  sfx.take();
+  $("tr-title").textContent = ch.name;
+  $("tr-lesson").textContent = ch.lesson;
+  if (ch.kind === "burst") {
+    $("tr-staff").replaceChildren();
+    $("tr-board").innerHTML = "";
+  } else {
+    const tok = (m) => { const n = nameOf(m).replace("♯", "#").replace("♭", "b"); return n + "q"; };
+    const text = ch.kind === "chord" ? ch.notes.map((m) => tok(m).replace(/q$/, "")).join("+") + "w" : ch.notes.map(tok).join(" ");
+    const phrase = buildPhrase("tr", { hand: "r", key: 0, text });
+    engrave(phrase).then((e) => { if (G.treasure === ch) $("tr-staff").replaceChildren(notesOn(e, 74)); }).catch(oops);
+  }
+  syncScreens();
+  paintTreasure();
+}
+function paintTreasure() {
+  const ch = G.treasure;
+  if (!ch) return;
+  $("tr-board").innerHTML = treasureKeyboardSvg(ch);
+  const cnt = $("tr-count"), bar = document.querySelector(".tr-bar i");
+  if (ch.phase === "countdown") {
+    cnt.textContent = Math.max(1, Math.ceil(ch.countdown));
+    bar.style.transform = `scaleX(${clamp(ch.countdown / ch.countdownTotal)})`;
+  } else if (ch.phase === "active") {
+    cnt.textContent = ch.timeLeft > ch.duration - 0.5 ? `GO! (${ch.timeLeft.toFixed(1)}s)` : `${ch.timeLeft.toFixed(1)}s`;
+    bar.style.transform = `scaleX(${clamp(ch.timeLeft / ch.duration)})`;
+  } else {
+    cnt.textContent = `Time's up! +${ch.coins} coins`;
+    bar.style.transform = "scaleX(0)";
+  }
+  $("tr-reps").textContent = ch.reps;
+  $("tr-coins").textContent = `+${ch.coins} coins`;
+  $("tr-tap").hidden = !(ch.kind === "burst" && ch.phase === "active");
+  $("tr-go").hidden = ch.phase !== "done";
+}
+function closeTreasure() {
+  if (!G.treasure) return;
+  G.treasure = null;
+  G.frozen = false;
+  G.last = performance.now();
+  syncScreens();
+}
 $("opt-teach").onclick = () => openTeach((levelOf(G.level) || CONFIG.levels[0]).hand, "pause");
 $("res-again").onclick = () => { beginLevel(G.level); show("play"); };
 $("res-title").onclick = () => toTitle();

@@ -20,7 +20,7 @@
       <div class="xp"><b id="xp-l">1</b><span class="track"><i></i></span></div>
     </div>
     <div class="plate where">
-      <div class="lvl"><span id="hud-level"></span><em id="hud-diff" hidden>HARD</em></div>
+      <div class="lvl"><span id="hud-level"></span><em id="hud-diff" hidden>HARD</em><em id="hud-hand" hidden>LEFT HAND</em></div>
       <div class="waves" id="hud-waves"></div>
     </div>
     <div class="plate tally">
@@ -165,6 +165,34 @@
     <div class="sh-purse"><b id="sh-coins">0</b><span>coins</span></div>
     <div class="sh-shelves" id="sh-shelves"></div>
     <div class="sh-foot"><div id="sh-party"></div><button type="button" id="sh-out" class="big small" data-first>Go on</button></div>
+  </section>
+
+  <section id="hand-switch" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="hs-head">
+    <div class="panel hs-panel">
+      <h2 id="hs-head">Switch to left hand now!</h2>
+      <p class="lead">Bass clef / left-hand notes now fire your staff, and your right hand moves.</p>
+      <div class="go"><button type="button" id="hs-go" class="big small" data-first>Go on</button><small class="small">or press any piano key</small></div>
+    </div>
+  </section>
+
+  <section id="treasure" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="tr-title">
+    <div class="panel tr-panel">
+      <div class="tr-head"><span class="tr-tag">Treasure Chest</span><h2 id="tr-title"></h2></div>
+      <p class="lead" id="tr-lesson"></p>
+      <div class="tr-visual">
+        <div id="tr-staff" class="nc"></div>
+        <div id="tr-board"></div>
+      </div>
+      <div class="tr-meter">
+        <div class="tr-count" id="tr-count">3</div>
+        <div class="tr-bar"><i></i></div>
+        <div class="tr-score"><b id="tr-reps">0</b><span>reps</span><em id="tr-coins">+0 coins</em></div>
+      </div>
+      <div class="go two">
+        <button type="button" id="tr-tap" class="big small" hidden>Tap! (+coins)</button>
+        <button type="button" id="tr-go" class="big small" hidden>Go on</button>
+      </div>
+    </div>
   </section>
   <div id="loading"><b>Vienna After Dark</b><span>Lighting the lamps</span></div>
 </div>

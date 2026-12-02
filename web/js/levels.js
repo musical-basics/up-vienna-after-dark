@@ -16,6 +16,21 @@ export function settingsOf(data) {
   return out;
 }
 
+function buildExtras(cfg, partials, hand) {
+  const extra = {};
+  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; }
+  for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key } }, partials, hand).x, id: "ghost:" + who, ghost: who };
+  return extra;
+}
+
+function fitToHand(p, H) {
+  let notes = [...p.notes], text = p.text, shift = 0;
+  while (Math.max(...notes) > H.high && shift > -3) { shift--; notes = notes.map((n) => n - 12); }
+  while (Math.min(...notes) < H.low && shift < 3) { shift++; notes = notes.map((n) => n + 12); }
+  if (shift) text = text.replace(/([A-G][#b]?)(\d)/g, (_, st, oct) => st + (+oct + shift));
+  return { ...p, notes, text, sheet: `${p.hand}|${p.key}|${text}` };
+}
+
 // { n, name, setting, hand, idea, letters, pace, phrases, waves } made ready to play
 export function compileLevel(cfg, L, partials, settings = {}) {
   const hand = L.hand || "r", H = cfg.hands[hand];
@@ -25,10 +40,20 @@ export function compileLevel(cfg, L, partials, settings = {}) {
     if (p.hand !== hand) throw new Error(`level ${L.n}: ${p.id} is for the other hand`);
     for (const n of p.notes) if (n < H.low || n > H.high) throw new Error(`level ${L.n}: ${p.id} has a note (${n}) outside the ${H.name.toLowerCase()}'s range`);
   }
-  // the notes that are nobody's own: the green ones that heal, and the Bellringer's bells
-  const extra = {};
-  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; }
-  for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key } }, partials, hand).x, id: "ghost:" + who, ghost: who };
+  const extra = buildExtras(cfg, partials, hand);
+  let switchHand = null, switchSet = null, switchExtra = null;
+  if (L.handSwitchAt > 0) {
+    switchHand = hand === "r" ? "l" : "r";
+    const SH = cfg.hands[switchHand];
+    const raw = buildPhrases(L.phrases, partials, switchHand);
+    switchSet = {};
+    for (const [id, p] of Object.entries(raw)) {
+      const fitted = fitToHand(p, SH);
+      for (const n of fitted.notes) if (n < SH.low || n > SH.high) throw new Error(`level ${L.n} switchSet: ${id} note (${n}) outside ${SH.name}`);
+      switchSet[id] = fitted;
+    }
+    switchExtra = buildExtras(cfg, partials, switchHand);
+  }
   const S = settings[L.setting] || { place: L.setting, name: L.name, music: null };
   const waves = L.waves.map((w) => ({ ...w, foes: w.foes.map((f) => {
     if (!cfg.enemies[f.kind]) throw new Error(`level ${L.n}: no enemy called ${f.kind}`);
@@ -39,7 +64,7 @@ export function compileLevel(cfg, L, partials, settings = {}) {
   const every = cfg.recruit?.everyLevels || 5;
   const boss = L.boss || waves.some((w) => w.foes.some((f) => cfg.enemies[f.kind].boss));
   const recruit = (L.n % every === 0) ? (L.recruit || { phrasesOf: boss ? Math.max(1, L.n - 1) : L.n, who: ["swordsman", "archer"] }) : null;
-  return { pace: 1, letters: false, ...L, hand, set, extra, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
+  return { pace: 1, letters: false, ...L, hand, set, extra, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
 }
 export function compileLevels(cfg, data, partials, settings) {
   return (data.levels || data).map((L) => compileLevel(cfg, L, partials, settings)).sort((a, b) => a.n - b.n);

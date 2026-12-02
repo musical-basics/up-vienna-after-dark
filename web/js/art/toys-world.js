@@ -7,7 +7,7 @@ import { PLACES, GROUND } from "./toys-places.js";
 
 const GOLD_ = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e";
 const LG = CONFIG.ledges, HT = LG.heights.map((h) => h / 100);
-export const LEN = LG.period / 100, LANES = 5, LEDGE_Z = (LG.z - 0.5) * LANES;
+export const LEN = LG.period / 100, LANES = 5.4, LEDGE_Z = (LG.z - 0.5) * LANES;
 
 function house(s, q, x, z, w, h, d, col, o = {}) {
   const dark = mix(col, "#080a1c", 0.45), pale = mix(col, "#ffffff", 0.14), roofC = o.roof || mix("#7a3a44", "#1a1636", 0.35);

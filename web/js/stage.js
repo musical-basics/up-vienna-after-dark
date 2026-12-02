@@ -174,7 +174,9 @@ export function createStage() {
       case "bellmet": S.float("Ding!", ev.x, ev.z, 92, { kind: "ko", life: 1, col: "#ffd86a" }); break;
       case "hurt": if (a) a.strike = 1; w.hurt = 1; w.block = 1; S.hurtFlash = 1; S.shake = Math.max(S.shake, 0.55); S.float(`-${Math.round(ev.taken * 10) / 10}`, w.x, w.z, w.tall * 0.86, { kind: "hurt" }); break;
       case "exp": if (a) S.float(`+${ev.n} EXP`, ev.x, ev.z, ev.y + a.tall * 1.12, { kind: "exp", life: 1.5 }); break;
-      case "coin": w.got = 1; break;
+      case "coin": w.got = 1; if (ev.chest) S.float(`+${ev.chest} coins!`, w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.9, col: "#ffd46a" }); break;
+      case "chest": S.float("Treasure!", ev.x, ev.z, 76, { kind: "level", life: 1.8, col: "#ffd46a" }); break;
+      case "hand-switch": S.float("Left hand!", w.x, w.z, w.tall * 1.18, { kind: "level", life: 1.8, col: "#9fe8ff" }); break;
       case "levelup": w.up = 1; S.float(`Level ${ev.level}!`, w.x, w.z, w.tall * 1.15, { kind: "level", life: 1.9 }); break;
       case "throw": if (a) a.strike = 1; break;
       case "dodged": if (ev.by === "spell" || ev.by === "charge" || ev.by === "leap") S.float("dodged!", w.x, w.z, w.tall * 1.1, { kind: "dodge", life: 1.1 }); break;

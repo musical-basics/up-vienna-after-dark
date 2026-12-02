@@ -22,6 +22,16 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
   const spare = { splash: [], grenade: [], staff: [] };
   const dropOf = (kind, i) => { const l = spare[kind]; while (l.length <= i) { const g = l.length ? DROP[kind].clone() : DROP[kind]; if (l.length) scene.add(g); l.push(g); } return l[i]; };
   const bombs = pool(2, () => thing(solid((s) => { s.ball("#2b2f5c", 0, 0, 0, 0.2); s.ring(GOLD, 0, 0, 0, 0.205, 0.03, { r: [PI / 2, 0, 0] }); s.ball("#ffcf4a", 0.1, 0.26, 0, 0.07, { glow: true }); }), "#ff9a4a", 1.4));
+  const chestToy = thing(solid((s) => {
+    s.box("#6f3b1e", 0, 0.22, 0, 0.68, 0.36, 0.44);
+    s.cyl("#7e4422", [-0.34, 0.4, 0], [0.34, 0.4, 0], 0.22, 0.22, { seg: 12 });
+    for (const bx of [-0.22, 0.22]) {
+      s.box(GOLD, bx, 0.22, 0, 0.07, 0.38, 0.46);
+      s.cyl(GOLD, [bx - 0.035, 0.4, 0], [bx + 0.035, 0.4, 0], 0.23, 0.23, { seg: 12 });
+    }
+    s.box(GOLD, 0, 0.36, 0.23, 0.14, 0.18, 0.05, { glow: true });
+    s.ball("#fff3b0", 0, 0.54, 0.2, 0.06, { glow: true });
+  }), "#ffd46a", 2.4);
   const dartToy = solid((s) => { s.cyl("#e8dcc0", [-0.26, 0, 0], [0.2, 0, 0], 0.026); s.cone("#cfd6e4", [0.18, 0, 0], [0.36, 0, 0], 0.06, { seg: 8 }); for (const a of [0, 2.1, 4.2]) s.box("#7fb4ff", -0.26, Math.cos(a) * 0.06, Math.sin(a) * 0.06, 0.14, 0.09, 0.012, { r: [a, 0, 0] }); });
   const darts = pool(8, () => thing(dartToy, "#9fc8ff", 0.9));
   // a bow stroke, a whirl of straw, a brass ring, a cork; crows on the wing; a mark on the ground
@@ -103,6 +113,14 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
   }
   function drops(f) {
     const g = f.game;
+    chestToy.visible = false;
+    if (g && g.chest && !g.chest.open) {
+      chestToy.visible = true;
+      chestToy.position.set(wx(g.chest.x), 0.04 + Math.abs(Math.sin(f.t * 2.5)) * 0.08, wz(g.chest.z));
+      chestToy.rotation.y = Math.sin(f.t * 1.4) * 0.18;
+      chestToy.scale.setScalar(1.08);
+      if (f.dt > 0 && Math.random() < 0.35) dust(wx(g.chest.x) + (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.4, wz(g.chest.z), { vy: 1.1, s: 0.22, col: Math.random() < 0.5 ? "#ffd46a" : "#fff6cf", life: 0.7, drag: 0.3 });
+    }
     for (const l of Object.values(spare)) for (const o of l) o.visible = false;
     for (const o of Object.values(DROP)) o.visible = false;
     if (!g) return;
@@ -198,6 +216,6 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
     }
     c.restore();
   }
-  function leave() { fin = null; for (const t of pets.values()) t.root.visible = false; for (const l of Object.values(spare)) for (const o of l) o.visible = false; for (const m of waves) { m.visible = false; m.userData.t = 9; } stars.clear(); bombs.clear(); bells.clear(); shards.clear(); darts.clear(); strokes.clear(); straws.clear(); brass.clear(); corks.clear(); beads.clear(); path.visible = mark.visible = false; for (const r of rounds) r.visible = false; for (const t of crows) t.root.visible = false; }
+  function leave() { fin = null; chestToy.visible = false; for (const t of pets.values()) t.root.visible = false; for (const l of Object.values(spare)) for (const o of l) o.visible = false; for (const m of waves) { m.visible = false; m.userData.t = 9; } stars.clear(); bombs.clear(); bells.clear(); shards.clear(); darts.clear(); strokes.clear(); straws.clear(); brass.clear(); corks.clear(); beads.clear(); path.visible = mark.visible = false; for (const r of rounds) r.visible = false; for (const t of crows) t.root.visible = false; }
   return { draw, event, overlay, finale, wave, leave };
 }
