@@ -96,14 +96,20 @@ const THINGS = {
   meadow: ["pot", "basket", "lantern", "barrel", "cat"], birchgrove: ["basket", "crate", "lantern", "pot", "cat"], mossbridge: ["pot", "lantern", "crate", "barrel", "cat"], wildflower: ["pot", "basket", "lantern", "urn", "cat"], hollowoak: ["lantern", "pot", "barrel", "crate", "cat"],
   pineravine: ["crate", "lantern", "barrel", "sack", "cat"], fireflybrook: ["lantern", "pot", "basket", "urn", "cat"], ruinglade: ["urn", "pot", "lantern", "crate", "cat"], moonravine: ["lantern", "urn", "pot", "paper", "cat"], thornwood: ["crate", "lantern", "barrel", "urn", "cat"], maestroglade: ["paper", "urn", "lantern", "chair", "cat"],
 };
+export const resolvePlace = (place) => {
+  if (place && CONFIG.ledges?.places?.[place] && CONFIG.lamps?.[place]) return place;
+  if (place && place !== "street") console.error(`Unknown place "${place}", falling back to "street"`);
+  return "street";
+};
 export function propsOf(place) {
+  place = resolvePlace(place);
   const q = maker({
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     meadow: 263, birchgrove: 269, mossbridge: 271, wildflower: 277, hollowoak: 281, pineravine: 283, fireflybrook: 293, ruinglade: 307, moonravine: 311, thornwood: 313, maestroglade: 317,
   }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
-  for (const l of CONFIG.ledges.places[place]) {
+  for (const l of CONFIG.ledges.places[place] || []) {
     if (place === "alley") out.push({ x: l.x0 + (l.x1 - l.x0) * (0.3 + q() * 0.4), h: l.h, y: CONFIG.ledges.heights[l.h], type: "cat", seed: Math.floor(q() * 999), flip: q() < 0.5 ? -1 : 1 });      // a cat on every ledge
     const n = Math.max(2, Math.round((l.x1 - l.x0) / 128)), gap = (l.x1 - l.x0 - 90) / n;
     for (let i = 0; i < n; i++) { k += 1 + (q() < 0.4 ? 1 : 0); out.push({ x: l.x0 + 45 + (i + 0.25 + q() * 0.5) * gap, h: l.h, y: CONFIG.ledges.heights[l.h], type: T[k % T.length], seed: Math.floor(q() * 999), flip: q() < 0.5 ? -1 : 1 }); }
@@ -113,7 +119,8 @@ export function propsOf(place) {
 // the street's lamps stand where no ledge is
 export const LAMPX = CONFIG.lamps;
 export function lampsBetween(place, a, b) {
+  place = resolvePlace(place);
   const P = CONFIG.ledges.period, out = [];
-  for (let k = Math.floor(a / P) - 1; k * P <= b; k++) for (const x of LAMPX[place]) { const X = x + k * P; if (X >= a && X <= b) out.push({ x: X, i: Math.round(X / 10) }); }
+  for (let k = Math.floor(a / P) - 1; k * P <= b; k++) for (const x of LAMPX[place] || []) { const X = x + k * P; if (X >= a && X <= b) out.push({ x: X, i: Math.round(X / 10) }); }
   return out;
 }

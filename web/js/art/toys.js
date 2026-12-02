@@ -16,15 +16,27 @@ import { PLACES } from "./toys-places.js";
 import { createWeather } from "./toys-weather.js";
 import { createGhosts } from "./toys-ghosts.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
-import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween } from "./kit.js";
+import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace } from "./kit.js";
 
 const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
-export async function create({ cfg, gl, wizard = 1 }) {
+export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
   let D_ = WIZARDS[wizard] || WIZARDS[1];
   const R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: "high-performance" });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   R.outputColorSpace = T.SRGBColorSpace;
+  const loggedErrs = new Set();
+  const guard = (tag, fn) => {
+    try { fn(); }
+    catch (err) {
+      if (!loggedErrs.has(tag)) { loggedErrs.add(tag); console.error(`[toys:${tag}]`, err); }
+    }
+  };
+  let contextLost = false;
+  const onLost = (e) => { e.preventDefault(); contextLost = true; };
+  const onRestored = () => { contextLost = false; onContextRestored?.(); };
+  gl.addEventListener("webglcontextlost", onLost);
+  gl.addEventListener("webglcontextrestored", onRestored);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1.6, 4, 120);
   const hemi = new T.HemisphereLight("#7686f0", "#2a1f3c", 1.05); scene.add(hemi);
   const moonL = new T.DirectionalLight("#c9d6ff", 1.75); moonL.castShadow = true; moonL.shadow.mapSize.set(2048, 1024);
@@ -60,6 +72,8 @@ export async function create({ cfg, gl, wizard = 1 }) {
   }
   let sky = null;                                            // the level's weather
   function use(p) {
+    p = resolvePlace(p);
+    place = p;
     const o = build(p);
     for (const [k, q] of places) q.g.visible = k === p;
     scene.background = o.sky;
@@ -191,8 +205,11 @@ export async function create({ cfg, gl, wizard = 1 }) {
   // view camera does): walls stay upright, and the wizard's lane lands where the
   // other two looks have it
   function aimCamera(f) {
+    if (!view || !(view.S > 0) || !(view.W > 0) || !(view.H > 0)) return;
     const px = view.S * 100 * D, yh = view.lane(0.5) * view.S - (px * EYE) / D, n = cam.near;
-    cam.position.set((f.cam + view.w / 2) * U - f.sx * U * 0.7, EYE + f.sy * U * 0.7, D);
+    const camX = Number.isFinite(f.cam) ? f.cam : 0;
+    const vw = Number.isFinite(view.w) ? view.w : 1440;
+    cam.position.set((camX + vw / 2) * U - (f.sx || 0) * U * 0.7, EYE + (f.sy || 0) * U * 0.7, D);
     cam.rotation.set(0, 0, 0);
     cam.projectionMatrix.makePerspective((-n * view.W) / 2 / px, (n * view.W) / 2 / px, (n * yh) / px, (-n * (view.H - yh)) / px, n, cam.far);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
@@ -229,6 +246,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
   }
 
   function resize(v) {
+    if (!v || !(v.W > 0) || !(v.H > 0) || !(v.S > 0)) return;
     view = v;
     R.setPixelRatio(v.dpr);
     R.setSize(v.W, v.H, false);
@@ -236,14 +254,16 @@ export async function create({ cfg, gl, wizard = 1 }) {
     weather.resize(v.S * 100 * D * v.dpr);
   }
   function draw(c, f) {
+    if (!f || !f.view || !(f.view.W > 0) || !(f.view.H > 0) || !(f.view.S > 0)) return;
     view = f.view;
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, c.canvas.width, c.canvas.height); c.restore();
-    if (place !== f.place || !made || sky !== (f.weather || null)) { place = f.place; sky = f.weather || null; use(place); }
+    const wantPlace = resolvePlace(f.place);
+    if (place !== wantPlace || !made || sky !== (f.weather || null)) { place = wantPlace; sky = f.weather || null; use(place); }
     aimCamera(f);
     const cx = cam.position.x, t = f.t, L = LEN;
     made.tiles.forEach((tile, i) => { tile.position.x = (Math.floor(cx / L) + i - 1) * L; });
     made.ground.position.x = Math.round(cx / 4) * 4; made.tex.offset.x = 0; if (made.ground.userData.back) made.ground.userData.back.position.x = cx;
-    if (made.live) made.live(f, cx, LEN);
+    if (made.live) guard("live:" + place, () => made.live(f, cx, LEN));
     moon.visible = !made.inside;
     moonL.position.set(cx - 5, 11, 9); moonL.target.position.set(cx + 1, 0, -0.5); moonL.target.updateMatrixWorld();
     moon.position.set(cx + (place === "vineyard" ? 6.4 : 6.2), EYE + (place === "vineyard" ? 3.3 : 2.5), -44); moon.rotation.y = -0.12 + Math.sin(t * 0.3) * 0.16; moon.rotation.z = Math.sin(t * 0.5) * 0.05;
@@ -258,23 +278,27 @@ export async function create({ cfg, gl, wizard = 1 }) {
     lampL.forEach((l, i) => { const n = near[i]; if (!n) { l.intensity = 0; return; } l.position.set(n.x * U, lh - 0.1, -2.9); l.intensity = (place === "vineyard" ? 12 : 18) * (0.94 + flick(t, i * 5) * 0.06); });
     // everybody
     const seen = new Set(["wizard"]);
-    for (const a of f.stage.actors.values()) { if (a.dead >= 0 && !(a.K.grand && toys.has(a.id) && (a.dead < 3.1 || !breakUp(a)))) continue; if (a.x < f.cam - 260 || a.x > f.cam + view.w + 320) { continue; } seen.add(a.id); poseEnemy(a, f); toys.get(a.id).root.visible = true; }
+    for (const a of f.stage.actors.values()) { if (a.dead >= 0 && !(a.K.grand && toys.has(a.id) && (a.dead < 3.1 || !breakUp(a)))) continue; if (a.x < f.cam - 260 || a.x > f.cam + view.w + 320) { continue; } seen.add(a.id); guard("actor:" + a.kind, () => { poseEnemy(a, f); toys.get(a.id).root.visible = true; }); }
     for (const id of [...toys.keys()]) if (!seen.has(id)) drop(id);
-    poseWizard(f.wiz, f);
-    ring.visible = !f.title; ring.position.x = wx(f.wiz.x); ring.position.z = wz(f.wiz.z); ring.scale.set(f.range * U * 2, 6.8, 1); ring.material.uniforms.t.value = t;
-    const w = f.wiz; starGlow.position.copy(starAt); starGlow.scale.setScalar(w.fall > 0.5 ? 0.01 : 0.8 + w.cast * 0.9 + w.lights * 0.1);
-    gather.forEach((s, i) => { s.visible = i < w.lights; if (!s.visible) return; const a = t * 3 + (i / w.lights) * TAU; s.position.set(starAt.x + Math.cos(a) * 0.26, starAt.y + Math.sin(a) * 0.23, starAt.z + Math.sin(a) * 0.23 + 0.1); s.scale.setScalar(0.42); });
-    bolts(f);
-    loot(f);
-    magic.draw(f);
-    ghosts.draw(f);
-    weather.draw(f, cx);
-    stepPieces(f.dt);
-    rings.forEach((m) => { m.userData.t += f.dt; const k = m.userData.t / 0.32; m.visible = k < 1; if (m.visible) { m.scale.setScalar(0.2 + outQ(k) * m.userData.s); m.material.opacity = 1 - k; m.quaternion.copy(cam.quaternion); } });
-    stepDust(f.dt);
+    guard("wizard", () => {
+      poseWizard(f.wiz, f);
+      ring.visible = !f.title; ring.position.x = wx(f.wiz.x); ring.position.z = wz(f.wiz.z); ring.scale.set(f.range * U * 2, 6.8, 1); ring.material.uniforms.t.value = t;
+      const w = f.wiz; starGlow.position.copy(starAt); starGlow.scale.setScalar(w.fall > 0.5 ? 0.01 : 0.8 + w.cast * 0.9 + w.lights * 0.1);
+      gather.forEach((s, i) => { s.visible = i < w.lights; if (!s.visible) return; const a = t * 3 + (i / w.lights) * TAU; s.position.set(starAt.x + Math.cos(a) * 0.26, starAt.y + Math.sin(a) * 0.23, starAt.z + Math.sin(a) * 0.23 + 0.1); s.scale.setScalar(0.42); });
+    });
+    guard("bolts", () => bolts(f));
+    guard("loot", () => loot(f));
+    guard("magic", () => magic.draw(f));
+    guard("ghosts", () => ghosts.draw(f));
+    guard("weather", () => weather.draw(f, cx));
+    guard("pieces", () => {
+      stepPieces(f.dt);
+      rings.forEach((m) => { m.userData.t += f.dt; const k = m.userData.t / 0.32; m.visible = k < 1; if (m.visible) { m.scale.setScalar(0.2 + outQ(k) * m.userData.s); m.material.opacity = 1 - k; m.quaternion.copy(cam.quaternion); } });
+      stepDust(f.dt);
+    });
     if (place === "vineyard" && f.dt > 0 && Math.random() < 0.12) dust(cx + (Math.random() - 0.5) * 14, 0.4 + Math.random() * 1.6, -3 + Math.random() * 4, { vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.4) * 0.2, s: 0.16, col: "#c8f078", life: 2.2, drag: 0.1 });
-    R.render(scene, cam);
-    overlay(c, f);
+    if (!contextLost && !R.getContext()?.isContextLost?.()) R.render(scene, cam);
+    guard("overlay", () => overlay(c, f));
   }
   const outQ = (k) => 1 - (1 - k) * (1 - k);
   function lanternsOf(p, cx) { const P = LEN, out = []; for (const o of propsOf(p)) if (o.type === "lantern") for (let k = Math.floor((cx - 9) / P); k <= Math.floor((cx + 9) / P); k++) { const x = o.x * U + k * P; if (Math.abs(x - cx) < 9) out.push({ x, y: o.y * U, seed: o.seed }); } return out; }
@@ -500,6 +524,7 @@ export async function create({ cfg, gl, wizard = 1 }) {
 
   return {
     n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
-    enter(p, w = null) { place = p; sky = w; use(p); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    dispose() { gl.removeEventListener("webglcontextlost", onLost); gl.removeEventListener("webglcontextrestored", onRestored); R.dispose(); },
   };
 }

@@ -310,7 +310,10 @@ export const PLACES_FOREST = {
           for (let b = 0; b < 3; b++) s.ball("#ff6a5a", x - 0.2 + b * 0.35, 1.2 + b * 0.65, -4.75, 0.08, { glow: true });
         }
       }
-      for (let k = 0; k < 28; k++) pl.cone("#4a2e4c", [q() * L, 0, -2.5 + q() * 5.2], [q() * L, 0.28, -2.5 + q() * 5.2], 0.06, { seg: 5 });
+      for (let k = 0; k < 28; k++) {
+        const tx = q() * L, tz = -2.5 + q() * 5.2;
+        pl.cone("#4a2e4c", [tx, 0, tz], [tx, 0.28, tz], 0.06, { seg: 5 });
+      }
     },
     ledge_(s, q, l, k, B) { forestLedge(s, q, l, B, { post: "#38243c", vines: true }); },
     live(group) { return firefliesLive(group, "#ff9e6a", 16, 0.6, 2.6); },

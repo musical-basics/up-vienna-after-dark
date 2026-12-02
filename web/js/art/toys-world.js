@@ -1,7 +1,7 @@
 // LAMPLIT TOYS, the town: a stretch of each place, welded into one piece and laid
 // end to end.
 import { T, Solid, weld } from "./toys-kit.js";
-import { maker, mix, PI, TAU, propsOf, LAMPX } from "./kit.js";
+import { maker, mix, PI, TAU, propsOf, LAMPX, resolvePlace } from "./kit.js";
 import { CONFIG } from "../config.js";
 import { PLACES, GROUND } from "./toys-places.js";
 
@@ -39,14 +39,15 @@ function hung(s, x, z) { s.cyl("#3a2c4a", [x, 2.5, z], [x, 7.5, z], 0.02, 0.02, 
 const tree = (s, q, x, z, h, col) => { s.cyl("#4a2f2a", [x, 0, z], [x, h * 0.3, z], 0.12, 0.09, { seg: 8 }); for (let i = 0; i < 3; i++) s.cone(mix(col, "#ffffff", i * 0.05), [x, h * (0.2 + i * 0.24), z], [x, h * (0.62 + i * 0.2), z], (0.75 - i * 0.18) * h * 0.26, { seg: 9 }); };
 
 export function chunk(place) {
+  place = resolvePlace(place);
   const s = new Solid(), pl = new Solid(), L = LEN, q = maker({
     street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     meadow: 263, birchgrove: 269, mossbridge: 271, wildflower: 277, hollowoak: 281, pineravine: 283, fireflybrook: 293, ruinglade: 307, moonravine: 311, thornwood: 313, maestroglade: 317,
   }[place] || 191), N = PLACES[place];
-  for (const x of LAMPX[place]) { if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
+  for (const x of LAMPX[place] || []) { if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
   ledges(s, place, maker(place === "gate" ? 61 : 19));
-  const under = (x, m = 0) => LG.places[place].some((l) => l.h === 1 && x > l.x0 / 100 - 1.4 - m && x < l.x1 / 100 + 0.3 + m);
+  const under = (x, m = 0) => (LG.places[place] || []).some((l) => l.h === 1 && x > l.x0 / 100 - 1.4 - m && x < l.x1 / 100 + 0.3 + m);
   if (N) N.build(s, pl, q, { house, tree, lampPost, L, under });
   else if (place === "street") {
     const cols = ["#6a4a8c", "#3f6496", "#8a6446", "#2f7272", "#8c4a58", "#4f558c", "#6f7a44"];
@@ -126,7 +127,8 @@ export function chunk(place) {
 
 /* ------------------------------------------------------------------ ledges -- */
 function ledges(s, place, q) {
-  const list = LG.places[place];
+  place = resolvePlace(place);
+  const list = LG.places[place] || [];
   let mid, zd, zf, zb;                                   // the first height stands a little forward, the second a little back
   const stand = (h) => { zf = h === 2 ? LEDGE_Z - 0.06 : LEDGE_Z + 0.64; zb = h === 2 ? LEDGE_Z - 0.82 : LEDGE_Z - 0.6; mid = h === 2 ? LEDGE_Z - 0.42 : LEDGE_Z + 0.2; zd = zf - zb; };
   stand(1);
@@ -196,6 +198,7 @@ function thing(s, p, x, y, z) {
 }
 
 export function groundTexture(place) {
+  place = resolvePlace(place);
   const N = 512, c = document.createElement("canvas"); c.width = c.height = N;
   const x = c.getContext("2d"), q = maker(place === "vineyard" ? 5 : 8);
   if (place === "vineyard") {
@@ -212,6 +215,7 @@ export function groundTexture(place) {
   return t;
 }
 export function skyTexture(place) {
+  place = resolvePlace(place);
   const c = document.createElement("canvas"); c.width = 1024; c.height = 640;
   const x = c.getContext("2d"), q = maker(12), g = x.createLinearGradient(0, 0, 0, 480);
   for (const [o, k] of PLACES[place] ? PLACES[place].sky : place === "vineyard" ? [[0, "#070a2c"], [0.45, "#141a54"], [0.8, "#2e2f7c"], [1, "#5a4a96"]] : place === "gate" ? [[0, "#080828"], [0.45, "#181650"], [0.8, "#3a2a72"], [1, "#6c4684"]] : place === "alley" ? [[0, "#04051a"], [0.45, "#0a0e36"], [0.8, "#191a50"], [1, "#2a2660"]] : [[0, "#050722"], [0.45, "#0f1446"], [0.8, "#262468"], [1, "#4a3a80"]]) g.addColorStop(o, k);

@@ -916,8 +916,16 @@ function blocked() {
 
 /* ---------------------------------------------------------------- the frame -- */
 const cv = $("cv"), gl = $("gl"), c2 = cv.getContext("2d");
+const frameErrs = new Set();
+function guardFrame(tag, fn) {
+  try { return fn(); }
+  catch (err) {
+    if (!frameErrs.has(tag)) { frameErrs.add(tag); console.error(`[frame:${tag}]`, err); }
+    return undefined;
+  }
+}
 function size() {
-  const W = innerWidth, H_ = innerHeight, minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
+  const W = Math.max(1, innerWidth || 1280), H_ = Math.max(1, innerHeight || 720), minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
   const inPlayLook = G.screen === "pause" && G.pauseState.from !== "shop";
   const zoom = /^(play|result|cards|ghost)$/.test(G.screen) || inPlayLook ? opt.zoom : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
   const dpr = Math.min(devicePixelRatio || 1, 2) * G.quality;
@@ -952,37 +960,39 @@ function frame(now) {
   watchSpeed(raw);
   tickAudio(raw);
   if (!G.art || !G.view) return;
+  if (G.art.usesGL && (!gl.width || !gl.height)) size();
   const live = G.screen === "play";
   const dt = G.frozen ? 0 : raw;
   if (G.screen === "map") return;
-  if ((G.screen === "shop" || (G.screen === "pause" && G.pauseState.from === "shop")) && G.art.shop) { const V = G.view, k = V.dpr * V.S, shopDt = G.screen === "pause" ? 0 : dt; G.t += shopDt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.shop(c2, { view: V, t: G.t, dt: shopDt }); return; }
-  if (G.screen === "wizards" && G.art.gallery) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; G.art.gallery(c2, { view: V, t: G.t, dt, sel: UI.pick }); return; }
-  if (G.screen === "recruit" && !G.frozen) UI.stepRecruit(dt * (G.speed || 1));
+  if ((G.screen === "shop" || (G.screen === "pause" && G.pauseState.from === "shop")) && G.art.shop) { const V = G.view, k = V.dpr * V.S, shopDt = G.screen === "pause" ? 0 : dt; G.t += shopDt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; guardFrame("shop", () => G.art.shop(c2, { view: V, t: G.t, dt: shopDt })); return; }
+  if (G.screen === "wizards" && G.art.gallery) { const V = G.view, k = V.dpr * V.S; G.t += dt; c2.setTransform(k, 0, 0, k, 0, 0); c2.globalAlpha = 1; c2.globalCompositeOperation = "source-over"; guardFrame("gallery", () => G.art.gallery(c2, { view: V, t: G.t, dt, sel: UI.pick })); return; }
+  if (G.screen === "recruit" && !G.frozen) guardFrame("recruit", () => UI.stepRecruit(dt * (G.speed || 1)));
   if (G.treasure && G.screen === "play") {
-    const prev = G.treasure.phase;
-    stepTreasure(G.treasure, raw);
-    if (prev === "countdown" && G.treasure.phase === "active") sfx.wave();
-    if (prev === "active" && G.treasure.phase === "done") {
-      core.awardChestCoins(G.game, G.treasure.coins);
-      handle();
-      hud(true);
-      sfx.kaching();
-      const ch = G.treasure;
-      setTimeout(() => { if (G.treasure === ch) closeTreasure(); }, 1600);
-    }
-    paintTreasure();
+    guardFrame("treasure", () => {
+      const prev = G.treasure.phase;
+      stepTreasure(G.treasure, raw);
+      if (prev === "countdown" && G.treasure.phase === "active") sfx.wave();
+      if (prev === "active" && G.treasure.phase === "done") {
+        core.awardChestCoins(G.game, G.treasure.coins);
+        handle();
+        hud(true);
+        sfx.kaching();
+        const ch = G.treasure;
+        setTimeout(() => { if (G.treasure === ch) closeTreasure(); }, 1600);
+      }
+      paintTreasure();
+    });
   }
-  if (live && G.game && !G.frozen) { core.step(G.game, dt * (G.speed || 1)); handle(); }
-  draw(live || /^(title|result|teach|cards|recruit|wizards|shop|ghost)$/.test(G.screen) ? dt * (live ? G.speed || 1 : 1) : 0);
-  if (live) {
-    hud();
+  if (live && G.game && !G.frozen) guardFrame("core", () => { core.step(G.game, dt * (G.speed || 1)); handle(); });
+  guardFrame("draw", () => draw(live || /^(title|result|teach|cards|recruit|wizards|shop|ghost)$/.test(G.screen) ? dt * (live ? G.speed || 1 : 1) : 0));
+  if (live && G.game) {
+    guardFrame("hud", () => hud());
     if (G.toastT > 0 && (G.toastT -= dt) <= 0) $("toast").className = "play-only";
     if (G.bannerT > 0 && (G.bannerT -= dt) <= 0) $("banner").className = "play-only";
     const g = G.game;
     if (g.phase === "won" && !G.endShown) { G.endShown = true; result(); }
     else if (g.phase === "lost" && !G.endShown && G.stage.lost > 1.6) { G.endShown = true; result(); }
-    steps(g);
-    hints(g);
+    guardFrame("hints", () => { steps(g); hints(g); });
   }
 }
 let stepAt = 0;
@@ -1036,25 +1046,27 @@ function draw(dt) {
   G.art.draw(c2, f);
   c2.setTransform(k, 0, 0, k, 0, 0);
   if (g) {
-    if (!G.art.loot) plainLoot(c2, f, g);
+    if (!G.art.loot) guardFrame("plainLoot", () => plainLoot(c2, f, g));
     if (g.control !== "mouse") {
       const letters = opt.letters === "on" || (opt.letters === "auto" && g.L.letters);
-      G.cards.step(g, S, f, G.engraved, letters, dt); if (g.P.cloud) S.liftCloud(f, G.cards.list, dt);
-      drawFloats(c2, f, true);        // words go behind the music
-      G.cards.draw(c2, f, G.art);
+      guardFrame("cardsStep", () => { G.cards.step(g, S, f, G.engraved, letters, dt); if (g.P.cloud) S.liftCloud(f, G.cards.list, dt); });
+      guardFrame("floatsBack", () => drawFloats(c2, f, true));        // words go behind the music
+      guardFrame("cardsDraw", () => G.cards.draw(c2, f, G.art));
     } else {
-      drawFloats(c2, f, true);
-      drawMouseUI(c2, f, g);
+      guardFrame("floatsBack", () => drawFloats(c2, f, true));
+      guardFrame("mouseUI", () => drawMouseUI(c2, f, g));
     }
-    drawFloats(c2, f, false);
-    drawMotes(c2, f);
-    drawRest(c2, f, g);
-    drawAim(c2, f, g);
-    if (g.phase === "gather") pointers(c2, f, g);
+    guardFrame("floatsFront", () => {
+      drawFloats(c2, f, false);
+      drawMotes(c2, f);
+      drawRest(c2, f, g);
+      drawAim(c2, f, g);
+      if (g.phase === "gather") pointers(c2, f, g);
+    });
   }
-  if (A_(G) && opt.control !== "mouse") { const Z = UI.rec; G.cards.step(conversionGame(Z.r), S, f, G.engraved, Z.F.letters && opt.letters !== "off", dt); drawFloats(c2, f, true); G.cards.draw(c2, f, G.art); drawFloats(c2, f, false); }
+  if (A_(G) && opt.control !== "mouse") { const Z = UI.rec; guardFrame("recruitCards", () => { G.cards.step(conversionGame(Z.r), S, f, G.engraved, Z.F.letters && opt.letters !== "off", dt); drawFloats(c2, f, true); G.cards.draw(c2, f, G.art); drawFloats(c2, f, false); }); }
   else if (A_(G)) { drawFloats(c2, f, true); drawFloats(c2, f, false); }
-  G.art.after?.(c2, f);
+  guardFrame("artAfter", () => G.art.after?.(c2, f));
 }
 const A_ = (G) => G.screen === "recruit" && UI.rec && G.attract?.recruit;
 // the conversion's stage: the priest at the left, his people behind him, and whoever is walking at him
@@ -1241,7 +1253,16 @@ async function setArt(n) {
   let a = G.arts.get(n);
   if (!a) {
     body.classList.add("art-loading");
-    a = await ARTS[n - 1].load({ cfg: CONFIG, gl, wizard: wizardNow() });
+    a = await ARTS[n - 1].load({
+      cfg: CONFIG,
+      gl,
+      wizard: wizardNow(),
+      onContextRestored: () => {
+        if (G.arts.get(n) === a) G.arts.delete(n);
+        a?.dispose?.();
+        if (G.art === a) setArt(n).catch(oops);
+      },
+    });
     G.arts.set(n, a);
     body.classList.remove("art-loading");
   }
@@ -1510,6 +1531,11 @@ const maybe = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(()
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
   setControl(opt.control);
   setDifficulty(opt.difficulty);
+  if (canOpenAsked) {
+    const L = levelOf(G.level);
+    G.place = L.place;
+    G.weather = L.weather || null;
+  }
   layLevelKeys();
   size();
   await setArt(ART);
