@@ -568,6 +568,7 @@ function beginLevel(level, opts = {}) {
   G.endShown = false;
   G.first = G.told = false;
   G.empty = 0;
+  G.walkPromptWave = -1;
   G.attract = null;
   for (const p of sheetsOf(level)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
   G.place = L.place; G.weather = L.weather;
@@ -802,7 +803,7 @@ function handle() {
       case "dry": { if (!(G.dryAt > performance.now())) { G.dryAt = performance.now() + 2500; toast("Out of mana: it is coming back", "soft", 1.6); } }; break;
       case "card": if (a?.golden) sfx.golden(); if (G.level === 1 && g.wave === 0 && !G.first) { G.first = true; toast("Play the note it carries", "soft", 3.4); } break;
       case "wave": if (ev.rush) { toast(`And more of them: <span>${ev.name}</span>`, "soft", 2); sfx.wave(); } else if (!ev.boss) { banner(`Wave ${ev.wave + 1} of ${ev.of}`, ev.name, 1.9); sfx.wave(); } break;
-      case "cleared": sfx.clear(); if (!ev.last) banner("All clear", "On to the next", 1.6); break;
+      case "cleared": sfx.clear(); if (!ev.last) banner("All clear", ev.walkTo ? "Walk forward -> to the next encounter" : "On to the next", 1.8); break;
       case "won": banner("All clear", "The night is quiet", 1.6); break;
       case "lost": sfx.fall(); letEverythingGo(); break;
       case "hand-switch": {
@@ -998,6 +999,15 @@ function frame(now) {
 let stepAt = 0;
 function steps() { const w = G.stage.wiz; const n = Math.floor(w.walk / Math.PI); if (n !== stepAt && Math.hypot(w.vx, w.vz * 200) > 10) sfx.step(-0.3); stepAt = n; }
 function hints(g) {
+  const seen = g.enemies.some((e) => core.alive(e) && core.onScreen(g, e) && core.inRange(g, e)), more = g.enemies.some(core.alive);
+  const nextWave = g.L.waves[g.wave + 1];
+  const waitCheckpoint = g.phase === "between" && !more && nextWave?.at != null && g.wizard.x < nextWave.at;
+  const idle = (g.phase === "fight" && more && !seen) || waitCheckpoint;
+  G.empty = idle ? (G.empty || 0) + 1 / 60 : 0;
+  if (waitCheckpoint && G.empty > 2.0 && G.walkPromptWave !== g.wave) {
+    G.walkPromptWave = g.wave;
+    toast(g.control === "mouse" ? "Walk right <span>-> / D</span> to reach the next encounter" : `Walk right with <span>${nameOf(g.H.move.right)}</span> or <span>-></span> to continue`, "soft", 3.2);
+  }
   if (g.control === "mouse") { hintTo(null); return; }
   let p = null;
   if (g.L.letters && G.kills < CONFIG.look.hintKills && g.phase === "fight") {
@@ -1005,12 +1015,9 @@ function hints(g) {
     else { let at = Infinity; for (const e of g.enemies) if (core.alive(e) && e.phrase && core.onScreen(g, e) && core.inRange(g, e) && !core.spoken(g, e) && Math.abs(e.x - g.wizard.x) < at) { at = Math.abs(e.x - g.wizard.x); p = g.phrases[e.phrase].notes[0]; } }
   }
   hintTo(p);
-  // nobody left on the screen, somebody still on the way: the moving key says so
-  const seen = g.enemies.some((e) => core.alive(e) && core.onScreen(g, e) && core.inRange(g, e)), more = g.enemies.some(core.alive);
-  const idle = g.phase === "fight" && more && !seen;
-  G.empty = idle ? (G.empty || 0) + 1 / 60 : 0;
-  keys?.map.get(g.H.move.right)?.classList.toggle("hint", G.empty > 0.5);
-  if (G.empty > 0.5 && G.level === 1 && !G.told) { G.told = true; toast(`Walk to them with <span>${nameOf(g.H.move.right)}</span>: you reach as far as the ring`, "soft", 3.2); }
+  // nobody left on the screen, somebody still on the way or ahead at a checkpoint: the moving key says so
+  keys?.map.get(g.H.move.right)?.classList.toggle("hint", G.empty > (waitCheckpoint ? 0.25 : 0.5));
+  if (G.empty > 0.5 && !waitCheckpoint && G.level === 1 && !G.told) { G.told = true; toast(`Walk to them with <span>${nameOf(g.H.move.right)}</span>: you reach as far as the ring`, "soft", 3.2); }
 }
 
 function draw(dt) {

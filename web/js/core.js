@@ -1086,7 +1086,7 @@ function fly(g, h) {
 export function fireAimed(g, tx = null, tz = null, th = null) {
   if (g.phase === "won" || g.phase === "lost") return null;
   g.noteT = g.t;
-  if (g.phase === "intro" || g.phase === "between") startFight(g);
+  if (g.phase === "intro" || (g.phase === "between" && g.enemies.some(alive))) startFight(g);
   const w = g.wizard, C = g.cfg.fireball, D = g.cfg.street.depth;
   if (w.mana < C.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
   w.mana -= C.mana;
@@ -1240,6 +1240,7 @@ export function harm(g, e, n, by) {
 
 /* ----------------------------------------------------------- waves and ends -- */
 const busy = (g) => g.bolts.some((b) => b.by !== "stray" && b.by !== "aim") || g.haunts.length > 0;
+const checkpointReached = (wave, x) => wave && (wave.at == null || x >= wave.at);
 function phases(g) {
   const C = g.cfg;
   g.enemies = g.enemies.filter((e) => alive(e) || g.bolts.some((b) => b.target === e.id));
@@ -1249,17 +1250,43 @@ function phases(g) {
     say(g, "revive", {});
   }
   if (g.wizard.hp <= 0) { go(g, "lost"); say(g, "lost", {}); return; }
-  const left = g.enemies.some(alive);
-  if (g.phase === "fight" && left) rush(g);
+  const left = g.enemies.some(alive), next = g.L.waves[g.wave + 1];
+  if (g.phase === "fight" && left) {
+    if (next && next.at != null) {
+      if (g.wizard.x >= next.at && !(next.hand && next.hand !== g.hand) && !next.foes.some((f) => C.enemies[f.kind].boss) && !g.enemies.some((e) => e.K.boss)) {
+        spawnWave(g, g.wave + 1, 0);
+        g.waveX = g.wizard.x;
+        say(g, "wave", { wave: g.wave, of: g.L.waves.length, name: next.name, boss: false, rush: true });
+      }
+    } else {
+      rush(g);
+    }
+  }
   if (g.phase === "intro" && g.phaseT >= C.intro) startFight(g);
   else if (g.phase === "fight" && !left) {
     g.queue.length = 0;
     g.attack = null;
-    say(g, "cleared", { wave: g.wave, last: g.wave + 1 >= g.L.waves.length });
     g.buffs.splash = Math.max(g.buffs.splash, 0);
-    if (g.wave + 1 < g.L.waves.length) { spawnWave(g, g.wave + 1, C.ahead); go(g, "between"); } else { go(g, "gather"); say(g, "gather", { n: g.coins.length, secs: C.gather }); }
-  } else if (g.phase === "between" && g.phaseT >= C.between) startFight(g);
-  else if (g.phase === "gather" && !busy(g) && g.phaseT >= (g.L.boss ? C.boss.end : 0) && (!g.coins.length || g.phaseT >= C.gather + (g.L.boss ? C.boss.end : 0))) {   // seconds to gather what is left
+    if (!next) {
+      say(g, "cleared", { wave: g.wave, last: true });
+      go(g, "gather");
+      say(g, "gather", { n: g.coins.length, secs: C.gather });
+    } else if (checkpointReached(next, g.wizard.x)) {
+      say(g, "cleared", { wave: g.wave, last: false });
+      spawnWave(g, g.wave + 1, next.at != null ? 0 : C.ahead);
+      go(g, "between");
+    } else {
+      say(g, "cleared", { wave: g.wave, last: false, walkTo: next.at });
+      go(g, "between");
+    }
+  } else if (g.phase === "between") {
+    if (left) {
+      if (g.phaseT >= C.between) startFight(g);
+    } else if (next && checkpointReached(next, g.wizard.x)) {
+      spawnWave(g, g.wave + 1, 0);
+      startFight(g);
+    }
+  } else if (g.phase === "gather" && !busy(g) && g.phaseT >= (g.L.boss ? C.boss.end : 0) && (!g.coins.length || g.phaseT >= C.gather + (g.L.boss ? C.boss.end : 0))) {   // seconds to gather what is left
     g.stats.lostCoins = g.coins.length;
     if (g.coins.length) say(g, "coinslost", { n: g.coins.length });
     g.coins.length = 0;
@@ -1269,7 +1296,7 @@ function phases(g) {
 // a quick reader gets the next wave before the last of this one is gone (never the boss)
 function rush(g) {
   const next = g.L.waves[g.wave + 1], n = Math.round(briskness(g) * g.cfg.pace.most);
-  if (!next || !n || (next.hand && next.hand !== g.hand) || next.foes.some((f) => g.cfg.enemies[f.kind].boss) || g.enemies.some((e) => e.K.boss)) return;
+  if (!next || !n || next.at != null || (next.hand && next.hand !== g.hand) || next.foes.some((f) => g.cfg.enemies[f.kind].boss) || g.enemies.some((e) => e.K.boss)) return;
   if (g.enemies.filter((e) => alive(e) && !e.adds).length > n) return;
   spawnWave(g, g.wave + 1, g.cfg.ahead);
   g.waveX = g.wizard.x;

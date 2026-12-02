@@ -259,20 +259,65 @@ def slice_boss_measures(
     }
 
 
-def make_waves(wave_defs: list[tuple[str, str, list[tuple[str, int, int | None, str]]]]) -> list[dict]:
+SPAWN_OFFSETS = {
+    1: [620],
+    2: [580, 880],
+    3: [580, 820, 1020],
+}
+FIRST_CHECKPOINT_AT = 1120
+CHECKPOINT_STEP = 740
+
+
+def _split_chunk_sizes(n: int, prefer_two_first: bool = False) -> list[int]:
+    if n <= 3:
+        return [n]
+    if n == 4:
+        return [2, 2]
+    if n == 5:
+        return [2, 3] if prefer_two_first else [3, 2]
+    if n == 6:
+        return [2, 2, 2] if prefer_two_first else [3, 3]
+    out: list[int] = []
+    rem = n
+    while rem > 4:
+        out.append(3)
+        rem -= 3
+    if rem == 4:
+        out.extend([2, 2])
+    elif rem > 0:
+        out.append(rem)
+    return out
+
+
+def make_waves(
+    wave_defs: list[tuple[str, str, list[tuple[str, int, int | None, str]]]],
+    *,
+    prefer_two_wave0: bool = False,
+) -> list[dict]:
+    if not wave_defs:
+        return []
+    first_hand = wave_defs[0][1]
+    grouped = [w for w in wave_defs if w[1] == first_hand] + [w for w in wave_defs if w[1] != first_hand]
     waves = []
-    for w_name, hand, entries in wave_defs:
-        foes = []
-        for kind, at, up, pid in entries:
-            foe: dict = {"kind": kind, "at": at, "notes": [pid]}
-            if up is not None:
-                foe["up"] = up
-            foes.append(foe)
-        waves.append({"name": w_name, "hand": hand, "foes": foes})
-    if not waves:
-        return waves
-    first_hand = waves[0]["hand"]
-    return [w for w in waves if w["hand"] == first_hand] + [w for w in waves if w["hand"] != first_hand]
+    part_numerals = ["I", "II", "III", "IV"]
+    for g_idx, (w_name, hand, entries) in enumerate(grouped):
+        sizes = _split_chunk_sizes(len(entries), prefer_two_first=(prefer_two_wave0 and g_idx == 0))
+        pos = 0
+        for s_idx, sz in enumerate(sizes):
+            slice_entries = entries[pos : pos + sz]
+            pos += sz
+            offsets = SPAWN_OFFSETS[len(slice_entries)]
+            foes = []
+            for k, (kind, _at, up, pid) in enumerate(slice_entries):
+                foe: dict = {"kind": kind, "at": offsets[k], "notes": [pid]}
+                if up is not None:
+                    foe["up"] = up
+                foes.append(foe)
+            label = w_name if len(sizes) == 1 else f"{w_name} ({part_numerals[s_idx]})"
+            waves.append({"name": label, "hand": hand, "foes": foes})
+    for idx, w in enumerate(waves):
+        w["at"] = 0 if idx == 0 else FIRST_CHECKPOINT_AT + (idx - 1) * CHECKPOINT_STEP
+    return waves
 
 
 def build_campaign(parsed: dict) -> dict:
@@ -343,25 +388,27 @@ def build_campaign(parsed: dict) -> dict:
             },
             "waves": [
                 ("Birch Shadows", "l", [
-                    ("mouse", 450, None, "lh-am"),
-                    ("hedgehog", 700, None, "lh-e7"),
-                    ("mouse", 940, None, "lh-c"),
-                    ("hedgehog", 1170, None, "lh-g"),
+                    ("mouse", 580, None, "lh-am"),
+                    ("hedgehog", 820, None, "lh-e7"),
+                    ("mouse", 1020, None, "lh-c"),
+                ]),
+                ("Bark & Branch", "l", [
+                    ("hedgehog", 580, None, "lh-g"),
+                    ("hedgehog", 880, None, "lh-e4"),
                 ]),
                 ("Waltz of Roots", "l", [
-                    ("hedgehog", 460, None, "lh-am"),
-                    ("cabbage", 710, None, "lh-e7"),
-                    ("bat", 950, None, "lh-c"),
+                    ("hedgehog", 580, None, "lh-am"),
+                    ("cabbage", 820, None, "lh-e7"),
+                    ("bat", 1020, None, "lh-c"),
                 ]),
                 ("Midnight Canopy", "l", [
-                    ("hedgehog", 460, None, "lh-am"),
-                    ("bat", 710, None, "lh-e4"),
-                    ("frog", 960, None, "lh-g"),
+                    ("hedgehog", 580, None, "lh-am"),
+                    ("bat", 880, None, "lh-g"),
                 ]),
                 ("Root Cadence", "l", [
-                    ("cabbage", 460, None, "lh-e4"),
-                    ("frog", 710, None, "lh-c"),
-                    ("hedgehog", 960, 1, "lh-g"),
+                    ("cabbage", 580, None, "lh-e4"),
+                    ("frog", 820, None, "lh-c"),
+                    ("hedgehog", 1020, 1, "lh-g"),
                 ]),
             ],
         },
@@ -756,10 +803,23 @@ def build_campaign(parsed: dict) -> dict:
                 raise ValueError(f"L{sp['n']}: duplicate note sequence between {seen_midis[key]} and {pid}")
             seen_midis[key] = pid
 
-        waves = make_waves(sp["waves"])
+        waves = make_waves(sp["waves"], prefer_two_wave0=(sp["n"] == 1))
 
         phrase_counts = Counter()
+        prev_at = -1
+        hand_switches = 0
+        prev_hand = None
         for wi, w in enumerate(waves):
+            if not (2 <= len(w["foes"]) <= 3):
+                raise ValueError(f"L{sp['n']} wave {wi} has {len(w['foes'])} foes; expected 2..3")
+            if wi == 0 and w["at"] != 0:
+                raise ValueError(f"L{sp['n']} wave 0 must start at at=0")
+            if wi > 0 and w["at"] - prev_at < 600:
+                raise ValueError(f"L{sp['n']} wave {wi} checkpoint {w['at']} too close to {prev_at}")
+            prev_at = w["at"]
+            if prev_hand is not None and w["hand"] != prev_hand:
+                hand_switches += 1
+            prev_hand = w["hand"]
             wave_firsts: dict[int, str] = {}
             for foe in w["foes"]:
                 pid = foe["notes"][0]
@@ -774,6 +834,9 @@ def build_campaign(parsed: dict) -> dict:
                             f"{pid} and {wave_firsts[midi]} collide on first note MIDI {midi}"
                         )
                     wave_firsts[midi] = pid
+
+        if hand_switches > 1:
+            raise ValueError(f"L{sp['n']} has {hand_switches} hand switches; max allowed is 1")
 
         for pid in built_phrases:
             if phrase_counts[pid] < 2:
@@ -792,6 +855,7 @@ def build_campaign(parsed: dict) -> dict:
                 "idea": sp["idea"],
                 "letters": sp["letters"],
                 "pace": sp["pace"],
+                "length": waves[-1]["at"] + 1200,
                 "phrases": clean_phrases,
                 "waves": waves,
                 "_counts": dict(phrase_counts),

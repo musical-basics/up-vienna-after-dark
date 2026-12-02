@@ -85,27 +85,88 @@ test("All 11 Für Elise forest levels compile with valid hand ranges, 3D setting
   }
 });
 
+test("Fur Elise L1-L10 spread waves into 2-3 foes gated strictly by increasing map checkpoints", () => {
+  const { cfg } = loadFurElise();
+
+  // 1. Structural pacing check across all 10 trail levels
+  for (const L of cfg.levels.slice(0, 10)) {
+    assert.ok(L.waves.length >= 5, `L${L.n} expected >= 5 spaced encounters, got ${L.waves.length}`);
+    let prevAt = -1;
+    let handSwitches = 0;
+    let prevHand = null;
+    for (let wi = 0; wi < L.waves.length; wi++) {
+      const w = L.waves[wi];
+      assert.ok(w.foes.length >= 2 && w.foes.length <= 3, `L${L.n} wave ${wi} has ${w.foes.length} foes (expected 2..3)`);
+      assert.equal(typeof w.at, "number", `L${L.n} wave ${wi} missing map checkpoint 'at'`);
+      if (wi === 0) assert.equal(w.at, 0, `L${L.n} wave 0 must trigger at 0`);
+      else assert.ok(w.at - prevAt >= 600, `L${L.n} wave ${wi} checkpoint gap ${w.at - prevAt} < 600px`);
+      prevAt = w.at;
+      if (prevHand && w.hand !== prevHand) handSwitches++;
+      prevHand = w.hand;
+    }
+    assert.ok(handSwitches <= 1, `L${L.n} has ${handSwitches} hand switches (expected <= 1)`);
+    assert.ok(L.length >= prevAt + 1000, `L${L.n} trail length ${L.length} must exceed final checkpoint ${prevAt}`);
+  }
+
+  // 2. Runtime core.js check on Level 1: later waves MUST NOT spawn until wizard walks to checkpoint
+  const g1 = core.createGame({ cfg, level: 1, seed: 7 });
+  assert.ok(g1.enemies.length <= 3, `L1 starts with <= 3 foes, got ${g1.enemies.length}`);
+  for (let i = 0; i < 60; i++) core.step(g1, 0.05);
+  // Simulate fast note reading (high paceN / briskness) with 1 foe alive: rush() must NOT pull Wave 1 early!
+  g1.paceN = 20; g1.pace = cfg.pace.quick;
+  for (const e of g1.enemies.slice(1)) core.harm(g1, e, 999, "fire");
+  for (let i = 0; i < 40; i++) core.step(g1, 0.05);
+  assert.equal(g1.wave, 0, "Fast reading before checkpoint must NOT spawn Wave 1 early");
+
+  // Clear remaining Wave 0 foe while stationary: Wave 1 MUST stay unspawned until wizard reaches wave[1].at
+  for (const e of g1.enemies) core.harm(g1, e, 999, "fire");
+  for (let i = 0; i < 100; i++) { core.step(g1, 0.05); core.drain(g1); }
+  assert.equal(g1.wave, 0, "Cleared Wave 0 without walking must wait for map checkpoint");
+  assert.equal(g1.enemies.length, 0, "No Wave 1 enemies may spawn before wizard reaches Wave 1 checkpoint");
+  assert.equal(g1.phase, "between");
+
+  // Walk partway (still < wave[1].at): Wave 1 remains unspawned
+  const target1 = g1.L.waves[1].at;
+  core.move(g1, "right", true);
+  while (g1.wizard.x < target1 - 120) core.step(g1, 0.05);
+  assert.equal(g1.wave, 0, "Wave 1 must still hold just before checkpoint");
+  assert.equal(g1.enemies.length, 0);
+
+  // Cross wave[1].at checkpoint: Wave 1 immediately spawns (<= 3 foes) and Wave 2 waits for its checkpoint
+  while (g1.wizard.x < target1 + 10) core.step(g1, 0.05);
+  core.move(g1, "right", false);
+  assert.equal(g1.wave, 1, "Reaching Wave 1 checkpoint must spawn Wave 1");
+  assert.equal(g1.phase, "fight");
+  assert.ok(g1.enemies.length >= 2 && g1.enemies.length <= 3, `Wave 1 spawned ${g1.enemies.length} foes`);
+});
+
 test("Multi-hand wave switches (L3) and Maestro 4-measure shuffled Boss deck (L11) work cleanly in core.js", () => {
   const { cfg } = loadFurElise();
 
-  // 1. Level 3 groups waves by hand (r, r, l, l): at most ONE hand switch per round
+  // 1. Level 3 groups waves by hand (4 RH checkpoints then 4 LH checkpoints): at most ONE hand switch per round
   const g3 = core.createGame({ cfg, level: 3, seed: 7 });
   assert.equal(g3.hand, "r");
-  for (let i = 0; i < 200; i++) core.step(g3, 0.05);
-  // Clear Wave 0 -> Wave 1 stays Right Hand (no mid-hand flip-flopping)
-  for (const e of g3.enemies) core.harm(g3, e, 999, "fire");
-  for (let i = 0; i < 80; i++) { core.step(g3, 0.05); core.drain(g3); }
-  assert.equal(g3.hand, "r", "Wave 1 must continue Right Hand without switching back and forth");
-  // Clear Wave 1 -> advances to Wave 2 with ONE clean hand switch to Left Hand
-  for (const e of g3.enemies) core.harm(g3, e, 999, "fire");
-  let switched = false;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 60; i++) core.step(g3, 0.05);
+  // Advance through all RH waves by clearing & walking to each checkpoint -> stays Right Hand
+  const firstLhIdx = g3.L.waves.findIndex((w) => w.hand === "l");
+  assert.ok(firstLhIdx >= 2, "Level 3 should run multiple RH waves before switching to LH");
+  for (let w = 0; w < firstLhIdx; w++) {
+    for (const e of g3.enemies) core.harm(g3, e, 999, "fire");
     core.step(g3, 0.05);
-    const evs = core.drain(g3);
-    if (evs.some((ev) => ev.type === "hand-switch" && ev.hand === "l")) switched = true;
-    if (g3.hand === "l") break;
+    core.drain(g3);
+    assert.equal(g3.hand, "r", `Must stay Right Hand through RH wave ${w}`);
+    core.move(g3, "right", true);
+    const nextAt = g3.L.waves[w + 1].at;
+    for (let i = 0; i < 200 && g3.wizard.x < nextAt + 10; i++) {
+      core.step(g3, 0.05);
+      const evs = core.drain(g3);
+      if (w + 1 === firstLhIdx && evs.some((ev) => ev.type === "hand-switch" && ev.hand === "l")) {
+        g3._sawSwitch = true;
+      }
+    }
+    core.move(g3, "right", false);
   }
-  assert.equal(switched, true, "expected single clean hand-switch event to left hand on Wave 2 of Level 3");
+  assert.equal(g3._sawSwitch, true, "expected single clean hand-switch event to left hand on first LH wave checkpoint");
   assert.equal(g3.hand, "l");
   assert.ok(g3.phrases["l-am"], "left hand phrases must be active after hand switch");
 

@@ -12,6 +12,7 @@
       "idea": "Fur Elise Main Theme, right hand only (m.0-11, rest-free phrases)",
       "letters": true,
       "pace": 0.9,
+      "length": 6020,
       "phrases": {
         "a-open": {
           "hand": "r",
@@ -192,88 +193,110 @@
       },
       "waves": [
         {
-          "name": "The First Notes",
+          "name": "The First Notes (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "mouse",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "a-open"
               ]
             },
             {
               "kind": "mouse",
-              "at": 690,
+              "at": 880,
               "notes": [
                 "a-am"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "The First Notes (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedgehog",
-              "at": 910,
+              "at": 580,
               "notes": [
                 "a-e7"
               ]
             },
             {
               "kind": "mouse",
-              "at": 1120,
+              "at": 880,
               "notes": [
                 "a-cad"
               ]
-            },
+            }
+          ],
+          "at": 1120
+        },
+        {
+          "name": "The First Notes (III)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "mouse",
-              "at": 1320,
+              "at": 580,
               "notes": [
                 "a-turn"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1510,
+              "at": 880,
               "notes": [
                 "a-desc"
               ]
             }
-          ]
+          ],
+          "at": 1860
         },
         {
-          "name": "Echoes in the Grass",
+          "name": "Echoes in the Grass (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "mouse",
-              "at": 440,
+              "at": 580,
               "notes": [
                 "a-open"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 680,
+              "at": 820,
               "notes": [
                 "a-am"
               ]
             },
             {
               "kind": "mouse",
-              "at": 900,
+              "at": 1020,
               "notes": [
                 "a-e7"
               ]
-            },
+            }
+          ],
+          "at": 2600
+        },
+        {
+          "name": "Echoes in the Grass (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedgehog",
-              "at": 1110,
+              "at": 580,
               "notes": [
                 "a-cad"
               ]
             },
             {
               "kind": "mouse",
-              "at": 1310,
+              "at": 820,
               "notes": [
                 "a-turn"
               ],
@@ -281,61 +304,70 @@
             },
             {
               "kind": "mouse",
-              "at": 1500,
+              "at": 1020,
               "notes": [
                 "a-desc"
               ]
             }
-          ]
+          ],
+          "at": 3340
         },
         {
-          "name": "Sunlight Clearing",
+          "name": "Sunlight Clearing (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "hedgehog",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "a-open"
               ]
             },
             {
               "kind": "mouse",
-              "at": 680,
+              "at": 820,
               "notes": [
                 "a-am"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 910,
+              "at": 1020,
               "notes": [
                 "a-e7"
               ]
-            },
+            }
+          ],
+          "at": 4080
+        },
+        {
+          "name": "Sunlight Clearing (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "mouse",
-              "at": 1120,
+              "at": 580,
               "notes": [
                 "a-cad"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1320,
+              "at": 820,
               "notes": [
                 "a-turn"
               ]
             },
             {
               "kind": "mouse",
-              "at": 1520,
+              "at": 1020,
               "notes": [
                 "a-desc"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 4820
         }
       ]
     },
@@ -347,6 +379,7 @@
       "idea": "Fur Elise Main Theme, left hand broken-chord arpeggios (m.2-13, rest-free)",
       "letters": true,
       "pace": 0.92,
+      "length": 4540,
       "phrases": {
         "lh-am": {
           "hand": "l",
@@ -481,33 +514,48 @@
           "foes": [
             {
               "kind": "mouse",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "lh-am"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "lh-e7"
               ]
             },
             {
               "kind": "mouse",
-              "at": 940,
+              "at": 1020,
               "notes": [
                 "lh-c"
+              ]
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Bark & Branch",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 580,
+              "notes": [
+                "lh-g"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1170,
+              "at": 880,
               "notes": [
-                "lh-g"
+                "lh-e4"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
           "name": "Waltz of Roots",
@@ -515,26 +563,27 @@
           "foes": [
             {
               "kind": "hedgehog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "lh-am"
               ]
             },
             {
               "kind": "cabbage",
-              "at": 710,
+              "at": 820,
               "notes": [
                 "lh-e7"
               ]
             },
             {
               "kind": "bat",
-              "at": 950,
+              "at": 1020,
               "notes": [
                 "lh-c"
               ]
             }
-          ]
+          ],
+          "at": 1860
         },
         {
           "name": "Midnight Canopy",
@@ -542,26 +591,20 @@
           "foes": [
             {
               "kind": "hedgehog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "lh-am"
               ]
             },
             {
               "kind": "bat",
-              "at": 710,
-              "notes": [
-                "lh-e4"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 960,
+              "at": 880,
               "notes": [
                 "lh-g"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
           "name": "Root Cadence",
@@ -569,27 +612,28 @@
           "foes": [
             {
               "kind": "cabbage",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "lh-e4"
               ]
             },
             {
               "kind": "frog",
-              "at": 710,
+              "at": 820,
               "notes": [
                 "lh-c"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 960,
+              "at": 1020,
               "notes": [
                 "lh-g"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 3340
         }
       ]
     },
@@ -601,6 +645,7 @@
       "idea": "Fur Elise Main Theme, alternating right hand and left hand waves (m.0-12, rest-free)",
       "letters": false,
       "pace": 0.96,
+      "length": 6760,
       "phrases": {
         "r-open": {
           "hand": "r",
@@ -855,155 +900,187 @@
       },
       "waves": [
         {
-          "name": "Right Hand Across the Brook",
+          "name": "Right Hand Across the Brook (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "mouse",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "r-open"
               ]
             },
             {
               "kind": "frog",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "r-am"
               ]
             },
             {
               "kind": "bat",
-              "at": 920,
+              "at": 1020,
               "notes": [
                 "r-e7"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Right Hand Across the Brook (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedgehog",
-              "at": 1150,
+              "at": 580,
               "notes": [
                 "r-turn"
               ]
             },
             {
               "kind": "crow",
-              "at": 1370,
+              "at": 880,
               "notes": [
                 "r-cad"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Right Hand Returns",
+          "name": "Right Hand Returns (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "frog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "r-open"
               ]
             },
             {
               "kind": "crow",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "r-am"
               ]
             },
             {
               "kind": "soldier",
-              "at": 940,
+              "at": 1020,
               "notes": [
                 "r-e7"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Right Hand Returns (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "scarecrow",
-              "at": 1170,
+              "at": 580,
               "notes": [
                 "r-turn"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1390,
+              "at": 880,
               "notes": [
                 "r-cad"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Left Hand Under the Arch",
+          "name": "Left Hand Under the Arch (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "frog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "l-am"
               ]
             },
             {
               "kind": "cabbage",
-              "at": 700,
+              "at": 880,
               "notes": [
                 "l-e"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Left Hand Under the Arch (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "bat",
-              "at": 940,
+              "at": 580,
               "notes": [
                 "l-c"
               ]
             },
             {
               "kind": "scarecrow",
-              "at": 1170,
+              "at": 880,
               "notes": [
                 "l-g"
               ]
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Left Hand Cadence",
+          "name": "Left Hand Cadence (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "cabbage",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "l-am"
               ]
             },
             {
               "kind": "scarecrow",
-              "at": 700,
+              "at": 880,
               "notes": [
                 "l-e"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Left Hand Cadence (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "soldier",
-              "at": 940,
+              "at": 580,
               "notes": [
                 "l-c"
               ]
             },
             {
               "kind": "crow",
-              "at": 1170,
+              "at": 880,
               "notes": [
                 "l-g"
               ]
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
@@ -1015,6 +1092,7 @@
       "idea": "F Major B-section right hand melody + 4-note and 8-note C-major run chunks (m.25-34)",
       "letters": false,
       "pace": 1.0,
+      "length": 5280,
       "phrases": {
         "b-song": {
           "hand": "r",
@@ -1232,88 +1310,103 @@
       },
       "waves": [
         {
-          "name": "F Major Meadow",
+          "name": "F Major Meadow (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "cabbage",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "b-song"
               ]
             },
             {
               "kind": "frog",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "b-leap"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 920,
+              "at": 1020,
               "notes": [
                 "b-fall"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "F Major Meadow (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "bat",
-              "at": 1140,
+              "at": 580,
               "notes": [
                 "b-turn"
               ]
             },
             {
               "kind": "cup",
-              "at": 1350,
+              "at": 820,
               "notes": [
                 "b-run4"
               ]
             },
             {
               "kind": "crow",
-              "at": 1540,
+              "at": 1020,
               "notes": [
                 "b-run8"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Cascading Petals",
+          "name": "Cascading Petals (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "frog",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "b-song"
               ]
             },
             {
               "kind": "horse",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "b-leap"
               ]
             },
             {
               "kind": "crow",
-              "at": 930,
+              "at": 1020,
               "notes": [
                 "b-fall"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Cascading Petals (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "scarecrow",
-              "at": 1150,
+              "at": 580,
               "notes": [
                 "b-turn"
               ]
             },
             {
               "kind": "cup",
-              "at": 1360,
+              "at": 820,
               "notes": [
                 "b-run4"
               ],
@@ -1321,61 +1414,70 @@
             },
             {
               "kind": "hedge",
-              "at": 1560,
+              "at": 1020,
               "notes": [
                 "b-run8"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Sunlit Breeze",
+          "name": "Sunlit Breeze (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "scarecrow",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "b-song"
               ]
             },
             {
               "kind": "cup",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "b-leap"
               ]
             },
             {
               "kind": "horse",
-              "at": 940,
+              "at": 1020,
               "notes": [
                 "b-fall"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Sunlit Breeze (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "frog",
-              "at": 1160,
+              "at": 580,
               "notes": [
                 "b-turn"
               ]
             },
             {
               "kind": "bat",
-              "at": 1360,
+              "at": 820,
               "notes": [
                 "b-run4"
               ]
             },
             {
               "kind": "crow",
-              "at": 1560,
+              "at": 1020,
               "notes": [
                 "b-run8"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 4080
         }
       ]
     },
@@ -1387,6 +1489,7 @@
       "idea": "F Major B-section left hand Alberti patterns & cadence chords (m.24-36)",
       "letters": false,
       "pace": 1.02,
+      "length": 5280,
       "phrases": {
         "blh-a": {
           "hand": "l",
@@ -1586,81 +1689,96 @@
       },
       "waves": [
         {
-          "name": "Oak Hollow Patterns",
+          "name": "Oak Hollow Patterns (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "cabbage",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "blh-a"
               ]
             },
             {
               "kind": "jack",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "blh-f"
               ]
             },
             {
               "kind": "frog",
-              "at": 930,
+              "at": 1020,
               "notes": [
                 "blh-e"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Oak Hollow Patterns (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "soldier",
-              "at": 1150,
+              "at": 580,
               "notes": [
                 "blh-g"
               ]
             },
             {
               "kind": "horse",
-              "at": 1360,
+              "at": 820,
               "notes": [
                 "blh-c"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1560,
+              "at": 1020,
               "notes": [
                 "blh-fg"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Deep Root Cadence",
+          "name": "Deep Root Cadence (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "frog",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "blh-a"
               ]
             },
             {
               "kind": "crow",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "blh-f"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 920,
+              "at": 1020,
               "notes": [
                 "blh-e"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Deep Root Cadence (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "jack",
-              "at": 1150,
+              "at": 580,
               "notes": [
                 "blh-g"
               ],
@@ -1668,67 +1786,76 @@
             },
             {
               "kind": "cabbage",
-              "at": 1350,
+              "at": 820,
               "notes": [
                 "blh-c"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1560,
+              "at": 1020,
               "notes": [
                 "blh-fg"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Ancient Trunk",
+          "name": "Ancient Trunk (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "mummy",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "blh-a"
               ]
             },
             {
               "kind": "horse",
-              "at": 710,
+              "at": 820,
               "notes": [
                 "blh-f"
               ]
             },
             {
               "kind": "crow",
-              "at": 940,
+              "at": 1020,
               "notes": [
                 "blh-e"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Ancient Trunk (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "skeleton",
-              "at": 1160,
+              "at": 580,
               "notes": [
                 "blh-g"
               ]
             },
             {
               "kind": "soldier",
-              "at": 1360,
+              "at": 820,
               "notes": [
                 "blh-c"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1570,
+              "at": 1020,
               "notes": [
                 "blh-fg"
               ]
             }
-          ]
+          ],
+          "at": 4080
         }
       ]
     },
@@ -1740,6 +1867,7 @@
       "idea": "Stormy A Minor C-section: pulsing bass & dramatic right hand chords (m.61-76)",
       "letters": false,
       "pace": 1.05,
+      "length": 6760,
       "phrases": {
         "clh-a4": {
           "hand": "l",
@@ -1970,60 +2098,75 @@
       },
       "waves": [
         {
-          "name": "Pulsing A Pedal (Left Hand)",
+          "name": "Pulsing A Pedal (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "soldier",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "clh-a4"
               ]
             },
             {
               "kind": "horse",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "clh-bb"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Pulsing A Pedal (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "jack",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "clh-b"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "clh-a4"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Bass Drumroll (Left Hand)",
+          "name": "Bass Drumroll (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "hedge",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "clh-d"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 720,
+              "at": 880,
               "notes": [
                 "clh-bb"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Bass Drumroll (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "operaghost",
-              "at": 970,
+              "at": 580,
               "notes": [
                 "clh-b"
               ],
@@ -2031,80 +2174,97 @@
             },
             {
               "kind": "horse",
-              "at": 1210,
+              "at": 880,
               "notes": [
                 "clh-d"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Storm Chords (Right Hand)",
+          "name": "Storm Chords (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "mummy",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "crh-1"
               ]
             },
             {
               "kind": "horse",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "crh-2"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Storm Chords (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "crow",
-              "at": 950,
+              "at": 580,
               "notes": [
                 "crh-3"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1190,
+              "at": 880,
               "notes": [
                 "crh-4"
               ]
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Ravine Echoes (Right Hand)",
+          "name": "Ravine Echoes (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "crow",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "crh-1"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "crh-2"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Ravine Echoes (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedge",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "crh-3"
               ]
             },
             {
               "kind": "soldier",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "crh-4"
               ]
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
@@ -2116,6 +2276,7 @@
       "idea": "Stormy A Minor C-section: dramatic chords & chromatic bass chords (m.63-77)",
       "letters": false,
       "pace": 1.08,
+      "length": 6760,
       "phrases": {
         "c7r-1": {
           "hand": "r",
@@ -2354,143 +2515,175 @@
       },
       "waves": [
         {
-          "name": "Dramatic Treble (Right Hand)",
+          "name": "Dramatic Treble (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "frog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "c7r-1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "c7r-2"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Dramatic Treble (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "horse",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "c7r-3"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "c7r-4"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Final Flare (Right Hand)",
+          "name": "Final Flare (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "bigmummy",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "c7r-1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "c7r-2"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Final Flare (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "horse",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "c7r-3"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "c7r-4"
               ],
               "up": 2
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Brook Pedal (Left Hand)",
+          "name": "Brook Pedal (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "frog",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "c7l-a1"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "c7l-bb"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Brook Pedal (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "mummy",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "c7l-b"
               ]
             },
             {
               "kind": "horse",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "c7l-a1"
               ]
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Shadow Bass (Left Hand)",
+          "name": "Shadow Bass (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "skeleton",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "c7l-ds"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 720,
+              "at": 880,
               "notes": [
                 "c7l-bb"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Shadow Bass (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "operaghost",
-              "at": 970,
+              "at": 580,
               "notes": [
                 "c7l-b"
               ]
             },
             {
               "kind": "crow",
-              "at": 1210,
+              "at": 880,
               "notes": [
                 "c7l-ds"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
@@ -2502,6 +2695,7 @@
       "idea": "Fast runs (m.25-34) in 4-note and 8-note MusicXML beam groups, both hands",
       "letters": false,
       "pace": 1.1,
+      "length": 6760,
       "phrases": {
         "fr-r1": {
           "hand": "r",
@@ -2848,75 +3042,90 @@
       },
       "waves": [
         {
-          "name": "Broken Octaves (Right Hand)",
+          "name": "Broken Octaves (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "soldier",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "fr-r1"
               ]
             },
             {
               "kind": "horse",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "fr-r2"
               ]
             },
             {
               "kind": "crow",
-              "at": 920,
+              "at": 1020,
               "notes": [
                 "fr-r3"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Broken Octaves (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "operaghost",
-              "at": 1160,
+              "at": 580,
               "notes": [
                 "fr-r4"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1390,
+              "at": 880,
               "notes": [
                 "fr-r5"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Double Cascade (Right Hand)",
+          "name": "Double Cascade (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "operaghost",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "fr-r1"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 710,
+              "at": 820,
               "notes": [
                 "fr-r2"
               ]
             },
             {
               "kind": "hedge",
-              "at": 950,
+              "at": 1020,
               "notes": [
                 "fr-r3"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Double Cascade (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "crow",
-              "at": 1190,
+              "at": 580,
               "notes": [
                 "fr-r4"
               ],
@@ -2924,81 +3133,98 @@
             },
             {
               "kind": "soldier",
-              "at": 1420,
+              "at": 880,
               "notes": [
                 "fr-r5"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Driving Bass (Left Hand)",
+          "name": "Driving Bass (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "bigmummy",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "fr-l1"
               ]
             },
             {
               "kind": "horse",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "fr-l2"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Driving Bass (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "hedge",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "fr-l3"
               ]
             },
             {
               "kind": "jack",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "fr-l4"
               ]
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Alberti Sprint (Left Hand)",
+          "name": "Alberti Sprint (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "horse",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "fr-l1"
               ]
             },
             {
               "kind": "hedge",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "fr-l2"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Alberti Sprint (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "bigmummy",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "fr-l3"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "fr-l4"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
@@ -3010,6 +3236,7 @@
       "idea": "Repeated-bass groups & 32nd-note chromatic turns (m.28-36 & m.61-76)",
       "letters": false,
       "pace": 1.14,
+      "length": 6760,
       "phrases": {
         "mr-l1": {
           "hand": "l",
@@ -3373,60 +3600,75 @@
       },
       "waves": [
         {
-          "name": "Moonlit Pedal (Left Hand)",
+          "name": "Moonlit Pedal (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "skeleton",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "mr-l1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "mr-l3"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Moonlit Pedal (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "bigmummy",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "mr-l4"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "mr-l1"
               ]
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Twin Moon Surge (Left Hand)",
+          "name": "Twin Moon Surge (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "horse",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "mr-l2"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 720,
+              "at": 880,
               "notes": [
                 "mr-l3"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Twin Moon Surge (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "skeleton",
-              "at": 970,
+              "at": 580,
               "notes": [
                 "mr-l4"
               ],
@@ -3434,95 +3676,112 @@
             },
             {
               "kind": "operaghost",
-              "at": 1210,
+              "at": 880,
               "notes": [
                 "mr-l2"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "32nd-Note Flight (Right Hand)",
+          "name": "32nd-Note Flight (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "crow",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "mr-r1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "mr-r2"
               ]
             },
             {
               "kind": "horse",
-              "at": 930,
+              "at": 1020,
               "notes": [
                 "mr-r3"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "32nd-Note Flight (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedge",
-              "at": 1170,
+              "at": 580,
               "notes": [
                 "mr-r4"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 1400,
+              "at": 880,
               "notes": [
                 "mr-r5"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Silver Turnaround (Right Hand)",
+          "name": "Silver Turnaround (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "operaghost",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "mr-r1"
               ]
             },
             {
               "kind": "horse",
-              "at": 700,
+              "at": 820,
               "notes": [
                 "mr-r2"
               ]
             },
             {
               "kind": "crow",
-              "at": 940,
+              "at": 1020,
               "notes": [
                 "mr-r3"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Silver Turnaround (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedge",
-              "at": 1180,
+              "at": 580,
               "notes": [
                 "mr-r4"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 1410,
+              "at": 880,
               "notes": [
                 "mr-r5"
               ]
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
@@ -3534,6 +3793,7 @@
       "idea": "Full fast-run gauntlet: 8-note B-section runs & C-section bass chords (m.25-74)",
       "letters": false,
       "pace": 1.18,
+      "length": 6760,
       "phrases": {
         "tw-r1": {
           "hand": "r",
@@ -3903,75 +4163,90 @@
       },
       "waves": [
         {
-          "name": "Brambles of Speed (Right Hand)",
+          "name": "Brambles of Speed (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "horse",
-              "at": 450,
+              "at": 580,
               "notes": [
                 "tw-r1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 690,
+              "at": 820,
               "notes": [
                 "tw-r2"
               ]
             },
             {
               "kind": "crow",
-              "at": 930,
+              "at": 1020,
               "notes": [
                 "tw-r3"
               ]
-            },
+            }
+          ],
+          "at": 0
+        },
+        {
+          "name": "Brambles of Speed (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "hedge",
-              "at": 1170,
+              "at": 580,
               "notes": [
                 "tw-r4"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1400,
+              "at": 880,
               "notes": [
                 "tw-r5"
               ],
               "up": 2
             }
-          ]
+          ],
+          "at": 1120
         },
         {
-          "name": "Gate to the Glade (Right Hand)",
+          "name": "Gate to the Glade (Right Hand) (I)",
           "hand": "r",
           "foes": [
             {
               "kind": "operaghost",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "tw-r1"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 710,
+              "at": 820,
               "notes": [
                 "tw-r2"
               ]
             },
             {
               "kind": "hedge",
-              "at": 960,
+              "at": 1020,
               "notes": [
                 "tw-r3"
               ]
-            },
+            }
+          ],
+          "at": 1860
+        },
+        {
+          "name": "Gate to the Glade (Right Hand) (II)",
+          "hand": "r",
+          "foes": [
             {
               "kind": "horse",
-              "at": 1200,
+              "at": 580,
               "notes": [
                 "tw-r4"
               ],
@@ -3979,81 +4254,98 @@
             },
             {
               "kind": "crow",
-              "at": 1430,
+              "at": 880,
               "notes": [
                 "tw-r5"
               ]
             }
-          ]
+          ],
+          "at": 2600
         },
         {
-          "name": "Thorns Below (Left Hand)",
+          "name": "Thorns Below (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "bigmummy",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "tw-l1"
               ]
             },
             {
               "kind": "hedge",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "tw-l3"
               ]
-            },
+            }
+          ],
+          "at": 3340
+        },
+        {
+          "name": "Thorns Below (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "operaghost",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "tw-l4"
               ]
             },
             {
               "kind": "horse",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "tw-l1"
               ]
             }
-          ]
+          ],
+          "at": 4080
         },
         {
-          "name": "Root Storm (Left Hand)",
+          "name": "Root Storm (Left Hand) (I)",
           "hand": "l",
           "foes": [
             {
               "kind": "hedge",
-              "at": 460,
+              "at": 580,
               "notes": [
                 "tw-l2"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 710,
+              "at": 880,
               "notes": [
                 "tw-l3"
               ]
-            },
+            }
+          ],
+          "at": 4820
+        },
+        {
+          "name": "Root Storm (Left Hand) (II)",
+          "hand": "l",
+          "foes": [
             {
               "kind": "bigmummy",
-              "at": 960,
+              "at": 580,
               "notes": [
                 "tw-l4"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1200,
+              "at": 880,
               "notes": [
                 "tw-l2"
               ],
               "up": 1
             }
-          ]
+          ],
+          "at": 5560
         }
       ]
     },
