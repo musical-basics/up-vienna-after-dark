@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { CONFIG } from "../web/js/config.js";
 import { compileLevels, settingsOf } from "../web/js/levels.js";
 import * as core from "../web/js/core.js";
-import { chestSchedule, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap } from "../web/js/treasure.js";
+import { chestSchedule, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap, treasureRateForRep } from "../web/js/treasure.js";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
@@ -99,23 +99,37 @@ test("Treasure chest schedule (2-5 level gaps), chord/scale reps, and reps*notes
     }
   }
 
-  // Chord test: C Major Chord (C-E-G) * 8 reps = 24 coins
+  // Verify exact rate schedule: reps 1-3 = 1x, 4-6 = 2x, 7-9 = 3x, 10-12 = 4x, 13+ = 5x
+  assert.deepEqual(
+    Array.from({ length: 15 }, (_, i) => treasureRateForRep(i + 1)),
+    [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5],
+  );
+
+  // Chord test: C Major Chord (C-E-G, 3 notes) * 14 reps -> 3*(1*3 + 2*3 + 3*3 + 4*3 + 5*2) = 120 coins
   const chChord = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 0 });
   assert.equal(chChord.name, "C Major Chord (C-E-G)");
   assert.equal(chChord.phase, "countdown");
+  assert.equal(chChord.rate, 1);
   stepTreasure(chChord, 3.0);
   assert.equal(chChord.phase, "active");
-  for (let rep = 0; rep < 8; rep++) {
+  const expectedCoinsByRep = [3, 6, 9, 15, 21, 27, 36, 45, 54, 66, 78, 90, 105, 120];
+  for (let rep = 0; rep < 14; rep++) {
     treasureNoteOn(chChord, 60);
     treasureNoteOn(chChord, 64);
     const res = treasureNoteOn(chChord, 67);
     assert.equal(res.repScored, true);
+    assert.equal(chChord.coins, expectedCoinsByRep[rep], `rep ${rep + 1} coin total mismatch`);
     stepTreasure(chChord, 0.25);
   }
-  assert.equal(chChord.reps, 8);
-  assert.equal(chChord.coins, 24);
+  assert.equal(chChord.reps, 14);
+  assert.equal(chChord.coins, 120);
+  assert.equal(chChord.rate, 5);
+  // Stepping past duration must lock phase="done" without clobbering escalated coins
+  stepTreasure(chChord, chChord.duration + 1);
+  assert.equal(chChord.phase, "done");
+  assert.equal(chChord.coins, 120);
 
-  // Scale test: C Major 5-Note Scale * 6 reps = 30 coins
+  // Scale test: C Major 5-Note Scale * 6 reps = 5*(3*1 + 3*2) = 45 coins
   const chScale5 = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 7 });
   assert.equal(chScale5.name, "C Major 5-Note Scale (C-D-E-F-G)");
   stepTreasure(chScale5, 3.0);
@@ -123,23 +137,25 @@ test("Treasure chest schedule (2-5 level gaps), chord/scale reps, and reps*notes
     for (const n of [60, 62, 64, 65, 67]) treasureNoteOn(chScale5, n);
   }
   assert.equal(chScale5.reps, 6);
-  assert.equal(chScale5.coins, 30);
+  assert.equal(chScale5.coins, 45);
+  assert.equal(chScale5.rate, 3);
 
-  // Full 7-note scale * 5 reps = 35 coins
+  // Full 7-note scale * 5 reps = 7*(3*1 + 2*2) = 49 coins
   const chScale7 = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 8 });
   assert.equal(chScale7.notesPerRep, 7);
   stepTreasure(chScale7, 3.0);
   for (let rep = 0; rep < 5; rep++) {
     for (const n of [60, 62, 64, 65, 67, 69, 71]) treasureNoteOn(chScale7, n);
   }
-  assert.equal(chScale7.coins, 35);
+  assert.equal(chScale7.coins, 49);
 
-  // Non-Piano burst tap mode
+  // Non-Piano burst tap mode * 10 taps = 3*(3*1 + 3*2 + 3*3 + 1*4) = 66 coins
   const chMouse = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "mouse" });
   assert.equal(chMouse.kind, "burst");
   stepTreasure(chMouse, 3.0);
   for (let i = 0; i < 10; i++) treasureTap(chMouse);
-  assert.equal(chMouse.coins, 30);
+  assert.equal(chMouse.coins, 66);
+  assert.equal(chMouse.rate, 4);
 
   // Core chest touch + coin award
   const g = core.createGame({ cfg: CONFIG, level: 2, seed: 1, chest: true });

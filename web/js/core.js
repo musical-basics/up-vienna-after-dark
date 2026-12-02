@@ -69,7 +69,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   const ctrlKey = cfg.controls?.[control] ? control : "piano";
   const g = {
     cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4,
-    handSwitched: false, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
+    handSwitched: false, handSwitches: 0, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
     sets: L.sets || { [L.hand || "r"]: L.set || phrases },
     extras: L.extras || { [L.hand || "r"]: L.extra || {} },
     phrases: { ...(L.set || phrases), ...(L.extra || {}) }, own: Object.keys(L.set || phrases),
@@ -146,15 +146,21 @@ export const setView = (g, w) => { if (g.view === w) return; g.cam += (g.view - 
 export const onScreen = (g, e) => e.x >= g.cam + g.cfg.screen.cardMargin && e.x <= g.cam + widthOf(g) - g.cfg.screen.cardMargin;
 export const inRange = (g, e, more = 0) => dist(g, e) <= rangeOf(g) + more;
 export const dist = (g, e) => Math.abs(e.x - g.wizard.x);
+// Consistent per-note fireball damage: keeps full-HP creatures alive through the final note at 1x power,
+// while wounded enemies die naturally in 1-2 notes with no artificial HP floor.
+export function noteDamageFor(g, e, P) {
+  const base = g.cfg.fireball.damage;
+  const N = Math.max(1, P?.notes?.length || 1);
+  if (!e || e.K.boss) return g.P.damage;
+  const raw = Math.min(g.P.damage, (e.maxHp / (N * base)) * g.P.damage);
+  return Math.max(0.25, Math.ceil(raw * 100) / 100);
+}
 // what is already on its way to an enemy: fireballs in the air and phrases waiting to be fired
 export function pendingOn(g, e) {
-  let fin = 0, step = 0;
-  for (const b of g.bolts) if (b.target === e.id) {
-    if (b.finisher === false) step += b.dmg;
-    else fin += b.dmg + (b.finisher && b.atk ? b.atk.deferred || 0 : 0);
-  }
-  for (const q of g.queue) if (q.target === e.id) fin += q.left * g.P.damage;
-  return fin + Math.min(step, Math.max(0, e.hp - 0.5));
+  let sum = 0;
+  for (const b of g.bolts) if (b.target === e.id) sum += b.dmg;
+  for (const q of g.queue) if (q.target === e.id) sum += q.left * (q.dmg ?? g.P.damage);
+  return sum;
 }
 export const spoken = (g, e) => (e.kind === "maestro" && e.boss?.deck?.length ? false : pendingOn(g, e) >= e.hp);      // its end is already in the air
 export const alive = (e) => e.hp > 0;
@@ -291,6 +297,11 @@ function note(g, midi) {
   const A = g.attack;
   if (A) {
     const P = g.phrases[A.phrase];
+    const hasCarrier = A.heal || A.ghost || carriers(g, A.phrase).some((e) => !spoken(g, e) && inRange(g, e, g.cfg.slack));
+    if (!hasCarrier && open.get(midi) && open.get(midi) !== A.phrase) {
+      g.attack = null;
+      return begin(g, open.get(midi), midi);
+    }
     if (A.heal || A.ghost || A.orphan || reach(g, A)) {
       if (wants(P, A).some((i) => P.notes[i] === midi)) return rightNote(g, A, midi);
     } else { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i, gone: true }); return note(g, midi); }      // it walked out of reach: no harm done
@@ -384,14 +395,9 @@ function rightNote(g, A, midi, count = true) {
   say(g, "right", { midi, phrase: A.phrase, at, of: P.notes.length, last, heal: !!A.heal, ghost: !!A.ghost });
   if (g.fire === "each" && !A.heal && !A.ghost) {                                   // rule 2: every right note sends its fireball at once
     const e = targetOf(g, A);
-    const b = e ? launch(g, e, A.phrase, 0) : null;
+    const dmg = e ? noteDamageFor(g, e, P) : g.P.damage;
+    const b = e ? launch(g, e, A.phrase, 0, dmg) : null;
     if (!e) empty(g, midi);                                          // whoever carried it is gone: it flies all the same
-    if (b) {
-      b.noteIdx = A.i;
-      b.totalNotes = P.notes.length;
-      b.finisher = last;
-      b.atk = A;
-    }
     A.sent++;
   }
   if (last) complete(g, A, P);
@@ -426,7 +432,8 @@ function complete(g, A, P) {
   if (left > 0) {
     const first = find(g, A.target);
     target = nearest(g, A.phrase, g.cfg.slack) || (first && !spoken(g, first) ? first : null);
-    if (target) g.queue.push({ id: g.nextId++, target: target.id, phrase: A.phrase, left }); else say(g, "fizzle", { n: left });
+    const dmg = target ? noteDamageFor(g, target, P) : g.P.damage;
+    if (target) g.queue.push({ id: g.nextId++, target: target.id, phrase: A.phrase, left, dmg }); else say(g, "fizzle", { n: left });
   }
   if (clean) {
     g.stats.clean++;
@@ -849,8 +856,11 @@ export function awardChestCoins(g, coins) {
 export function setHandTo(g, nextHand) {
   const nextSet = g.sets?.[nextHand] || (nextHand === g.L.switchHand ? g.L.switchSet : null);
   if (!nextSet || !g.cfg.hands[nextHand] || g.hand === nextHand) return false;
+  if ((g.handSwitches || 0) >= 1) return false;
   const nextExtra = g.extras?.[nextHand] || (nextHand === g.L.switchHand ? g.L.switchExtra : g.L.extra) || {};
   g.hand = nextHand;
+  g.handSwitches = (g.handSwitches || 0) + 1;
+  g.handSwitched = true;
   g.H = g.cfg.hands[nextHand];
   g.phrases = { ...nextSet, ...nextExtra };
   g.own = Object.keys(nextSet);
@@ -1023,7 +1033,7 @@ function swing(g, h) {
   harm(g, best, P.damage, "sword");
 }
 // one fireball at somebody, now; without mana there is none
-function launch(g, e, phrase, left) {
+function launch(g, e, phrase, left, dmg = g.P.damage) {
   const w = g.wizard, C = g.cfg;
   if (w.mana < C.fireball.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
   w.mana -= C.fireball.mana;
@@ -1031,7 +1041,7 @@ function launch(g, e, phrase, left) {
   w.aimAt = e.x >= w.x ? 1 : -1;
   g.stats.fired++;
   const dur = (C.fireball.flightBase + dist(g, e) * C.fireball.flightPerUnit) / g.P.attack;
-  const b = { id: g.nextId++, target: e.id, phrase, x0: w.x, z0: w.z, t: 0, dur, left, by: "fire", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
+  const b = { id: g.nextId++, target: e.id, phrase, x0: w.x, z0: w.z, t: 0, dur, left, by: "fire", dmg, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
   g.bolts.push(b);
   say(g, "fire", { bolt: b.id, enemy: e.id, left, fire: b.fire, spell: b.spell });
   return b;
@@ -1048,7 +1058,7 @@ function shoot(g, h) {
   }
   if (w.fireCd > 0 || !g.queue.length) return;
   const q = g.queue[0], e = find(g, q.target);
-  if (!launch(g, e, q.phrase, q.left - 1)) { g.queue.shift(); return; }
+  if (!launch(g, e, q.phrase, q.left - 1, q.dmg ?? g.P.damage)) { g.queue.shift(); return; }
   w.fireCd = C.fireball.gap / g.P.attack;
   if (--q.left <= 0) g.queue.shift();
 }
@@ -1169,19 +1179,7 @@ function land(g, b, e) {
   if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? "ally" : "bird"); return; }
   if (b.by === "mozart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mozart" }); harm(g, e, b.dmg, "ghost"); say(g, "star", { x, z, r: 90 }); return; }
   if (b.by === "mage") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mage" }); around(g, x, z, b.star.radius, (o) => { if (!o.K.boss && o.slowT <= b.star.time) { o.slow = Math.max(o.slowT > 0 ? o.slow : 0, b.star.slow); o.slowT = b.star.time; } harm(g, o, b.dmg, "mage"); }); say(g, "starburst", { x, z, y: e.y, r: b.star.radius }); return; }
-  let n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 10) / 10;
-  if (b.finisher === false && !e.K.boss && g.control !== "mouse") {
-    const rem = Math.max(1, (b.totalNotes || 2) - (b.noteIdx || 1));
-    const maxStep = Math.max(0, e.hp - 0.5);
-    if (n > maxStep) {
-      const actual = maxStep > 0.05 ? Math.max(Math.min(n, 0.15), maxStep / (rem + 1)) : 0;
-      if (b.atk) b.atk.deferred = (b.atk.deferred || 0) + (n - actual);
-      n = Math.round(actual * 100) / 100;
-    }
-  } else if (b.finisher === true && b.atk?.deferred) {
-    n = Math.round((n + b.atk.deferred) * 100) / 100;
-    b.atk.deferred = 0;
-  }
+  let n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 100) / 100;
   say(g, "hit", { bolt: b.id, enemy: e.id, n, by: "fire", fire: b.fire, spell: b.spell });
   // the wizard's own: an ember burns on, frost slows, lightning jumps on
   if (P.spell === "ember") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.S.burn); e.burnT = Math.max(e.burnT, P.S.time); }

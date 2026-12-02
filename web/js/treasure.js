@@ -4,6 +4,17 @@ import { isWhite, letterOf } from "./phrases.js";
 
 const pcOf = (m) => ((m % 12) + 12) % 12;
 
+// 1x for reps 1-3, 2x for 4-6, 3x for 7-9, 4x for 10-12, capped at 5x for 13+.
+export const treasureRateForRep = (repIndex) => Math.min(5, 1 + Math.floor(Math.max(0, (repIndex | 0) - 1) / 3));
+
+function awardRep(ch) {
+  ch.reps++;
+  const earnedRate = treasureRateForRep(ch.reps);
+  ch.coins += ch.notesPerRep * earnedRate;
+  ch.rate = treasureRateForRep(ch.reps + 1);
+  return earnedRate;
+}
+
 // Deterministic schedule of chest levels for a campaign run (gaps of 2 to 5 levels).
 export function chestSchedule(seed = 1, maxLevel = 50, cfg = null) {
   const gapMin = cfg?.chests?.gapMin ?? 2;
@@ -42,6 +53,7 @@ export function createTreasureChallenge(cfg, { seed = 1, level = 1, control = "p
     timeLeft: dur,
     phase: "countdown", // "countdown" -> "active" -> "done"
     reps: 0,
+    rate: 1,
     coins: 0,
     step: 0,            // current note index for scales
     recent: [],         // recent chord note-ons [{ pc, midi, t }]
@@ -66,7 +78,6 @@ export function stepTreasure(ch, dt) {
     ch.timeLeft = Math.max(0, ch.timeLeft - dt);
     if (ch.timeLeft <= 0) {
       ch.phase = "done";
-      ch.coins = ch.reps * ch.notesPerRep;
     }
   }
   return ch;
@@ -83,11 +94,10 @@ export function treasureNoteOn(ch, midi) {
     let repScored = false;
     if (ch.step >= ch.notes.length) {
       ch.step = 0;
-      ch.reps++;
-      ch.coins = ch.reps * ch.notesPerRep;
+      awardRep(ch);
       repScored = true;
     }
-    return { matched: true, repScored, coins: ch.coins };
+    return { matched: true, repScored, coins: ch.coins, rate: ch.rate };
   }
   if (ch.kind === "chord") {
     const wantPcs = ch.notes.map(pcOf);
@@ -100,9 +110,8 @@ export function treasureNoteOn(ch, midi) {
     const have = new Set(ch.recent.map((e) => e.pc));
     if (wantPcs.every((p) => have.has(p))) {
       ch.recent.length = 0;
-      ch.reps++;
-      ch.coins = ch.reps * ch.notesPerRep;
-      return { matched: true, repScored: true, coins: ch.coins };
+      awardRep(ch);
+      return { matched: true, repScored: true, coins: ch.coins, rate: ch.rate };
     }
     return { matched: true, repScored: false, coins: ch.coins };
   }
@@ -111,9 +120,8 @@ export function treasureNoteOn(ch, midi) {
 
 export function treasureTap(ch) {
   if (!ch || ch.phase !== "active" || ch.kind !== "burst") return { repScored: false, coins: ch.coins };
-  ch.reps++;
-  ch.coins = ch.reps * ch.notesPerRep;
-  return { repScored: true, coins: ch.coins };
+  awardRep(ch);
+  return { repScored: true, coins: ch.coins, rate: ch.rate };
 }
 
 // Inline SVG miniature piano highlighting target chord/scale notes with active next-note accent.

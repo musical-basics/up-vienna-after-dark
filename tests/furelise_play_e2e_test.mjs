@@ -187,9 +187,13 @@ test("Unit: wrong note mid-phrase stays on missed note across Each, Charge, and 
     }
     const manaBeforeMiss = g.wizard.mana;
     const stepBeforeMiss = g.attack.i;
-    const deferredBeforeMiss = g.attack.deferred || 0;
+    const hpBeforeMiss = foe.hp;
     assert.equal(stepBeforeMiss, 8);
-    if (fire === "each") assert.ok(deferredBeforeMiss > 0, "Each mode must preserve banked deferred damage");
+    if (fire === "each") {
+      const expectedStepDmg = core.noteDamageFor(g, foe, P);
+      assert.ok(foe.hp > 0 && foe.hp < foe.maxHp, "Each mode must deal steady partial damage before final note");
+      assert.ok(Math.abs(foe.hp - (foe.maxHp - 8 * expectedStepDmg)) < 0.05, "Each note must deal identical per-note damage");
+    }
 
     // Press a wrong key (C#4 = 61, not part of any other active phrase's start note)
     assert.equal(core.keyDown(g, 61), "wrong");
@@ -198,7 +202,7 @@ test("Unit: wrong note mid-phrase stays on missed note across Each, Charge, and 
     assert.ok(wrongEv && wrongEv.stayed && wrongEv.at === 8);
     assert.ok(g.attack, `[${fire}] g.attack must remain active after mid-phrase miss`);
     assert.equal(g.attack.i, 8, `[${fire}] step must stay right at missed note 8`);
-    assert.equal(g.attack.deferred || 0, deferredBeforeMiss, `[${fire}] banked deferred damage must not be cleared`);
+    assert.equal(foe.hp, hpBeforeMiss, `[${fire}] wrong note must leave enemy HP unchanged`);
     assert.equal(g.wizard.mana, manaBeforeMiss, `[${fire}] wrong note mid-phrase must not charge replay/stray mana`);
 
     // Play the missed final note 8 -> completes immediately and kills creature
@@ -206,6 +210,18 @@ test("Unit: wrong note mid-phrase stays on missed note across Each, Charge, and 
     for (let s = 0; s < 40; s++) core.step(g, 0.05);
     assert.equal(foe.hp, 0, `[${fire}] playing missed note must complete phrase and defeat creature`);
   }
+
+  // 1b. Wounded enemy with 1 HP left carrying a multi-note phrase dies immediately on Note 1 (no 0.5 HP floor!)
+  const gLow = core.createGame({ cfg, level: 4, seed: 3, fire: "each" });
+  for (let i = 0; i < 80; i++) core.step(gLow, 0.05);
+  const lowFoe = gLow.enemies.find((e) => e.hp > 0 && e.phrase && core.inRange(gLow, e) && gLow.phrases[e.phrase].notes.length >= 4);
+  assert.ok(lowFoe, "Expected multi-note creature on L4");
+  const P4 = gLow.phrases[lowFoe.phrase];
+  lowFoe.hp = 1;
+  assert.equal(core.keyDown(gLow, P4.notes[0]), "right");
+  assert.equal(core.spoken(gLow, lowFoe), true, "Note 1 must already commit fatal damage on 1 HP wounded foe");
+  for (let s = 0; s < 20; s++) core.step(gLow, 0.05);
+  assert.equal(lowFoe.hp, 0, "1 HP creature carrying multi-note phrase must die on Note 1 without replaying full phrase");
 
   // 2. Boss Stage 11 mid-4-measure passage wrong note stays on exact note index
   const gBoss = core.createGame({ cfg, level: 11, seed: 19, fire: "each" });

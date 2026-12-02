@@ -293,6 +293,150 @@ test("End-to-end campaign switcher, Forest Map, Level 1/2/11 play cleanly in hea
     await page.waitForFunction(() => __vad.G.game?.level === 2 && __vad.G.game.place === "birchgrove" && __vad.G.game.hand === "l");
     await page.waitForTimeout(250);
 
+    // Also verify Treasure Chest multiplier badge (#tr-rate) escalates live from 1x -> 2x -> 3x gold/note
+    await page.evaluate(() => {
+      __vad.play(2, { chest: true });
+    });
+    await page.waitForFunction(() => __vad.G.game?.level === 2 && !!__vad.G.game.chest);
+    const rateStages = await page.evaluate(() => {
+      const g = __vad.G.game;
+      g.wizard.x = g.chest.x;
+      g.wizard.z = g.chest.z;
+      __vad.core.step(g, 0.05);
+      // Drive frame handler or openChest via simulated step + check treasure DOM once opened
+      return !!g.chest.open;
+    });
+    assert.equal(rateStages, true);
+    await page.waitForFunction(() => !!__vad.G.treasure, null, { timeout: 5000 });
+    const badgeLabels = await page.evaluate(() => {
+      const ch = __vad.G.treasure;
+      ch.phase = "active";
+      const labels = [document.getElementById("tr-rate")?.textContent];
+      const pressAll = () => {
+        if (ch.kind === "chord") for (const m of ch.notes) { __vad.press(m); __vad.lift(m); }
+        else if (ch.kind === "scale") for (const m of ch.notes) { __vad.press(m); __vad.lift(m); }
+        else document.getElementById("tr-tap")?.click();
+      };
+      for (let r = 0; r < 3; r++) pressAll(); // reps 1-3 done -> enters 2x tier
+      labels.push(document.getElementById("tr-rate")?.textContent);
+      for (let r = 0; r < 3; r++) pressAll(); // reps 4-6 done -> enters 3x tier
+      labels.push(document.getElementById("tr-rate")?.textContent);
+      return { labels, coins: ch.coins, reps: ch.reps };
+    });
+    assert.deepEqual(badgeLabels.labels, ["1x gold/note", "2x gold/note", "3x gold/note"]);
+    assert.equal(badgeLabels.reps, 6);
+    assert.ok(badgeLabels.coins > 0);
+
+    assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
+    await context.close();
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
+
+test("Runtime E2E: full mixed-hand Fur Elise rounds (L3 and L10) switch hands strictly ONCE with zero mixed-hand enemies", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
+
+    await page.goto(url);
+    await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
+
+    for (const lvl of [3, 10]) {
+      await page.evaluate((n) => {
+        __vad.setCampaign("furelise");
+        __vad.opt.taught.r = true;
+        __vad.opt.taught.l = true;
+        __vad.setControl("piano");
+        __vad.setFire("each");
+        __vad.play(n, { chest: false });
+      }, lvl);
+      await page.waitForFunction((n) => __vad.G.screen === "play" && __vad.G.game?.level === n, lvl);
+
+      // Run a deterministic full-round simulation inside the real browser runtime driving real keyDown + walk checkpoints
+      const report = await page.evaluate(async () => {
+        const g = __vad.G.game;
+        g.wizard.mana = 9999;
+        g.wizard.hp = 9999;
+        g.wizard.maxHp = 9999;
+        g.wizard.maxMana = 9999;
+        let handChanges = 0;
+        let handSwitchPopups = 0;
+        let mixedHandFrames = 0;
+        let prevHand = g.hand;
+        let wasOpen = false;
+
+        const obs = new MutationObserver(() => {
+          const isOpen = document.body.dataset.screen === "hand-switch";
+          if (isOpen && !wasOpen) handSwitchPopups++;
+          wasOpen = isOpen;
+        });
+        obs.observe(document.body, { attributes: true, attributeFilter: ["data-screen"] });
+
+        for (let tick = 0; tick < 2500; tick++) {
+          if (g.phase === "won" || g.phase === "gather" || g.phase === "outro") break;
+          g.wizard.hp = g.wizard.maxHp;
+          g.wizard.mana = g.wizard.maxMana;
+
+          if (__vad.G.handSwitchOpen) {
+            if (!wasOpen) { handSwitchPopups++; wasOpen = true; }
+            document.getElementById("hs-go")?.click();
+            wasOpen = false;
+          }
+          if (g.hand !== prevHand) {
+            handChanges++;
+            prevHand = g.hand;
+          }
+          const livingHands = new Set(
+            g.enemies.filter((e) => e.hp > 0 && e.phrase && g.phrases[e.phrase]).map((e) => g.phrases[e.phrase].hand),
+          );
+          if (livingHands.size > 1) mixedHandFrames++;
+
+          // Walk forward whenever in between-wave checkpoint wait or an enemy is out of range
+          const nextW = g.L.waves[g.wave + 1];
+          const needWalk = (g.phase === "between" && !g.enemies.some((e) => e.hp > 0) && nextW?.at != null && g.wizard.x < nextW.at + 10)
+            || g.enemies.some((e) => e.hp > 0 && !__vad.core.inRange(g, e));
+          __vad.core.move(g, "right", needWalk);
+
+          // Play the next required note if an enemy is in range
+          const want = __vad.want;
+          if (want != null) {
+            __vad.press(want);
+            __vad.lift(want);
+          }
+          __vad.core.step(g, 0.08);
+          await new Promise((r) => setTimeout(r, 0));
+        }
+        obs.disconnect();
+        return {
+          phase: g.phase,
+          killed: g.stats.killed,
+          total: g.stats.total,
+          handChanges,
+          handSwitchEvents: g.handSwitches,
+          handSwitchPopups,
+          mixedHandFrames,
+          handSwitchesField: g.handSwitches,
+        };
+      });
+
+      assert.ok(/gather|outro|won/.test(report.phase), `L${lvl} should finish all waves, got phase=${report.phase} (${report.killed}/${report.total})`);
+      assert.equal(report.killed, report.total, `L${lvl} must defeat every enemy`);
+      assert.equal(report.handChanges, 1, `L${lvl} must change hand strictly ONCE at runtime, got ${report.handChanges}`);
+      assert.equal(report.handSwitchEvents, 1, `L${lvl} must emit strictly ONE hand-switch event, got ${report.handSwitchEvents}`);
+      assert.equal(report.handSwitchPopups, 1, `L${lvl} must show strictly ONE hand-switch popup, got ${report.handSwitchPopups}`);
+      assert.equal(report.mixedHandFrames, 0, `L${lvl} must never have RH & LH enemies alive simultaneously`);
+      assert.equal(report.handSwitchesField, 1);
+    }
+
     assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
     await context.close();
   } finally {

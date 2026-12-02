@@ -1384,6 +1384,12 @@ function paintTreasure() {
     bar.style.transform = "scaleX(0)";
   }
   $("tr-reps").textContent = ch.reps;
+  const rateEl = $("tr-rate");
+  if (rateEl) {
+    const rate = ch.rate || 1;
+    rateEl.textContent = `${rate}x gold/note`;
+    rateEl.dataset.rate = String(rate);
+  }
   $("tr-coins").textContent = `+${ch.coins} coins`;
   $("tr-tap").hidden = !(ch.kind === "burst" && ch.phase === "active");
   $("tr-go").hidden = ch.phase !== "done";
@@ -1510,11 +1516,11 @@ if ($("title-vol-music")) $("title-vol-music").oninput = (e) => setMusicVolume(e
 $("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
 
-const maybe = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const maybe = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 (async () => {
   const [partials, levels, furLevels, settings, tips] = await Promise.all([
-    fetch("attack/partials.json").then((r) => r.json()),
-    fetch("data/levels.json").then((r) => r.json()),
+    fetch("attack/partials.json", { cache: "no-store" }).then((r) => r.json()),
+    fetch("data/levels.json", { cache: "no-store" }).then((r) => r.json()),
     maybe("data/furelise-levels.json"),
     maybe("data/settings.json"), maybe("data/tips.json"),
     ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
