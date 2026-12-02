@@ -33,10 +33,23 @@ const OPTIONS = {
   staffLineWidth: 0.17, stemWidth: 0.24, ledgerLineThickness: 0.28,
 };
 
-function xmlOf(p) {
-  const beats = p.beats.reduce((a, b) => a + b, 0), time = Number.isInteger(beats) ? [beats, 4] : [beats * 2, 8];
-  const l = p.hand === "l", mission = { hands: l ? "l" : "r", key: p.key, time, bars: [{ r: l ? "" : p.text, l: l ? p.text : "", time }] };
-  return toMusicXML(scoreOf(mission, { staves: 1 }))
+export function xmlOf(p) {
+  const beatsArr = p.renderBeats || p.beats;
+  const beats = beatsArr.reduce((a, b) => a + b, 0);
+  const time = Number.isInteger(beats) ? [beats, 4]
+    : Number.isInteger(beats * 2) ? [beats * 2, 8]
+    : Number.isInteger(beats * 4) ? [beats * 4, 16]
+    : [Math.round(beats * 8), 32];
+  const l = p.hand === "l", text = p.renderText || p.text;
+  const mission = { hands: l ? "l" : "r", key: p.key, time, bars: [{ r: l ? "" : text, l: l ? text : "", time }] };
+  const sc = scoreOf(mission, { staves: 1 });
+  if (Array.isArray(p.beams) && sc.measures[0]?.voices?.[1]) {
+    let bi = 0;
+    for (const ev of sc.measures[0].voices[1]) {
+      if (!ev.rest && bi < p.beams.length) ev.beams = p.beams[bi++];
+    }
+  }
+  return toMusicXML(sc)
     .replace("<part-name>Piano</part-name>", '<part-name print-object="no">Piano</part-name>')
     .replace(/<time>/g, '<time print-object="no">')
     .replace(/<\/measure>/g, '<barline location="right"><bar-style>none</bar-style></barline></measure>');
@@ -68,7 +81,17 @@ function read(svgText) {
       const cls = el.getAttribute("class") || "";
       const mm = mul(m, matrixOf(el.getAttribute("transform")));
       const nn = /\bnote\b/.test(cls) && el.getAttribute("id") ? el.getAttribute("id") : note;
-      const kk = /\bclef\b/.test(cls) ? "clef" : /\bstem\b/.test(cls) ? "stem" : /\bledgerLines\b/.test(cls) ? "ledger" : /\bnotehead\b/.test(cls) ? "head" : /\bstaff\b/.test(cls) ? "staff" : kind;
+      const kk = /\bclef\b/.test(cls) ? "clef"
+        : /\bbeam\b/.test(cls) ? "beam"
+        : /\bflag\b/.test(cls) ? "flag"
+        : /\baccid\b/.test(cls) ? "accid"
+        : /\brest\b/.test(cls) ? "rest"
+        : /\bdots?\b/.test(cls) ? "dot"
+        : /\bstem\b/.test(cls) ? "stem"
+        : /\bledgerLines\b/.test(cls) ? "ledger"
+        : /\bnotehead\b/.test(cls) ? "head"
+        : /\bstaff\b/.test(cls) ? "staff"
+        : kind;
       if (name === "use") {
         const id = (el.getAttribute("href") || el.getAttributeNS("http://www.w3.org/1999/xlink", "href") || "").slice(1), def = defs.get(id);
         if (!def) continue;

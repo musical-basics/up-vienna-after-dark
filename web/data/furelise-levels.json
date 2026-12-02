@@ -2,52 +2,192 @@
   "v": 1,
   "campaign": "furelise",
   "title": "Für Elise: The Enchanted Forest",
-  "about": "10 Woodland Levels + Maestro Boss Clearing, extracted verbatim from fur-elise-beethoven.mxl.",
+  "about": "10 Woodland Levels + Maestro Boss Clearing, rest-free partials with exact MusicXML beaming from fur-elise-beethoven.mxl.",
   "levels": [
     {
       "n": 1,
       "name": "Emerald Meadow",
       "setting": "meadow",
       "hand": "r",
-      "idea": "Fur Elise Main Theme, right hand only (m.0-12)",
+      "idea": "Fur Elise Main Theme, right hand only (m.0-11, rest-free phrases)",
       "letters": true,
       "pace": 0.9,
       "phrases": {
         "a-open": {
           "hand": "r",
-          "name": "Motif I (m.0-1)",
+          "name": "Motif I (m.0-2)",
           "key": 0,
-          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s"
+          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s A4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 0,
+            "endMeasure": 2
+          }
         },
         "a-am": {
           "hand": "r",
-          "name": "Am Arpeggio (m.2-3)",
+          "name": "Am Climb (m.2-3)",
           "key": 0,
-          "text": "A4e C4s E4s A4s B4e E4s G#4s B4s"
+          "text": "C4s E4s A4s B4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 2,
+            "endMeasure": 3
+          }
         },
         "a-e7": {
           "hand": "r",
           "name": "E7 Climb (m.3-4)",
           "key": 0,
-          "text": "B4e E4s G#4s B4s C5e E4s"
+          "text": "E4s G#4s B4s C5e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 3,
+            "endMeasure": 4
+          }
         },
-        "a-ans": {
+        "a-cad": {
           "hand": "r",
-          "name": "C Reply (m.12)",
+          "name": "Cadence Home (m.7-8)",
           "key": 0,
-          "text": "C5e. E4s D5s C5s"
+          "text": "D4s C5s B4s A4q",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 7,
+            "endMeasure": 8
+          }
+        },
+        "a-turn": {
+          "hand": "r",
+          "name": "C Climb (m.9-10)",
+          "key": 0,
+          "text": "B4s C5s D5s E5e.",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 9,
+            "endMeasure": 10
+          }
         },
         "a-desc": {
           "hand": "r",
-          "name": "D Descent (m.11)",
+          "name": "F-E Descent (m.10-11)",
           "key": 0,
-          "text": "D5e. F4s E5s D5s"
-        },
-        "a-lead": {
-          "hand": "r",
-          "name": "High Turn (m.10-11)",
-          "key": 0,
-          "text": "G4s F5s E5s D5e."
+          "text": "G4s F5s E5s D5e.",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 10,
+            "endMeasure": 11
+          }
         }
       },
       "waves": [
@@ -80,21 +220,21 @@
               "kind": "mouse",
               "at": 1120,
               "notes": [
-                "a-ans"
+                "a-cad"
               ]
             },
             {
               "kind": "mouse",
               "at": 1320,
               "notes": [
-                "a-desc"
+                "a-turn"
               ]
             },
             {
               "kind": "hedgehog",
               "at": 1510,
               "notes": [
-                "a-lead"
+                "a-desc"
               ]
             }
           ]
@@ -128,14 +268,14 @@
               "kind": "hedgehog",
               "at": 1110,
               "notes": [
-                "a-ans"
+                "a-cad"
               ]
             },
             {
               "kind": "mouse",
               "at": 1310,
               "notes": [
-                "a-desc"
+                "a-turn"
               ],
               "up": 1
             },
@@ -143,7 +283,7 @@
               "kind": "mouse",
               "at": 1500,
               "notes": [
-                "a-lead"
+                "a-desc"
               ]
             }
           ]
@@ -177,21 +317,21 @@
               "kind": "mouse",
               "at": 1120,
               "notes": [
-                "a-ans"
+                "a-cad"
               ]
             },
             {
               "kind": "hedgehog",
               "at": 1320,
               "notes": [
-                "a-desc"
+                "a-turn"
               ]
             },
             {
               "kind": "mouse",
               "at": 1520,
               "notes": [
-                "a-lead"
+                "a-desc"
               ],
               "up": 1
             }
@@ -204,45 +344,134 @@
       "name": "Whispering Birch Grove",
       "setting": "birchgrove",
       "hand": "l",
-      "idea": "Fur Elise Main Theme, left hand broken-chord arpeggios (m.2-12)",
+      "idea": "Fur Elise Main Theme, left hand broken-chord arpeggios (m.2-13, rest-free)",
       "letters": true,
       "pace": 0.92,
       "phrases": {
         "lh-am": {
           "hand": "l",
-          "name": "Am-E7 Waltz (m.2-3)",
+          "name": "Am Bass (m.2)",
           "key": 0,
-          "text": "A2s E3s A3s E2s E3s G#3s"
+          "text": "A2s E3s A3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 2,
+            "endMeasure": 2
+          }
         },
         "lh-e7": {
           "hand": "l",
-          "name": "E7-Am Waltz (m.3-4)",
+          "name": "E7 Bass (m.3)",
           "key": 0,
-          "text": "E2s E3s G#3s A2s E3s A3s"
+          "text": "E2s E3s G#3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 3,
+            "endMeasure": 3
+          }
         },
         "lh-c": {
           "hand": "l",
-          "name": "C-G Waltz (m.10-11)",
+          "name": "C Bass (m.10)",
           "key": 0,
-          "text": "C3s G3s C4s G2s G3s B3s"
+          "text": "C3s G3s C4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 10,
+            "endMeasure": 10
+          }
         },
         "lh-g": {
           "hand": "l",
-          "name": "G-Am Waltz (m.11-12)",
+          "name": "G Bass (m.11)",
           "key": 0,
-          "text": "G2s G3s B3s A2s E3s A3s"
+          "text": "G2s G3s B3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 11,
+            "endMeasure": 11
+          }
         },
-        "lh-e3": {
+        "lh-e4": {
           "hand": "l",
-          "name": "E3 Crossover (m.2-3)",
+          "name": "Octave E Bass (m.13)",
           "key": 0,
-          "text": "E3s A3s E2s E3s"
-        },
-        "lh-g3": {
-          "hand": "l",
-          "name": "G3 Crossover (m.10-11)",
-          "key": 0,
-          "text": "G3s C4s G2s G3s"
+          "text": "E2s E3s E4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 13,
+            "endMeasure": 13
+          }
         }
       },
       "waves": [
@@ -259,37 +488,23 @@
             },
             {
               "kind": "hedgehog",
-              "at": 690,
+              "at": 700,
               "notes": [
                 "lh-e7"
               ]
             },
             {
               "kind": "mouse",
-              "at": 920,
+              "at": 940,
               "notes": [
                 "lh-c"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1140,
+              "at": 1170,
               "notes": [
                 "lh-g"
-              ]
-            },
-            {
-              "kind": "mouse",
-              "at": 1340,
-              "notes": [
-                "lh-e3"
-              ]
-            },
-            {
-              "kind": "mouse",
-              "at": 1530,
-              "notes": [
-                "lh-g3"
               ]
             }
           ]
@@ -300,94 +515,79 @@
           "foes": [
             {
               "kind": "hedgehog",
-              "at": 450,
-              "notes": [
-                "lh-am"
-              ]
-            },
-            {
-              "kind": "cabbage",
-              "at": 700,
-              "notes": [
-                "lh-e7"
-              ]
-            },
-            {
-              "kind": "bat",
-              "at": 910,
-              "notes": [
-                "lh-c"
-              ]
-            },
-            {
-              "kind": "hedgehog",
-              "at": 1130,
-              "notes": [
-                "lh-g"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1340,
-              "notes": [
-                "lh-e3"
-              ]
-            },
-            {
-              "kind": "mouse",
-              "at": 1530,
-              "notes": [
-                "lh-g3"
-              ],
-              "up": 1
-            }
-          ]
-        },
-        {
-          "name": "Deep Canopy",
-          "hand": "l",
-          "foes": [
-            {
-              "kind": "cabbage",
               "at": 460,
               "notes": [
                 "lh-am"
               ]
             },
             {
-              "kind": "hedgehog",
+              "kind": "cabbage",
               "at": 710,
               "notes": [
                 "lh-e7"
               ]
             },
             {
+              "kind": "bat",
+              "at": 950,
+              "notes": [
+                "lh-c"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Midnight Canopy",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 460,
+              "notes": [
+                "lh-am"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 710,
+              "notes": [
+                "lh-e4"
+              ]
+            },
+            {
               "kind": "frog",
-              "at": 940,
+              "at": 960,
+              "notes": [
+                "lh-g"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Root Cadence",
+          "hand": "l",
+          "foes": [
+            {
+              "kind": "cabbage",
+              "at": 460,
+              "notes": [
+                "lh-e4"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 710,
               "notes": [
                 "lh-c"
               ]
             },
             {
-              "kind": "bat",
-              "at": 1150,
+              "kind": "hedgehog",
+              "at": 960,
               "notes": [
                 "lh-g"
-              ]
-            },
-            {
-              "kind": "hedgehog",
-              "at": 1360,
-              "notes": [
-                "lh-e3"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1550,
-              "notes": [
-                "lh-g3"
-              ]
+              ],
+              "up": 1
             }
           ]
         }
@@ -398,69 +598,259 @@
       "name": "The Mossy Bridge",
       "setting": "mossbridge",
       "hand": "r",
-      "idea": "Fur Elise Main Theme, alternating right hand and left hand waves (m.0-13)",
+      "idea": "Fur Elise Main Theme, alternating right hand and left hand waves (m.0-12, rest-free)",
       "letters": false,
       "pace": 0.96,
       "phrases": {
         "r-open": {
           "hand": "r",
-          "name": "Motif I (m.0-1)",
+          "name": "Motif I (m.0-2)",
           "key": 0,
-          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s"
+          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s A4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 0,
+            "endMeasure": 2
+          }
         },
         "r-am": {
           "hand": "r",
           "name": "Am Climb (m.2-3)",
           "key": 0,
-          "text": "A4e C4s E4s A4s B4e E4s G#4s B4s"
+          "text": "C4s E4s A4s B4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 2,
+            "endMeasure": 3
+          }
         },
-        "r-e": {
+        "r-e7": {
           "hand": "r",
           "name": "E7 Climb (m.3-4)",
           "key": 0,
-          "text": "B4e E4s G#4s B4s C5e E4s"
+          "text": "E4s G#4s B4s C5e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 3,
+            "endMeasure": 4
+          }
         },
-        "r-c": {
+        "r-turn": {
           "hand": "r",
-          "name": "Answer Line (m.12-13)",
+          "name": "C Climb (m.9-10)",
           "key": 0,
-          "text": "C5e. E4s D5s C5s B4e E4s E5s"
+          "text": "B4s C5s D5s E5e.",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 9,
+            "endMeasure": 10
+          }
         },
-        "r-d": {
+        "r-cad": {
           "hand": "r",
-          "name": "D Descent (m.11)",
+          "name": "E Descent (m.11-12)",
           "key": 0,
-          "text": "D5e. F4s E5s D5s"
+          "text": "F4s E5s D5s C5e.",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 11,
+            "endMeasure": 12
+          }
         },
         "l-am": {
           "hand": "l",
-          "name": "Am-E7 Bass (m.2-3)",
+          "name": "Am Bass (m.2)",
           "key": 0,
-          "text": "A2s E3s A3s E2s E3s G#3s"
+          "text": "A2s E3s A3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 2,
+            "endMeasure": 2
+          }
         },
         "l-e": {
           "hand": "l",
-          "name": "E7-Am Bass (m.3-4)",
+          "name": "E7 Bass (m.3)",
           "key": 0,
-          "text": "E2s E3s G#3s A2s E3s A3s"
+          "text": "E2s E3s G#3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 3,
+            "endMeasure": 3
+          }
         },
         "l-c": {
           "hand": "l",
-          "name": "C-G Bass (m.10-11)",
+          "name": "C Bass (m.10)",
           "key": 0,
-          "text": "C3s G3s C4s G2s G3s B3s"
+          "text": "C3s G3s C4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 10,
+            "endMeasure": 10
+          }
         },
         "l-g": {
           "hand": "l",
-          "name": "G-Am Bass (m.11-12)",
+          "name": "G Bass (m.11)",
           "key": 0,
-          "text": "G2s G3s B3s A2s E3s A3s"
-        },
-        "l-lead": {
-          "hand": "l",
-          "name": "Upper Bass (m.2-3)",
-          "key": 0,
-          "text": "A3s E2s E3s G#3s"
+          "text": "G2s G3s B3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 11,
+            "endMeasure": 11
+          }
         }
       },
       "waves": [
@@ -477,37 +867,30 @@
             },
             {
               "kind": "frog",
-              "at": 680,
+              "at": 690,
               "notes": [
                 "r-am"
               ]
             },
             {
               "kind": "bat",
-              "at": 890,
+              "at": 920,
               "notes": [
-                "r-e"
+                "r-e7"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1110,
+              "at": 1150,
               "notes": [
-                "r-c"
-              ]
-            },
-            {
-              "kind": "mouse",
-              "at": 1320,
-              "notes": [
-                "r-d"
+                "r-turn"
               ]
             },
             {
               "kind": "crow",
-              "at": 1520,
+              "at": 1370,
               "notes": [
-                "r-open"
+                "r-cad"
               ]
             }
           ]
@@ -525,37 +908,23 @@
             },
             {
               "kind": "cabbage",
-              "at": 690,
+              "at": 700,
               "notes": [
                 "l-e"
               ]
             },
             {
               "kind": "bat",
-              "at": 910,
+              "at": 940,
               "notes": [
                 "l-c"
               ]
             },
             {
               "kind": "scarecrow",
-              "at": 1130,
+              "at": 1170,
               "notes": [
                 "l-g"
-              ]
-            },
-            {
-              "kind": "hedgehog",
-              "at": 1340,
-              "notes": [
-                "l-lead"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1540,
-              "notes": [
-                "l-am"
               ]
             }
           ]
@@ -568,44 +937,37 @@
               "kind": "frog",
               "at": 460,
               "notes": [
-                "r-am"
+                "r-open"
               ]
             },
             {
               "kind": "crow",
-              "at": 690,
+              "at": 700,
               "notes": [
-                "r-e"
+                "r-am"
               ]
             },
             {
               "kind": "soldier",
-              "at": 910,
+              "at": 940,
               "notes": [
-                "r-c"
+                "r-e7"
               ]
             },
             {
               "kind": "scarecrow",
-              "at": 1130,
+              "at": 1170,
               "notes": [
-                "r-d"
+                "r-turn"
               ]
             },
             {
               "kind": "hedgehog",
-              "at": 1340,
+              "at": 1390,
               "notes": [
-                "r-open"
+                "r-cad"
               ],
               "up": 1
-            },
-            {
-              "kind": "crow",
-              "at": 1540,
-              "notes": [
-                "r-am"
-              ]
             }
           ]
         },
@@ -617,40 +979,26 @@
               "kind": "cabbage",
               "at": 460,
               "notes": [
-                "l-e"
+                "l-am"
               ]
             },
             {
               "kind": "scarecrow",
-              "at": 690,
+              "at": 700,
               "notes": [
-                "l-c"
+                "l-e"
               ]
             },
             {
               "kind": "soldier",
-              "at": 920,
-              "notes": [
-                "l-g"
-              ]
-            },
-            {
-              "kind": "bat",
-              "at": 1140,
-              "notes": [
-                "l-lead"
-              ]
-            },
-            {
-              "kind": "hedgehog",
-              "at": 1350,
+              "at": 940,
               "notes": [
                 "l-c"
               ]
             },
             {
               "kind": "crow",
-              "at": 1550,
+              "at": 1170,
               "notes": [
                 "l-g"
               ]
@@ -664,45 +1012,222 @@
       "name": "Wildflower Glade",
       "setting": "wildflower",
       "hand": "r",
-      "idea": "F Major B-section right hand melody + 4-note and 8-note C-major run chunks (m.25-33)",
+      "idea": "F Major B-section right hand melody + 4-note and 8-note C-major run chunks (m.25-34)",
       "letters": false,
       "pace": 1.0,
       "phrases": {
         "b-song": {
           "hand": "r",
-          "name": "F Song (m.25-26)",
+          "name": "F Song (m.25)",
           "key": 0,
-          "text": "C5q F5s. E5t E5e"
+          "text": "C5q F5s. E5t",
+          "beams": [
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end",
+              "backward hook"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 25,
+            "endMeasure": 25
+          }
         },
         "b-leap": {
           "hand": "r",
           "name": "Bb Leap (m.26)",
           "key": 0,
-          "text": "E5e D5e Bb5s. A5t"
+          "text": "E5e D5e Bb5s. A5t",
+          "beams": [
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end",
+              "backward hook"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 26,
+            "endMeasure": 26
+          }
         },
         "b-fall": {
           "hand": "r",
           "name": "Scale Fall (m.27)",
           "key": 0,
-          "text": "A5s G5s F5s E5s D5s C5s"
+          "text": "A5s G5s F5s E5s D5s C5s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 27,
+            "endMeasure": 27
+          }
         },
         "b-turn": {
           "hand": "r",
           "name": "Turnback (m.28)",
           "key": 0,
-          "text": "Bb4e A4e A4t G4t A4t Bb4t"
+          "text": "Bb4e A4e A4t G4t A4t Bb4t",
+          "beams": [
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 28,
+            "endMeasure": 28
+          }
         },
         "b-run4": {
           "hand": "r",
           "name": "4-Note Run (m.32)",
           "key": 0,
-          "text": "G4t G5t A4t G5t"
+          "text": "A4t G5t B4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 32,
+            "endMeasure": 32
+          }
         },
         "b-run8": {
           "hand": "r",
-          "name": "8-Note Cascade (m.33)",
+          "name": "8-Note Cascade (m.33-34)",
           "key": 0,
-          "text": "C6t B5t A5t G5t F5t E5t D5t G5t"
+          "text": "D5t G5t F5t D5t C5t G5t G4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 34
+          }
         }
       },
       "waves": [
@@ -859,45 +1384,204 @@
       "name": "The Hollow Oak",
       "setting": "hollowoak",
       "hand": "l",
-      "idea": "F Major B-section left hand Alberti patterns + 4-note and 8-note chunks (m.25-31)",
+      "idea": "F Major B-section left hand Alberti patterns & cadence chords (m.24-36)",
       "letters": false,
       "pace": 1.02,
       "phrases": {
+        "blh-a": {
+          "hand": "l",
+          "name": "B-Section Pickup (m.24)",
+          "key": 0,
+          "text": "A2s E3s A3s Bb3+C4s A3+C4s G3+Bb3+C4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 24,
+            "endMeasure": 24
+          }
+        },
         "blh-f": {
           "hand": "l",
           "name": "F Alberti (m.25)",
           "key": 0,
-          "text": "F3s A3s C4s A3s C4s A3s"
-        },
-        "blh-bb": {
-          "hand": "l",
-          "name": "Bb Ripple (m.26)",
-          "key": 0,
-          "text": "Bb3s D4s Bb3s D4s"
+          "text": "F3s A3s C4s A3s C4s A3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 25,
+            "endMeasure": 25
+          }
         },
         "blh-e": {
           "hand": "l",
           "name": "Am Pivot (m.30)",
           "key": 0,
-          "text": "E3s A3s C4s A3s"
+          "text": "E3s A3s C4s A3s D3+D4s F3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 30,
+            "endMeasure": 30
+          }
         },
         "blh-g": {
           "hand": "l",
           "name": "C7 Bounce (m.31)",
           "key": 0,
-          "text": "G3s E4s G3s F4s"
+          "text": "G3s E4s G3s F4s G3s F4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 31,
+            "endMeasure": 31
+          }
         },
         "blh-c": {
           "hand": "l",
-          "name": "C4 Pulse (m.28)",
+          "name": "C-G# Cadence (m.35-36)",
           "key": 0,
-          "text": "C4s A3s C4s A3s"
+          "text": "C4+E4e F3+A3e G3+B3e G#3+B3e",
+          "beams": [
+            [],
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 35,
+            "endMeasure": 36
+          }
         },
-        "blh-a8": {
+        "blh-fg": {
           "hand": "l",
-          "name": "8-Note Roll (m.25-26)",
+          "name": "G7 Run Support (m.32-33)",
           "key": 0,
-          "text": "A3s C4s A3s C4s A3s F3s Bb3s D4s"
+          "text": "F4+G4s E4+G4s D4+F4+G4s C4+E4+G4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 32,
+            "endMeasure": 33
+          }
         }
       },
       "waves": [
@@ -909,14 +1593,14 @@
               "kind": "cabbage",
               "at": 460,
               "notes": [
-                "blh-f"
+                "blh-a"
               ]
             },
             {
               "kind": "jack",
               "at": 700,
               "notes": [
-                "blh-bb"
+                "blh-f"
               ]
             },
             {
@@ -944,7 +1628,7 @@
               "kind": "mummy",
               "at": 1560,
               "notes": [
-                "blh-a8"
+                "blh-fg"
               ]
             }
           ]
@@ -957,14 +1641,14 @@
               "kind": "frog",
               "at": 450,
               "notes": [
-                "blh-f"
+                "blh-a"
               ]
             },
             {
               "kind": "crow",
               "at": 690,
               "notes": [
-                "blh-bb"
+                "blh-f"
               ]
             },
             {
@@ -993,7 +1677,7 @@
               "kind": "hedge",
               "at": 1560,
               "notes": [
-                "blh-a8"
+                "blh-fg"
               ]
             }
           ]
@@ -1006,14 +1690,14 @@
               "kind": "mummy",
               "at": 460,
               "notes": [
-                "blh-f"
+                "blh-a"
               ]
             },
             {
               "kind": "horse",
               "at": 710,
               "notes": [
-                "blh-bb"
+                "blh-f"
               ]
             },
             {
@@ -1041,7 +1725,7 @@
               "kind": "mummy",
               "at": 1570,
               "notes": [
-                "blh-a8"
+                "blh-fg"
               ]
             }
           ]
@@ -1053,7 +1737,7 @@
       "name": "Dark Pine Ravine",
       "setting": "pineravine",
       "hand": "l",
-      "idea": "Stormy A Minor C-section: pulsing A2 pedal + dramatic right hand chords (m.61-79)",
+      "idea": "Stormy A Minor C-section: pulsing bass & dramatic right hand chords (m.61-76)",
       "letters": false,
       "pace": 1.05,
       "phrases": {
@@ -1061,55 +1745,227 @@
           "hand": "l",
           "name": "A Pedal (m.61)",
           "key": 0,
-          "text": "A2s A2s A2s A2s A2s A2s"
+          "text": "A2s A2s A2s A2s A2s A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 61,
+            "endMeasure": 61
+          }
         },
-        "clh-eg": {
+        "clh-d": {
           "hand": "l",
-          "name": "E7 Turn (m.68-69)",
+          "name": "Dm-A Pedal (m.66)",
           "key": 0,
-          "text": "E2+G#2s E2+G#2s A1+A2s A2s A2s A2s"
+          "text": "D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 66,
+            "endMeasure": 66
+          }
         },
         "clh-bb": {
           "hand": "l",
           "name": "Bb Pedal (m.73)",
           "key": 0,
-          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s"
+          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 73,
+            "endMeasure": 73
+          }
         },
         "clh-b": {
           "hand": "l",
           "name": "B Pedal (m.76)",
           "key": 0,
-          "text": "B2s B2s B2s B2s B2s B2s"
-        },
-        "clh-c": {
-          "hand": "l",
-          "name": "C Cadence (m.77-79)",
-          "key": 0,
-          "text": "C3q E3+G#3e A1e A3+C4+E4e"
+          "text": "B2s B2s B2s B2s B2s B2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 76,
+            "endMeasure": 76
+          }
         },
         "crh-1": {
           "hand": "r",
-          "name": "Storm Rise (m.61-63)",
+          "name": "Dim Storm (m.62-63)",
           "key": 0,
-          "text": "A4e E4+G4+Bb4+C#5q. F4+A4+D5q"
+          "text": "E4+G4+Bb4+C#5q. F4+A4+D5q C#5+E5s D5+F5s",
+          "beams": [
+            [],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 62,
+            "endMeasure": 63
+          }
         },
         "crh-2": {
           "hand": "r",
-          "name": "G#7 Clash (m.63-64)",
+          "name": "Storm Peak (m.72-73)",
           "key": 0,
-          "text": "C#5+E5s D5+F5s G#4+D5+F5q G#4+D5+F5e"
+          "text": "D5+F5q D5+F5e D5+F5q.",
+          "beams": [
+            [],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 72,
+            "endMeasure": 73
+          }
         },
         "crh-3": {
           "hand": "r",
-          "name": "Neapolitan (m.74)",
+          "name": "Am Fall (m.65-66)",
           "key": 0,
-          "text": "G4+Eb5q F4+D5s Eb4+C5s"
+          "text": "A4+C5+E5q. F4+D5q E4+C5s D4+B4s",
+          "beams": [
+            [],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 65,
+            "endMeasure": 66
+          }
         },
         "crh-4": {
           "hand": "r",
-          "name": "Am Resolve (m.76-78)",
+          "name": "Am Cadence (m.76-77)",
           "key": 0,
-          "text": "D4+F4+G#4q D4+F4+G#4e C4+E4+A4q E4+B4e"
+          "text": "D4+F4+G#4q D4+F4+G#4e C4+E4+A4q",
+          "beams": [
+            [],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 76,
+            "endMeasure": 77
+          }
         }
       },
       "waves": [
@@ -1119,37 +1975,30 @@
           "foes": [
             {
               "kind": "soldier",
-              "at": 450,
+              "at": 460,
               "notes": [
                 "clh-a4"
               ]
             },
             {
-              "kind": "skeleton",
-              "at": 690,
-              "notes": [
-                "clh-eg"
-              ]
-            },
-            {
               "kind": "horse",
-              "at": 930,
+              "at": 710,
               "notes": [
                 "clh-bb"
               ]
             },
             {
               "kind": "jack",
-              "at": 1160,
+              "at": 960,
               "notes": [
                 "clh-b"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1380,
+              "at": 1200,
               "notes": [
-                "clh-c"
+                "clh-a4"
               ]
             }
           ]
@@ -1167,30 +2016,23 @@
             },
             {
               "kind": "horse",
-              "at": 700,
+              "at": 710,
               "notes": [
                 "crh-2"
               ]
             },
             {
               "kind": "crow",
-              "at": 940,
+              "at": 950,
               "notes": [
                 "crh-3"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1160,
+              "at": 1190,
               "notes": [
                 "crh-4"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 1380,
-              "notes": [
-                "crh-1"
               ]
             }
           ]
@@ -1203,26 +2045,19 @@
               "kind": "hedge",
               "at": 460,
               "notes": [
-                "clh-a4"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 710,
-              "notes": [
-                "clh-eg"
+                "clh-d"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 950,
+              "at": 720,
               "notes": [
                 "clh-bb"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 1180,
+              "at": 970,
               "notes": [
                 "clh-b"
               ],
@@ -1230,9 +2065,9 @@
             },
             {
               "kind": "horse",
-              "at": 1400,
+              "at": 1210,
               "notes": [
-                "clh-c"
+                "clh-d"
               ]
             }
           ]
@@ -1245,37 +2080,29 @@
               "kind": "crow",
               "at": 460,
               "notes": [
-                "crh-2"
+                "crh-1"
               ]
             },
             {
               "kind": "bigmummy",
               "at": 710,
               "notes": [
-                "crh-3"
+                "crh-2"
               ]
             },
             {
               "kind": "hedge",
               "at": 960,
               "notes": [
-                "crh-4"
+                "crh-3"
               ]
             },
             {
               "kind": "soldier",
-              "at": 1190,
+              "at": 1200,
               "notes": [
-                "crh-1"
+                "crh-4"
               ]
-            },
-            {
-              "kind": "horse",
-              "at": 1410,
-              "notes": [
-                "crh-3"
-              ],
-              "up": 1
             }
           ]
         }
@@ -1286,63 +2113,243 @@
       "name": "Firefly Brook",
       "setting": "fireflybrook",
       "hand": "r",
-      "idea": "Stormy A Minor C-section: full treble chords & repeated bass octaves (m.62-80)",
+      "idea": "Stormy A Minor C-section: dramatic chords & chromatic bass chords (m.63-77)",
       "letters": false,
       "pace": 1.08,
       "phrases": {
         "c7r-1": {
           "hand": "r",
-          "name": "Dim Burst (m.62-63)",
+          "name": "G#7 Clash (m.63-64)",
           "key": 0,
-          "text": "E4+G4+Bb4+C#5q. F4+A4+D5q C#5+E5s D5+F5s"
+          "text": "C#5+E5s D5+F5s G#4+D5+F5q G#4+D5+F5e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 63,
+            "endMeasure": 64
+          }
         },
         "c7r-2": {
           "hand": "r",
-          "name": "Storm Peak (m.64-66)",
+          "name": "Am Answer (m.67-68)",
           "key": 0,
-          "text": "G#4+D5+F5q G#4+D5+F5e A4+C5+E5q. F4+D5q"
+          "text": "C4+A4e C4+A4e E4+C5e D4+B4e",
+          "beams": [
+            [],
+            [
+              "begin"
+            ],
+            [
+              "continue"
+            ],
+            [
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 67,
+            "endMeasure": 68
+          }
         },
         "c7r-3": {
           "hand": "r",
-          "name": "Chord Fall (m.65-66)",
+          "name": "Neapolitan (m.74-75)",
           "key": 0,
-          "text": "A4+C5+E5q. F4+D5q E4+C5s D4+B4s"
+          "text": "G4+Eb5q F4+D5s Eb4+C5s D4+F4+Bb4q",
+          "beams": [
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 74,
+            "endMeasure": 75
+          }
         },
         "c7r-4": {
           "hand": "r",
-          "name": "Dark Turn (m.68-70)",
+          "name": "Am Resolve (m.76-77)",
           "key": 0,
-          "text": "D4+B4e C4+A4q. E4+G4+Bb4+C#5q."
+          "text": "D4+F4+G#4q D4+F4+G#4e C4+E4+A4q",
+          "beams": [
+            [],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 76,
+            "endMeasure": 77
+          }
         },
-        "c7l-1": {
+        "c7l-a1": {
           "hand": "l",
-          "name": "D-A Pulse (m.66)",
+          "name": "Low A Octave (m.69)",
           "key": 0,
-          "text": "D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s"
+          "text": "A1+A2s A2s A2s A2s A2s A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 69,
+            "endMeasure": 69
+          }
         },
-        "c7l-2": {
+        "c7l-ds": {
           "hand": "l",
-          "name": "E-A Turn (m.68-69)",
+          "name": "D#-A Tension (m.67)",
           "key": 0,
-          "text": "E2+G#2s E2+G#2s A1+A2s A2s A2s A2s"
+          "text": "D#2+A2s D#2+A2s D#2+A2s D#2+A2s D#2+A2s D#2+A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 67,
+            "endMeasure": 67
+          }
         },
-        "c7l-3": {
+        "c7l-bb": {
           "hand": "l",
-          "name": "Bb Pulse (m.73)",
+          "name": "Bb Bass (m.74)",
           "key": 0,
-          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s"
+          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 74,
+            "endMeasure": 74
+          }
         },
-        "c7l-4": {
+        "c7l-b": {
           "hand": "l",
-          "name": "B Pulse (m.76)",
+          "name": "B-C Bass (m.76-77)",
           "key": 0,
-          "text": "B2s B2s B2s B2s B2s B2s"
-        },
-        "c7l-5": {
-          "hand": "l",
-          "name": "Am Sweep Bass (m.79-80)",
-          "key": 0,
-          "text": "A1e A3+C4+E4e A3+C4+E4e A3+C4+E4e"
+          "text": "B2s B2s B2s B2s B2s B2s C3q",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 76,
+            "endMeasure": 77
+          }
         }
       },
       "waves": [
@@ -1352,37 +2359,30 @@
           "foes": [
             {
               "kind": "frog",
-              "at": 450,
+              "at": 460,
               "notes": [
                 "c7r-1"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 690,
+              "at": 710,
               "notes": [
                 "c7r-2"
               ]
             },
             {
               "kind": "horse",
-              "at": 930,
+              "at": 960,
               "notes": [
                 "c7r-3"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1170,
+              "at": 1200,
               "notes": [
                 "c7r-4"
-              ]
-            },
-            {
-              "kind": "crow",
-              "at": 1390,
-              "notes": [
-                "c7r-1"
               ],
               "up": 1
             }
@@ -1396,35 +2396,28 @@
               "kind": "frog",
               "at": 460,
               "notes": [
-                "c7l-1"
+                "c7l-a1"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 700,
+              "at": 710,
               "notes": [
-                "c7l-2"
+                "c7l-bb"
               ]
             },
             {
               "kind": "mummy",
-              "at": 940,
+              "at": 960,
               "notes": [
-                "c7l-3"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 1180,
-              "notes": [
-                "c7l-4"
+                "c7l-b"
               ]
             },
             {
               "kind": "horse",
-              "at": 1400,
+              "at": 1200,
               "notes": [
-                "c7l-5"
+                "c7l-a1"
               ]
             }
           ]
@@ -1437,37 +2430,30 @@
               "kind": "bigmummy",
               "at": 460,
               "notes": [
-                "c7r-2"
+                "c7r-1"
               ]
             },
             {
               "kind": "operaghost",
               "at": 710,
               "notes": [
-                "c7r-3"
+                "c7r-2"
               ]
             },
             {
               "kind": "horse",
-              "at": 950,
+              "at": 960,
               "notes": [
-                "c7r-4"
+                "c7r-3"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1190,
+              "at": 1200,
               "notes": [
-                "c7r-1"
+                "c7r-4"
               ],
               "up": 2
-            },
-            {
-              "kind": "crow",
-              "at": 1410,
-              "notes": [
-                "c7r-3"
-              ]
             }
           ]
         },
@@ -1479,35 +2465,28 @@
               "kind": "skeleton",
               "at": 460,
               "notes": [
-                "c7l-1"
+                "c7l-ds"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 710,
+              "at": 720,
               "notes": [
-                "c7l-2"
-              ]
-            },
-            {
-              "kind": "hedge",
-              "at": 960,
-              "notes": [
-                "c7l-3"
+                "c7l-bb"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 1200,
+              "at": 970,
               "notes": [
-                "c7l-4"
+                "c7l-b"
               ]
             },
             {
               "kind": "crow",
-              "at": 1420,
+              "at": 1210,
               "notes": [
-                "c7l-5"
+                "c7l-ds"
               ],
               "up": 1
             }
@@ -1520,7 +2499,7 @@
       "name": "Crumbling Ruins",
       "setting": "ruinglade",
       "hand": "r",
-      "idea": "Fast runs (m.25-33) in 4-note and 8-note contiguous chunks, both hands",
+      "idea": "Fast runs (m.25-34) in 4-note and 8-note MusicXML beam groups, both hands",
       "letters": false,
       "pace": 1.1,
       "phrases": {
@@ -1528,55 +2507,343 @@
           "hand": "r",
           "name": "Leap 4 (m.32)",
           "key": 0,
-          "text": "C5t G5t G4t G5t"
+          "text": "C5t G5t G4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 32,
+            "endMeasure": 32
+          }
         },
         "fr-r2": {
           "hand": "r",
           "name": "Climb 4 (m.32)",
           "key": 0,
-          "text": "A4t G5t B4t G5t"
+          "text": "A4t G5t B4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 32,
+            "endMeasure": 32
+          }
         },
         "fr-r3": {
           "hand": "r",
-          "name": "Turn 4 (m.32-33)",
+          "name": "Sky 4 (m.33)",
           "key": 0,
-          "text": "D5t G5t E5t G5t"
+          "text": "E5t G5t C6t B5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 33
+          }
         },
         "fr-r4": {
           "hand": "r",
           "name": "Cascade 8 (m.33)",
           "key": 0,
-          "text": "E5t G5t C6t B5t A5t G5t F5t E5t"
+          "text": "A5t G5t F5t E5t D5t G5t F5t D5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 33
+          }
         },
         "fr-r5": {
           "hand": "r",
-          "name": "Top Drop 8 (m.33)",
+          "name": "Scale-Run 8 (m.33-34)",
           "key": 0,
-          "text": "C6t B5t A5t G5t F5t E5t D5t G5t"
+          "text": "D5t G5t F5t D5t C5t G5t G4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 34
+          }
         },
         "fr-l1": {
           "hand": "l",
-          "name": "F Drive 4 (m.25)",
+          "name": "F Drive 6 (m.25)",
           "key": 0,
-          "text": "F3s A3s C4s A3s"
+          "text": "F3s A3s C4s A3s C4s A3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 25,
+            "endMeasure": 25
+          }
         },
         "fr-l2": {
           "hand": "l",
-          "name": "Bb Drive 4 (m.26)",
+          "name": "Dm Roll 6 (m.30)",
           "key": 0,
-          "text": "Bb3s D4s Bb3s D4s"
+          "text": "E3s A3s C4s A3s D3+D4s F3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 30,
+            "endMeasure": 30
+          }
         },
         "fr-l3": {
           "hand": "l",
-          "name": "Dm Roll 8 (m.30-31)",
+          "name": "G-F Bounce 6 (m.31)",
           "key": 0,
-          "text": "E3s A3s C4s A3s D3+D4s F3s G3s E4s"
+          "text": "G3s E4s G3s F4s G3s F4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 31,
+            "endMeasure": 31
+          }
         },
         "fr-l4": {
           "hand": "l",
-          "name": "C7 Turn 4 (m.31)",
+          "name": "G7 Turn 4 (m.32-33)",
           "key": 0,
-          "text": "G3s E4s G3s F4s"
+          "text": "F4+G4s E4+G4s D4+F4+G4s C4+E4+G4e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 32,
+            "endMeasure": 33
+          }
         }
       },
       "waves": [
@@ -1607,25 +2874,18 @@
             },
             {
               "kind": "operaghost",
-              "at": 1150,
+              "at": 1160,
               "notes": [
                 "fr-r4"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 1370,
+              "at": 1390,
               "notes": [
                 "fr-r5"
               ],
               "up": 1
-            },
-            {
-              "kind": "horse",
-              "at": 1580,
-              "notes": [
-                "fr-r1"
-              ]
             }
           ]
         },
@@ -1642,30 +2902,23 @@
             },
             {
               "kind": "horse",
-              "at": 700,
+              "at": 710,
               "notes": [
                 "fr-l2"
               ]
             },
             {
               "kind": "hedge",
-              "at": 940,
+              "at": 960,
               "notes": [
                 "fr-l3"
               ]
             },
             {
               "kind": "jack",
-              "at": 1180,
+              "at": 1200,
               "notes": [
                 "fr-l4"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 1400,
-              "notes": [
-                "fr-l1"
               ]
             }
           ]
@@ -1678,43 +2931,36 @@
               "kind": "operaghost",
               "at": 460,
               "notes": [
-                "fr-r2"
+                "fr-r1"
               ]
             },
             {
               "kind": "bigmummy",
               "at": 710,
               "notes": [
-                "fr-r3"
+                "fr-r2"
               ]
             },
             {
               "kind": "hedge",
               "at": 950,
               "notes": [
-                "fr-r4"
+                "fr-r3"
               ]
             },
             {
               "kind": "crow",
-              "at": 1180,
+              "at": 1190,
               "notes": [
-                "fr-r5"
+                "fr-r4"
               ],
               "up": 2
             },
             {
               "kind": "soldier",
-              "at": 1400,
+              "at": 1420,
               "notes": [
-                "fr-r2"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 1610,
-              "notes": [
-                "fr-r3"
+                "fr-r5"
               ]
             }
           ]
@@ -1727,35 +2973,28 @@
               "kind": "horse",
               "at": 460,
               "notes": [
-                "fr-l2"
+                "fr-l1"
               ]
             },
             {
               "kind": "hedge",
               "at": 710,
               "notes": [
-                "fr-l3"
-              ]
-            },
-            {
-              "kind": "bigmummy",
-              "at": 950,
-              "notes": [
-                "fr-l4"
-              ]
-            },
-            {
-              "kind": "crow",
-              "at": 1180,
-              "notes": [
                 "fr-l2"
               ]
             },
             {
-              "kind": "operaghost",
-              "at": 1410,
+              "kind": "bigmummy",
+              "at": 960,
               "notes": [
                 "fr-l3"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1200,
+              "notes": [
+                "fr-l4"
               ],
               "up": 1
             }
@@ -1768,69 +3007,368 @@
       "name": "Moonlight Clearing",
       "setting": "moonravine",
       "hand": "l",
-      "idea": "Fast repeated-bass 8-note patterns & 32nd-note chromatic runs (m.32-36 & m.61-79)",
+      "idea": "Repeated-bass groups & 32nd-note chromatic turns (m.28-36 & m.61-76)",
       "letters": false,
       "pace": 1.14,
       "phrases": {
         "mr-l1": {
           "hand": "l",
-          "name": "A2 Roll 8 (m.61-62)",
+          "name": "A2 Pulse 6 (m.61)",
           "key": 0,
-          "text": "A2s A2s A2s A2s A2s A2s A2s A2s"
+          "text": "A2s A2s A2s A2s A2s A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 61,
+            "endMeasure": 61
+          }
         },
         "mr-l2": {
           "hand": "l",
-          "name": "E7 Turn 8 (m.68-69)",
+          "name": "E7 Pulse 6 (m.68)",
           "key": 0,
-          "text": "E2+G#2s E2+G#2s A1+A2s A2s A2s A2s A2s A2s"
+          "text": "E2+A2s E2+A2s E2+A2s E2+A2s E2+G#2s E2+G#2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 68,
+            "endMeasure": 68
+          }
         },
         "mr-l3": {
           "hand": "l",
-          "name": "Bb Roll 8 (m.73-74)",
+          "name": "Bb Pulse 6 (m.73)",
           "key": 0,
-          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s"
+          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 73,
+            "endMeasure": 73
+          }
         },
         "mr-l4": {
           "hand": "l",
-          "name": "B Pulse 4 (m.76)",
+          "name": "B Pulse 6 (m.76)",
           "key": 0,
-          "text": "B2s B2s B2s B2s"
-        },
-        "mr-l5": {
-          "hand": "l",
-          "name": "C Cadence (m.77-79)",
-          "key": 0,
-          "text": "C3q E3+G#3e A1e A3+C4+E4e"
+          "text": "B2s B2s B2s B2s B2s B2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 76,
+            "endMeasure": 76
+          }
         },
         "mr-r1": {
           "hand": "r",
           "name": "G-Climb 8 (m.32)",
           "key": 0,
-          "text": "G4t G5t A4t G5t B4t G5t C5t G5t"
+          "text": "C5t G5t G4t G5t A4t G5t B4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 32,
+            "endMeasure": 32
+          }
         },
         "mr-r2": {
           "hand": "r",
-          "name": "B-C Run 4 (m.32)",
+          "name": "Drop 4 (m.33)",
           "key": 0,
-          "text": "B4t G5t C5t G5t"
+          "text": "A5t G5t F5t E5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 33
+          }
         },
         "mr-r3": {
           "hand": "r",
-          "name": "A5 Cascade 8 (m.33)",
+          "name": "Turn 4 (m.33)",
           "key": 0,
-          "text": "A5t G5t F5t E5t D5t G5t F5t D5t"
+          "text": "D5t G5t F5t D5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 33
+          }
         },
         "mr-r4": {
           "hand": "r",
-          "name": "Top 4 (m.33)",
+          "name": "Chromatic 8 (m.36)",
           "key": 0,
-          "text": "B5t A5t G5t F5t"
+          "text": "E5t F5t E5t D#5t E5t B4t E5t D#5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 36,
+            "endMeasure": 36
+          }
         },
         "mr-r5": {
           "hand": "r",
-          "name": "D#5 Pedal 8 (m.36)",
+          "name": "Turnback 6 (m.28)",
           "key": 0,
-          "text": "D#5t E5t B4t E5t D#5t E5t B4t E5t"
+          "text": "Bb4e A4e A4t G4t A4t Bb4t",
+          "beams": [
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 28,
+            "endMeasure": 28
+          }
         }
       },
       "waves": [
@@ -1840,37 +3378,30 @@
           "foes": [
             {
               "kind": "skeleton",
-              "at": 450,
+              "at": 460,
               "notes": [
                 "mr-l1"
               ]
             },
             {
-              "kind": "horse",
-              "at": 700,
-              "notes": [
-                "mr-l2"
-              ]
-            },
-            {
               "kind": "operaghost",
-              "at": 940,
+              "at": 710,
               "notes": [
                 "mr-l3"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 1180,
+              "at": 960,
               "notes": [
                 "mr-l4"
               ]
             },
             {
               "kind": "hedge",
-              "at": 1410,
+              "at": 1200,
               "notes": [
-                "mr-l5"
+                "mr-l1"
               ]
             }
           ]
@@ -1912,13 +3443,6 @@
               "at": 1400,
               "notes": [
                 "mr-r5"
-              ]
-            },
-            {
-              "kind": "crow",
-              "at": 1620,
-              "notes": [
-                "mr-r1"
               ],
               "up": 1
             }
@@ -1929,39 +3453,32 @@
           "hand": "l",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "horse",
               "at": 460,
-              "notes": [
-                "mr-l1"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 710,
               "notes": [
                 "mr-l2"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 950,
+              "at": 720,
               "notes": [
                 "mr-l3"
               ]
             },
             {
-              "kind": "horse",
-              "at": 1190,
+              "kind": "skeleton",
+              "at": 970,
               "notes": [
                 "mr-l4"
               ],
               "up": 2
             },
             {
-              "kind": "skeleton",
-              "at": 1420,
+              "kind": "operaghost",
+              "at": 1210,
               "notes": [
-                "mr-l5"
+                "mr-l2"
               ]
             }
           ]
@@ -1974,42 +3491,35 @@
               "kind": "operaghost",
               "at": 460,
               "notes": [
-                "mr-r2"
+                "mr-r1"
               ]
             },
             {
               "kind": "horse",
               "at": 700,
               "notes": [
-                "mr-r3"
+                "mr-r2"
               ]
             },
             {
               "kind": "crow",
               "at": 940,
               "notes": [
-                "mr-r4"
+                "mr-r3"
               ]
             },
             {
               "kind": "hedge",
               "at": 1180,
               "notes": [
-                "mr-r5"
+                "mr-r4"
               ]
             },
             {
               "kind": "bigmummy",
               "at": 1410,
               "notes": [
-                "mr-r3"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 1630,
-              "notes": [
-                "mr-r4"
+                "mr-r5"
               ]
             }
           ]
@@ -2021,7 +3531,7 @@
       "name": "The Thornwood Edge",
       "setting": "thornwood",
       "hand": "r",
-      "idea": "Full fast-run gauntlet: B-section & C-section 8-note chunks across both hands (m.26-74)",
+      "idea": "Full fast-run gauntlet: 8-note B-section runs & C-section bass chords (m.25-74)",
       "letters": false,
       "pace": 1.18,
       "phrases": {
@@ -2029,55 +3539,366 @@
           "hand": "r",
           "name": "Alberti Rush 8 (m.32)",
           "key": 0,
-          "text": "C5t G5t G4t G5t A4t G5t B4t G5t"
+          "text": "A4t G5t B4t G5t C5t G5t D5t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 32,
+            "endMeasure": 32
+          }
         },
         "tw-r2": {
           "hand": "r",
           "name": "High C6 Rush 8 (m.33)",
           "key": 0,
-          "text": "E5t G5t C6t B5t A5t G5t F5t E5t"
+          "text": "E5t G5t C6t B5t A5t G5t F5t E5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 33
+          }
         },
         "tw-r3": {
           "hand": "r",
-          "name": "Scale Drop 8 (m.33-34)",
+          "name": "Bb5 Cascade 8 (m.26-27)",
           "key": 0,
-          "text": "F5t E5t D5t G5t F5t D5t C5t G5t"
+          "text": "Bb5s. A5t A5s G5s F5s E5s D5s C5s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end",
+              "backward hook"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 26,
+            "endMeasure": 27
+          }
         },
         "tw-r4": {
           "hand": "r",
-          "name": "G5 Turn 8 (m.33-34)",
+          "name": "Scale Drop 8 (m.33-34)",
           "key": 0,
-          "text": "G5t F5t E5t D5t G5t F5t D5t C5t"
+          "text": "D5t G5t F5t D5t C5t G5t G4t G5t",
+          "beams": [
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 33,
+            "endMeasure": 34
+          }
         },
         "tw-r5": {
           "hand": "r",
-          "name": "Bb5 Cascade 8 (m.26-27)",
+          "name": "F-E Grace 4 (m.25-26)",
           "key": 0,
-          "text": "Bb5s. A5t A5s G5s F5s E5s D5s C5s"
+          "text": "F5s. E5t E5e D5e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end",
+              "backward hook"
+            ],
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 25,
+            "endMeasure": 26
+          }
         },
         "tw-l1": {
           "hand": "l",
-          "name": "D-Dim Roll 8 (m.66-67)",
+          "name": "D-A Pulse 6 (m.66)",
           "key": 0,
-          "text": "D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s D#2+A2s D#2+A2s"
+          "text": "D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s D2+A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 66,
+            "endMeasure": 66
+          }
         },
         "tw-l2": {
           "hand": "l",
-          "name": "Bb Roll 8 (m.73-74)",
+          "name": "D#-A Pulse 6 (m.67)",
           "key": 0,
-          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s"
+          "text": "D#2+A2s D#2+A2s D#2+A2s D#2+A2s D#2+A2s D#2+A2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 67,
+            "endMeasure": 67
+          }
         },
         "tw-l3": {
           "hand": "l",
-          "name": "F-E Bounce 4 (m.27)",
+          "name": "Bb Pulse 6 (m.73)",
           "key": 0,
-          "text": "F3s E4s F3+G3+Bb3s E4s"
+          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 73,
+            "endMeasure": 73
+          }
         },
         "tw-l4": {
           "hand": "l",
           "name": "Cadence Chords 4 (m.35-36)",
           "key": 0,
-          "text": "C4+E4e F3+A3e G3+B3e G#3+B3e"
+          "text": "C4+E4e F3+A3e G3+B3e G#3+B3e",
+          "beams": [
+            [],
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 35,
+            "endMeasure": 36
+          }
         }
       },
       "waves": [
@@ -2120,13 +3941,6 @@
                 "tw-r5"
               ],
               "up": 2
-            },
-            {
-              "kind": "horse",
-              "at": 1620,
-              "notes": [
-                "tw-r1"
-              ]
             }
           ]
         },
@@ -2145,26 +3959,19 @@
               "kind": "hedge",
               "at": 710,
               "notes": [
-                "tw-l2"
-              ]
-            },
-            {
-              "kind": "horse",
-              "at": 950,
-              "notes": [
                 "tw-l3"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 1190,
+              "at": 960,
               "notes": [
                 "tw-l4"
               ]
             },
             {
-              "kind": "bigmummy",
-              "at": 1420,
+              "kind": "horse",
+              "at": 1200,
               "notes": [
                 "tw-l1"
               ]
@@ -2179,43 +3986,36 @@
               "kind": "operaghost",
               "at": 460,
               "notes": [
-                "tw-r2"
+                "tw-r1"
               ]
             },
             {
               "kind": "bigmummy",
               "at": 710,
               "notes": [
-                "tw-r3"
+                "tw-r2"
               ]
             },
             {
               "kind": "hedge",
               "at": 960,
               "notes": [
-                "tw-r4"
+                "tw-r3"
               ]
             },
             {
               "kind": "horse",
               "at": 1200,
               "notes": [
-                "tw-r5"
+                "tw-r4"
               ],
               "up": 1
             },
             {
               "kind": "crow",
-              "at": 1420,
+              "at": 1430,
               "notes": [
-                "tw-r2"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 1640,
-              "notes": [
-                "tw-r3"
+                "tw-r5"
               ]
             }
           ]
@@ -2246,17 +4046,10 @@
               ]
             },
             {
-              "kind": "horse",
+              "kind": "skeleton",
               "at": 1200,
               "notes": [
                 "tw-l2"
-              ]
-            },
-            {
-              "kind": "skeleton",
-              "at": 1420,
-              "notes": [
-                "tw-l3"
               ],
               "up": 1
             }
@@ -2285,73 +4078,784 @@
           "hand": "r",
           "name": "Theme Opening (m.0-3)",
           "key": 0,
-          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s A4e C4s E4s A4s B4e E4s G#4s B4s"
+          "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s A4e rs C4s E4s A4s B4e rs E4s G#4s B4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 0,
+            "endMeasure": 3
+          }
         },
         "m-rh-2": {
           "hand": "r",
           "name": "Theme Cadence (m.5-8)",
           "key": 0,
-          "text": "E5s D#5s E5s B4s D5s C5s A4e C4s E4s A4s B4e D4s C5s B4s A4q"
+          "text": "E5s D#5s E5s B4s D5s C5s A4e rs C4s E4s A4s B4e rs D4s C5s B4s A4q",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 5,
+            "endMeasure": 8
+          }
         },
         "m-rh-3": {
           "hand": "r",
           "name": "Theme Echo (m.10-13)",
           "key": 0,
-          "text": "E5e. G4s F5s E5s D5e. F4s E5s D5s C5e. E4s D5s C5s B4e E4s E5s"
+          "text": "E5e. G4s F5s E5s D5e. F4s E5s D5s C5e. E4s D5s C5s B4e rs E4s E5s",
+          "beams": [
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 10,
+            "endMeasure": 13
+          }
         },
         "m-rh-4": {
           "hand": "r",
           "name": "F Major Cantabile (m.28-31)",
           "key": 0,
-          "text": "Bb4e A4e A4t G4t A4t Bb4t C5q D5s D#5s E5e. E5s F5s A4s C5q D5s. B4t"
+          "text": "Bb4e A4e A4t G4t A4t Bb4t C5q D5s D#5s E5e. E5s F5s A4s C5q D5s. B4t",
+          "beams": [
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            [
+              "begin",
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end",
+              "backward hook"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 28,
+            "endMeasure": 31
+          }
         },
         "m-rh-5": {
           "hand": "r",
           "name": "Stormy C-Section I (m.61-64)",
           "key": 0,
-          "text": "A4e E4+G4+Bb4+C#5q. F4+A4+D5q C#5+E5s D5+F5s G#4+D5+F5q G#4+D5+F5e"
+          "text": "A4e re re E4+G4+Bb4+C#5q. F4+A4+D5q C#5+E5s D5+F5s G#4+D5+F5q G#4+D5+F5e",
+          "beams": [
+            [],
+            [],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 61,
+            "endMeasure": 64
+          }
         },
         "m-rh-6": {
           "hand": "r",
           "name": "Stormy C-Section II (m.65-68)",
           "key": 0,
-          "text": "A4+C5+E5q. F4+D5q E4+C5s D4+B4s C4+F#4+A4q C4+A4e C4+A4e E4+C5e D4+B4e"
+          "text": "A4+C5+E5q. F4+D5q E4+C5s D4+B4s C4+F#4+A4q C4+A4e C4+A4e E4+C5e D4+B4e",
+          "beams": [
+            [],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [],
+            [
+              "begin"
+            ],
+            [
+              "continue"
+            ],
+            [
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 1,
+            "startMeasure": 65,
+            "endMeasure": 68
+          }
         },
         "m-lh-1": {
           "hand": "l",
           "name": "Main Waltz Bass I (m.8-11)",
           "key": 0,
-          "text": "A2s E3s A3s A2s E3s A3s C3s G3s C4s G2s G3s B3s"
+          "text": "A2s E3s A3s rs A2s E3s A3s rs re C3s G3s C4s rs re G2s G3s B3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 8,
+            "endMeasure": 11
+          }
         },
         "m-lh-2": {
           "hand": "l",
           "name": "Main Waltz Bass II (m.9-12)",
           "key": 0,
-          "text": "A2s E3s A3s C3s G3s C4s G2s G3s B3s A2s E3s A3s"
+          "text": "A2s E3s A3s rs re C3s G3s C4s rs re G2s G3s B3s rs re A2s E3s A3s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 9,
+            "endMeasure": 12
+          }
         },
         "m-lh-3": {
           "hand": "l",
           "name": "F Major Alberti I (m.24-27)",
           "key": 0,
-          "text": "A2s E3s A3s Bb3+C4s A3+C4s G3+Bb3+C4s F3s A3s C4s A3s C4s A3s F3s Bb3s D4s Bb3s D4s Bb3s F3s E4s F3+G3+Bb3s E4s F3+G3+Bb3s E4s"
+          "text": "A2s E3s A3s Bb3+C4s A3+C4s G3+Bb3+C4s F3s A3s C4s A3s C4s A3s F3s Bb3s D4s Bb3s D4s Bb3s F3s E4s F3+G3+Bb3s E4s F3+G3+Bb3s E4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 24,
+            "endMeasure": 27
+          }
         },
         "m-lh-4": {
           "hand": "l",
           "name": "F Major Alberti II (m.28-31)",
           "key": 0,
-          "text": "F3s A3s C4s A3s C4s A3s F3s A3s C4s A3s C4s A3s E3s A3s C4s A3s D3+D4s F3s G3s E4s G3s F4s G3s F4s"
+          "text": "F3s A3s C4s A3s C4s A3s F3s A3s C4s A3s C4s A3s E3s A3s C4s A3s D3+D4s F3s G3s E4s G3s F4s G3s F4s",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 28,
+            "endMeasure": 31
+          }
         },
         "m-lh-5": {
           "hand": "l",
           "name": "B-Section Drive Bass (m.32-35)",
           "key": 0,
-          "text": "C4+E4e F4+G4s E4+G4s D4+F4+G4s C4+E4+G4e F3+A3e G3+B3e C4e F4+G4s E4+G4s D4+F4+G4s C4+E4e F3+A3e G3+B3e"
+          "text": "C4+E4e rs F4+G4s E4+G4s D4+F4+G4s C4+E4+G4e F3+A3e G3+B3e C4e rs F4+G4s E4+G4s D4+F4+G4s C4+E4e F3+A3e G3+B3e",
+          "beams": [
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ],
+            [],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            [
+              "begin"
+            ],
+            [
+              "end"
+            ]
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 32,
+            "endMeasure": 35
+          }
         },
         "m-lh-6": {
           "hand": "l",
           "name": "C-Section Finale Bass (m.75-78)",
           "key": 0,
-          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s B2s B2s B2s B2s B2s B2s C3q E3+G#3e"
+          "text": "Bb2s Bb2s Bb2s Bb2s Bb2s Bb2s B2s B2s B2s B2s B2s B2s C3q re E3+G#3e",
+          "beams": [
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [
+              "begin",
+              "begin"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "continue",
+              "continue"
+            ],
+            [
+              "end",
+              "end"
+            ],
+            [],
+            []
+          ],
+          "mxlSource": {
+            "staff": 2,
+            "startMeasure": 75,
+            "endMeasure": 78
+          }
         }
       },
       "bossDeck": [

@@ -102,7 +102,7 @@ test("All engraved cards fit stems, beams, clefs, and ledger lines 100% inside t
                 cards.step(g, stage, f, new Map([[p.sheet, eng]]), letters, 1 / 60);
                 const cb = cards.contentBounds(1);
                 const c = cards.get(1);
-                if (campId === "furelise" && L.n === 2 && id === "lh-am" && letters) {
+                if (campId === "furelise" && L.n === 2 && id === "lh-e7" && letters) {
                   tallBassShrunk = { eHigh: eng.high, sp: c.sp, baseSp: CONFIG.look.staffSpace, frame: cb.frame, notation: cb.notation };
                 }
                 const eps = 0.5;
@@ -123,7 +123,7 @@ test("All engraved cards fit stems, beams, clefs, and ledger lines 100% inside t
     });
 
     assert.ok(audit.checked >= 200, `Expected >=200 phrase/letter checks, got ${audit.checked}`);
-    assert.ok(audit.tallBassShrunk, "Expected lh-am (A2-E3-A3-E2-E3-G#3) measurement");
+    assert.ok(audit.tallBassShrunk, "Expected lh-e7 (E2-E3-G#3) measurement");
     assert.ok(audit.tallBassShrunk.eHigh < -1.2, `Expected true bbox to measure beams high above staff (got ${audit.tallBassShrunk.eHigh})`);
     assert.ok(audit.tallBassShrunk.sp < audit.tallBassShrunk.baseSp, `Expected tall beamed lh-am to shrink notation scale (${audit.tallBassShrunk.sp} < ${audit.tallBassShrunk.baseSp})`);
     assert.deepEqual(audit.overflows, [], `Notation escaped inner card frame: ${JSON.stringify(audit.overflows.slice(0, 3))}`);

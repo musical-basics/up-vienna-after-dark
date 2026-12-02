@@ -17,9 +17,14 @@ export function buildPhrase(id, spec, partial, hand = "r") {
   if (spec.text) partial = { name: spec.name || id, [spec.hand || hand]: spec.text };      // written out, not cut from a partial
   if (!partial) throw new Error(`phrase ${id}: no partial called ${spec.from}`);
   const h = spec.hand || hand, written = (h === "l" ? partial.l || partial.r : partial.r || partial.l) || "";
-  const events = parseHand(written).filter((ev) => !ev.rest);
-  const part = events.slice(spec.start || 0, (spec.start || 0) + (spec.count || events.length));
+  const allEvents = parseHand(written);
+  const fullNotes = allEvents.filter((ev) => !ev.rest);
+  const start = spec.start || 0, count = spec.count || fullNotes.length;
+  const part = fullNotes.slice(start, start + count);
   if (!part.length) throw new Error(`phrase ${id}: an empty part of ${spec.from}`);
+  const hasRests = !spec.start && !spec.count && allEvents.length !== fullNotes.length;
+  const renderEvents = hasRests ? allEvents : part;
+  const renderWord = (ev) => ev.rest ? `r${DUR[ev.dur[0]]}${ev.dur[1] ? "." : ""}` : wordOf(ev);
   const p = {
     id, from: spec.from, hand: h, name: partial.name, key: spec.key | 0,          // accidentals are written before their notes: no key signature
     notes: part.flatMap((ev) => ev.notes.map((n) => n.midi)),
@@ -27,12 +32,22 @@ export function buildPhrase(id, spec, partial, hand = "r") {
     chords: [],
     text: part.map(wordOf).join(" "),
     beats: part.map((ev) => ev.beats),
+    beams: Array.isArray(spec.beams) ? spec.beams : null,
   };
+  if (hasRests) {
+    p.renderText = renderEvents.map(renderWord).join(" ");
+    p.renderBeats = renderEvents.map((ev) => ev.beats);
+  }
   let at = 0;
   for (const ev of part) { p.chords.push(ev.notes.map((_, k) => at + k)); at += ev.notes.length; }
   const o = spec.shift | 0;
-  if (o) { p.text = p.text.replace(/([A-G][#b]?)(\d)/g, (m, st, oct) => st + (+oct + o)); p.notes = p.notes.map((n) => n + 12 * o); }
-  p.sheet = `${p.hand}|${p.key}|${p.text}`;                                       // what is printed: the card's key
+  if (o) {
+    const shiftOct = (s) => s.replace(/([A-G][#b]?)(\d)/g, (m, st, oct) => st + (+oct + o));
+    p.text = shiftOct(p.text);
+    if (p.renderText) p.renderText = shiftOct(p.renderText);
+    p.notes = p.notes.map((n) => n + 12 * o);
+  }
+  p.sheet = `${p.hand}|${p.key}|${p.renderText || p.text}${p.beams ? "|" + JSON.stringify(p.beams) : ""}`;
   return p;
 }
 

@@ -67,9 +67,9 @@ test("All 11 Für Elise forest levels compile with valid hand ranges, 3D setting
     assert.ok(fs.existsSync(path.join(WEB, l.music)), `missing music file ${l.music} for level ${l.n}`);
   }
 
-  // Verify authentic opening pitches on L1 RH (E5 D#5 E5 D#5 E5 B4 D5 C5) and L2 LH (A2 E3 A3 E2 E3 G#3)
-  assert.deepEqual(cfg.levels[0].set["a-open"].notes, [76, 75, 76, 75, 76, 71, 74, 72]);
-  assert.deepEqual(cfg.levels[1].set["lh-am"].notes, [45, 52, 57, 40, 52, 56]);
+  // Verify authentic opening pitches on L1 RH (E5 D#5 E5 D#5 E5 B4 D5 C5 A4, stopping before rest) and L2 LH (A2 E3 A3)
+  assert.deepEqual(cfg.levels[0].set["a-open"].notes, [76, 75, 76, 75, 76, 71, 74, 72, 69]);
+  assert.deepEqual(cfg.levels[1].set["lh-am"].notes, [45, 52, 57]);
 
   // Verify zero em dashes in new/edited files
   const files = [
