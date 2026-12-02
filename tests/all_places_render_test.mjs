@@ -210,6 +210,46 @@ test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D s
     const postLossVp = inspectCenterViewport(await page.screenshot());
     assert.ok(postLossVp.nonBlankRatio > 0.65, `Post WebGL restore nonBlankRatio=${postLossVp.nonBlankRatio}`);
 
+    // 4. Verify saved Fur Elise reached === 11 (Maestro Boss unlocked) boots Title attract & enters L1/L3/L10 without throwing
+    const savedPage = await context.newPage();
+    const savedErrors = [];
+    savedPage.on("pageerror", (e) => savedErrors.push(`pageerror: ${e.message}`));
+    savedPage.on("console", (m) => { if (m.type() === "error") savedErrors.push(`console.error: ${m.text()}`); });
+    await savedPage.goto(url, { waitUntil: "networkidle" });
+    await savedPage.evaluate(() => {
+      localStorage.setItem("vienna-after-dark-cc", JSON.stringify({
+        campaign: "furelise", control: "piano", difficulty: "normal", fire: "each", zoom: 1,
+        taught: { r: true, l: true }, moves: { r: "b", l: "c" },
+      }));
+      localStorage.setItem("vienna-after-dark-furelise-run", JSON.stringify({
+        v: 1, seed: 42, reached: 11, won: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], wizard: 2, gold: 450, staff: 2, shoes: 0,
+        xp: { level: 17, have: 50 }, cards: { force: 1, reach: 2, blue: 1, purple: 1, bird: 1, star: 3, cat: 1 },
+        allies: [{ id: "a1", kind: "swordsman", name: "Bruno", power: 1.4 }],
+        nextAlly: 2, fallen: 0, recruited: {}, spent: 0, shop: {}, bought: {},
+        bag: { mana: 1, health: 0, revive: 0, grenade: 7 }, ghosts: {}, best: {}, falls: 0, todo: [], offers: {}, picked: [],
+      }));
+    });
+    await savedPage.reload({ waitUntil: "networkidle" });
+    await savedPage.waitForFunction(() => window.__vad?.ready && document.getElementById("loading")?.classList.contains("gone"), null, { timeout: 25000 });
+    await savedPage.waitForTimeout(300);
+    const titleVp = inspectCenterViewport(await savedPage.screenshot());
+    assert.ok(titleVp.nonBlankRatio > 0.55, `Title with reached=11 must not blank-screen (nonBlankRatio=${titleVp.nonBlankRatio})`);
+    await savedPage.click("#btn-map");
+    await savedPage.waitForSelector("#map.show");
+    for (const idx of [0, 2, 9]) {
+      await savedPage.locator("#map-sheet .pl").nth(idx).click();
+      await savedPage.click("#mp-ok");
+      await savedPage.waitForFunction((lv) => window.__vad?.G?.screen === "play" && window.__vad?.G?.game?.level === lv, idx + 1);
+      await savedPage.waitForTimeout(250);
+      const vp = inspectCenterViewport(await savedPage.screenshot());
+      assert.ok(vp.nonBlankRatio > 0.65, `Map L${idx + 1} with reached=11 nonBlankRatio=${vp.nonBlankRatio}`);
+      await savedPage.click("#btn-pause");
+      await savedPage.click("#btn-street");
+      await savedPage.waitForSelector("#map.show");
+    }
+    assert.deepEqual(savedErrors, [], `Saved reached=11 errors: ${savedErrors.join(" | ")}`);
+    await savedPage.close();
+
     assert.deepEqual(errors, [], `Unexpected runtime errors: ${errors.join(" | ")}`);
   } finally {
     await browser.close();

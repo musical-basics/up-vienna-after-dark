@@ -29,6 +29,24 @@
           "value": "max-age=31536000"
         }
       ]
+    },
+    {
+      "source": "/(index\\.html|game\\.css)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(js|data|attack)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
     }
   ]
 }

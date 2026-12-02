@@ -29,12 +29,12 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const guard = (tag, fn) => {
     try { fn(); }
     catch (err) {
-      if (!loggedErrs.has(tag)) { loggedErrs.add(tag); console.error(`[toys:${tag}]`, err); }
+      if (!loggedErrs.has(tag)) { loggedErrs.add(tag); console.error(`[VAD-DIAG] toys:${tag}`, err, err?.stack); }
     }
   };
   let contextLost = false;
-  const onLost = (e) => { e.preventDefault(); contextLost = true; };
-  const onRestored = () => { contextLost = false; onContextRestored?.(); };
+  const onLost = (e) => { e.preventDefault(); contextLost = true; console.warn("[VAD-DIAG] webglcontextlost"); };
+  const onRestored = () => { contextLost = false; console.info("[VAD-DIAG] webglcontextrestored"); onContextRestored?.(); };
   gl.addEventListener("webglcontextlost", onLost);
   gl.addEventListener("webglcontextrestored", onRestored);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1.6, 4, 120);
@@ -72,14 +72,17 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   }
   let sky = null;                                            // the level's weather
   function use(p) {
+    const req = p;
     p = resolvePlace(p);
     place = p;
+    const cached = places.has(p);
     const o = build(p);
     for (const [k, q] of places) q.g.visible = k === p;
     scene.background = o.sky;
     scene.fog = new T.Fog(o.fog, 24, 62);
     made = o;
     weather.enter(p, sky, PLACES[p] && PLACES[p].air, o.inside, o);
+    console.info("[VAD-DIAG] toys.use", { requestedPlace: req, resolvedPlace: p, cached, worldChildren: o.g.children.length, placesCount: Object.keys(PLACES).length });
   }
   // the moon: a painted ball
   const moon = new T.Group();
@@ -204,6 +207,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   // the eye looks straight ahead from above, with the picture shifted down (as a
   // view camera does): walls stay upright, and the wizard's lane lands where the
   // other two looks have it
+  let camErrLogged = false;
   function aimCamera(f) {
     if (!view || !(view.S > 0) || !(view.W > 0) || !(view.H > 0)) return;
     const px = view.S * 100 * D, yh = view.lane(0.5) * view.S - (px * EYE) / D, n = cam.near;
@@ -214,6 +218,10 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     cam.projectionMatrix.makePerspective((-n * view.W) / 2 / px, (n * view.W) / 2 / px, (n * yh) / px, (-n * (view.H - yh)) / px, n, cam.far);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     cam.updateMatrixWorld();
+    if (!camErrLogged && (!cam.position.toArray().every(Number.isFinite) || !cam.projectionMatrix.elements.every(Number.isFinite))) {
+      camErrLogged = true;
+      console.error("[VAD-DIAG] aimCamera non-finite matrix", { pos: cam.position.toArray(), proj: cam.projectionMatrix.elements, view, camX });
+    }
     horizon = yh / view.S;
   }
   let horizon = 240;
@@ -253,6 +261,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     pm.uniforms.k.value = v.S * 100 * D * v.dpr;
     weather.resize(v.S * 100 * D * v.dpr);
   }
+  let diagFrames = 0;
   function draw(c, f) {
     if (!f || !f.view || !(f.view.W > 0) || !(f.view.H > 0) || !(f.view.S > 0)) return;
     view = f.view;
@@ -297,7 +306,21 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
       stepDust(f.dt);
     });
     if (place === "vineyard" && f.dt > 0 && Math.random() < 0.12) dust(cx + (Math.random() - 0.5) * 14, 0.4 + Math.random() * 1.6, -3 + Math.random() * 4, { vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.4) * 0.2, s: 0.16, col: "#c8f078", life: 2.2, drag: 0.1 });
-    if (!contextLost && !R.getContext()?.isContextLost?.()) R.render(scene, cam);
+    if (!contextLost && !R.getContext()?.isContextLost?.()) {
+      R.render(scene, cam);
+      if (diagFrames < 5) {
+        diagFrames++;
+        const glCtx = R.getContext();
+        console.info(`[VAD-DIAG] render frame #${diagFrames}`, {
+          place,
+          worldChildren: made?.g?.children?.length || 0,
+          toysCount: toys.size,
+          glSize: [gl.width, gl.height],
+          camPos: cam.position.toArray().map((n) => +n.toFixed(2)),
+          glErr: glCtx?.getError?.() ?? null,
+        });
+      }
+    }
     guard("overlay", () => overlay(c, f));
   }
   const outQ = (k) => 1 - (1 - k) * (1 - k);
