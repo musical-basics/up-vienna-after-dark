@@ -120,17 +120,45 @@ export async function engrave(p) {
     out.push({ path: pathOf(o.d, m), fill: o.fill, width: o.width ? (o.width * Math.hypot(o.m[0], o.m[1])) / sp : 0, note: o.note, kind: o.kind });
   }
   if (order.length !== p.notes.length) throw new Error(`${p.id}: ${order.length} notes engraved, ${p.notes.length} expected`);
-  const box = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  const notes = order.map((id, i) => {
-    const heads = ops.filter((o) => o.note === id && o.fill && o.kind === "head");
-    const use = heads[0] || ops.find((o) => o.note === id && o.fill);
-    const b = bounds(use.d, mul(to, use.m), box);
-    return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, midi: p.notes[i], name: p.names[i] };
-  });
-  const e = { w: (x1 - x0) / sp, notes, ops: out.map((o) => ({ ...o, note: o.note ? order.indexOf(o.note) : -1 })), phrase: p };
-  // what hangs below and above the staff
-  e.low = Math.max(4, ...notes.map((n) => n.y + 0.6));
-  e.high = Math.min(0, ...notes.map((n) => n.y - 0.6));
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.style.cssText = "position:absolute;width:0;height:0;visibility:hidden;pointer-events:none";
+  svg.appendChild(pathEl);
+  document.body.appendChild(svg);
+  let notes, box;
+  try {
+    notes = order.map((id, i) => {
+      const heads = ops.filter((o) => o.note === id && o.fill && o.kind === "head");
+      const use = heads[0] || ops.find((o) => o.note === id && o.fill);
+      const b = boundsIn(use.d, mul(to, use.m), pathEl, 0);
+      return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, midi: p.notes[i], name: p.names[i] };
+    });
+    const staffW = (x1 - x0) / sp;
+    box = { x0: 0, x1: staffW, y0: -0.065, y1: 4.065 };
+    for (const o of ops) {
+      if (lines.some((l) => l.o === o) || !o.d) continue;
+      const strokeSp = o.width ? (o.width * Math.hypot(o.m[0], o.m[1])) / sp : 0;
+      const b = boundsIn(o.d, mul(to, o.m), pathEl, strokeSp * 0.55);
+      box.x0 = Math.min(box.x0, b.x0);
+      box.x1 = Math.max(box.x1, b.x1);
+      box.y0 = Math.min(box.y0, b.y0);
+      box.y1 = Math.max(box.y1, b.y1);
+    }
+  } finally {
+    svg.remove();
+  }
+  const e = {
+    w: (x1 - x0) / sp,
+    notes,
+    box,
+    padLeft: Math.max(0, -box.x0),
+    padRight: Math.max(0, box.x1 - (x1 - x0) / sp),
+    ops: out.map((o) => ({ ...o, note: o.note ? order.indexOf(o.note) : -1 })),
+    phrase: p,
+  };
+  // actual bounding box above and below the staff (including stems, beams, clefs, and ledger lines)
+  e.low = Math.max(4, box.y1, ...notes.map((n) => n.y + 0.6));
+  e.high = Math.min(0, box.y0, ...notes.map((n) => n.y - 0.6));
   cache.set(key, e);
   return e;
 }
@@ -139,16 +167,21 @@ function pathOf(d, m) {
   p.addPath(new Path2D(d), new DOMMatrix(m));
   return p;
 }
-function bounds(d, m, el) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.style.cssText = "position:absolute;width:0;height:0;visibility:hidden";
+function boundsIn(d, m, el, pad = 0) {
   el.setAttribute("d", d);
-  svg.appendChild(el);
-  document.body.appendChild(svg);
   const b = el.getBBox();
-  svg.remove();
-  const pts = [[b.x, b.y], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
-  return { x0: Math.min(pts[0][0], pts[1][0]), x1: Math.max(pts[0][0], pts[1][0]), y0: Math.min(pts[0][1], pts[1][1]), y1: Math.max(pts[0][1], pts[1][1]) };
+  const corners = [
+    [b.x, b.y],
+    [b.x + b.width, b.y],
+    [b.x, b.y + b.height],
+    [b.x + b.width, b.y + b.height],
+  ].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+  return {
+    x0: Math.min(...corners.map((p) => p[0])) - pad,
+    x1: Math.max(...corners.map((p) => p[0])) + pad,
+    y0: Math.min(...corners.map((p) => p[1])) - pad,
+    y1: Math.max(...corners.map((p) => p[1])) + pad,
+  };
 }
 
 // paint it: the context's unit is a staff space, its origin the staff's top left

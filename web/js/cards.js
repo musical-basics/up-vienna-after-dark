@@ -6,24 +6,99 @@ import { wants } from "./phrases.js";
 import { clamp, TAU } from "./art/kit.js";
 
 export function createCards(cfg) {
-  const C = new Map(), touch = new Map();
-  let sp = cfg.look.staffSpace, z = 1;                       // a staff space, and how much bigger than life everything on a card is (zoomed out)
+  const C = new Map(), prevOrder = new Map(), pairLead = new Map();
+  let sp = cfg.look.staffSpace, z = 1; // staff space and camera card zoom factor
   const api = { list: [] };
-  api.reset = () => { C.clear(); touch.clear(); api.list = []; };
+  api.reset = () => { C.clear(); prevOrder.clear(); pairLead.clear(); api.list = []; };
 
-  // sizes, in screen units (wide 4-measure boss passages scale gently to stay inside the viewport)
+  // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
+  // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
   function sizeOf(e, letters, role, maxW = Infinity) {
     const rawSp = sp;
-    const padX = 11 * z;
-    const rawStaff = e.w * rawSp;
-    const fit = rawStaff + padX * 2 > maxW ? Math.max(0.45, (maxW - padX * 2) / Math.max(1, rawStaff)) : 1;
-    const cs = rawSp * fit;
-    const top = Math.max(1.75, 0.9 - e.high) * cs, below = letters ? 2.0 * cs : 0.35 * cs, strip = (role === "bell" ? 9 : 26) * z;
-    const staffW = e.w * cs, low = Math.max(role === "bell" ? 5 : 5.65, e.low) * cs;
-    return { w: Math.max((role === "bell" ? 84 : 112) * z, staffW + padX * 2), h: top + low + below + strip, top, staffW, low, strip, sp: cs };
+    const padLeftSp = e.padLeft || 0;
+    const padRightSp = e.padRight || 0;
+    const eHigh = e.high != null ? e.high : -0.6;
+    const eLow = e.low != null ? e.low : 4.6;
+    const sidePad = 11 * z;
+    const frameTop = (role === "bell" ? 6 : 10) * z;
+    const frameBot = (role === "bell" ? 2.5 : 4.5) * z;
+    const rawContentW = (e.w + padLeftSp + padRightSp) * rawSp;
+    const rawSpanY = Math.max(4.6, eLow) - Math.min(0, eHigh);
+    const maxSpanY = role === "bell" ? 5.6 : 6.7;
+    const fitX = rawContentW + sidePad * 2 > maxW ? Math.max(0.45, (maxW - sidePad * 2) / Math.max(1, rawContentW)) : 1;
+    const fitY = rawSpanY > maxSpanY ? Math.max(0.56, maxSpanY / rawSpanY) : 1;
+    const cs = rawSp * Math.min(fitX, fitY);
+
+    const top = Math.max(1.15 * cs, (-eHigh + 0.38) * cs) + frameTop;
+    const low = Math.max((role === "bell" ? 4.6 : 5.0) * cs, (eLow + 0.38) * cs);
+    const below = (letters ? 2.0 * cs : 0) + frameBot;
+    const strip = (role === "bell" ? 9 : 26) * z;
+    const staffW = e.w * cs;
+    const contentW = (e.w + padLeftSp + padRightSp) * cs;
+    const w = Math.max((role === "bell" ? 84 : 112) * z, contentW + sidePad * 2);
+    const staffOffX = -contentW / 2 + padLeftSp * cs;
+    return {
+      w,
+      h: top + low + below + strip,
+      top,
+      staffW,
+      staffOffX,
+      low,
+      strip,
+      sp: cs,
+      clipX: 8.5 * z,
+      clipTop: 8.5 * z,
+    };
   }
+
   // which notes have been played, and which may come now
-  const marks = (g, p) => { const A = g.attack, next = A.chord < p.chords.length ? wants(p, A) : []; return { next, done: p.notes.map((_, i) => (p.chords.findIndex((k) => k.includes(i)) < A.chord || A.got.includes(i))) }; };
+  const marks = (g, p) => {
+    const A = g.attack, next = A.chord < p.chords.length ? wants(p, A) : [];
+    return { next, done: p.notes.map((_, i) => (p.chords.findIndex((k) => k.includes(i)) < A.chord || A.got.includes(i))) };
+  };
+
+  // Hysteresis on front-to-back creature order so minor bobbing or hopping never flips cards back and forth.
+  function sortWithHysteresis(cards, dt) {
+    const HYST_GAP = 54;
+    const SWAP_HOLD = 0.32;
+    const activeIds = new Set(cards.map((c) => c.id));
+    for (const id of prevOrder.keys()) if (!activeIds.has(id)) prevOrder.delete(id);
+    for (const key of pairLead.keys()) {
+      const [a, b] = key.split("|").map(Number);
+      if (!activeIds.has(a) || !activeIds.has(b)) pairLead.delete(key);
+    }
+    const ordered = [...cards].sort((a, b) => {
+      const oa = prevOrder.has(a.id) ? prevOrder.get(a.id) : 1e6;
+      const ob = prevOrder.has(b.id) ? prevOrder.get(b.id) : 1e6;
+      return oa - ob || a.frontScore - b.frontScore;
+    });
+    for (let pass = 0; pass < ordered.length; pass++) {
+      let swapped = false;
+      for (let i = 0; i < ordered.length - 1; i++) {
+        const a = ordered[i], b = ordered[i + 1];
+        const key = `${a.id}|${b.id}`;
+        const aWasTracked = prevOrder.has(a.id), bWasTracked = prevOrder.has(b.id);
+        if (!aWasTracked && bWasTracked) {
+          if (b.frontScore < a.frontScore) { ordered[i] = b; ordered[i + 1] = a; swapped = true; }
+          continue;
+        }
+        if (b.frontScore + HYST_GAP < a.frontScore) {
+          const held = (pairLead.get(key) || 0) + dt;
+          pairLead.set(key, held);
+          if (held >= SWAP_HOLD || (!aWasTracked && !bWasTracked)) {
+            ordered[i] = b; ordered[i + 1] = a;
+            pairLead.delete(key);
+            swapped = true;
+          }
+        } else {
+          pairLead.delete(key);
+        }
+      }
+      if (!swapped) break;
+    }
+    ordered.forEach((c, idx) => prevOrder.set(c.id, idx));
+    return ordered;
+  }
 
   api.step = (g, stage, f, engraved, letters, dt) => {
     const V = f.view, P = f.project;
@@ -33,14 +108,20 @@ export function createCards(cfg) {
     let nearestActive = null;
     if (g.attack) {
       let at = Infinity;
-      for (const e of g.enemies) if (alive(e) && e.phrase === g.attack.phrase && onScreen(g, e) && !spoken(g, e)) { const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; nearestActive = e.id; } }
+      for (const e of g.enemies) if (alive(e) && e.phrase === g.attack.phrase && onScreen(g, e) && !spoken(g, e)) {
+        const d = Math.abs(e.x - g.wizard.x);
+        if (d < at) { at = d; nearestActive = e.id; }
+      }
     }
+    const axK = 1 - Math.exp(-Math.max(0, dt) / 0.14);
+    const ayK = 1 - Math.exp(-Math.max(0, dt) / 0.30);
+
     for (const e of g.enemies) {
       if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
       const a = stage.actors.get(e.id), eng = engraved.get(g.phrases[e.phrase].sheet);
       if (!a || !eng) continue;
       let c = C.get(e.id);
-      if (!c) { c = { id: e.id, born: 0, x: 0, y: 0, fresh: true, done: 0, dx: 0, wrong: 0, flashes: [], hp: e.hp }; C.set(e.id, c); }
+      if (!c) { c = { id: e.id, born: 0, x: 0, y: 0, fresh: true, done: 0, wrong: 0, flashes: [], hp: e.hp }; C.set(e.id, c); }
       c.keep = true;
       c.born += dt;
       c.eng = eng;
@@ -63,19 +144,27 @@ export function createCards(cfg) {
       c.lit = (c.lit || 0) + ((c.active ? 1 : 0) - (c.lit || 0)) * Math.min(1, dt * 14);
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
-      // (the Baron rides round and round: his music stays over the middle of it, where it can be read)
+
       const head = c.still ? P(c.still.cx + 40, 0.5, a.tall * 0.86) : P(a.x, a.z, a.y * (e.K.boss ? 0.25 : 1) + a.tall);
+      // Stabilized layout anchor dampens hops/bobs while thread remains attached to the live head.
+      const layoutY = (!e.up && !e.K.fly && !e.K.boss) ? a.y * 0.2 : a.y * (e.K.boss ? 0.25 : 1);
+      const anchor = c.still ? head : P(a.x, a.z, layoutY + a.tall);
       c.hx = head.x; c.hy = head.y;
+      if (c.ax == null || c.fresh) { c.ax = anchor.x; c.ay = anchor.y; }
+      else { c.ax += (anchor.x - c.ax) * axK; c.ay += (anchor.y - c.ay) * ayK; }
       c.tip = c.still ? P(a.x, a.z, a.tall * 0.95) : null;
       c.gap = Math.abs(e.x - g.wizard.x);
+      c.gz = a.z;
+      c.frontScore = c.gap - (a.z || 0.5) * 140;
       if (c.spoken) { c.gone2 = (c.gone2 || 0) + dt; } else { c.gone2 = 0; wanted.push(c); }
     }
+
     // the green notes of the hurt, and a bell's own note
-    const small = (id, role, phrase, x, z, h, o) => {
+    const small = (id, role, phrase, x, zLane, h, o) => {
       const eng = engraved.get(g.phrases[phrase].sheet);
       if (!eng) return;
       let c = C.get(id);
-      if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, fresh: true, done: 0, dx: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
+      if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, fresh: true, done: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
       Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
       c.born += dt;
       c.hp += ((o.hp || 0) - c.hp) * Math.min(1, dt * 12);
@@ -83,124 +172,187 @@ export function createCards(cfg) {
       c.lit = (c.lit || 0) + ((c.active ? 1 : 0) - (c.lit || 0)) * Math.min(1, dt * 14);
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
-      const head = P(x, z, h);
+      const head = P(x, zLane, h);
       c.tip = o.tip || null;
-      c.hx = head.x; c.hy = head.y; c.gap = Math.abs(x - g.wizard.x) + (role === "bell" ? -2000 : 0);
+      c.hx = head.x; c.hy = head.y;
+      if (c.ax == null || c.fresh) { c.ax = head.x; c.ay = head.y; }
+      else { c.ax += (head.x - c.ax) * axK; c.ay += (head.y - c.ay) * ayK; }
+      c.gap = Math.abs(x - g.wizard.x) + (role === "bell" ? -2000 : 0);
+      c.gz = zLane;
+      c.frontScore = c.gap - (zLane || 0.5) * 140;
       wanted.push(c);
     };
     for (const e of g.allies) { if (e.hp <= 0 || !e.phrase || !onScreen(g, e)) continue; const a = stage.actors.get(e.id); if (a) small(e.id, "ally", e.phrase, a.x, a.z, a.tall, { hp: e.hp, maxHp: e.maxHp, active: !!g.attack && g.attack.phrase === e.phrase }); }
-    // (a ring circles; its note stays over the spot it circles)
     let nth = 0;
     for (const s of g.spells) if (s.phrase && (s.loop || onScreen(g, s))) { if (s.loop) small("s" + s.id, "bell", s.phrase, s.cx + (nth++ ? 130 : -60), 0.2, 250, { active: false, met: s.met != null, tip: P(s.x, s.z, 96) }); else small("s" + s.id, "bell", s.phrase, s.x, s.z, 96, { active: false, met: s.met != null }); }
     for (const [id, c] of C) if (!c.keep) { c.gone = (c.gone || 0) + dt; c.done = 1; if (c.gone > 0.25) C.delete(id); }
 
-    // nearest first: it gets the place right over its head. When somebody finds no
-    // room that way, the farthest first, then the widest first; the best is kept.
     const topLimit = f.cardTop, M = 10 * z;
-    const box = (c, x, y) => ({ l: x - c.w / 2, r: x + c.w / 2, t: y - c.h, b: y });
-    // what stands on the glass (his friends, the ghosts' portraits) is no place for a card
+    const box = (c, x, y) => ({ l: x - c.w / 2, r: x + c.w / 2, t: y - c.h, b: y, y, id: c.id });
     const covered = (b) => (f.block || []).some((k) => b.l < k.r && b.r > k.l && b.t < k.b && b.b > k.t);
     const hits = (p, q) => p.l < q.r + M && p.r > q.l - M && p.t < q.b + M && p.b > q.t - M;
-    // heads are worth seeing: a card may cover one, but it would rather not
+
     const heads = [];
-    for (const a of stage.actors.values()) if (a.dead < 0 && a.seen) { const h = P(a.x, a.z, a.y + a.tall); heads.push({ id: a.id, l: h.x - a.K.wide * 0.45, r: h.x + a.K.wide * 0.45, t: h.y, b: h.y + a.tall * 0.85, w: 0.05 }); }
-    { const w = P(g.wizard.x, g.wizard.z, stage.wiz.tall); heads.push({ id: 0, l: w.x - 50, r: w.x + 80, t: w.y, b: w.y + stage.wiz.tall * 0.9, w: 0.07 }); }
-    const cover = (b) => { let s = 0; for (const h of heads) { const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t); if (ow > 0 && oh > 0) s += ow * oh * h.w; } return s; };
-    const tries = [0, 40, -40, 80, -80, 120, -120, 160, -160, 210, -210, 260, -260, 320, -320, 400, -400, 480, -480];
+    for (const a of stage.actors.values()) if (a.dead < 0 && a.seen) {
+      const h = P(a.x, a.z, a.y + a.tall);
+      heads.push({ id: a.id, l: h.x - a.K.wide * 0.45, r: h.x + a.K.wide * 0.45, t: h.y, b: h.y + a.tall * 0.85, w: 0.05 });
+    }
+    {
+      const w = P(g.wizard.x, g.wizard.z, stage.wiz.tall);
+      heads.push({ id: 0, l: w.x - 50, r: w.x + 80, t: w.y, b: w.y + stage.wiz.tall * 0.9, w: 0.07 });
+    }
+    const cover = (b) => {
+      let s = 0;
+      for (const h of heads) {
+        const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t);
+        if (ow > 0 && oh > 0) s += ow * oh * h.w;
+      }
+      return s;
+    };
+
+    const tries = [0, 36, -36, 72, -72, 112, -112, 160, -160, 210, -210, 270, -270, 340, -340, 420, -420];
+    const ordered = sortWithHysteresis(wanted, Math.max(0, dt));
+
     function arrange(order) {
       const placed = [], at = new Map();
       let total = 0, jam = 0;
       for (const c of order) {
         let best = null;
-        const base = c.hy - 16, lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
-        for (const dx of tries) {
-          const x = clamp(c.hx + dx, lo, hi);
-          const ys = [base, base - 46, base - 92, base - 138, base - 190, base - 250, base - 320, base - 400, base + 70, base + 140, base + 210];
+        const base = c.ay - 16, lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
+        const candX = [];
+        if (c.tx != null && !c.fresh) candX.push(clamp(c.tx, lo, hi));
+        for (const dx of tries) candX.push(clamp(c.ax + dx, lo, hi));
+
+        for (const x of candX) {
+          const ys = [];
+          if (c.ty != null && !c.fresh) ys.push(clamp(c.ty, topLimit + c.h, V.base - 6));
+          ys.push(base, base - 38, base - 78, base - 120, base - 166, base - 218, base - 276, base - 340, base + 56, base + 120, base + 190);
           for (const p of placed) if (p.l < x + c.w / 2 + M && p.r > x - c.w / 2 - M) ys.push(p.t - M, p.b + M + c.h);
+
           for (const y of ys) {
             const b = box(c, x, y);
-            if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b)) continue;        // lower than its head only when there is no other room
+            if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b)) continue;
             if (placed.some((p) => hits(b, p))) continue;
-            let cost = Math.abs(x - c.hx) * 0.95 + (y > base ? (y - base) * 3.4 + 110 : base - y) + cover(b);
-            if (c.dxAt === dx && Math.abs(base - y - (c.upAt || 0)) < 24) cost -= 46;
-            if (!best || cost < best.cost) best = { cost, x, y, dx, b, up: base - y };
+            let cost = Math.abs(x - c.ax) * 0.95 + (y > base ? (y - base) * 3.8 + 130 : base - y) + cover(b);
+            // Smoothness continuity: favor keeping near previous collision-free target
+            if (c.tx != null && !c.fresh) cost += (Math.abs(x - c.tx) + Math.abs(y - c.ty)) * 0.72;
+            // Front-to-back correspondence: avoid stacking a back card lower (more forward) than an overlapping front card
+            for (const p of placed) {
+              if (b.l < p.r + 12 && b.r > p.l - 12 && y > p.y + 8) cost += 260;
+            }
+            if (!best || cost < best.cost) best = { cost, x, y, b };
           }
         }
-        if (!best) { const x = clamp(c.hx, lo, hi), y = Math.max(base - 60, topLimit + c.h); best = { cost: 5000, x, y, dx: 0, b: box(c, x, y), up: base - y }; jam++; }
+        if (!best) {
+          const x = clamp(c.ax, lo, hi), y = clamp(Math.max(base - 64, topLimit + c.h), topLimit + c.h, V.base - 6);
+          best = { cost: 5000, x, y, b: box(c, x, y) };
+          jam++;
+        }
         placed.push(best.b);
         at.set(c, best);
         total += best.cost;
       }
       return { at, total, jam };
     }
-    wanted.sort((a, b) => a.gap - b.gap);
-    // where they all are now, when that still holds: cards do not shuffle for a little gain
-    function keepAll() {
-      const placed = [], at = new Map();
-      let total = 0;
-      for (const c of wanted) {
-        if (c.fresh || c.dxAt == null) return null;
-        const base = c.hy - 16, x = clamp(c.hx + c.dxAt, c.w / 2 + 8, V.w - c.w / 2 - 8), y = base - c.upAt, b = box(c, x, y);
-        if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b) || placed.some((p) => hits(b, p))) return null;
-        const cost = Math.abs(x - c.hx) * 0.95 + (y > base ? (y - base) * 3.4 + 110 : base - y) + cover(b) - 46;
-        placed.push(b);
-        at.set(c, { cost, x, y, dx: c.dxAt, b, up: c.upAt });
-        total += cost;
-      }
-      return { at, total, jam: 0 };
-    }
-    const kept = keepAll();
-    let plan = arrange(wanted);
-    if (kept && (plan.jam || plan.total > kept.total - 170)) plan = kept;
-    if (plan.jam) for (const order of [[...wanted].reverse(), [...wanted].sort((a, b) => b.w - a.w), [...wanted].sort((a, b) => b.hx - a.hx)]) { const q = arrange(order); if (q.total < plan.total) plan = q; if (!plan.jam) break; }
-    for (const c of wanted) {
+
+    const plan = arrange(ordered);
+
+    // Critically damped, velocity-capped glide toward non-overlapping targets (zero sudden teleports)
+    for (const c of ordered) {
       const best = plan.at.get(c), lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
-      c.dxAt = best.dx;
-      c.upAt = best.up || 0;
-      if (c.fresh) { c.x = best.x; c.y = best.y; c.fresh = false; c.ox = best.x - c.hx; c.oy = best.y - c.hy; }
-      // the offset from the head glides; the head itself is followed exactly
-      const k = c.snap ? 1 : c.hurry ? 0.34 : Math.min(1, dt * 11);
-      c.ox += (best.x - c.hx - c.ox) * k;
-      c.oy += (best.y - c.hy - c.oy) * k;
-      c.x = clamp(c.hx + c.ox, lo, hi); c.y = c.boss ? Math.max(c.hy + c.oy, topLimit + c.h) : c.hy + c.oy;
-    }
-    // two that meet on the way to their places hurry through; with no free place for
-    // everybody, the farther one gives way
-    // (and two that have been in one another for a moment stand where they belong at once)
-    for (const c of wanted) { c.hurry = false; c.snap = false; }
-    for (let i = 1; i < wanted.length; i++) for (let j = 0; j < i; j++) {
-      const c = wanted[i], o = wanted[j], key = `${c.id}|${o.id}`;
-      if ((c.w + o.w) / 2 + 2 > Math.abs(c.x - o.x) && Math.min(c.y, o.y) + 2 > Math.max(c.y - c.h, o.y - o.h)) { c.hurry = o.hurry = true; const t = (touch.get(key) || 0) + dt; touch.set(key, t); if (t > 0.03) c.snap = o.snap = true; const a = c.role === "ally" ? c : o.role === "ally" ? o : null; if (a && t > 0.065) a.hush = 0.35; } else touch.delete(key);
-    }
-    for (let n = 0; n < 3 && plan.jam; n++) for (let i = 1; i < wanted.length; i++) {
-      const c = wanted[i];
-      for (let j = 0; j < i; j++) {
-        const o = wanted[j], dx = (c.w + o.w) / 2 + 5 - Math.abs(c.x - o.x), dy = Math.min(c.y, o.y) - Math.max(c.y - c.h, o.y - o.h) + 5;
-        if (dx <= 0 || dy <= 0) continue;
-        const sx = c.x >= o.x ? 1 : -1, up = c.y - (o.y - o.h - 5), down = o.y + c.h + 5 - c.y, side = c.x + sx * dx;
-        const opts = [];
-        if (side - c.w / 2 > 4 && side + c.w / 2 < V.w - 4) opts.push([dx, () => { c.x = side; }]);
-        if (c.y - up - c.h > topLimit - 6) opts.push([up, () => { c.y -= up; }]);
-        if (c.y + down < V.base - 6) opts.push([down * 1.5 + 20, () => { c.y += down; }]);
-        const room = o.hy - 12 - o.y;                          // the near one may come down to its own head
-        if (o.y >= c.y && room >= dy) opts.push([dy * 0.8, () => { o.y += dy; o.oy = o.y - o.hy; }]);
-        opts.sort((a, b) => a[0] - b[0]);
-        if (opts.length) { opts[0][1](); c.ox = c.x - c.hx; c.oy = c.y - c.hy; }
+      c.tx = best.x;
+      c.ty = best.y;
+      if (c.fresh) {
+        c.x = best.x;
+        c.y = best.y;
+        c.fresh = false;
+      } else if (dt > 0) {
+        const tau = c.target ? 0.20 : 0.34;
+        const alpha = 1 - Math.exp(-dt / tau);
+        let dx = (best.x - c.x) * alpha;
+        let dy = (best.y - c.y) * alpha;
+        const stepLen = Math.hypot(dx, dy);
+        const cap = (c.target ? 340 : 220) * dt;
+        if (stepLen > cap && stepLen > 1e-6) {
+          const s = cap / stepLen;
+          dx *= s;
+          dy *= s;
+        }
+        c.x = clamp(c.x + dx, lo, hi);
+        c.y = clamp(c.y + dy, topLimit + c.h, V.base - 6);
       }
     }
-    // a friend's notes that find no room step back for a moment
-    for (const c of wanted) { c.hush = Math.max(0, (c.hush || 0) - dt); if (c.role) c.done = c.hush > 0 ? 1 : 0; }
-    api.list = [...C.values()].filter((c) => c.eng).sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit || 0) - (b.lit || 0) || b.gap - a.gap);      // one that is going lies under the others
+
+    // Soft post-glide non-overlap enforcement preserving front-to-back priority:
+    // ordered[i] (front) holds priority over ordered[j] (back) when nudging apart.
+    const SEP_GAP = 6 * z;
+    for (let iter = 0; iter < 4; iter++) {
+      for (let i = 0; i < ordered.length - 1; i++) {
+        const a = ordered[i];
+        for (let j = i + 1; j < ordered.length; j++) {
+          const b = ordered[j];
+          const ox = (a.w + b.w) / 2 + SEP_GAP - Math.abs(a.x - b.x);
+          const oy = Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h) + SEP_GAP;
+          if (ox <= 0 || oy <= 0) continue;
+          const bLo = b.w / 2 + 8, bHi = V.w - b.w / 2 - 8;
+          const upTarget = b.y - oy;
+          const sideDir = b.x >= a.x ? 1 : -1;
+          const sideTarget = b.x + sideDir * ox;
+          if (upTarget - b.h >= topLimit - 0.5 && oy <= ox * 1.15) {
+            b.y = upTarget;
+          } else if (sideTarget >= bLo && sideTarget <= bHi) {
+            b.x = sideTarget;
+          } else if (upTarget - b.h >= topLimit - 0.5) {
+            b.y = upTarget;
+          } else {
+            const downTarget = b.y + oy;
+            if (downTarget <= V.base - 6) b.y = downTarget;
+            else {
+              b.x = clamp(sideTarget, bLo, bHi);
+              const remX = (a.w + b.w) / 2 + SEP_GAP - Math.abs(a.x - b.x);
+              if (remX > 0) a.x = clamp(a.x - sideDir * remX, a.w / 2 + 8, V.w - a.w / 2 - 8);
+            }
+          }
+        }
+      }
+    }
+
+    for (const c of ordered) {
+      c.ox = c.x - c.hx;
+      c.oy = c.y - c.hy;
+      c.hush = Math.max(0, (c.hush || 0) - dt);
+      if (c.role) c.done = c.hush > 0 ? 1 : 0;
+    }
+
+    // Back-to-front paint order: frontmost creatures (lowest frontScore) paint last (on top)
+    api.list = [...C.values()]
+      .filter((c) => c.eng)
+      .sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit || 0) - (b.lit || 0) || (b.frontScore ?? b.gap) - (a.frontScore ?? a.gap));
   };
+
   api.wrong = (phrase) => { for (const c of C.values()) if (c.phrase === phrase) c.wrong = 1; };
   api.flash = (phrase, i) => { for (const c of C.values()) if (c.phrase === phrase) c.flashes.push({ i, t: 0 }); };
   api.get = (id) => C.get(id);
+
   // where note i of an enemy's card is on the screen
   api.noteAt = (id, i) => {
     const c = C.get(id);
     if (!c || !c.eng || !c.eng.notes[i]) return null;
     const cs = c.sp || sp;
-    return { x: c.x - c.staffW / 2 + c.eng.notes[i].x * cs, y: c.y - c.h + c.top + c.eng.notes[i].y * cs };
+    return { x: c.x + c.staffOffX + c.eng.notes[i].x * cs, y: c.y - c.h + c.top + c.eng.notes[i].y * cs };
+  };
+
+  // Screen-space frame and true notation bounds for layout geometry checks
+  api.contentBounds = (id) => {
+    const c = C.get(id);
+    if (!c || !c.eng || !c.eng.box) return null;
+    const cs = c.sp || sp, b = c.eng.box;
+    const left = c.x + c.staffOffX, topY = c.y - c.h + c.top;
+    return {
+      frame: { l: c.x - c.w / 2 + c.clipX, r: c.x + c.w / 2 - c.clipX, t: c.y - c.h + c.clipTop, b: c.y - c.strip },
+      card: { l: c.x - c.w / 2, r: c.x + c.w / 2, t: c.y - c.h, b: c.y },
+      notation: { l: left + b.x0 * cs, r: left + b.x1 * cs, t: topY + b.y0 * cs, b: topY + b.y1 * cs },
+    };
   };
 
   // threads first, then plates: no thread ever crosses a card
@@ -208,6 +360,7 @@ export function createCards(cfg) {
     for (const c of api.list) art.thread(c2, c, f);
     for (const c of api.list) drawCard(c2, c, f, art);
   };
+
   function drawCard(x, c, f, art) {
     const cs = c.sp || sp;
     const pop = c.born < 0.28 ? 0.6 + 0.4 * (1 - (1 - c.born / 0.28) ** 3) + Math.sin(Math.min(1, c.born / 0.28) * Math.PI) * 0.08 : 1;
@@ -221,14 +374,21 @@ export function createCards(cfg) {
     const s = pop * (1 + c.lit * (c.target ? 0.03 : 0.0)) * (1 - c.done * 0.25);
     x.scale(s, s);
     art.plate(x, c, f);
-    const I = art.ink, left = -c.staffW / 2, topY = -c.h + c.top;
-    // the marks behind the notes: a halo on the next one, a light on the played
+    const I = art.ink, left = c.staffOffX, topY = -c.h + c.top;
+
+    // Clip all interior glows, engraved notation, letters, and flashes cleanly inside the cream window
+    x.save();
+    x.beginPath();
+    x.rect(-c.w / 2 + c.clipX, -c.h + c.clipTop, c.w - c.clipX * 2, c.h - c.strip - c.clipTop);
+    x.clip();
+
     if (c.active) c.eng.notes.forEach((n, i) => {
       const nx = left + n.x * cs, ny = topY + n.y * cs;
       if (c.play.done[i]) { x.fillStyle = I.doneGlow; x.beginPath(); x.arc(nx, ny, cs * 1.12, 0, TAU); x.fill(); }
       else if (c.play.next[0] === i) {
         const k = 0.5 + 0.5 * Math.sin(f.t * 7);
-        x.fillStyle = I.nextGlow; x.beginPath(); x.roundRect(nx - cs * 1.1, topY - cs * 0.9, cs * 2.2, c.low + cs * 1.2, cs * 0.5);
+        const hiY = Math.min(-0.9, c.eng.high ?? -0.6) * cs - cs * 0.2;
+        x.fillStyle = I.nextGlow; x.beginPath(); x.roundRect(nx - cs * 1.1, topY + hiY, cs * 2.2, c.low - hiY + cs * 0.25, cs * 0.5);
         x.globalAlpha = alpha * (0.55 + 0.35 * k); x.fill(); x.globalAlpha = alpha;
       }
     });
@@ -241,10 +401,11 @@ export function createCards(cfg) {
       x.textAlign = "center"; x.textBaseline = "alphabetic";
       x.font = `${art.letterFont.replace("SIZE", cfg.look.letterSize * z * (cs / sp))}`;
       const fitted = c.eng.notes.length > 1 ? Math.min(1, ((c.eng.notes[1].x - c.eng.notes[0].x) * cs) / (cfg.look.letterSize * z * (cs / sp) * 0.95)) : 1;
+      const letterBaseY = topY + Math.max(4.4, c.eng.low || 4.6) * cs + cs * 1.55;
       c.eng.notes.forEach((n, i) => {
         x.fillStyle = c.play && c.play.done[i] ? I.done : c.play && c.play.next.includes(i) ? I.next : I.letter;
-        const mate = c.eng.notes.findIndex((o, j) => j !== i && Math.abs(o.x - n.x) < 0.6);      // two notes of one chord: side by side
-        x.save(); x.translate(left + n.x * cs + (mate < 0 ? 0 : (mate > i ? -1 : 1) * cs * 0.56), topY + c.low + cs * 1.62); x.scale(fitted, 1); x.fillText(n.name, 0, 0); x.restore();
+        const mate = c.eng.notes.findIndex((o, j) => j !== i && Math.abs(o.x - n.x) < 0.6);
+        x.save(); x.translate(left + n.x * cs + (mate < 0 ? 0 : (mate > i ? -1 : 1) * cs * 0.56), letterBaseY); x.scale(fitted, 1); x.fillText(n.name, 0, 0); x.restore();
       });
     }
     for (const fl of c.flashes) {
@@ -254,10 +415,13 @@ export function createCards(cfg) {
       x.strokeStyle = I.flash; x.globalAlpha = alpha * (1 - k); x.lineWidth = 4 * (1 - k) + 0.5;
       x.beginPath(); x.arc(left + n.x * cs, topY + n.y * cs, r, 0, TAU); x.stroke(); x.globalAlpha = alpha;
     }
+    x.restore();
+
     art.strip(x, c, f);
     if (c.target) flame(x, 0, -c.h - 1, f.t);
     x.restore();
   }
+
   // whoever takes the attack wears a flame
   function flame(x, px, py, t) {
     const w = Math.sin(t * 11) * 1.6;
