@@ -267,7 +267,7 @@ body { --left: #ff9db8; --right: #7fd4ee; --up: #cfa4ff; --down: #9fdc7a; }
 #banner.lvlup b { color: #e7c4ff !important; }
 .tip { margin-top: 20px; padding: 15px 20px 16px; border-radius: 16px; background: #14060c88; border: 2px solid #d9a44188; }
 .tip b { font: 700 17px/1 Cinzel, serif; color: #ffd46a; } .tip p { font-size: 27px; line-height: 1.28; margin-top: 7px; font-weight: 600; text-wrap: pretty; } .tip small { display: block; font-size: 17px; margin-top: 8px; color: #f0cf94; }
-.screen.dim #x, #result.screen .panel { max-width: 760px; }
+.screen.dim #x, #result.screen .panel { max-width: 820px; }
 #teach { place-items: start center; padding-top: 4vh; background: #02030cd9; }
 #teach .panel { max-width: 800px; }
 .teach { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 30px; align-items: center; margin-top: 12px; }
@@ -550,6 +550,9 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 
 /* result hint & post-card navigation */
 .res-hint { margin-top: 12px; font-size: 15px; color: #ffe1a0cc; text-align: right; }
+.res-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.res-actions button { display: inline-flex; align-items: center; gap: 10px; }
+.res-actions button[hidden] { display: none; }
 .cd-nav { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; opacity: .45; transition: opacity .25s, transform .25s; }
 #cards.chosen .cd-nav { opacity: 1; }
 .cd-nav button { display: inline-flex; align-items: center; gap: 10px; }

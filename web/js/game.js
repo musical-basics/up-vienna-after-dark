@@ -259,7 +259,18 @@ function press(p, v, from) {
     return;
   }
   if (G.screen === "result") {
-    if (since > 350) { audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); $("res-next").click(); }
+    if (since > 350) {
+      if (G.last_score && !G.last_score.won) {
+        const act = camp.postCardAction(p);
+        if (!act) return;
+        audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down");
+        if (act === "shop") $("res-shop").click();
+        else if (act === "map") $("res-map").click();
+        else $("res-next").click();
+        return;
+      }
+      audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); $("res-next").click();
+    }
     return;
   }
   if (G.screen === "cards") {
@@ -633,9 +644,16 @@ function result() {
   $("res-tip").innerHTML = tip ? `<b>Practice tip</b><p>${esc(tip.tip)}</p>${tip.lesson ? `<small>From the masterclass: ${esc(tip.lesson)}</small>` : ""}` : "";
   $("res-tip").hidden = !tip;
   const todo = G.loose ? null : camp.nextTodo(run);
-  $("res-next").textContent = r.won ? (G.loose ? (next ? `Level ${next.n}` : "Title") : todo ? ({ cards: "Choose a card", ghost: "Somebody is there" }[todo.what] || "Recruitment") : "To the shop") : "Try again";
+  $("res-map").hidden = r.won;
+  $("res-shop").hidden = r.won;
+  if (r.won) {
+    $("res-next").textContent = G.loose ? (next ? `Level ${next.n}` : "Title") : todo ? ({ cards: "Choose a card", ghost: "Somebody is there" }[todo.what] || "Recruitment") : "To the shop";
+    if ($("res-hint")) $("res-hint").textContent = opt.control === "mouse" ? "Click or press Enter to continue" : "Press any piano key or click to continue";
+  } else {
+    $("res-next").innerHTML = `<kbd class="p-badge">Above C4</kbd><span>Try again</span>`;
+    if ($("res-hint")) $("res-hint").textContent = opt.control === "mouse" ? "Try Again (Enter), Visit Shop, or Look at Map" : "Press any key above C4 to Try Again, F#3 for Shop, or F3 for Map";
+  }
   $("res-again").hidden = !r.won || (!G.loose && !!todo);
-  if ($("res-hint")) $("res-hint").textContent = opt.control === "mouse" ? "Click or press Enter to continue" : "Press any piano key or click to continue";
   letEverythingGo();
   show("result");
   if (r.won) for (let i = 0; i < Math.min(5, gd.total); i++) setTimeout(() => sfx.kaching(), 250 + i * 160);
@@ -1314,6 +1332,8 @@ function closeTreasure() {
 $("opt-teach").onclick = () => openTeach((levelOf(G.level) || CONFIG.levels[0]).hand, "pause");
 $("res-again").onclick = () => { beginLevel(G.level); show("play"); };
 $("res-title").onclick = () => toTitle();
+$("res-map").onclick = () => { sfx.tick(); UI.openMap(G.level); };
+$("res-shop").onclick = () => { sfx.tick(); UI.openShop(() => UI.openMap(G.level)); };
 $("res-next").onclick = () => {
   const r = G.last_score, next = nextOf(G.level);
   if (!r.won) { beginLevel(G.level); show("play"); }
