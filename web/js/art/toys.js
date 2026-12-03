@@ -15,11 +15,13 @@ import { WIZARDS, poseWizard as poseToy } from "./toys-wizards.js";
 import { PLACES } from "./toys-places.js";
 import { createWeather } from "./toys-weather.js";
 import { createGhosts } from "./toys-ghosts.js";
+import { PLANS_MB, CAST_MB, SCALE_MB, createMusicBox } from "./toys-music-box.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_MB };
+Object.assign(CAST, CAST_MB); Object.assign(SCALE, SCALE_MB);       // the Music Box, of Claude's Für Elise
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
   let D_ = WIZARDS[wizard] || WIZARDS[1];
@@ -299,6 +301,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     guard("bolts", () => bolts(f));
     guard("loot", () => loot(f));
     guard("magic", () => magic.draw(f));
+    guard("musicbox", () => musicBox.draw(f));
     guard("ghosts", () => ghosts.draw(f));
     guard("weather", () => weather.draw(f, cx));
     guard("pieces", () => {
@@ -465,6 +468,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   }
   const magic = createMagic({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wx, wz, dotTex, glowM, marbleG, project, view: () => view, RIM, PLANS, LANES, cam, fireL, GOLDG: () => GOLD });
   const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG });
+  const musicBox = createMusicBox({ scene, dust, wx, wz, LANES });
   const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });
   const gallery = createGallery({ R, glowM, dotTex, view: () => view });

@@ -41,6 +41,7 @@ export const CREATURE_FAMILIES = Object.freeze({
   skeleton: "spooky", hedge: "spooky", operaghost: "spooky",
   soldier: "clockwork", jack: "clockwork", cup: "clockwork",
   bellringer: "boss", baron: "boss", king: "boss",
+  musicbox: "boss",       // Claude's Für Elise
 });
 
 export function voiceProfileFor(kind = "") {

@@ -93,7 +93,11 @@ const THINGS = {
   library: ["paper", "lantern", "chair", "paper", "cat"], gloriette: ["urn", "pot", "lantern", "urn", "cat"], catacombs: ["lantern", "urn", "crate", "lantern", "cat"], naschmarkt: ["crate", "basket", "cabbage", "lantern", "sack"], carousel: ["balloon", "lantern", "crate", "balloon", "cat"], harbor: ["barrel", "crate", "sack", "lantern", "cat"], ridinghall: ["lantern", "chair", "pot", "urn", "cat"], palmhouse: ["pot", "lantern", "urn", "pot", "cat"],
   belvedere: ["urn", "pot", "lantern", "chair", "cat"], organloft: ["paper", "chair", "lantern", "paper", "cat"], tramdepot: ["gear", "crate", "lantern", "barrel", "cat"], theatre: ["chair", "paper", "lantern", "crate", "cat"], observatory: ["gear", "lantern", "paper", "urn", "cat"], canal: ["crate", "barrel", "lantern", "pot", "cat"], citadel: ["barrel", "crate", "lantern", "urn", "cat"],
   meadowgate: ["basket", "lantern", "cat", "sack", "pot"], brook: ["lantern", "basket", "cat", "pot", "lantern"], willowford: ["lantern", "pot", "cat", "basket", "lantern"],
+  fernhollow: ["lantern", "basket", "cat", "pot"], millrace: ["sack", "lantern", "barrel", "cat"], bramble: ["basket", "lantern", "cat", "pot"], owlswatch: ["lantern", "cat", "urn", "lantern"],
+  woodcutter: ["crate", "lantern", "barrel", "cat"], mistystair: ["lantern", "urn", "cat", "lantern"], lastlantern: ["lantern", "lantern", "cat", "pot"], musicbox: ["balloon", "lantern", "cat", "balloon"],
 };
+// the boss of Claude's Für Elise, a giant music box (bosses/music-box.js, toys-music-box.js)
+KIND.musicbox = { col: "#ffc2e0", deep: "#9a3a6c", rgb: "255,194,224", tall: 470 * FIG, wide: 330 * FIG, grand: true };
 export const resolvePlace = (place) => {
   if (place && CONFIG.ledges?.places?.[place] && CONFIG.lamps?.[place]) return place;
   if (place && place !== "street") console.error(`Unknown place "${place}", falling back to "street"`);

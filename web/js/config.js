@@ -140,6 +140,8 @@ export const CONFIG = {
     skeleton:  { name: "Fiddling skeleton", hp: 25, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.5, depth: 0.2, exp: 24, coins: [2, 3],
       throw: { from: 690, keep: 480, every: 4.4, windup: 1.1, speed: 330, hit: 13, depth: 0.12, life: 1000, stroke: true } },
     hedge:     { name: "Walking hedge", hp: 35, speed: 92, reach: 88, hit: 14, every: 2, windup: 0.5, depth: 0.34, exp: 28, coins: [3, 3], still: 0.9 },
+    // the boss of Claude's Für Elise (bosses/music-box.js): it does not walk, it rolls to keep its distance
+    musicbox:  { name: "The Music Box", hp: 960, speed: 0, reach: 120, hit: 16, every: 3, windup: 0.9, depth: 0.1, exp: 380, coins: [28, 28], boss: true, body: 80 },
     operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
     baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
     king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
@@ -176,6 +178,14 @@ export const CONFIG = {
       { keep: 470, speed: 24, ring: 3.1, windup: 1.05, bells: 1, bell: { speed: 195, hit: 16, depth: 0.14, life: 1100 }, bats: 0 },
       { keep: 430, speed: 34, ring: 2.4, windup: 0.75, bells: 2, bell: { speed: 255, hit: 16, depth: 0.14, life: 1100 }, bats: 13 },
     ],
+    // the Music Box (Claude's Für Elise): every: passages it plays in one hand before it turns to the other, in turn;
+    // rest: seconds it rewinds after it turns. A phase: keep, speed: how far ahead of you it stays, and how quickly it
+    // rolls there; every few seconds the dancer winds up (windup) and throws notes (notes: how many, spread: lanes apart,
+    // most: in the air at once) that roll along the ground (note). snap: its lid, when you come too near
+    musicbox: { every: [4, 5], rest: 2.2, snap: { near: 150, depth: 0.3, windup: 0.7, every: 2.4, hit: 16 }, phases: [
+      { keep: 520, speed: 40, every: 3.8, windup: 1.15, notes: 1, spread: 0.3, most: 3, note: { speed: 235, hit: 13, depth: 0.12, life: 1250 } },
+      { keep: 500, speed: 52, every: 3.2, windup: 0.95, notes: 2, spread: 0.3, most: 4, note: { speed: 280, hit: 13, depth: 0.12, life: 1250 } },
+    ] },
     // the Carousel Baron rides round and round, out into the street and back: round: seconds a turn;
     // far, out, wide, deep: where the middle of his turn is from you, and how wide and deep it is; he rides down
     // whoever stands there (near, depth). turn: seconds between two times he turns his horse about (0: never), rear: the
@@ -237,6 +247,8 @@ export const CONFIG = {
     harbor: [60, 860, 1680, 2540], ridinghall: [70, 900, 1700, 2540], palmhouse: [80, 900, 1680, 2540], belvedere: [70, 920, 1700, 2540], organloft: [60, 880, 1680, 2540],
     tramdepot: [70, 900, 1700, 2540], theatre: [80, 920, 1700, 2540], observatory: [60, 880, 1680, 2540], canal: [80, 900, 1700, 2540], citadel: [70, 900, 1700, 2540],
     meadowgate: [40, 980, 1600, 2520], brook: [80, 940, 1780, 2560], willowford: [40, 920, 1800, 2580],      // Für Elise's forest: lanterns on posts
+    fernhollow: [60, 940, 1720, 2540], millrace: [40, 900, 1760, 2560], bramble: [80, 960, 1700, 2520], owlswatch: [60, 920, 1740, 2560],
+    woodcutter: [40, 980, 1680, 2540], mistystair: [80, 900, 1760, 2520], lastlantern: [60, 920, 1720, 2560], musicbox: [120, 1000, 1760, 2560],
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -521,6 +533,37 @@ export const CONFIG = {
         { x0: 160, x1: 720, h: 1, down: "steps" }, { x0: 300, x1: 620, h: 2, down: "ladder" },
         { x0: 1200, x1: 1700, h: 1, down: "plank" },
         { x0: 1960, x1: 2500, h: 1, down: "steps" }, { x0: 2080, x1: 2400, h: 2, down: "ladder" } ],
+      fernhollow: [          // Für Elise, stage 2: mossy banks of the hollow, a root bridge over them
+        { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
+        { x0: 1180, x1: 1700, h: 1, down: "plank" },
+        { x0: 1940, x1: 2480, h: 1, down: "steps" } ],
+      millrace: [            // the mill's stone sluice wall, its wooden gantry
+        { x0: 160, x1: 720, h: 1, down: "steps" },
+        { x0: 1060, x1: 1640, h: 1, down: "ladder" }, { x0: 1180, x1: 1520, h: 2, down: "ladder" },
+        { x0: 1900, x1: 2460, h: 1, down: "steps" } ],
+      bramble: [             // a hedge bank of thorns, a stile with a lookout over it
+        { x0: 220, x1: 800, h: 1, down: "steps" }, { x0: 340, x1: 680, h: 2, down: "ladder" },
+        { x0: 1220, x1: 1720, h: 1, down: "plank" },
+        { x0: 1960, x1: 2500, h: 1, down: "steps" } ],
+      owlswatch: [           // the great oak's roots, a platform in its branches
+        { x0: 180, x1: 740, h: 1, down: "steps" },
+        { x0: 1080, x1: 1620, h: 1, down: "steps" }, { x0: 1200, x1: 1520, h: 2, down: "ladder" },
+        { x0: 1920, x1: 2480, h: 1, down: "plank" } ],
+      woodcutter: [          // stacked logs, the hut's porch roof
+        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 640, h: 2, down: "ladder" },
+        { x0: 1180, x1: 1660, h: 1, down: "plank" },
+        { x0: 1900, x1: 2460, h: 1, down: "steps" }, { x0: 2020, x1: 2360, h: 2, down: "ladder" } ],
+      mistystair: [          // the stair's own landings, one above the other
+        { x0: 160, x1: 720, h: 1, down: "steps" }, { x0: 280, x1: 600, h: 2, down: "steps" },
+        { x0: 1100, x1: 1640, h: 1, down: "steps" },
+        { x0: 1920, x1: 2480, h: 1, down: "steps" }, { x0: 2040, x1: 2360, h: 2, down: "steps" } ],
+      lastlantern: [         // the old wall the last lantern hangs from, its gatehouse
+        { x0: 220, x1: 780, h: 1, down: "steps" },
+        { x0: 1120, x1: 1660, h: 1, down: "ladder" }, { x0: 1240, x1: 1540, h: 2, down: "ladder" },
+        { x0: 1940, x1: 2500, h: 1, down: "steps" } ],
+      musicbox: [            // the clearing's edge: toy blocks left lying, a stack of two
+        { x0: 200, x1: 700, h: 1, down: "steps" },
+        { x0: 1900, x1: 2460, h: 1, down: "steps" }, { x0: 2020, x1: 2340, h: 2, down: "ladder" } ],
     },
   },
 

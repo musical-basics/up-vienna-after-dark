@@ -34,6 +34,14 @@
     "citadel": { "name": "Scarecrow Citadel", "music": "alley.mp3" },
     "meadowgate": { "name": "The Meadow Gate", "music": "vineyard.mp3", "borrowed": "vineyard" },
     "brook": { "name": "Brookside", "music": "river.mp3", "borrowed": "river" },
-    "willowford": { "name": "Willow Ford", "music": "maze.mp3", "borrowed": "maze" }
+    "willowford": { "name": "Willow Ford", "music": "maze.mp3", "borrowed": "maze" },
+    "fernhollow": { "name": "Fern Hollow", "music": "gate.mp3", "borrowed": "gate" },
+    "millrace": { "name": "The Mill Race", "music": "workshop.mp3", "borrowed": "workshop" },
+    "bramble": { "name": "The Bramble Hedge", "music": "alley.mp3", "borrowed": "alley" },
+    "owlswatch": { "name": "Owl's Watch", "music": "cemetery.mp3", "borrowed": "cemetery" },
+    "woodcutter": { "name": "The Woodcutter's Hut", "music": "kaffeehaus.mp3", "borrowed": "kaffeehaus" },
+    "mistystair": { "name": "Misty Stair", "music": "snow.mp3", "borrowed": "snow" },
+    "lastlantern": { "name": "The Last Lantern", "music": "rooftops.mp3", "borrowed": "rooftops" },
+    "musicbox": { "name": "The Music Box Clearing", "music": "fair.mp3", "borrowed": "fair" }
   }
 }

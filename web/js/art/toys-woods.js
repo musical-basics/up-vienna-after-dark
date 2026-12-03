@@ -1,73 +1,11 @@
 // LAMPLIT TOYS, the forest beyond the city gate, where Für Elise is played: the meadow
 // gate, the brook, the willow ford. Claude's own drawing; toys-world.js lays them as it
-// lays Vienna's places, and each one brings its own lanterns on wooden posts.
+// lays Vienna's places, and each one brings its own lanterns on wooden posts. What a wood
+// is made of is in toys-woods-kit.js; the places further in, stage 2, in toys-woods2.js.
 import { T, Solid, weld, toon, outline } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
-
-const puff = new T.IcosahedronGeometry(1, 1), chip = new T.IcosahedronGeometry(1, 0);
-const LAMP = "#ffd27a", BARK = "#4a3024", WOOD = "#7a5234", DARKWOOD = "#4f3322", IRON = "#2a2230";
-const LEAF = ["#2f6e46", "#3a804f", "#27603d", "#4a9158"], DEEP = ["#1d4a34", "#22553a", "#183f2d"];
-const STONE = ["#7c7f94", "#8d90a6", "#6c6f86"], MOSS = "#4f8a48";
-
-/* -------------------------------------------------------------- the things a wood is made of */
-// a lantern on a crooked wooden post, as the forest folk hang them
-export function lanternPost(s, x, z, h = 2.05) {
-  s.cyl(DARKWOOD, [x, 0, z], [x - 0.03, h, z], 0.07, 0.055, { seg: 7 });
-  s.box(DARKWOOD, x + 0.2, h - 0.04, z, 0.5, 0.07, 0.07, { r: [0, 0, -0.06] });
-  s.cyl(IRON, [x + 0.4, h - 0.07, z], [x + 0.4, h - 0.2, z], 0.01, 0.01, { seg: 4 });
-  s.cone(IRON, [x + 0.4, h - 0.3, z], [x + 0.4, h - 0.18, z], 0.13, { seg: 4 });
-  s.box(LAMP, x + 0.4, h - 0.45, z, 0.15, 0.25, 0.15, { glow: true });
-  for (const d of [-1, 1]) s.box(IRON, x + 0.4 + d * 0.08, h - 0.45, z + 0.08, 0.02, 0.27, 0.02);
-  s.box(IRON, x + 0.4, h - 0.6, z, 0.19, 0.03, 0.19);
-  s.lathe(DARKWOOD, [[0.001, 0], [0.16, 0], [0.1, 0.12], [0.001, 0.14]], { p: [x, 0, z], seg: 8 });
-}
-// a round toy tree: a trunk, and a crown of soft green puffs
-function oak(s, q, x, z, h, cols = LEAF) {
-  s.cyl(BARK, [x, 0, z], [x + (q() - 0.5) * 0.2, h * 0.55, z], 0.13 + h * 0.02, 0.09, { seg: 8 });
-  for (const d of [-1, 1]) s.cyl(BARK, [x, h * 0.42, z], [x + d * h * 0.16, h * 0.62, z], 0.05, 0.035, { seg: 6 });
-  const n = 7 + Math.floor(q() * 4);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + q(), r = h * (0.16 + q() * 0.1), y = h * (0.64 + q() * 0.26);
-    s.add(puff, cols[Math.floor(q() * cols.length)], { p: [x + Math.cos(a) * h * 0.2, y, z + Math.sin(a) * h * 0.12], s: [r, r * 0.86, r] });
-  }
-  s.add(puff, cols[0], { p: [x, h * 0.9, z], s: [h * 0.2, h * 0.17, h * 0.2] });
-}
-// a fir: three green skirts
-function fir(s, q, x, z, h, col) {
-  s.cyl(BARK, [x, 0, z], [x, h * 0.25, z], 0.1, 0.08, { seg: 7 });
-  for (let i = 0; i < 3; i++) s.cone(mix(col, "#ffffff", i * 0.04), [x, h * (0.18 + i * 0.22), z], [x, h * (0.6 + i * 0.2), z], (0.7 - i * 0.17) * h * 0.36, { seg: 9 });
-}
-// a birch, pale in the lamplight
-function birch(s, q, x, z, h) {
-  s.cyl("#e8e2d0", [x, 0, z], [x + 0.06, h * 0.8, z], 0.07, 0.05, { seg: 8 });
-  for (let y = 0.2; y < h * 0.75; y += 0.22 + q() * 0.2) s.box("#2a2430", x + 0.02, y, z + 0.06, 0.09, 0.025, 0.02, { r: [0, 0, (q() - 0.5) * 0.4] });
-  for (let i = 0; i < 6; i++) s.add(puff, ["#8ab84a", "#a4c85a", "#74a040"][i % 3], { p: [x + (q() - 0.5) * 0.7, h * (0.7 + q() * 0.3), z + (q() - 0.5) * 0.3], s: [0.3 + q() * 0.16, 0.36, 0.28] });
-}
-// a weeping willow: a heavy trunk, a dome, and long strands down to the water
-function willow(s, q, x, z, h, lit = false) {
-  s.cyl(BARK, [x, 0, z], [x + 0.1, h * 0.45, z], 0.3, 0.2, { seg: 9 });
-  for (const d of [-1, 1]) s.tube(BARK, [[x, h * 0.35, z], [x + d * 0.5, h * 0.55, z], [x + d * 1.0, h * 0.62, z + 0.1]], 0.08, { seg: 10 });
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; s.add(puff, ["#4f8f50", "#5c9c58", "#467f48"][i % 3], { p: [x + Math.cos(a) * h * 0.22, h * (0.68 + q() * 0.12), z + Math.sin(a) * h * 0.14], s: [h * 0.18, h * 0.12, h * 0.16] }); }
-  s.add(puff, "#5c9c58", { p: [x, h * 0.82, z], s: [h * 0.26, h * 0.14, h * 0.2] });
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * TAU, rx = h * (0.3 + q() * 0.12), x0 = x + Math.cos(a) * rx, z0 = z + Math.sin(a) * rx * 0.5, top = h * (0.62 + q() * 0.1), bot = h * (0.08 + q() * 0.22);
-    s.cyl(["#78b060", "#8cc06a", "#6aa058"][i % 3], [x0, top, z0], [x0 + Math.cos(a) * 0.12, bot, z0], 0.045, 0.022, { seg: 5 });
-  }
-  if (lit) for (const [dx, dy] of [[-0.6, 0.52], [0.7, 0.46]]) { s.cyl(IRON, [x + dx, h * 0.62, z + 0.3], [x + dx, h * dy + 0.14, z + 0.3], 0.008, 0.008, { seg: 4 }); s.ball(LAMP, x + dx, h * dy, z + 0.3, [0.1, 0.13, 0.1], { glow: true }); }
-}
-const rock = (s, q, x, y, z, r, cols = STONE) => s.add(chip, cols[Math.floor(q() * cols.length)], { p: [x, y, z], s: [r * (1 + q() * 0.4), r * (0.6 + q() * 0.3), r * (0.8 + q() * 0.3)], r: [q(), q() * 3, q() * 0.3] });
-const tuft = (s, q, x, z, col = "#3f7a3e") => { for (let k = 0; k < 4; k++) s.cone(col, [x + (k - 1.5) * 0.05, 0, z], [x + (k - 1.5) * 0.09, 0.18 + q() * 0.16, z + (q() - 0.5) * 0.06], 0.03, { seg: 4 }); };
-const flower = (s, q, x, z) => { s.cyl("#3f7a3e", [x, 0, z], [x, 0.16 + q() * 0.1, z], 0.008, 0.008, { seg: 4 }); s.ball(["#f0e0ff", "#ffd8e8", "#fff0a0", "#c8b8ff"][Math.floor(q() * 4)], x, 0.22 + q() * 0.06, z, 0.04); };
-// a long sheet of water, a little below the ground, with ripples of moonlight
-function water(s, q, z0, z1, L, cols = ["#24487a", "#3a6aa0", "#6a9ad0"]) {
-  s.box(cols[0], L / 2, 0.012, (z0 + z1) / 2, L, 0.03, Math.abs(z1 - z0));
-  for (let k = 0; k < 56; k++) s.box(cols[1 + (k % 2)], q() * L, 0.03, z0 - q() * Math.abs(z1 - z0), 0.4 + q() * 1.2, 0.008, 0.05);
-  for (let k = 0; k < 10; k++) s.box("#c8dcff", q() * L, 0.034, z0 - 0.3 - q() * (Math.abs(z1 - z0) - 0.6), 0.5 + q() * 0.8, 0.006, 0.03, { glow: true });
-}
-// the bank between the path and the water: a lip of earth, with grass on it
-function bank(s, q, L, z, under) {
-  for (let x = 0.2; x < L; x += 0.5 + q() * 0.4) { if (under(x, -0.6)) continue; s.add(chip, ["#3a4a2c", "#44562f"][Math.floor(q() * 2)], { p: [x, 0.0, z], s: [0.45, 0.14, 0.3], r: [0, q() * 3, 0] }); tuft(s, q, x + 0.1, z + 0.12); }
-}
+import { puff, chip, LAMP, BARK, WOOD, DARKWOOD, IRON, LEAF, DEEP, STONE, MOSS, lanternPost, oak, fir, birch, willow, rock, tuft, flower, water, bank, fireflies } from "./toys-woods-kit.js";
+import { PLACES_W2, GROUND_W2 } from "./toys-woods2.js";
 
 /* ------------------------------------------------------------------- the three places */
 export const PLACES_W = {
@@ -236,19 +174,6 @@ export const PLACES_W = {
   },
 };
 
-// fireflies: small lights that drift and blink, a few over every stretch of the way
-function fireflies(group, n, z0, z1, y0, y1, col) {
-  const m = new T.MeshBasicMaterial({ color: col, toneMapped: false, transparent: true }), geo = new T.SphereGeometry(0.035, 6, 5), flies = [];
-  for (let i = 0; i < n; i++) { const f = new T.Mesh(geo, m.clone()); const h = (i * 0.618) % 1; f.userData = { x: h * 26.4, z: z0 + (z1 - z0) * ((i * 0.381) % 1), y: y0 + (y1 - y0) * ((i * 0.733) % 1), k: i * 1.7 }; group.add(f); flies.push(f); }
-  return (fr, cx, LEN) => {
-    for (const f of flies) {
-      const u = f.userData, t = fr.t * 0.5 + u.k;
-      f.position.set(Math.round((cx - u.x) / LEN) * LEN + u.x + Math.sin(t * 0.7) * 0.6, u.y + Math.sin(t * 1.3) * 0.25, u.z + Math.cos(t * 0.5) * 0.3);
-      f.material.opacity = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.1));
-    }
-  };
-}
-
 export const GROUND_W = {
   // a track of earth through the grass
   meadowgate: (x, N, q) => {
@@ -271,3 +196,6 @@ export const GROUND_W = {
     for (let i = 0; i < 420; i++) { x.fillStyle = ["rgba(200,180,80,.7)", "rgba(150,190,90,.6)", "rgba(170,130,60,.6)"][i % 3]; x.save(); x.translate(q() * N, q() * N); x.rotate(q() * 3); x.beginPath(); x.ellipse(0, 0, 6, 2, 0, 0, TAU); x.fill(); x.restore(); }
   },
 };
+
+Object.assign(PLACES_W, PLACES_W2);
+Object.assign(GROUND_W, GROUND_W2);
