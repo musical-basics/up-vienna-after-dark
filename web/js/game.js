@@ -24,6 +24,8 @@ import { CARD, DROP, SPELL, SHOP as SHOPI, GHOST } from "./icons.js";
 import { ARTS } from "./art/index.js";
 import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
+import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
+import { track } from "./analytics.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -219,6 +221,7 @@ function back() {
 }
 document.addEventListener("focusin", (e) => { if (menu() && nav.items().includes(e.target)) nav.set(e.target); });
 function press(p, v, from) {
+  playTouch();                                                                       // a MIDI note is no DOM event: the clock hears the player here
   soundOn(from !== "midi");
   if (G.handSwitchOpen) {
     if (performance.now() - G.handSwitchOpen > 400) { audio.noteOn(p, v); G.down.set(p, true); closeHandSwitch(); }
@@ -540,6 +543,7 @@ const unpriest = () => G.art?.setWizard?.(wizardNow());
 function bankBag() { const g = G.game; if (!g || G.loose || /won|lost/.test(g.phase)) return; for (const k of ["mana", "health", "revive"]) run.bag[k] = Math.min(run.bag[k], g.bag[k]); run.bag.grenade = Math.min(run.bag.grenade, g.grenades); saveRun(); }
 function leavePlay() { bankBag(); letEverythingGo(); G.handSwitchOpen = 0; G.treasure = null; G.frozen = false; G.game = null; music.stop(); G.attract = null; }
 function play(level, opts = {}) {
+  if (!mayPlay("level")) return;                                                     // the 30-minute play clock: the wall, at a door that starts a level
   G.level = level;
   const L = levelOf(level);
   if (!opt.taught[L.hand] && opt.control !== "mouse" && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
@@ -588,6 +592,7 @@ function beginLevel(level, opts = {}) {
   G.attract = null;
   for (const p of sheetsOf(level)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
   G.place = L.place; G.weather = L.weather;
+  track.event("vad_level_start", { campaign: campaignId(), level, hand: L.hand, control: opt.control, difficulty: opt.difficulty });
   diag("info", "beginLevel", { campaign: campaignId(), level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   $("toast").className = "play-only";
@@ -658,6 +663,8 @@ function wireSeg(id, set) { $(id).addEventListener("click", (e) => { const b = e
 function result() {
   const g = G.game, r = core.score(g), L = levelOf(G.level), next = nextOf(G.level);
   G.last_score = r;
+  track.event("vad_level_end", { campaign: campaignId(), level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level });
+  if (r.won && L.boss) track.event("vad_boss_win", { campaign: campaignId(), level: G.level });
   if (!G.loose) { camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
   // experience stays, won or lost; so do losses
   save();
@@ -1349,7 +1356,7 @@ $("gw-go").onclick = () => UI.goGhost();
 $("teach-skip").onclick = () => endTeach();
 $("btn-pause").onclick = () => pause();
 $("btn-resume").onclick = () => resume();
-$("btn-restart").onclick = () => { beginLevel(G.level); show("play"); };
+$("btn-restart").onclick = () => { if (!mayPlay("level")) return; beginLevel(G.level); show("play"); };
 $("btn-quit").onclick = () => { UI.clearShop(); toTitle(); };
 $("btn-exit-no").onclick = () => closeConfirmExit();
 $("btn-exit-yes").onclick = () => exitGame();
@@ -1432,13 +1439,13 @@ function closeTreasure() {
   syncScreens();
 }
 $("opt-teach").onclick = () => openTeach((levelOf(G.level) || CONFIG.levels[0]).hand, "pause");
-$("res-again").onclick = () => { beginLevel(G.level); show("play"); };
+$("res-again").onclick = () => { if (!mayPlay("level")) return; beginLevel(G.level); show("play"); };
 $("res-title").onclick = () => toTitle();
 $("res-map").onclick = () => { sfx.tick(); UI.openMap(G.level); };
 $("res-shop").onclick = () => { sfx.tick(); UI.openShop(() => UI.openMap(G.level)); };
 $("res-next").onclick = () => {
   const r = G.last_score, next = nextOf(G.level);
-  if (!r.won) { beginLevel(G.level); show("play"); }
+  if (!r.won) { if (!mayPlay("level")) return; beginLevel(G.level); show("play"); }
   else if (!G.loose) proceed();
   else { Object.assign(run, { xp: r.xp, staff: r.staff, allies: run.allies.filter((a) => r.allies.some((b) => b.id === a.id)) }); if (next) play(next.n); else toTitle(); }
 };
@@ -1546,6 +1553,15 @@ $("vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true
 if ($("title-vol-music")) $("title-vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true });
 $("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
+
+// The domain's 30-minute play clock (play-clock.js; on this game's own address nothing is counted or asked).
+// Only a level being played counts. Everything else the player does in the game is "hold": the clock does not
+// count it, and the wall never comes over it. That is Lionel's rule: the level in hand finishes, its result is read,
+// the cards, the map, the shop and the settings stay open, and the wall comes only at a door that starts a level
+// (mayPlay: play(), restart, play again, try again). Were the menus left as "" the shared wall would also come up,
+// by itself and with no way back into the game, on the cards screen right after the last result.
+startPlayClock({ game: "vienna-after-dark", probe: () => (G.screen === "play" && G.game ? "play" : G.screen !== "load" ? "hold" : "") });
+track.start();
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 (async () => {

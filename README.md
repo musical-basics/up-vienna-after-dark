@@ -5,3 +5,19 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
 - Vercel project: `up-vienna-after-dark` (`https://up-vienna-after-dark.vercel.app`)
 - Public address: `https://app.ultimatepianist.com/vienna-after-dark/` (via `piano-game/vercel.json` rewrite)
 - Output directory: `web/` (vanilla ES modules, no build step)
+
+## The domain's play clock and the game's analytics (2026-12-03)
+
+- **The 30-minute play clock** (no account): `web/js/play-clock.js` loads the main game's `/js/playwall.js` only when the
+  page is served under `/vienna-after-dark/`; on this project's own address nothing is counted or asked. Only a level
+  being played counts. The wall comes at a door that starts a level (`play()`, restart, play again, try again, each asks
+  `mayPlay("level")`); the level in hand finishes and its result is read; the cards, the map, the shop and the settings
+  stay open. The wall's buttons go to the main game's account panel and come back here
+  (`ACCOUNT_BACK_OK` in piano-game `web/js/main.js` names this game). Test: `tests/play_clock_test.mjs`.
+- **Analytics** (`web/js/analytics.js`, writes only, on the same wire as the main game and Piano Attack): the shared visitor
+  id in localStorage `up-vid` (never rename it), `visitor_ensure`, a session row with `app: "vienna-after-dark"`, the heartbeat,
+  and the events `vad_level_start`, `vad_level_end` and `vad_boss_win` in `analytics.events`. On localhost it sends nothing
+  unless localStorage `vad-analytics` is `on`; `off` turns it off anywhere. Test: `tests/analytics_test.mjs` (every request
+  to the database is intercepted in the browser; nothing is written).
+- Tests: `node --test tests/*.mjs`. The two above serve piano-game's clock files from the checkout beside this repository
+  (`PIANO_GAME=<folder>` to say where).
