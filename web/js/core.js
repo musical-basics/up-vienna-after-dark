@@ -13,7 +13,7 @@
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
 import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, friends, landings, around, maybeDrop, moveDrops } from "./party.js";
-import { enterBoss, moveBoss, bellFor, counter, pop, endBoss } from "./boss.js";
+import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, flyOwn } from "./boss.js";
 import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
 export { firsts, wants };
 export { ghostState as ghosts, useGhost } from "./ghosts.js";
@@ -58,7 +58,7 @@ function ledgeNear(g, x, h) {
 // what was bought for good; bag: { mana, health, grenade, revive }; ghosts:
 // { beethoven: true } those he has won; view: how much of the street is in view
 export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano", chest = false } = {}) {
-  const L = cfg.levels.find((l) => l.n === level);
+  const L = cfg.levels.find((l) => l.n === level) || (cfg.stops || []).find((l) => l.n === level);     // or a boss stop (boss-stops.js)
   if (!L) throw new Error(`no level ${level}`);
   const W = cfg.wizard, startX = cfg.screen.width * cfg.screen.wizardAt, lv = Math.max(1, (xp && xp.level) | 0), E = cfg.exp;
   const P = powersOf(cfg, cards, staff, clamp(shoes | 0, 0, cfg.shoes.most), wizard, shop), quick = P.quick;
@@ -890,7 +890,7 @@ export function switchHand(g) {
   return setHandTo(g, g.L.switchHand || "l");
 }
 
-function hitSpellTarget(g, s, o) {
+export function hitSpellTarget(g, s, o) {
   say(g, "spellhit", { spell: s.id, x: s.x, z: s.z, bell: !!s.bell, ally: o.ally ? o.id : 0 });
   if (o.ally) hurtAlly(g, o, s.hit, { enemy: s.from, kind: "spell" });
   else hurtWizard(g, s.hit, { enemy: s.from, kind: "spell" });
@@ -902,6 +902,7 @@ function flySpells(g, h) {
     const s = g.spells[i], was = s.x;
     if (s.met != null && (s.met -= h) <= 0) { pop(g, s, "met"); continue; }
     if (s.loop) { circle(g, s, h); continue; }
+    if (s.fly) { flyOwn(g, s, h); continue; }                  // the new bosses' own (bosses/spells.js)
     s.x += s.dir * s.K.speed * h;
     s.went += s.K.speed * h;
     if (s.vz) s.z += s.vz * h;
@@ -967,7 +968,7 @@ export function decomposeLoot(cfg, total, { boss = false } = {}) {
 function dropCoins(g, e) {
   const C = g.cfg.coins, [a, b] = e.K.coins;
   const base = a + Math.floor(g.luck() * (b - a + 1));
-  const total = Math.max(1, Math.round(base * lootScale(g.cfg, g.level) * (e.golden ? g.cfg.golden.coins : 1)));
+  const total = Math.max(1, Math.round(base * lootScale(g.cfg, g.L.stop ? g.L.strength : g.level) * (e.golden ? g.cfg.golden.coins : 1)));
   const drops = decomposeLoot(g.cfg, total, { boss: !!e.K.boss });
   const n = drops.length;
   for (let i = 0; i < n; i++) {
@@ -1225,6 +1226,7 @@ export function harm(g, e, n, by) {
     if (n <= 0) return;
   }
   if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
+  if (e.boss && e.boss.take > 1) n = Math.round(n * e.boss.take * 10) / 10;      // a new boss, open for a moment (bosses/)
   const done = Math.min(e.hp, n);
   if (by !== "fire" && by !== "sword") { g.stats.helped += done; g.stats.by[by] = (g.stats.by[by] || 0) + done; }
   e.hp -= n;

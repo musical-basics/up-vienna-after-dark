@@ -8,6 +8,7 @@ import { letterOf, nameOf } from "./phrases.js";
 import { CARD, SPELL, PLACE, HAT, SHOP, GHOST } from "./icons.js";
 import { KIND, clamp, TAU, smooth } from "./art/kit.js";
 import { createStreetMaps, mapOf } from "./street-maps.js";
+import { isStop, stopsOpen, beaten } from "./boss-stops.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -16,7 +17,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 export function createCampaignUI(X) {
   const { G, CONFIG, sfx, show } = X;
   const U = { pick: 1, mapSel: 1, deal: null, rec: null };
-  const levelOf = (n) => CONFIG.levels.find((l) => l.n === n);
+  const levelOf = (n) => CONFIG.levels.find((l) => l.n === n) || (CONFIG.stops || []).find((l) => l.n === n);   // or a boss stop (boss-stops.js)
   const run = () => X.run();
 
   /* ------------------------------------------------------- one note, engraved -- */
@@ -70,7 +71,7 @@ export function createCampaignUI(X) {
   /* ---------------------------------------------------------------- the street map -- */
   U.openMap = (sel) => {
     const r = run();
-    U.mapSel = levelOf(sel || 0) ? sel : r.reached;
+    U.mapSel = levelOf(sel || 0) && (!isStop(sel) || stopsOpen(r)) ? sel : r.reached;
     X.leavePlay();
     show("map");
     X.startGalop();
@@ -85,16 +86,16 @@ export function createCampaignUI(X) {
     $("map").classList.add("streets");
     streets.paint();
     const L = levelOf(U.mapSel) || CONFIG.levels[0], H = CONFIG.hands[L.hand], best = r.best[L.n];
-    $("mp-hand").textContent = `Level ${L.n}, ${H.name.toLowerCase()}${L.boss ? ", with a boss" : ""}`;
+    $("mp-hand").textContent = L.stop ? `Boss stop, ${H.name.toLowerCase()}, ${beaten(r, L.n) ? "beaten" : `as strong as level ${L.strength}`}` : `Level ${L.n}, ${H.name.toLowerCase()}${L.boss ? ", with a boss" : ""}`;
     $("mp-name").textContent = L.name;
     $("mp-notes").innerHTML = `${esc(((L.names && L.names.length ? L.names : L.idea ? [L.idea] : [])).slice(0, 4).join(" · "))}${best ? `<br><small>Best: ${Math.round(best.acc * 100)}% right</small>` : ""}`;
     $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
     $("mp-cards").innerHTML = kitRow(r.cards) || `<em>No cards yet: three to choose from after every level</em>`;
     noteInto($("mp-note"), goNote(L.hand), L.hand, 54);
     X.layFor(L);
-    X.nav().refresh(document.querySelector("#map-sheet .pl.sel, #map-sheet .lv.sel"));
+    X.nav().refresh(document.querySelector("#map-sheet .pl.sel, #map-sheet .lv.sel, #map-sheet .bs.sel"));
   }
-  U.okMap = () => { sfx.wave(); X.play(U.mapSel); };
+  U.okMap = () => { if (isStop(U.mapSel) && !stopsOpen(run())) return; sfx.wave(); X.play(U.mapSel); };
   const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => cards[id]).map((id) => `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}">${CARD[id]}${cards[id] > 1 ? `<b>${Math.min(cards[id], mostOf(CONFIG, id))}</b>` : ""}</span>`).join("");
   U.kitRow = kitRow;
   const many = () => CONFIG.spells[CONFIG.wizards[run().wizard].spell].many;

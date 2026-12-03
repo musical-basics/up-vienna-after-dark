@@ -153,7 +153,7 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
     const st = f.stage.staff();
     for (const k of g.spells) {
       if (!k.bell) continue;
-      const o = k.loop || k.crow ? null : bells.next();
+      const o = k.loop || k.crow || k.look ? null : bells.next();                  // the new bosses' own things are drawn as themselves (toys-bosses-things.js)
       const sw = Math.sin(f.t * 8 + k.id);
       if (o) o.position.set(wx(k.x), 0.62 + Math.sin(f.t * 4 + k.id) * 0.05, wz(k.z)); if (o) { o.rotation.set(0, 0.4, sw * 0.5); o.scale.setScalar(1.05); }
       if (o && f.dt > 0 && Math.random() < 0.6) dust(o.position.x + k.dir * -0.2, 0.6 + (Math.random() - 0.5) * 0.3, o.position.z, { vx: -k.dir * 0.8, s: 0.26, col: "#ffcf6a", life: 0.5 });

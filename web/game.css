@@ -489,6 +489,9 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 #ghost.dim { background: #0405168c; }
 #map-sheet .lv.open { cursor: pointer; } #map-sheet .lv .no { font-size: 12.5px; fill: #fff; } #map-sheet .lv.dark .no { fill: #8a92c8; }
 #map-sheet .lv.navon { outline: none !important; box-shadow: none !important; } #map-sheet .lv.navon .disc { stroke: #fff; stroke-width: 5; }
+/* the boss stops on the first map (boss-stops.js): crowned, no number; dim and locked until level 15 is won */
+#map-sheet .bs.navon { outline: none !important; box-shadow: none !important; } #map-sheet .bs.navon .ring { stroke: #fff; stroke-width: 7; }
+#map-sheet .bs.shut .nm { fill: #8a7f8e; } #map.streets #map-sheet .bsn { font-size: 16px; } #map.streets #map-sheet .bs.sel .bsn { font-size: 19px; }
 /* the forest map (Für Elise): its stops take the street map's highlight, its own words */
 #map-sheet[data-map="forest"] .pl.navon > circle.disc { stroke: #fff; stroke-width: 6; }
 #map-sheet[data-map="forest"] .pl.navon > circle:nth-of-type(2) { fill: #04100a; }
@@ -634,6 +637,7 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #btn-pause { width: 38px; height: 38px; }
   #toast, #gather { top: calc(var(--hud-b, 100px) + 8px); }
   #boss { top: calc(var(--hud-b, 92px) + 4px); width: 92vw; }
+  #boss b { white-space: nowrap; font-size: clamp(18px, 5.9vw, 27px); }        /* "The Countess of the Maze" on one line, as the shorter names are */
   body:has(#boss.show) #toast { top: calc(var(--hud-b, 92px) + 90px); left: 50%; }
   #party { top: calc(var(--hud-b, 108px) + 8px); }
   #banner { left: 50%; }

@@ -2,6 +2,8 @@
 // Carousel Baron, whose horse will not stop turning; the Scarecrow King on his pole. Pure;
 // core.js calls in here. Numbers: config.boss.
 import { say, alive, clamp, givePhrase, gainNotes, hurtPrey, preyOf, spawnOne, onScreen, widthOf } from "./core.js";
+import { BOSSES, flyOwn } from "./bosses/index.js";
+export { flyOwn };
 
 export const bossOf = (g) => g.enemies.find((e) => e.K.boss) || null;
 const phasesOf = (cfg, kind) => (cfg.boss[kind] ? cfg.boss[kind].phases : cfg.boss.phases);
@@ -9,6 +11,7 @@ const phaseOf = (g, e) => phasesOf(g.cfg, e.kind)[e.boss.phase - 1];
 const noted = (g) => g.spells.filter((s) => s.note != null).length;
 
 export function enterBoss(g, e) {
+  join();
   e.boss = { kind: e.kind, phase: 1, state: "enter", t: 0, ring: 2.2, pull: -1, windup: 1, lines: [], bats: 8, from: e.x };
   e.safe = true;
   e.x = g.cam + widthOf(g) + 220;
@@ -20,6 +23,7 @@ export function enterBoss(g, e) {
 }
 export function endBoss(g, e) { if (e.boss) { e.boss.state = "end"; e.boss.t = 0; } }
 export function moveBoss(g, e, h) {
+  join();
   const B = e.boss, C = g.cfg.boss, w = g.wizard;
   if (!B) return;
   B.t += h;
@@ -219,3 +223,7 @@ function crow(g, e, F, i, dir) {
   g.spells.push(s);
   say(g, "bell", { enemy: e.id, spell: s.id, note: s.note, kind: e.kind });
 }
+// the seven new ones (Lionel, #3808), each in its own file in bosses/; joined on first use, not as this file loads,
+// because bosses/ imports core.js, which imports this file, so whichever of them is loaded first, BOSSES is ready
+let joined = false;
+function join() { if (joined) return; joined = true; for (const [kind, b] of Object.entries(BOSSES)) { START[kind] = b.start; ENTER[kind] = b.enter; RAGE[kind] = b.rage; FIGHT[kind] = b.fight; } }

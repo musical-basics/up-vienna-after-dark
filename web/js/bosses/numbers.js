@@ -1,0 +1,111 @@
+// The seven new bosses' numbers (Lionel, #3808: "build those and just insert them into unnumbered boss levels").
+// config.js keeps every other number of the game; these are merged into it there (CONFIG.enemies and CONFIG.boss),
+// so a change here is a change there. Their rules are in this folder, one file each; their looks in art/toys-bosses*.js.
+//
+// Every phase has the same few words:
+//   keep, speed     how near the boss comes, and how quickly it walks or glides there
+//   act             what it does, in this order, over and over ("rest": nothing, for `rest` seconds)
+//   pause           seconds between two acts
+//   windup          the moment before a blow, when it is seen coming; its warning on the ground lasts as long
+//   hit             what a blow does before the shield (it grows with the level, as every blow does)
+//   depth, near     how near a line or a spot one must stand to be hit
+//   take            what a fireball does to it while it is open (winding its key, holding out its tray, arguing,
+//                   holding a pause): so many times as much
+// Noted things (blocks, snowballs, lights, cups, roses, notes) carry a note of their own: play it and a fireball
+// meets them; or step off their line.
+export const FOES = {
+  governess: { name: "The Wind-up Governess", hp: 1250, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 440, coins: [30, 30], boss: true, body: 70 },
+  snowmummy: { name: "The Great Snow Mummy", hp: 1500, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 520, coins: [36, 36], boss: true, body: 80 },
+  ferryman: { name: "The Fog Ferryman", hp: 400, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 70 },
+  waiter: { name: "The Phantom Waiter", hp: 380, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 60 },
+  countess: { name: "The Countess of the Maze", hp: 420, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 70 },
+  quartet: { name: "The Skeleton Quartet", hp: 440, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 110 },
+  conductor: { name: "The Silent Conductor", hp: 420, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 60 },
+};
+
+export const NUMBERS = {
+  // the Wind-up Governess: her spring runs down in `spring` seconds; then she must stop and wind her key for `wind`,
+  // and is open. A lesson: she scolds, a primer flies along your line (no note meets it) and alphabet blocks along
+  // the lines beside it (blocks: so many lines in all), one behind the other (apart); rap: too near her (near) and the
+  // ruler comes down in front of her; glide: to another line.
+  // soldiers: seconds between two pairs of wind-up soldiers (0: none)
+  governess: { phases: [
+    { keep: 470, speed: 46, act: ["lesson", "glide", "rap", "lesson", "glide", "rest"], pause: 0.7, rest: 1.1, spring: 14, wind: 3.6, take: 1.7, soldiers: 0,
+      lesson: { windup: 1.05, blocks: 2, apart: 110, block: { speed: 205, hit: 15, depth: 0.13, life: 1200 }, primer: { speed: 230, hit: 17, depth: 0.13, life: 1200 } },
+      rap: { near: 330, windup: 0.85, reach: 200, depth: 0.22, hit: 19 }, glide: { time: 1.0 } },
+    { keep: 450, speed: 58, act: ["lesson", "glide", "rap", "lesson", "lesson", "glide", "rest"], pause: 0.55, rest: 0.9, spring: 12, wind: 3.0, take: 1.7, soldiers: 15,
+      lesson: { windup: 0.85, blocks: 3, apart: 100, block: { speed: 240, hit: 15, depth: 0.13, life: 1200 }, primer: { speed: 260, hit: 17, depth: 0.13, life: 1200 } },
+      rap: { near: 330, windup: 0.75, reach: 200, depth: 0.22, hit: 19 }, glide: { time: 0.85 } },
+  ], soldier: "soldier" },
+  // the Great Snow Mummy: lob, so many snowballs (balls) high over onto marked spots (near, depth) round where you
+  // stand, `time` in the air; roll, along your line past you (past) at `speed`. Halved, it falls into three balls; the
+  // hat hops from one to another every `hop` seconds (it wobbles `wobble` before), and only the one in the hat is hurt;
+  // the two without it roll at you in turn
+  snowmummy: { phases: [
+    { keep: 480, speed: 36, act: ["lob", "roll", "lob", "rest"], pause: 0.8, rest: 1.2,
+      lob: { windup: 0.95, balls: 2, time: 1.15, high: 420, near: 100, depth: 0.17, hit: 15, spread: 0.26 },
+      roll: { windup: 1.2, speed: 560, past: 300, depth: 0.16, hit: 18, back: 0.9 } },
+    { keep: 470, speed: 40, act: ["lob", "rest"], pause: 0.6, rest: 1.0, hop: 6.5, wobble: 0.8, apart: 230, every: 4.4,
+      lob: { windup: 0.85, balls: 2, time: 1.05, high: 380, near: 100, depth: 0.17, hit: 15, spread: 0.26 },
+      roll: { windup: 1.15, speed: 520, past: 300, depth: 0.15, hit: 16, back: 1.0 } },
+  ] },
+  // the Fog Ferryman: lamp, he hangs his lamp out over your line, and long after (windup) poles his boat along it past
+  // you (speed, past); lamps: two lines, one after the other. wisps: so many lights, slow and swaying
+  ferryman: { phases: [
+    { keep: 480, speed: 40, act: ["lamp", "wisps", "lamp", "rest"], pause: 0.8, rest: 1.3,
+      lamp: { windup: 2.0, speed: 620, past: 320, depth: 0.15, hit: 18, lines: 1, back: 1.1 },
+      wisps: { windup: 0.9, n: 2, wisp: { speed: 150, hit: 14, depth: 0.12, life: 1400, sway: 0.12 } } },
+    { keep: 460, speed: 48, act: ["lamp", "wisps", "lamp", "wisps", "rest"], pause: 0.6, rest: 1.0,
+      lamp: { windup: 1.7, speed: 680, past: 320, depth: 0.15, hit: 18, lines: 2, back: 1.0 },
+      wisps: { windup: 0.8, n: 3, wisp: { speed: 175, hit: 14, depth: 0.12, life: 1400, sway: 0.14 } } },
+  ] },
+  // the Phantom Waiter: serve, he lifts the cloche and cups slide out along so many lines; tip, he holds out his tray
+  // for `time` and is open: tipped `want` or more, he bows and rests (thanks); else he throws the tray along your
+  // line, out `out` and back (trays: so many). cups: seconds between two coffee cups of his own (0: none)
+  waiter: { phases: [
+    { keep: 460, speed: 50, act: ["serve", "tip", "serve", "rest"], pause: 0.7, rest: 1.1, cups: 0,
+      serve: { windup: 0.95, n: 2, cup: { speed: 200, hit: 14, depth: 0.12, life: 1200 } },
+      tip: { time: 2.8, take: 2, want: 55, thanks: 1.4, windup: 0.9, trays: 1, tray: { speed: 470, hit: 17, depth: 0.14, out: 860 } } },
+    { keep: 450, speed: 60, act: ["serve", "tip", "serve", "serve", "tip", "rest"], pause: 0.55, rest: 0.9, cups: 14,
+      serve: { windup: 0.8, n: 3, cup: { speed: 230, hit: 14, depth: 0.12, life: 1200 } },
+      tip: { time: 2.4, take: 2, want: 65, thanks: 1.2, windup: 0.8, trays: 2, tray: { speed: 520, hit: 17, depth: 0.14, out: 860 } } },
+  ], cup: "cup" },
+  // the Countess of the Maze: hedge, a wall of hedge grows behind you (from, windup) and comes on at `speed`; where it
+  // bows to her there is a way through (gap, as wide as `wide`) and it
+  // withers `past` beyond where you stood; n: 2, one from behind and one from in front.
+  // roses: so many, swaying
+  countess: { phases: [
+    { keep: 470, speed: 44, act: ["hedge", "roses", "hedge", "rest"], pause: 0.8, rest: 1.2,
+      hedge: { windup: 1.1, from: 400, past: 520, speed: 250, wide: 0.26, thick: 34, hit: 17, n: 1 },
+      roses: { windup: 0.9, n: 2, rose: { speed: 205, hit: 14, depth: 0.12, life: 1200, sway: 0.1 } } },
+    { keep: 460, speed: 52, act: ["hedge", "roses", "hedge", "roses", "rest"], pause: 0.6, rest: 1.0,
+      hedge: { windup: 1.0, from: 400, past: 520, speed: 270, wide: 0.24, thick: 34, hit: 17, n: 2 },
+      roses: { windup: 0.8, n: 3, rose: { speed: 230, hit: 14, depth: 0.12, life: 1200, sway: 0.12 } } },
+  ] },
+  // the Skeleton Quartet: four players, one health. violin: bow strokes aimed at you; viola: notes that sway; cello: a
+  // long low note along your line; bass: thumps on marked spots. Two at once in the second phase. argue: between
+  // pieces they argue for `argue` seconds, and are open
+  quartet: { phases: [
+    { keep: 480, speed: 30, act: ["violin", "cello", "argue", "viola", "bass", "argue"], pause: 0.6, argue: 2.6, take: 1.6,
+      violin: { windup: 0.85, n: 2, stroke: { speed: 290, hit: 14, depth: 0.12, life: 1100 } },
+      viola: { windup: 0.85, n: 2, note: { speed: 190, hit: 14, depth: 0.12, life: 1200, sway: 0.13 } },
+      cello: { windup: 1.1, wave: { speed: 620, hit: 17, depth: 0.15, life: 1100 } },
+      bass: { windup: 1.0, n: 2, near: 105, depth: 0.19, hit: 18 } },
+    { keep: 470, speed: 36, act: ["violin+cello", "argue", "viola+bass", "argue"], pause: 0.6, argue: 1.9, take: 1.6,
+      violin: { windup: 0.8, n: 2, stroke: { speed: 310, hit: 14, depth: 0.12, life: 1100 } },
+      viola: { windup: 0.8, n: 2, note: { speed: 210, hit: 14, depth: 0.12, life: 1200, sway: 0.14 } },
+      cello: { windup: 1.1, wave: { speed: 640, hit: 17, depth: 0.15, life: 1100 } },
+      bass: { windup: 1.0, n: 2, near: 105, depth: 0.19, hit: 18 } },
+  ] },
+  // the Silent Conductor: he beats time at `bpm`. cue: he points at your line and counts it in (count beats), and on
+  // the last the whole house plays it (blast); lines: two at once in the second phase. horde: so many of the opera's own come on (most at a
+  // time). hold: he holds a pause for `time`, arms up, and is open
+  conductor: { phases: [
+    { keep: 480, speed: 40, bpm: 96, act: ["cue", "horde", "cue", "hold", "rest"], pause: 0.6, rest: 1.0, take: 1.6,
+      cue: { count: 4, lines: 1, blast: { speed: 900, hit: 18, depth: 0.15, life: 1100 } },
+      horde: { n: 2, most: 2 }, hold: { time: 2.6 } },
+    { keep: 470, speed: 48, bpm: 120, act: ["cue", "horde", "cue", "hold"], pause: 0.45, rest: 0.8, take: 1.6,
+      cue: { count: 4, lines: 2, blast: { speed: 960, hit: 18, depth: 0.15, life: 1100 } },
+      horde: { n: 2, most: 3 }, hold: { time: 2.2 } },
+  ], horde: "operaghost" },
+};

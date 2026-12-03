@@ -36,11 +36,12 @@ export const CREATURE_PROFILES = Object.freeze({
 
 export const CREATURE_FAMILIES = Object.freeze({
   mouse: "critter", bluerat: "critter", hedgehog: "critter", crow: "critter",
-  bat: "critter", frog: "critter", cabbage: "critter", horse: "critter",
+  bat: "critter", frog: "critter", horse: "critter",
   scarecrow: "spooky", mummy: "spooky", bigmummy: "spooky", snowman: "spooky",
-  skeleton: "spooky", hedge: "spooky", operaghost: "spooky",
+  skeleton: "spooky", operaghost: "spooky",
   soldier: "clockwork", jack: "clockwork", cup: "clockwork",
   bellringer: "boss", baron: "boss", king: "boss",
+  governess: "boss", snowmummy: "boss", ferryman: "boss", waiter: "boss", countess: "boss", quartet: "boss", conductor: "boss",
 });
 
 export function voiceProfileFor(kind = "") {

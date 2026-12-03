@@ -990,7 +990,7 @@
           "name": "Something falls off a cart",
           "foes": [
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 900,
               "notes": [
                 "CE"
@@ -1012,7 +1012,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1380,
               "notes": [
                 "DF"
@@ -1027,7 +1027,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1820,
               "notes": [
                 "EG"
@@ -1048,7 +1048,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 2100,
               "notes": [
                 "CE"
@@ -1060,14 +1060,14 @@
           "name": "The whole stall",
           "foes": [
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 900,
               "notes": [
                 "CE"
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1180,
               "notes": [
                 "DF"
@@ -1089,7 +1089,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1640,
               "notes": [
                 "EG"
@@ -1125,7 +1125,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 2300,
               "notes": [
                 "CE"
@@ -1142,7 +1142,7 @@
           ]
         },
         {
-          "name": "Salad",
+          "name": "Mind the prickles",
           "foes": [
             {
               "kind": "mummy",
@@ -1152,14 +1152,14 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1180,
               "notes": [
                 "GEF"
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1400,
               "notes": [
                 "DF"
@@ -1180,7 +1180,7 @@
               ]
             },
             {
-              "kind": "cabbage",
+              "kind": "hedgehog",
               "at": 1760,
               "notes": [
                 "CDEGE"
@@ -3819,7 +3819,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1027,
               "notes": [
                 "scale",
@@ -3856,7 +3856,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "mummy",
               "at": 1449,
               "notes": [
                 "down",
@@ -3898,7 +3898,7 @@
           "name": "Left, left, and left",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 874,
               "notes": [
                 "FGABC",
@@ -3926,7 +3926,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "mummy",
               "at": 1135,
               "notes": [
                 "GABCD",
@@ -3953,7 +3953,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1632,
               "notes": [
                 "scale",
@@ -3995,7 +3995,7 @@
           "name": "Lost, with manners",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "mummy",
               "at": 840,
               "notes": [
                 "FGABC",
@@ -4004,7 +4004,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1003,
               "notes": [
                 "GABCD",
@@ -4041,7 +4041,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "mummy",
               "at": 1475,
               "notes": [
                 "scale",
@@ -4068,7 +4068,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1968,
               "notes": [
                 "FGABC",
@@ -4087,7 +4087,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "mummy",
               "at": 2103,
               "notes": [
                 "GABCD",
@@ -7484,7 +7484,7 @@
           "name": "Which way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 913,
               "notes": [
                 "scale",
@@ -7512,7 +7512,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1230,
               "notes": [
                 "Gdown",
@@ -7539,7 +7539,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1700,
               "notes": [
                 "Gscale",
@@ -7572,7 +7572,7 @@
           "name": "Not that way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 895,
               "notes": [
                 "down",
@@ -7600,7 +7600,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1252,
               "notes": [
                 "scale",
@@ -7636,7 +7636,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1955,
               "notes": [
                 "Gscale",
@@ -7654,7 +7654,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2299,
               "notes": [
                 "down",
@@ -7665,10 +7665,10 @@
           ]
         },
         {
-          "name": "The hedges have moved",
+          "name": "Nobody stands still",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 850,
               "notes": [
                 "scale",
@@ -7677,7 +7677,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1024,
               "notes": [
                 "Gdown",
@@ -7713,7 +7713,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1745,
               "notes": [
                 "Gscale",
@@ -7741,7 +7741,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2081,
               "notes": [
                 "scale",
@@ -7759,7 +7759,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2367,
               "notes": [
                 "Gdown",
@@ -9005,7 +9005,7 @@
           "name": "The palace gives a party",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 870,
               "notes": [
                 "DGABC",
@@ -9033,7 +9033,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1208,
               "notes": [
                 "Gscale",
@@ -9060,7 +9060,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1739,
               "notes": [
                 "Gdown",
@@ -9093,7 +9093,7 @@
           "name": "Nobody was invited",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 879,
               "notes": [
                 "CDGG",
@@ -9120,7 +9120,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1346,
               "notes": [
                 "DGABC",
@@ -9157,7 +9157,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1855,
               "notes": [
                 "Gdown",
@@ -9189,7 +9189,7 @@
           "name": "The last dance",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 890,
               "notes": [
                 "DGABC",
@@ -9207,7 +9207,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1187,
               "notes": [
                 "Gscale",
@@ -9234,7 +9234,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1634,
               "notes": [
                 "CDGG",
@@ -9270,7 +9270,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2296,
               "notes": [
                 "Gscale",
@@ -9288,7 +9288,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2589,
               "notes": [
                 "CDGG",
@@ -10071,7 +10071,7 @@
           "name": "The palace gives a party",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 870,
               "notes": [
                 "DGABC",
@@ -10099,7 +10099,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1208,
               "notes": [
                 "Gscale",
@@ -10126,7 +10126,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1739,
               "notes": [
                 "Gdown",
@@ -10154,7 +10154,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1120,
               "notes": [
                 "DGABC",
@@ -10175,7 +10175,7 @@
           "name": "Nobody was invited",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 879,
               "notes": [
                 "CDGG",
@@ -10202,7 +10202,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1346,
               "notes": [
                 "DGABC",
@@ -10239,7 +10239,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1855,
               "notes": [
                 "Gdown",
@@ -10287,7 +10287,7 @@
           "name": "The last dance",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 890,
               "notes": [
                 "DGABC",
@@ -10305,7 +10305,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1187,
               "notes": [
                 "Gscale",
@@ -10332,7 +10332,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1634,
               "notes": [
                 "CDGG",
@@ -10368,7 +10368,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2296,
               "notes": [
                 "Gscale",
@@ -10386,7 +10386,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2589,
               "notes": [
                 "CDGG",
@@ -10824,7 +10824,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1260,
               "notes": [
                 "EDC",
@@ -10941,7 +10941,7 @@
           "name": "Which way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 913,
               "notes": [
                 "p0_a",
@@ -10969,7 +10969,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1230,
               "notes": [
                 "p1_a",
@@ -10996,7 +10996,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1700,
               "notes": [
                 "p2_a",
@@ -11047,7 +11047,7 @@
           "name": "Not that way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 895,
               "notes": [
                 "p1_a",
@@ -11075,7 +11075,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1252,
               "notes": [
                 "p2_a",
@@ -11111,7 +11111,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1955,
               "notes": [
                 "p3_b",
@@ -11129,7 +11129,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2299,
               "notes": [
                 "p4_a",
@@ -11158,10 +11158,10 @@
           ]
         },
         {
-          "name": "The hedges have moved",
+          "name": "Nobody stands still",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 850,
               "notes": [
                 "p2_a",
@@ -11170,7 +11170,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1024,
               "notes": [
                 "p2_b",
@@ -11206,7 +11206,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 1745,
               "notes": [
                 "p3_f",
@@ -11234,7 +11234,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2081,
               "notes": [
                 "p4_f",
@@ -11252,7 +11252,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "bigmummy",
               "at": 2367,
               "notes": [
                 "p5_b",
@@ -11270,7 +11270,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1120,
               "notes": [
                 "p0_a",
@@ -11961,7 +11961,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1260,
               "notes": [
                 "CACA",
@@ -12388,7 +12388,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "soldier",
               "at": 1120,
               "notes": [
                 "DEFD",
@@ -13060,7 +13060,7 @@
           "name": "The palace gives a party",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 870,
               "notes": [
                 "DGABC",
@@ -13088,7 +13088,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1208,
               "notes": [
                 "Gscale",
@@ -13115,7 +13115,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1739,
               "notes": [
                 "Gdown",
@@ -13151,7 +13151,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1260,
               "notes": [
                 "GABC",
@@ -13164,7 +13164,7 @@
           "name": "Nobody was invited",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 879,
               "notes": [
                 "CDGG",
@@ -13191,7 +13191,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1346,
               "notes": [
                 "DGABC",
@@ -13228,7 +13228,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1855,
               "notes": [
                 "Gdown",
@@ -13276,7 +13276,7 @@
           "name": "The last dance",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 890,
               "notes": [
                 "DGABC",
@@ -13294,7 +13294,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1187,
               "notes": [
                 "Gscale",
@@ -13321,7 +13321,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1634,
               "notes": [
                 "CDGG",
@@ -13357,7 +13357,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2296,
               "notes": [
                 "Gscale",
@@ -13375,7 +13375,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2589,
               "notes": [
                 "CDGG",
@@ -13531,7 +13531,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "snowman",
               "at": 1120,
               "notes": [
                 "F3",
@@ -13800,93 +13800,97 @@
     },
     {
       "n": 40,
-      "name": "The midnight Carousel Plaza",
-      "setting": "carousel",
-      "hand": "r",
+      "name": "The toymaker's workshop at midnight",
+      "setting": "workshop",
+      "hand": "l",
       "weather": "dark",
-      "idea": "The Carousel Baron returns",
-      "pace": 1.28,
-      "boss": "The Carousel Baron",
+      "idea": "Left hand: the Wind-up Governess's lessons",
+      "pace": 1.24,
+      "boss": "The Wind-up Governess",
+      "names": [
+        "C, F and G five-finger (LH)",
+        "Skips, left hand",
+        "Broken chords of F, G and C (LH)",
+        "C major triad (LH)"
+      ],
       "phrases": {
-        "DFE": {
-          "from": "tune-can-can",
-          "start": 1,
-          "count": 3
-        },
-        "DFED": {
-          "from": "tune-can-can",
-          "start": 1,
-          "count": 4
-        },
-        "CDFED": {
-          "from": "tune-can-can",
-          "start": 0,
-          "count": 5
-        },
-        "GGGA": {
-          "from": "tune-can-can",
-          "start": 5,
-          "count": 4
-        },
-        "AEF": {
-          "from": "tune-can-can",
-          "start": 8,
-          "count": 3
-        },
-        "CEG": {
-          "from": "arp-C",
+        "CDE": {
+          "from": "five-finger-C-lh",
           "start": 0,
           "count": 3
         },
-        "CEGC": {
-          "from": "arp-C",
-          "start": 0,
-          "count": 4
-        },
-        "cGEC": {
-          "from": "arp-C",
-          "start": 3,
-          "count": 4
-        },
-        "GBD": {
-          "from": "arp-G",
-          "start": 0,
+        "EFG": {
+          "from": "five-finger-C-lh",
+          "start": 2,
           "count": 3
         },
-        "DBG": {
-          "from": "arp-G",
+        "GFE": {
+          "from": "five-finger-C-lh",
           "start": 4,
           "count": 3
         },
-        "BDG": {
-          "from": "arp-G",
-          "start": 1,
-          "count": 3
-        },
-        "EEE": {
-          "from": "repeated-threes",
+        "five": "five-finger-C-lh",
+        "FGA": {
+          "from": "five-finger-F-lh",
           "start": 0,
           "count": 3
         },
-        "GGG": {
-          "from": "repeated-threes",
-          "start": 3,
+        "FGABC": {
+          "from": "five-finger-F-lh",
+          "start": 0,
+          "count": 5
+        },
+        "CBAG": {
+          "from": "five-finger-F-lh",
+          "start": 4,
+          "count": 4
+        },
+        "GABCD": {
+          "from": "five-finger-G-lh",
+          "start": 0,
+          "count": 5
+        },
+        "DCBA": {
+          "from": "five-finger-G-lh",
+          "start": 4,
+          "count": 4
+        },
+        "CEDF": {
+          "from": "lh-skips",
+          "start": 0,
+          "count": 4
+        },
+        "DFEG": {
+          "from": "lh-skips",
+          "start": 2,
+          "count": 4
+        },
+        "EDF": {
+          "from": "lh-skips",
+          "start": 1,
           "count": 3
         },
-        "EEEGGG": "repeated-threes",
-        "CDEF": "off-beat-eighths"
+        "FACF": "broken-F-lh",
+        "GBDG": "broken-G-lh",
+        "CEGC": "broken-C-lh",
+        "EGC": {
+          "from": "broken-C-lh",
+          "start": 1,
+          "count": 3
+        },
+        "C33": "triad-C-lh"
       },
       "waves": [
         {
-          "name": "One more turn",
+          "name": "Lessons begin",
           "foes": [
             {
-              "kind": "horse",
+              "kind": "soldier",
               "at": 897,
               "notes": [
-                "CEGC",
-                "CDFED",
-                "EEEGGG"
+                "CDE",
+                "CEDF",
+                "EGC"
               ]
             },
             {
@@ -13894,63 +13898,63 @@
               "at": 794,
               "up": 1,
               "notes": [
-                "AEF",
-                "DFE",
-                "EEE"
+                "EFG",
+                "GFE",
+                "CDE"
               ]
             },
             {
-              "kind": "soldier",
+              "kind": "jack",
               "at": 1076,
               "notes": [
-                "DFE",
-                "EEE",
-                "DBG"
+                "FGA",
+                "CBAG",
+                "EDF"
               ]
             },
             {
               "kind": "bat",
               "at": 1254,
               "notes": [
-                "EEE",
-                "DBG",
-                "AEF"
+                "EDF",
+                "GBDG",
+                "FGA"
               ]
             },
             {
-              "kind": "horse",
+              "kind": "soldier",
               "at": 1442,
               "notes": [
-                "CDFED",
-                "EEEGGG",
-                "cGEC"
+                "CEDF",
+                "FACF",
+                "DCBA"
               ]
             },
             {
               "kind": "bluerat",
               "at": 1619,
               "notes": [
-                "DBG",
-                "AEF",
-                "DFE"
+                "GFE",
+                "EGC",
+                "EFG"
               ]
             },
             {
-              "kind": "soldier",
+              "kind": "horse",
               "at": 1784,
               "notes": [
-                "AEF",
-                "DFE",
-                "EEE"
+                "FGABC",
+                "CEGC",
+                "CDE"
               ]
             },
             {
-              "kind": "scarecrow",
+              "kind": "jack",
               "at": 1965,
               "notes": [
-                "DFED",
-                "cGEC",
-                "CDEF"
+                "DFEG",
+                "GABCD",
+                "FGA"
               ]
             },
             {
@@ -13958,68 +13962,68 @@
               "at": 1010,
               "up": 1,
               "notes": [
-                "DFE",
-                "EEE",
-                "DBG"
+                "CDE",
+                "EDF",
+                "GFE"
               ]
             },
             {
-              "kind": "horse",
+              "kind": "soldier",
               "at": 2096,
               "notes": [
-                "EEEGGG",
-                "cGEC",
-                "CEGC"
+                "GBDG",
+                "five",
+                "CBAG"
               ]
             }
           ]
         },
         {
-          "name": "The wheel goes round",
+          "name": "The clockwork parade",
           "foes": [
             {
               "kind": "horse",
               "at": 895,
               "notes": [
-                "cGEC",
                 "CEGC",
-                "CDFED"
+                "FGABC",
+                "EDF"
               ]
             },
             {
               "kind": "soldier",
               "at": 1036,
               "notes": [
-                "EEE",
-                "DBG",
-                "AEF"
+                "EFG",
+                "DCBA",
+                "CEDF"
               ]
             },
             {
               "kind": "bat",
               "at": 1201,
               "notes": [
-                "DBG",
-                "AEF",
-                "DFE"
+                "GFE",
+                "FGA",
+                "EGC"
               ]
             },
             {
-              "kind": "mummy",
+              "kind": "jack",
               "at": 1339,
               "notes": [
-                "CEGC",
-                "CDFED",
-                "EEEGGG"
+                "FACF",
+                "DFEG",
+                "CDE"
               ]
             },
             {
-              "kind": "horse",
+              "kind": "soldier",
               "at": 1490,
               "notes": [
-                "CDFED",
-                "EEEGGG",
-                "cGEC"
+                "GABCD",
+                "CBAG",
+                "EFG"
               ]
             },
             {
@@ -14027,45 +14031,45 @@
               "at": 889,
               "up": 1,
               "notes": [
-                "AEF",
-                "DFE",
-                "EEE"
+                "EDF",
+                "CDE",
+                "GFE"
               ]
             },
             {
-              "kind": "snowman",
+              "kind": "cup",
               "at": 1635,
               "notes": [
-                "cGEC",
-                "CDEF",
-                "EEE"
+                "five",
+                "EGC",
+                "FGA"
               ]
             },
             {
               "kind": "bluerat",
               "at": 1821,
               "notes": [
-                "DFE",
-                "EEE",
-                "DBG"
+                "DCBA",
+                "EFG",
+                "CEDF"
               ]
             },
             {
               "kind": "soldier",
               "at": 1952,
               "notes": [
-                "EEE",
-                "DBG",
-                "AEF"
+                "CBAG",
+                "GBDG",
+                "EDF"
               ]
             },
             {
               "kind": "horse",
               "at": 2112,
               "notes": [
-                "EEEGGG",
-                "cGEC",
-                "CEGC"
+                "DFEG",
+                "FACF",
+                "GABCD"
               ]
             },
             {
@@ -14073,36 +14077,37 @@
               "at": 1123,
               "up": 2,
               "notes": [
-                "DBG",
-                "AEF",
-                "DFE"
+                "CDE",
+                "GFE",
+                "EFG"
               ]
             },
             {
-              "kind": "bigmummy",
+              "kind": "jack",
               "at": 2283,
               "notes": [
-                "cGEC",
+                "C33",
                 "CEGC",
-                "CDFED"
+                "FGABC"
               ]
             }
           ]
         },
         {
-          "name": "The Carousel Baron",
+          "name": "The Wind-up Governess",
           "foes": [
             {
-              "kind": "baron",
+              "kind": "governess",
               "at": 1300,
               "notes": [
-                "DFED",
+                "CEDF",
+                "FGABC",
+                "GBDG",
+                "DCBA",
                 "CEGC",
-                "EEEGGG",
-                "cGEC",
-                "CDFED",
-                "GGGA",
-                "CDEF"
+                "GABCD",
+                "FACF",
+                "DFEG"
               ],
               "plain": true
             }
@@ -14567,7 +14572,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "jack",
               "at": 1120,
               "notes": [
                 "p0_b",
@@ -14901,7 +14906,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "soldier",
               "at": 1400,
               "notes": [
                 "CDE",
@@ -15314,7 +15319,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1260,
               "notes": [
                 "CACA",
@@ -15742,7 +15747,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "frog",
               "at": 1120,
               "notes": [
                 "DABFs",
@@ -16110,7 +16115,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1400,
               "notes": [
                 "p4_a",
@@ -16468,7 +16473,7 @@
           "name": "The palace gives a party",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 870,
               "notes": [
                 "DGABC",
@@ -16496,7 +16501,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1208,
               "notes": [
                 "Gscale",
@@ -16523,7 +16528,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1739,
               "notes": [
                 "Gdown",
@@ -16559,7 +16564,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1260,
               "notes": [
                 "GABC",
@@ -16580,7 +16585,7 @@
           "name": "Nobody was invited",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 879,
               "notes": [
                 "CDGG",
@@ -16607,7 +16612,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1346,
               "notes": [
                 "DGABC",
@@ -16644,7 +16649,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1855,
               "notes": [
                 "Gdown",
@@ -16700,7 +16705,7 @@
           "name": "The last dance",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 890,
               "notes": [
                 "DGABC",
@@ -16718,7 +16723,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1187,
               "notes": [
                 "Gscale",
@@ -16745,7 +16750,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1634,
               "notes": [
                 "CDGG",
@@ -16781,7 +16786,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2296,
               "notes": [
                 "Gscale",
@@ -16799,7 +16804,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2589,
               "notes": [
                 "CDGG",
@@ -16899,7 +16904,7 @@
           "name": "Which way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 913,
               "notes": [
                 "scale",
@@ -16927,7 +16932,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1230,
               "notes": [
                 "Gdown",
@@ -16954,7 +16959,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1700,
               "notes": [
                 "Gscale",
@@ -16982,7 +16987,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1120,
               "notes": [
                 "CDEF",
@@ -17011,7 +17016,7 @@
           "name": "Not that way",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 895,
               "notes": [
                 "down",
@@ -17039,7 +17044,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1252,
               "notes": [
                 "scale",
@@ -17075,7 +17080,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1955,
               "notes": [
                 "Gscale",
@@ -17093,7 +17098,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2299,
               "notes": [
                 "down",
@@ -17128,10 +17133,10 @@
           ]
         },
         {
-          "name": "The hedges have moved",
+          "name": "Nobody stands still",
           "foes": [
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 850,
               "notes": [
                 "scale",
@@ -17140,7 +17145,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1024,
               "notes": [
                 "Gdown",
@@ -17176,7 +17181,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 1745,
               "notes": [
                 "Gscale",
@@ -17204,7 +17209,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 2081,
               "notes": [
                 "scale",
@@ -17222,7 +17227,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "operaghost",
               "at": 2367,
               "notes": [
                 "Gdown",
@@ -17256,7 +17261,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1400,
               "notes": [
                 "down",
@@ -17675,7 +17680,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "snowman",
               "at": 1260,
               "notes": [
                 "GAB",
@@ -18145,7 +18150,7 @@
               ]
             },
             {
-              "kind": "hedge",
+              "kind": "skeleton",
               "at": 1120,
               "notes": [
                 "p0_a",
@@ -18177,13 +18182,13 @@
     },
     {
       "n": 50,
-      "name": "Grand finale at Scarecrow Citadel",
+      "name": "The Citadel under snow",
       "setting": "citadel",
       "hand": "r",
-      "weather": "fireworks",
-      "idea": "Final curtain: The Scarecrow King",
+      "weather": "snow",
+      "idea": "Final curtain: The Great Snow Mummy",
       "pace": 1.36,
-      "boss": "The Scarecrow King",
+      "boss": "The Great Snow Mummy",
       "phrases": {
         "CDE": {
           "from": "scale-C-16",
@@ -18274,7 +18279,7 @@
       },
       "waves": [
         {
-          "name": "The fields are awake",
+          "name": "The fields are white",
           "foes": [
             {
               "kind": "scarecrow",
@@ -18296,7 +18301,7 @@
               ]
             },
             {
-              "kind": "scarecrow",
+              "kind": "snowman",
               "at": 1059,
               "notes": [
                 "FEDC",
@@ -18332,7 +18337,7 @@
               ]
             },
             {
-              "kind": "scarecrow",
+              "kind": "snowman",
               "at": 1636,
               "notes": [
                 "FGABb",
@@ -18350,7 +18355,7 @@
               ]
             },
             {
-              "kind": "skeleton",
+              "kind": "mummy",
               "at": 1930,
               "notes": [
                 "AGFsE",
@@ -18371,10 +18376,10 @@
           ]
         },
         {
-          "name": "Straw in the wind",
+          "name": "Snow in the wind",
           "foes": [
             {
-              "kind": "scarecrow",
+              "kind": "snowman",
               "at": 867,
               "notes": [
                 "FEDC",
@@ -18438,7 +18443,7 @@
               ]
             },
             {
-              "kind": "scarecrow",
+              "kind": "snowman",
               "at": 1841,
               "notes": [
                 "F3",
@@ -18486,10 +18491,10 @@
           ]
         },
         {
-          "name": "The Scarecrow King",
+          "name": "The Great Snow Mummy",
           "foes": [
             {
-              "kind": "king",
+              "kind": "snowmummy",
               "at": 1300,
               "notes": [
                 "DEFsGA",

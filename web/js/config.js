@@ -3,7 +3,9 @@
 // Distances are in "steps of the screen": the screen is always 1440 units wide
 // (screen.width), whatever the window, so the game is the same game for
 // everybody. Times are seconds. Change a number here, reload, and it is so.
-// core.js reads this file and nothing else; the pictures read `look` at the end.
+// core.js reads this file and nothing else; the pictures read `look` at the end. The seven new bosses' numbers
+// are in bosses/numbers.js and merged in here (enemies and boss).
+import { FOES, NUMBERS } from "./bosses/numbers.js";
 
 export const CONFIG = {
   /* ---------------------------------------------------------------- the clock */
@@ -109,7 +111,7 @@ export const CONFIG = {
   // march     (soldier) everybody steps on the same beat, for `step` of it
   // fly       height it flies at, bob; dive, rise: seconds down and up; near, depth:
   //           how near one must be to be hit; high: only fireballs reach it
-  // rollFrom  (hedgehog, cabbage) from this close it curls up and rolls
+  // rollFrom  (hedgehog) from this close it curls up and rolls
   // rollSpeed how quickly; bounce, bounceSpeed: how far and how fast it bounces
   //           off after a hit; rest: the share of `every` before it rolls again
   enemies: {
@@ -120,7 +122,6 @@ export const CONFIG = {
     scarecrow: { name: "Scarecrow",   hp: 15, speed: 27, reach: 80,  hit: 9,  every: 2.2, windup: 0.55, depth: 0.2, exp: 12, coins: [2, 3] },
     mummy:     { name: "Mummy",       hp: 25, speed: 29, reach: 78,  hit: 11, every: 2.2, windup: 0.6, depth: 0.16, exp: 20, coins: [2, 3] },
     bigmummy:  { name: "Tall mummy",  hp: 35, speed: 26, reach: 86,  hit: 13, every: 2.4, windup: 0.65, depth: 0.14, exp: 28, coins: [3, 3] },
-    cabbage:   { name: "Runaway cabbage", hp: 15, speed: 46, reach: 64, hit: 6.5, every: 2.1, windup: 0.3, depth: 0.12, exp: 13, coins: [2, 2], rollFrom: 900, rollSpeed: 152, bounce: 170, bounceSpeed: 215, rest: 0.6 },
     cup:       { name: "Coffee cup", hp: 15, speed: 30, reach: 60, hit: 8, every: 1.8, windup: 0.3, depth: 0.3, exp: 13, coins: [2, 2], scuttle: { go: 0.5, rest: 0.75, speed: 168, sway: 0.24 } },
     horse:     { name: "Rocking horse", hp: 20, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.4, depth: 0.2, exp: 18, coins: [2, 3],
       charge: { from: 610, windup: 1.15, speed: 440, past: 260, hit: 15, depth: 0.12, every: 3.2, turn: 0.9 } },
@@ -132,19 +133,18 @@ export const CONFIG = {
     //           after `time` it stands there with that share of its health
     // hop       (frog) jumps `far` along and `side` in depth, `time` in the air, `rest` between, `high`
     // throw.stroke (skeleton) a bow stroke, aimed from its own depth at where he stands as it winds up
-    // still     (hedge) it does nothing for so long after any note is played
     // float, blink (opera ghost) floats at a height; every so often it is gone for `time`, and
     //           back `far` nearer and at another depth. From the boxes it glides down
     snowman:   { name: "Snow mummy", hp: 20, speed: 30, reach: 78, hit: 10, every: 2.2, windup: 0.55, depth: 0.18, exp: 20, coins: [2, 3], again: { share: 0.5, time: 1.8 } },
     frog:      { name: "Lantern frog", hp: 20, speed: 60, reach: 82, hit: 11, every: 2.1, windup: 0.42, depth: 0.3, exp: 20, coins: [2, 3], hop: { time: 0.55, rest: 0.95, far: 135, side: 0.34, high: 64 } },
     skeleton:  { name: "Fiddling skeleton", hp: 25, speed: 32, reach: 70, hit: 9, every: 2.4, windup: 0.5, depth: 0.2, exp: 24, coins: [2, 3],
       throw: { from: 690, keep: 480, every: 4.4, windup: 1.1, speed: 330, hit: 13, depth: 0.12, life: 1000, stroke: true } },
-    hedge:     { name: "Walking hedge", hp: 35, speed: 92, reach: 88, hit: 14, every: 2, windup: 0.5, depth: 0.34, exp: 28, coins: [3, 3], still: 0.9 },
     operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
     baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
     king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
     jack:      { name: "Jack in the box", hp: 20, speed: 34, reach: 66, hit: 8, every: 2.4, windup: 0.5, depth: 0.2, exp: 18, coins: [2, 3],
       throw: { from: 660, keep: 430, every: 4.6, windup: 1.15, speed: 215, hit: 14, depth: 0.14, life: 1000 } },
+    ...FOES,
   },
   crowd: {
     grace: 16,            // a blow still lands this much beyond arm's length
@@ -192,6 +192,7 @@ export const CONFIG = {
       { act: ["crows", "hop", "straw", "hop", "hop", "leap", "back", "rest"], pause: 0.75, rest: 1.5, keep: 450, hop: { time: 0.5, far: 150, high: 70 }, leap: { mark: 1.0, time: 0.75, high: 420, near: 105, depth: 0.2, hit: 20 }, crows: 2, windup: 0.95, crow: { speed: 190, hit: 14, depth: 0.12, life: 1200, sway: 0.13 }, straw: 1, whirl: { speed: 300, hit: 15, depth: 0.15, life: 1200 }, behind: 0 },
       { act: ["crows", "hop", "leap", "back", "straw", "hop", "crows", "hop", "leap", "back", "rest"], pause: 0.5, rest: 1.2, keep: 420, hop: { time: 0.42, far: 170, high: 90 }, leap: { mark: 0.85, time: 0.62, high: 460, near: 105, depth: 0.2, hit: 20 }, crows: 3, windup: 0.75, crow: { speed: 230, hit: 14, depth: 0.12, life: 1200, sway: 0.15 }, straw: 2, whirl: { speed: 350, hit: 15, depth: 0.15, life: 1200 }, behind: 1 },
     ] },
+    ...NUMBERS,
   },
 
   /* ------------------------------------------------------------------ the ghosts */

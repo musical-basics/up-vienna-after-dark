@@ -7,6 +7,7 @@
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
+import { isStop, stopAt, stopMarks } from "./boss-stops.js";
 
 export const PER = 15;                                                 // levels on one map
 export const pageOf = (n) => Math.max(0, Math.floor(((n | 0) - 1) / PER));
@@ -33,7 +34,7 @@ export const MAPS = [
   },
   {
     name: "Storm on the Ring", short: "Round the Ring",
-    at: { gloriette: [156, 398], kaffeehaus: [220, 214], naschmarkt: [428, 138], clocktower: [650, 112], catacombs: [872, 118], rooftops: [1092, 160], harbor: [1284, 268], palmhouse: [1222, 450], canal: [1012, 524], carousel: [790, 548], alley: [566, 542], tramdepot: [348, 500], belvedere: [478, 330], library: [720, 322], theatre: [962, 332] },
+    at: { gloriette: [156, 398], kaffeehaus: [220, 214], naschmarkt: [428, 138], clocktower: [650, 112], catacombs: [872, 118], rooftops: [1092, 160], harbor: [1284, 268], palmhouse: [1222, 450], canal: [1012, 524], workshop: [790, 548], alley: [566, 542], tramdepot: [348, 500], belvedere: [478, 330], library: [720, 322], theatre: [962, 332] },
     sky: ["#2a2d5e", "#16173c", "#0a0a22", "#121233"],
     draw: drawStorm,
   },
@@ -120,6 +121,15 @@ function fairground(x, y, r) {
   let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="#3a2a5c" opacity=".9"/><circle cx="${x}" cy="${y}" r="${r - 10}" fill="none" stroke="#6a4a8c" stroke-width="3" stroke-dasharray="4 7"/>`;
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; s += `<circle cx="${f(x + Math.cos(a) * (r - 4))}" cy="${f(y + Math.sin(a) * (r - 4))}" r="3" fill="${["#ffcf5a", "#ff7ab0", "#8fe3ff"][i % 3]}"/>`; }
   return s;
+}
+// the toymaker's workshop (level 40), from above: a long roof with its lit skylight, a great cogwheel by the door,
+// toy blocks left in the yard
+function workshopYard(x, y) {
+  let s = `<g transform="translate(${x} ${y}) rotate(-4)"><rect x="-104" y="-44" width="160" height="88" rx="4" fill="#4a2f2a" stroke="#0e1238" stroke-width="3"/><path d="M-104 0h160" stroke="#6a4434" stroke-width="3"/><rect x="-66" y="-14" width="80" height="28" rx="3" fill="#ffcf7a" opacity=".3"/>${windows(-96, 48, -40, 13, 0.6)}`;
+  let d = ""; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, k = i % 2 ? 20 : 27; d += `${i ? "L" : "M"}${f(84 + Math.cos(a) * k)} ${f(-10 + Math.sin(a) * k)}`; }
+  s += `<path d="${d}z" fill="#b08a3a" stroke="#0e1238" stroke-width="2.5"/><circle cx="84" cy="-10" r="7" fill="#4a2f2a" stroke="#0e1238" stroke-width="2"/>`;
+  for (const [bx, by, c] of [[72, 30, "#c8415a"], [92, 26, "#3d63d8"], [84, 44, "#f2bd3f"]]) s += `<rect x="${bx - 7}" y="${by - 7}" width="14" height="14" rx="2" fill="${c}" stroke="#0e1238" stroke-width="2"/>`;
+  return s + "</g>";
 }
 function pier(x, y, len, rot) {
   return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-9" y="${-len}" width="18" height="${len}" fill="#6b4a2a" stroke="#0e1238" stroke-width="2.5"/>${Array.from({ length: Math.floor(len / 14) }, (_, i) => `<path d="M-9 ${-i * 14 - 7}h18" stroke="#4a3018" stroke-width="2"/>`).join("")}<circle cx="-14" cy="${-len + 6}" r="3" fill="#4a3018"/><circle cx="14" cy="${-len + 6}" r="3" fill="#4a3018"/></g>`;
@@ -269,9 +279,9 @@ function drawStorm() {
   // the Danube and the canal to the east, the canal frozen by its stop
   s += water(danube, 60) + water(canal, 24, 0.7) + ice("M1090 498C1060 520 1030 548 1000 570", 18);
   // a few of the places' own shapes: Schonbrunn's hill, the Naschmarkt, the clock tower's square, St Stephen's, the pier,
-  // the Palm House, the Prater, the tram lines, the Belvedere's pool, the Hofburg, the theatre
+  // the Palm House, the toymaker's workshop, the tram lines, the Belvedere's pool, the Hofburg, the theatre
   s += hill(156, 410, 120, 78) + stalls(292, 116, 4, -6) + `<circle cx="650" cy="112" r="64" fill="#3a448c" opacity=".5"/>` + cathedral(872, 120, 6) + pier(1300, 300, 56, -70);
-  s += glasshouse(1222, 452, 8) + fairground(790, 548, 80) + rails("M200 560C260 530 300 510 348 500") + rails("M348 500C380 470 420 450 470 440") + shed(348, 500, 130, 60, -12);
+  s += glasshouse(1222, 452, 8) + workshopYard(790, 548) + rails("M200 560C260 530 300 510 348 500") + rails("M348 500C380 470 420 450 470 440") + shed(348, 500, 130, 60, -12);
   s += pool(478, 330, 150, 34, 0) + palace(720, 322, 220, 110, 2, 3, [[-80, -30, 12], [70, 28, 10]]) + theatreHouse(962, 344, 0) + alleyway(566, 542, -6);
   // the storm front over the top, a bolt or two
   s += cloud(150, 40, 1.4, "#2c2e5c", 0.9) + cloud(420, 10, 1.6, "#2a2c58", 0.9) + cloud(760, 24, 1.5, "#2c2e5c", 0.85) + cloud(1080, 6, 1.7, "#2a2c58", 0.9) + cloud(1360, 40, 1.4, "#2c2e5c", 0.9);
@@ -321,8 +331,10 @@ export function drawMap(p, ctx) {
   if (!M.first && lamps) s += lampsAlong(pts, stops, mains.filter((st) => st.n <= r.reached).length, pre);
   if (!M.first) for (const st of stops) if (st.L && st.L.weather) s += weather(st.L.weather, st.x, st.y, st.n, pre);
   for (const st of stops) s += st.L ? stopOf(st, { r, sel, selPlace, settings, pre }) : comingOf(st);
+  if (p === 0) s += stopMarks(r, sel, pre);                         // the five boss stops (boss-stops.js)
   if (coming.length) { const xs = coming.map((st) => st.x), ys = coming.map((st) => st.y); s += `<text class="cm" x="${f((Math.min(...xs) + Math.max(...xs)) / 2)}" y="${Math.min(...ys) - 58}" text-anchor="middle">Levels ${coming[0].n} to ${coming[coming.length - 1].n}: coming</text>`; }
-  const hat = stops.find((st) => st.L && st.id === selPlace) || mains[mains.length - 1];
+  const bs = p === 0 && isStop(sel) ? stopAt(sel) : null;
+  const hat = bs ? { x: bs.at[0], y: bs.at[1] - 6 } : stops.find((st) => st.L && st.id === selPlace) || mains[mains.length - 1];
   if (hat && !ctx.noHat) s += `<g id="${pre}map-hat" transform="translate(${hat.x} ${hat.y - 62})"><g class="bobhat">${HAT}</g></g>`;
   return s + "</svg>";
 }
@@ -382,7 +394,7 @@ export function createStreetMaps(X, U) {
   const seenOf = (r) => (Number.isInteger(r.mapPage) ? r.mapPage : mapOf(Math.max(1, r.reached - 1)));
 
   function paint() {
-    const r = run(), sel = U.mapSel, p = mapOf(sel), sheet = $("map-sheet");
+    const r = run(), sel = U.mapSel, p = isStop(sel) ? 0 : mapOf(sel), sheet = $("map-sheet");
     let scroll = sheet.querySelector(":scope > .mp-scroll"), tabs = sheet.querySelector(":scope > .mp-tabs");
     if (!scroll || !tabs) { sheet.innerHTML = `<div class="mp-tabs" role="tablist" aria-label="Maps"></div><div class="mp-scroll"></div>`; scroll = sheet.querySelector(".mp-scroll"); tabs = sheet.querySelector(".mp-tabs"); }
     const samePage = scroll.dataset.page === String(p), keep = scroll.scrollLeft;
@@ -391,7 +403,7 @@ export function createStreetMaps(X, U) {
     tabs.innerHTML = `<span class="mp-mapname"><small>Map ${p + 1}</small>${esc(MAPS[p].name)}</span>` + MAPS.map((M, k) => { const [a, b] = rangeOf(k), open = k <= top && made(k); return `<button type="button" class="mp-tab ${k === p ? "on" : ""} ${open ? "" : "locked"}" data-page="${k}" role="tab" aria-selected="${k === p}" ${open ? "" : "disabled"} title="${esc(M.name)}${open ? "" : ": not reached yet"}">${open ? "" : LOCK}<b>${a} to ${b}</b></button>`; }).join("");
     scroll.innerHTML = drawMap(p, ctxOf(r, sel));
     scroll.dataset.page = p;
-    for (const g of scroll.querySelectorAll(".pl.open, .lv.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); U.paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; U.paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
+    for (const g of scroll.querySelectorAll(".pl.open, .lv.open, .bs.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); U.paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; U.paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
     for (const b of tabs.querySelectorAll(".mp-tab:not([disabled])")) b.onclick = () => turnTo(+b.dataset.page);
     // upright, the map is wider than the screen: it stays where he left it, or comes to the stop he is on
     if (samePage) scroll.scrollLeft = keep; else centre(scroll);
@@ -401,7 +413,7 @@ export function createStreetMaps(X, U) {
   }
   // to another map by its tab: the stop he reached last on it
   function turnTo(k) {
-    const r = run(), p = mapOf(U.mapSel);
+    const r = run(), p = isStop(U.mapSel) ? 0 : mapOf(U.mapSel);
     if (k === p || k > mapOf(r.reached) || !made(k)) return;
     U.mapSel = Math.min(r.reached, rangeOf(k)[1], lastN());
     sfx.deal?.();

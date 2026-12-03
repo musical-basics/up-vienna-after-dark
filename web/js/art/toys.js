@@ -10,6 +10,8 @@ import { GHOSTLY } from "./toys-cast2.js";
 import { createShop } from "./toys-shop.js";
 import { CAST, SCALE } from "./toys-cast.js";
 import { createMagic } from "./toys-magic.js";
+import { PLANS5, CAST5, SCALE5, GHOSTLY5, TURN5 } from "./toys-bosses.js";
+import { createBossThings } from "./toys-bosses-things.js";
 import { createGallery } from "./toys-gallery.js";
 import { WIZARDS, poseWizard as poseToy } from "./toys-wizards.js";
 import { PLACES } from "./toys-places.js";
@@ -19,7 +21,8 @@ import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-wo
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS5 };
+Object.assign(CAST, CAST5); Object.assign(SCALE, SCALE5); Object.assign(GHOSTLY, GHOSTLY5);       // the seven new bosses (toys-bosses*.js)
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
   let D_ = WIZARDS[wizard] || WIZARDS[1];
@@ -133,7 +136,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     t.root.scale.setScalar(K * FIG * Math.max(0.01, born));
     t.body.color.setScalar(1 - a.calm * 0.55);              // waiting its turn: quieter
     if (a.slow > 0.02) { t.body.color.r *= 1 - a.slow * 0.5; t.body.color.g *= 1 - a.slow * 0.14; t.body.color.b *= 1 + a.slow * 0.3; }
-    const turn = a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8, yaw = a.face > 0 ? -turn : -PI + turn;
+    const turn = TURN5[a.kind] ?? (a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8), yaw = a.face > 0 ? -turn : -PI + turn;
     t.yaw = t.yaw == null ? yaw : t.yaw + (yaw - t.yaw) * Math.min(1, f.dt * 10);
     t.root.rotation.set(0, t.yaw, 0);
     if (J.key) J.key.rotation.x = -a.walk * 1.4 - tt * 1.5;
@@ -299,6 +302,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     guard("bolts", () => bolts(f));
     guard("loot", () => loot(f));
     guard("magic", () => magic.draw(f));
+    guard("bossThings", () => things.draw(f));
     guard("ghosts", () => ghosts.draw(f));
     guard("weather", () => weather.draw(f, cx));
     guard("pieces", () => {
@@ -404,9 +408,10 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     const line = (x0, x1, z, depth, a, dir, col = "#b859ff", z1 = z) => { const q = lines[l++]; if (!q) return; q.visible = true; q.position.x = wx((x0 + x1) / 2); q.position.z = wz((z + z1) / 2); const dx = (x1 - x0) * U, dz = (z1 - z) * LANES; q.rotation.z = z1 === z ? 0 : -Math.atan(dz / (dx || 1e-3)); q.scale.set(Math.hypot(dx, dz), depth * 2 * LANES, 1); q.material.uniforms.a.value = a; q.material.uniforms.t.value = f.t * 2.4; q.material.uniforms.d.value = dir; q.material.uniforms.c.value.set(col); };
     for (const k of g.spells) {
       const x = wx(k.x), z = wz(k.z);
+      if (k.fly) continue;                                   // a lob, a tray, a hedge: toys-bosses-things.js
       if (k.K.stroke) { const far = 260, t = far / k.K.speed; line(k.x, k.x + k.dir * far, k.z, k.K.depth * 0.8, 0.8, -k.dir, "#ffb04a", k.z + k.vz * t); }
       else if (k.met == null && !k.loop) line(k.x, k.x + k.dir * Math.max(60, Math.min(520, k.K.life - k.went)), k.sway ? k.z0 : k.z, k.K.depth + (k.sway || 0) * 0.6, 0.75, -k.dir, k.crow ? "#8f9bff" : k.straw ? "#ffd24a" : k.bell ? "#ff9a2e" : k.K.dart ? "#5a9aff" : "#b859ff");
-      if (k.bell || k.K.dart || k.straw || k.K.stroke) continue;
+      if (k.bell || k.K.dart || k.straw || k.K.stroke || k.look) continue;
       const o = spells[m++];
       if (!o) continue;
       o.visible = true; o.position.set(x, 0.62 + Math.sin(f.t * 5 + k.id) * 0.06, z); o.userData.r.rotation.set(f.t * 3, f.t * 4, 0); o.scale.setScalar(1 + Math.sin(f.t * 14) * 0.06);
@@ -464,6 +469,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (f.stage.hurtFlash > 0) { const r = c.createRadialGradient(view.w / 2, view.h / 2, view.h * 0.35, view.w / 2, view.h / 2, view.w * 0.62); r.addColorStop(0, "rgba(255,50,60,0)"); r.addColorStop(1, `rgba(255,50,60,${0.36 * f.stage.hurtFlash})`); c.fillStyle = r; c.fillRect(0, 0, view.w, view.h); }
   }
   const magic = createMagic({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wx, wz, dotTex, glowM, marbleG, project, view: () => view, RIM, PLANS, LANES, cam, fireL, GOLDG: () => GOLD });
+  const things = createBossThings({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wave: (...a) => magic.wave(...a), wx, wz, dotTex, glowM, LANES, FIG });
   const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG });
   const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });
@@ -474,6 +480,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (!f || !view) return;
     magic.event(ev, f);
     ghosts.event(ev, f);
+    things.event(ev, f);
     if (ev.type === "allydown") { const al = f.stage.actors.get(ev.ally); if (al) breakUp(al); }
     if (ev.type === "hit" && a) { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" || ev.by === "mage" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
     if (ev.type === "kill" && a) { const x = wx(a.x), y = (a.y + a.tall * 0.5) * U, z = wz(a.z), big = a.tall > 100; if (a.K.grand) { flash(x, y, z, 4, "#ffd86a"); flash(x, y, z, 2.6, "#ffffff"); burst(x, y, z, 70, ["#ffd86a", "#f4ead0", "#ffffff"], 6, { s: 0.4 }); return; } breakUp(a); burst(x, y, z, big ? 54 : 38, [KIND[a.kind].col, "#ffffff", "#ffd27a"], big ? 5 : 4, { s: 0.36 }); flash(x, y, z, big ? 2 : 1.5, KIND[a.kind].col); flash(x, y, z, big ? 1.2 : 0.9, "#ffffff"); }
@@ -548,7 +555,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
 
   return {
     n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
-    enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); things.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
     dispose() { gl.removeEventListener("webglcontextlost", onLost); gl.removeEventListener("webglcontextrestored", onRestored); R.dispose(); },
   };
 }

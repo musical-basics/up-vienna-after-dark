@@ -163,7 +163,7 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
     const set = CONFIG.levels[1].set, ids = Object.keys(set);
     const engraved = new Map();
     for (const id of ids) engraved.set(set[id].sheet, await engrave(set[id]));
-    const dt = 1 / 60, kinds = ["mouse", "hedgehog", "frog", "cabbage", "bat", "mouse"];
+    const dt = 1 / 60, kinds = ["mouse", "hedgehog", "frog", "scarecrow", "bat", "mouse"];
     // creatures (x on the street, depth) move along by `move`; the camera along by `pan`. Returns how far
     // each card's place from its creature on the screen changes once it is under way (after `settle` s).
     function run(list, move, pan, secs, settle) {

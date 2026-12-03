@@ -2,7 +2,7 @@
 // the rules (core.js) and shows them in the toy town.
 import { CONFIG } from "./config.js";
 import { letterOf, nameOf, buildPhrase } from "./phrases.js";
-import { compileLevels, settingsOf } from "./levels.js";
+import { compileLevels, compileLevel, settingsOf } from "./levels.js";
 import * as core from "./core.js";
 import { engrave, paint } from "./notation.js";
 import { createStage } from "./stage.js";
@@ -29,6 +29,8 @@ import { CAMPAIGNS, campaignOf } from "./elise.js";
 import { createForestMap } from "./elise-map.js";
 import { account } from "./account.js";
 import { createSaves } from "./saves.js";
+import { compileStops, afterStop } from "./boss-stops.js";
+import { WORDS as BOSS_WORDS, bellOf } from "./bosses/words.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -85,13 +87,14 @@ const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
   const r = camp.newRun(+Q.get("seed") || 5);
   for (const part of (Q.get("cards") || "").split(",")) { const [id, n] = part.split(":"); if (CONFIG.cards.list[id]) r.cards[id] = +n || 1; }
-  if (Q.get("kit")) for (let n = 1; n < level; n++) { const o = camp.offer(CONFIG, r, n); r.todo = ["cards:" + n]; camp.pick(CONFIG, r, n, o[0]); if (levelOf(n).recruit) { r.won.push(n); camp.enlist(CONFIG, r, n, ["swordsman", "swordsman"]); } r.xp.level += 1; }
+  const upTo = levelOf(level)?.strength ?? level;            // a boss stop: as strong as its strength
+  if (Q.get("kit")) for (let n = 1; n < upTo; n++) { const o = camp.offer(CONFIG, r, n); r.todo = ["cards:" + n]; camp.pick(CONFIG, r, n, o[0]); if (levelOf(n).recruit) { r.won.push(n); camp.enlist(CONFIG, r, n, ["swordsman", "swordsman"]); } r.xp.level += 1; }
   const a = +Q.get("allies") || 0;
   for (let i = 0; i < a; i++) r.allies.push({ id: "a" + r.nextAlly, kind: "swordsman", name: camp.NAMES[(r.nextAlly++ - 1) % camp.NAMES.length], power: 1.4 });
   for (const part of (Q.get("shop") || "").split(",")) { const [id, n] = part.split(":"), t = camp.thing(CONFIG, id); if (t) { if (t.shelf === "items") r.bag[id] = +n || 1; else if (!t.unit) r.shop[id] = +n || 1; } }
   for (const part of (Q.get("party") || "").split(",")) if (CONFIG.allies.kinds[part]) r.allies.push({ id: "a" + r.nextAlly, kind: part, name: camp.NAMES[(r.nextAlly++ - 1) % camp.NAMES.length], power: 1.3 });
   for (const who of (Q.get("ghosts") || "").split(",")) if (CONFIG.ghosts[who]) r.ghosts[who] = true;
-  if (Q.get("kit")) for (const [who, K] of Object.entries(CONFIG.ghosts)) if (K.level < level) r.ghosts[who] = true;
+  if (Q.get("kit")) for (const [who, K] of Object.entries(CONFIG.ghosts)) if (K.level < upTo) r.ghosts[who] = true;
   r.gold = +Q.get("coins") || 0;
   r.staff = Math.min(3, +Q.get("staff") || 0);
   r.reached = level;
@@ -114,7 +117,7 @@ const music = createMusic(audio, CONFIG.music);                                 
 const galop = new Audio("music/lamplighters-galop.mp3");                              // the title's
 galop.loop = true; galop.preload = "auto"; galop.volume = 0;
 let galopTo = 0;
-const levelOf = (n) => CONFIG.levels.find((l) => l.n === n);
+const levelOf = (n) => CONFIG.levels.find((l) => l.n === n) || (CONFIG.stops || []).find((l) => l.n === n);     // or a boss stop (boss-stops.js)
 const nextOf = (n) => CONFIG.levels.find((l) => l.n > n) || null;
 
 /* ------------------------------------------------------------------- sound -- */
@@ -470,7 +473,7 @@ function startAttract() {
   G.stage.reset(core.createGame({ cfg: CONFIG, level: l.n, seed: 3 }));
   G.cards.reset();
   G.attract = { t: 0 };
-  const order = ["frog", "snowman", "skeleton", "hedge", "operaghost", "mouse", "cabbage", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
+  const order = ["frog", "snowman", "skeleton", "operaghost", "mouse", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
   const foesOf = (L) => [...new Set((L ? L.waves : []).flatMap((w) => w.foes.map((f) => f.kind)))].filter((k) => KIND[k] && !CONFIG.enemies[k]?.boss);
   // a boss is never on the title: a level with nobody else brings the ones from the levels before it
   let all = foesOf(l);
@@ -595,7 +598,7 @@ function beginLevel(level, opts = {}) {
   G.seed = Q.has("seed") ? +Q.get("seed") : (Math.floor(performance.now()) % 99991) + 1;
   layLevelKeys();
   saveRun();
-  const hasChest = opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
+  const hasChest = L.stop ? false : opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
   G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
@@ -614,15 +617,15 @@ function beginLevel(level, opts = {}) {
   G.art.enter(G.place, G.weather);
   $("toast").className = "play-only";
   $("gather").className = "play-only";
-  banner(`Level ${level}, ${CONFIG.hands[L.hand].name.toLowerCase()}`, L.name, 1.7);
-  $("hud-level").innerHTML = `<b>${level}</b>${L.name}`;
+  banner(`${L.stop ? "Boss stop" : `Level ${level}`}, ${CONFIG.hands[L.hand].name.toLowerCase()}`, L.name, 1.7);
+  $("hud-level").innerHTML = `<b>${L.stop ? `<svg viewBox="-16 -18 32 18" width="24" height="14" aria-label="Boss stop"><path d="M-15-2l4-13 6 7 5-11 5 11 6-7 4 13z" fill="currentColor"/></svg>` : level}</b>${L.name}`;
   if (G.pressed) music.play(L.music);
   $("boss").className = "play-only";
   dressKeys();
   hud(true);
 }
 // the two looks that were not chosen know only the first five
-const ALIAS = { cabbage: "hedgehog", cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", hedge: "scarecrow", operaghost: "mummy", baron: "bigmummy", king: "bigmummy" };
+const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy" };
 function pause(nextPause) {
   if (G.screen !== "play" && G.screen !== "shop") return;
   G.pauseState = nextPause || { from: G.screen, confirmExit: false };
@@ -682,7 +685,7 @@ function result() {
   G.last_score = r;
   track.event("vad_level_end", { campaign: CAMPAIGN, level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level });
   if (r.won && L.boss) track.event("vad_boss_win", { campaign: CAMPAIGN, level: G.level });
-  if (!G.loose) { camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
+  if (!G.loose) { if (L.stop) afterStop(CONFIG, run, G.level, r, camp.offer); else camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
   // experience stays, won or lost; so do losses
   save();
   $("res-head").textContent = r.won ? `${L.name.replace(/, .*/, "")} is ${L.hand === "l" ? "done" : "safe"}` : "The wizard falls";
@@ -739,6 +742,7 @@ function handle() {
     const a = ev.enemy ? S.actors.get(ev.enemy) : null;
     S.event(g, ev);
     const pan = a ? clamp((a.x - g.cam - 720) / 720, -1, 1) : 0;
+    const sfx = bellOf(loud, ev, ev.kind || a?.kind, pan) ? hush : loud;       // the seven new bosses sound as bosses/words.js says
     switch (ev.type) {
       case "right": {
         G.cards.flash(ev.phrase, ev.at);
@@ -862,11 +866,13 @@ function handle() {
   }
 }
 
-// what is said of the bosses
+// what is said of the bosses (and of the seven new ones, bosses/words.js)
+const loud = sfx, hush = new Proxy({}, { get: () => () => {} });
 const BOSS = {
   bellringer: { enter: "Midnight strikes", tip: "New notes after every hit. <span>Play a bell's note</span>, or step off its line", rage: ["He has had enough", "Twice as fast"], end: "He comes undone" },
   baron: { enter: "Somebody has wound the carousel", tip: "He rides where the dashes are: <span>step out of his way</span>. Play a ring's note, or leave its middle", rage: ["He turns his horse about", "Twice as many rings"], end: "It stands still at last" },
   king: { enter: "That one was not there before", tip: "<span>Play a crow's note</span>, or dodge it. Off the straw's line, out of the red circle", rage: ["He has changed his head", "And called more crows"], end: "His crows take him home" },
+  ...BOSS_WORDS,
 };
 /* --------------------------------------------------------------------- HUD -- */
 const H = {};
@@ -1631,6 +1637,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   ]);
   G.settings = settingsOf(settings);
   G.books = { vienna: compileLevels(CONFIG, levels, partials, G.settings) };
+  CONFIG.stops = compileStops(CONFIG, levels, partials, G.settings, compileLevel);
   if (elise) G.books.elise = compileLevels(CONFIG, elise, partials, G.settings);
   if (!G.books[CAMPAIGN]) CAMPAIGN = opt.campaign = "vienna";
   CONFIG.levels = G.books[CAMPAIGN];

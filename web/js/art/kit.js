@@ -45,9 +45,17 @@ export const KIND = {
   cannon: { col: "#46e08a", deep: "#1f7a4a", rgb: "70,224,138", tall: 150, wide: 160 },
   wildmage: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 200, wide: 110 },
   wildcannon: { col: "#ff8fa8", deep: "#8a1f3c", rgb: "255,143,168", tall: 150, wide: 160 },
+  // the seven new bosses (bosses/, art/toys-bosses.js)
+  governess: { col: "#8fb8ff", deep: "#2f4a8a", rgb: "143,184,255", tall: 470, wide: 240 },
+  snowmummy: { col: "#bfe8ff", deep: "#3f7aa8", rgb: "191,232,255", tall: 470, wide: 300 },
+  ferryman: { col: "#ffd27a", deep: "#6a5a3a", rgb: "255,210,122", tall: 470, wide: 260 },
+  waiter: { col: "#e8dcc8", deep: "#5a4a6a", rgb: "232,220,200", tall: 440, wide: 220 },
+  countess: { col: "#7fe08a", deep: "#1f6a3a", rgb: "127,224,138", tall: 500, wide: 300 },
+  quartet: { col: "#f2e6c8", deep: "#8a744a", rgb: "242,230,200", tall: 420, wide: 360 },
+  conductor: { col: "#d0c4ff", deep: "#3a2f7a", rgb: "208,196,255", tall: 480, wide: 240 },
 };
 for (const k of Object.values(KIND)) { k.tall *= FIG; k.wide *= FIG; }
-for (const k of ["bellringer", "baron", "king"]) KIND[k].grand = true;
+for (const k of ["bellringer", "baron", "king", "governess", "snowmummy", "ferryman", "waiter", "countess", "quartet", "conductor"]) KIND[k].grand = true;
 export const WIZ = { tall: 252 * FIG, scale: 1.14 * FIG, fig: FIG, staffH: 140 * FIG, staffX: 94 * FIG };
 
 export function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
