@@ -12,7 +12,6 @@ import { createSfx } from "./sfx.js";
 import { createMusic } from "./music.js";
 import { audio } from "./audio.js";
 import * as camp from "./campaign.js";
-import { CAMPAIGNS } from "./campaigns.js";
 import { nameOfCard } from "./powers.js";
 import { createCampaignUI } from "./campaign-ui.js";
 import { createNav } from "./nav.js";
@@ -40,13 +39,11 @@ window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledreje
 /* ------------------------------------------------------------ what is kept -- */
 const KEY = "vienna-after-dark-cc";
 const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", campaign: "vienna", ...kept };
+const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
 if (opt.fireSet !== 2) { opt.fire = CONFIG.fire; opt.fireSet = 2; }      // the default changed to each note (#2062): a charge kept from before it goes with it, once
 if (Q.get("fire") === "each" || Q.get("fire") === "charge") opt.fire = Q.get("fire");
 if (LOCAL && CONFIG.difficulty?.[Q.get("difficulty")]) opt.difficulty = Q.get("difficulty");
 if (LOCAL && CONFIG.controls?.[Q.get("control")]) opt.control = Q.get("control");
-if (LOCAL && CAMPAIGNS[Q.get("campaign")]) opt.campaign = Q.get("campaign");
-if (!CAMPAIGNS[opt.campaign]) opt.campaign = "vienna";
 if (!CONFIG.difficulty?.[opt.difficulty]) opt.difficulty = "normal";
 if (!CONFIG.controls?.[opt.control]) opt.control = "piano";
 // the moving keys are chosen for each hand. A choice made before that he never touched ("c") goes with the new
@@ -64,11 +61,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } cat
 /* ------------------------------------------------------------ the campaign -- */
 // what is kept of a run through the levels; a level asked for by its address (?level=)
 // is played outside of it, with the cards, allies and staff the address gives
-const campaignId = () => (CAMPAIGNS[opt.campaign] ? opt.campaign : "vienna");
-const activeCampaign = () => CAMPAIGNS[campaignId()];
+const RUNKEY = "vienna-after-dark-run", CAMPAIGN = "vienna";
 let run = null;
-const readRun = (id = campaignId()) => { try { return camp.revive(JSON.parse(localStorage.getItem((CAMPAIGNS[id] || CAMPAIGNS.vienna).runKey)), CONFIG); } catch { return null; } };
-const saveRun = (id = campaignId()) => { if (G.loose) return; try { localStorage.setItem((CAMPAIGNS[id] || CAMPAIGNS.vienna).runKey, JSON.stringify(run)); } catch { /* a private window */ } };
+const readRun = () => { try { return camp.revive(JSON.parse(localStorage.getItem(RUNKEY)), CONFIG); } catch { return null; } };
+const saveRun = () => { if (G.loose) return; try { localStorage.setItem(RUNKEY, JSON.stringify(run)); } catch { /* a private window */ } };
 const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
 const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
@@ -90,7 +86,7 @@ const wizardNow = () => WIZARD || (run ? run.wizard : 1);
 
 /* --------------------------------------------------------------- the state -- */
 const G = {
-  screen: "load", game: null, level: 1, art: null, arts: new Map(), engraved: new Map(), campaigns: {},
+  screen: "load", game: null, level: 1, art: null, arts: new Map(), engraved: new Map(),
   stage: createStage(), cards: createCards(CONFIG), view: null, t: 0, last: 0, down: new Map(),
   toastT: 0, bannerT: 0, kills: 0, fps: 60, frames: 0, slow: 0, quality: 1, pressed: false, seed: 0, endShown: false, shownAt: 0, tips: [], loose: false,
   pauseState: createPauseState(),
@@ -416,11 +412,7 @@ function toTitle() {
   startGalop();
 }
 function paintTitle() {
-  const C = activeCampaign(), l = levelOf(G.level) || CONFIG.levels[0], Z = CONFIG.wizards[wizardNow()];
-  if ($("title-head")) $("title-head").innerHTML = C.title;
-  if ($("title-tag")) $("title-tag").textContent = C.tag;
-  if ($("map-door-lab")) $("map-door-lab").textContent = C.mapLabel;
-  if ($("btn-street")) $("btn-street").textContent = C.mapLabel;
+  const l = levelOf(G.level) || CONFIG.levels[0], Z = CONFIG.wizards[wizardNow()];
   $("play-sub").textContent = `Level ${l.n}, ${l.name.replace(/^The/, "the")}`;
   $("wiz-name").textContent = Z.name;
   $("wiz-mark").innerHTML = SPELL[Z.spell];
@@ -431,8 +423,6 @@ function paintTitle() {
   nav.refresh();
   $("who").textContent = begun() ? `Level ${run.xp.level}, ${run.gold} coins${run.allies.length ? `, ${run.allies.length} ${run.allies.length === 1 ? "ally" : "allies"}` : ""}` : "";
   if ($("title-vol-music")) $("title-vol-music").value = opt.music;
-  if ($("title-opt-campaign")) seg($("title-opt-campaign"), campaignId());
-  if ($("mp-campaign")) seg($("mp-campaign"), campaignId());
   if ($("title-opt-control")) seg($("title-opt-control"), opt.control);
   if ($("title-opt-difficulty")) seg($("title-opt-difficulty"), opt.difficulty);
   paintMidi();
@@ -457,7 +447,7 @@ function startAttract() {
   G.attract = { t: 0 };
   const order = ["frog", "snowman", "skeleton", "hedge", "operaghost", "mouse", "cabbage", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
   const foesOf = (L) => [...new Set((L ? L.waves : []).flatMap((w) => w.foes.map((f) => f.kind)))].filter((k) => KIND[k] && !CONFIG.enemies[k]?.boss);
-  // a boss is never on the title: his level alone (the Maestro's) brings the ones from the levels before it
+  // a boss is never on the title: a level with nobody else brings the ones from the levels before it
   let all = foesOf(l);
   for (let n = l.n - 1; !all.length && n >= 1; n--) all = foesOf(levelOf(n));
   let kinds = order.filter((k) => all.includes(k));
@@ -465,7 +455,7 @@ function startAttract() {
   if (!kinds.length) kinds = ["mouse", "hedgehog", "bat", "crow"];
   kinds = kinds.slice(-6);
   while (kinds.length < 4) kinds.push(kinds[0]);
-  diag("info", "startAttract", { campaign: campaignId(), level: l.n, place: l.place, kinds });
+  diag("info", "startAttract", { level: l.n, place: l.place, kinds });
   const actor = (id, kind, o) => {
     const K = KIND[kind];
     if (!K) { diag("error", "startAttract missing KIND", kind); return; }
@@ -592,8 +582,8 @@ function beginLevel(level, opts = {}) {
   G.attract = null;
   for (const p of sheetsOf(level)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
   G.place = L.place; G.weather = L.weather;
-  track.event("vad_level_start", { campaign: campaignId(), level, hand: L.hand, control: opt.control, difficulty: opt.difficulty });
-  diag("info", "beginLevel", { campaign: campaignId(), level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
+  track.event("vad_level_start", { campaign: CAMPAIGN, level, hand: L.hand, control: opt.control, difficulty: opt.difficulty });
+  diag("info", "beginLevel", { level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   $("toast").className = "play-only";
   $("gather").className = "play-only";
@@ -605,7 +595,7 @@ function beginLevel(level, opts = {}) {
   hud(true);
 }
 // the two looks that were not chosen know only the first five
-const ALIAS = { cabbage: "hedgehog", cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", hedge: "scarecrow", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", maestro: "bigmummy" };
+const ALIAS = { cabbage: "hedgehog", cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", hedge: "scarecrow", operaghost: "mummy", baron: "bigmummy", king: "bigmummy" };
 function pause(nextPause) {
   if (G.screen !== "play" && G.screen !== "shop") return;
   G.pauseState = nextPause || { from: G.screen, confirmExit: false };
@@ -663,8 +653,8 @@ function wireSeg(id, set) { $(id).addEventListener("click", (e) => { const b = e
 function result() {
   const g = G.game, r = core.score(g), L = levelOf(G.level), next = nextOf(G.level);
   G.last_score = r;
-  track.event("vad_level_end", { campaign: campaignId(), level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level });
-  if (r.won && L.boss) track.event("vad_boss_win", { campaign: campaignId(), level: G.level });
+  track.event("vad_level_end", { campaign: CAMPAIGN, level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level });
+  if (r.won && L.boss) track.event("vad_boss_win", { campaign: CAMPAIGN, level: G.level });
   if (!G.loose) { camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
   // experience stays, won or lost; so do losses
   save();
@@ -784,17 +774,16 @@ function handle() {
       case "windup": if (ev.kind === "crow") sfx.caw(pan); else if (ev.kind === "bat") sfx.ding(pan); break;
       case "dive": sfx.flap(pan); break;
       case "scuttle": sfx.scuttle(pan); break;
-      case "boss-enter": if (ev.kind === "baron" || ev.kind === "maestro") sfx.organ(); else if (ev.kind === "king") sfx.rattle(); else sfx.toll(); letEverythingGo(); banner(BOSS[ev.kind].enter, CONFIG.enemies[ev.kind].name, 3.8, "bossin"); break;
-      case "boss-land": if (ev.kind === "bellringer" || ev.kind === "maestro") sfx.land(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.thump(1.4); sfx.caw(0.3); } break;
-      case "boss-fight": if (ev.kind === "bellringer" || ev.kind === "maestro") sfx.bell(0, 0.7); toast(BOSS[ev.kind].tip, "soft", 5); break;
-      case "boss-pull": if (ev.kind === "bellringer" || ev.kind === "maestro") sfx.bell(pan, 0.9); else if (ev.kind === "baron") sfx.brass(pan); else if (ev.what === "crows") sfx.caw(pan); else sfx.straw(pan); break;
+      case "boss-enter": if (ev.kind === "baron") sfx.organ(); else if (ev.kind === "king") sfx.rattle(); else sfx.toll(); letEverythingGo(); banner(BOSS[ev.kind].enter, CONFIG.enemies[ev.kind].name, 3.8, "bossin"); break;
+      case "boss-land": if (ev.kind === "bellringer") sfx.land(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.thump(1.4); sfx.caw(0.3); } break;
+      case "boss-fight": if (ev.kind === "bellringer") sfx.bell(0, 0.7); toast(BOSS[ev.kind].tip, "soft", 5); break;
+      case "boss-pull": if (ev.kind === "bellringer") sfx.bell(pan, 0.9); else if (ev.kind === "baron") sfx.brass(pan); else if (ev.what === "crows") sfx.caw(pan); else sfx.straw(pan); break;
       case "bell": if (ev.kind === "baron") sfx.brass(pan); else if (ev.kind === "king") { sfx.caw(pan); sfx.flap(pan); } else sfx.bell(pan, 1.3); break;
       case "counter": sfx.fire(0, 0); G.kills++; break;
       case "bellmet": sfx.ding(0); sfx.hit(0); break;
-      case "maestro-passage": sfx.levelup(); toast(`Passage ${ev.done} of ${ev.total} complete!`, "soft", 1.8); break;
-      case "boss-rage": if (ev.kind === "bellringer" || ev.kind === "maestro") sfx.rage(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.rattle(); sfx.caw(-0.4); sfx.caw(0.5); } banner(BOSS[ev.kind].rage[0], BOSS[ev.kind].rage[1], 2.4, "bossin"); break;
+      case "boss-rage": if (ev.kind === "bellringer") sfx.rage(); else if (ev.kind === "baron") { sfx.whip(0); sfx.organ(); } else { sfx.rattle(); sfx.caw(-0.4); sfx.caw(0.5); } banner(BOSS[ev.kind].rage[0], BOSS[ev.kind].rage[1], 2.4, "bossin"); break;
       case "boss-bats": sfx.flap(0.6); break;
-      case "kill": if (BOSS[ev.kind]) { if (ev.kind === "bellringer" || ev.kind === "maestro") sfx.unwind(); else if (ev.kind === "baron") { sfx.organ(); sfx.thump(1.4); } else for (let i = 0; i < 6; i++) setTimeout(() => sfx.caw(Math.sin(i * 2) * 0.7), i * 260); banner(BOSS[ev.kind].end, CONFIG.enemies[ev.kind].name, 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan, ev.yelp); if (ev.by === "fire") G.kills++; break;
+      case "kill": if (BOSS[ev.kind]) { if (ev.kind === "bellringer") sfx.unwind(); else if (ev.kind === "baron") { sfx.organ(); sfx.thump(1.4); } else for (let i = 0; i < 6; i++) setTimeout(() => sfx.caw(Math.sin(i * 2) * 0.7), i * 260); banner(BOSS[ev.kind].end, CONFIG.enemies[ev.kind].name, 3, "bossin"); G.hold = performance.now() + 3000; G.stage.shake = 1.2; } else sfx.kill(ev.kind, pan, ev.yelp); if (ev.by === "fire") G.kills++; break;
       case "taunt": sfx.taunt(ev.text, ev.kind || a?.kind, pan); break;
       case "roll": sfx.roll(pan); break;
       case "slash": sfx.slash(); break;
@@ -850,7 +839,6 @@ const BOSS = {
   bellringer: { enter: "Midnight strikes", tip: "New notes after every hit. <span>Play a bell's note</span>, or step off its line", rage: ["He has had enough", "Twice as fast"], end: "He comes undone" },
   baron: { enter: "Somebody has wound the carousel", tip: "He rides where the dashes are: <span>step out of his way</span>. Play a ring's note, or leave its middle", rage: ["He turns his horse about", "Twice as many rings"], end: "It stands still at last" },
   king: { enter: "That one was not there before", tip: "<span>Play a crow's note</span>, or dodge it. Off the straw's line, out of the red circle", rage: ["He has changed his head", "And called more crows"], end: "His crows take him home" },
-  maestro: { enter: "A shadow steps out of the trees", tip: "Play each <span>4-measure Für Elise passage</span>. Watch for hand switches every 4 passages!", rage: ["The tempo quickens", "Bass and treble storm together"], end: "The forest falls still" },
 };
 /* --------------------------------------------------------------------- HUD -- */
 const H = {};
@@ -876,16 +864,11 @@ function hud(all) {
   const gh = core.ghosts(g), A = g.attack;
   set("ghosts", "ghosts", gh.map((o) => o.who + (o.used ? "u" : A && A.phrase === o.phrase ? "a" + A.i : o.ready ? "r" : "w")).join(), (el) => paintGhosts(el, g, gh));
   const bo = g.enemies.find((e) => e.K.boss && e.boss && e.hp > 0);
-  if (bo) {
-    const label = bo.kind === "maestro" && bo.boss.deck?.length
-      ? `${bo.K.name} · Passage ${Math.min(bo.boss.deck.length, bo.boss.passageIdx + 1)} / ${bo.boss.deck.length} · ${g.hand === "l" ? "LEFT HAND" : "RIGHT HAND"}`
-      : bo.K.name;
-    set("boss", "bossname", label, (el, v) => { el.querySelector("b").textContent = v; });
-  }
+  if (bo) set("boss", "bossname", bo.K.name, (el, v) => { el.querySelector("b").textContent = v; });
   $("boss").classList.toggle("show", !!bo && bo.boss.state !== "enter" || !!(bo && bo.boss.landed));
   if (bo) set("boss", "boss", Math.ceil(bo.hp) + ":" + bo.boss.phase, (el) => { const k = clamp(bo.hp / bo.maxHp); el.querySelector("i").style.transform = el.querySelector("u").style.transform = `scaleX(${k})`; el.classList.toggle("two", bo.boss.phase === 2); });
   $("hud-diff").hidden = g.difficulty !== "hard";
-  const multiHand = !!(g.L.bossDeck || g.L.handSwitchAt > 0 || g.L.waves?.some((w) => w.hand && w.hand !== g.L.hand));
+  const multiHand = !!(g.L.handSwitchAt > 0 || g.L.waves?.some((w) => w.hand && w.hand !== g.L.hand));
   const handEl = $("hud-hand");
   handEl.hidden = g.hand !== "l" && !multiHand;
   handEl.textContent = g.hand === "l" ? "LEFT HAND" : "RIGHT HAND";
@@ -1124,7 +1107,7 @@ function recruitScene(L, R, F) {
   Object.assign(G.stage.wiz, { x: TITLE_X + CONFIG.recruit.at, z: 0.5, face: 1, turn: 1, vx: 0, vz: 0 });
   R.allies.forEach((a, i) => person(a.id, a.kind, TITLE_X + 130 - (i % 3) * 62, [0.2, 0.8, 0.5, 0.05, 0.95, 0.35][i % 6], 1));
   G.place = L.place; G.weather = L.weather;
-  diag("info", "recruitScene", { campaign: campaignId(), level: L.n, place: L.place, glSize: [gl.width, gl.height] });
+  diag("info", "recruitScene", { level: L.n, place: L.place, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   for (const id of UI.rec.r.ids) { const p = F.set[id]; if (!G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)); }
   if (G.pressed) music.play(L.music);
@@ -1329,7 +1312,6 @@ const UI = createCampaignUI({
   recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
   controlMode: () => opt.control, clearShopDue: () => { G.shopDue = false; }, nextThing: () => nextThing(),
   playNextLoose: (lvl) => { const next = nextOf(lvl); if (next) play(next.n); else toTitle(); },
-  campaignId: () => campaignId(),
 });
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
@@ -1482,24 +1464,6 @@ function setDifficulty(v) {
   if ($("title-opt-difficulty")) seg($("title-opt-difficulty"), opt.difficulty);
   save();
 }
-function setCampaign(v) {
-  const id = CAMPAIGNS[v] && G.campaigns[v]?.levels?.length ? v : "vienna";
-  if (id === campaignId() && CONFIG.levels === G.campaigns[id]?.levels) return;
-  opt.campaign = id;
-  body.dataset.campaign = id;
-  CONFIG.levels = G.campaigns[id].levels;
-  G.loose = false;
-  run = readRun(id) || freshRun();
-  G.level = run.reached;
-  for (const p of sheetsOf(G.level)) if (!G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
-  if ($("title-opt-campaign")) seg($("title-opt-campaign"), id);
-  if ($("mp-campaign")) seg($("mp-campaign"), id);
-  save();
-  if (G.screen === "map") { UI.mapSel = run.reached; UI.paintMap?.(); }
-  else if (G.screen === "title") { paintTitle(); startAttract(); }
-  diag("info", "setCampaign", { id, levels: G.campaigns[id]?.levels?.length || 0, reached: run?.reached, screen: G.screen });
-}
-for (const id of ["title-opt-campaign", "mp-campaign"]) wireSeg(id, (v) => setCampaign(v));
 for (const id of ["opt-control", "title-opt-control"]) wireSeg(id, (v) => setControl(v));
 for (const id of ["opt-difficulty", "title-opt-difficulty"]) wireSeg(id, (v) => setDifficulty(v));
 for (const btn of document.querySelectorAll("#cd-nav button")) btn.onclick = () => UI.postCard(btn.dataset.act, { force: true });
@@ -1565,19 +1529,14 @@ track.start();
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 (async () => {
-  const [partials, levels, furLevels, settings, tips] = await Promise.all([
+  const [partials, levels, settings, tips] = await Promise.all([
     fetch("attack/partials.json", { cache: "no-cache" }).then((r) => r.json()),
     fetch("data/levels.json", { cache: "no-cache" }).then((r) => r.json()),
-    maybe("data/furelise-levels.json"),
     maybe("data/settings.json"), maybe("data/tips.json"),
     ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
   ]);
   G.settings = settingsOf(settings);
-  G.campaigns.vienna = { levels: compileLevels(CONFIG, levels, partials, G.settings) };
-  G.campaigns.furelise = { levels: furLevels ? compileLevels(CONFIG, furLevels, partials, G.settings) : [] };
-  if (!G.campaigns[campaignId()]?.levels?.length) opt.campaign = "vienna";
-  body.dataset.campaign = campaignId();
-  CONFIG.levels = G.campaigns[campaignId()].levels;
+  CONFIG.levels = compileLevels(CONFIG, levels, partials, G.settings);
   const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
   G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
   const asked = +Q.get("level");
@@ -1586,7 +1545,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   run = G.loose ? looseRun(asked) : readRun() || freshRun();
   if (WIZARD && G.loose) run.wizard = WIZARD;
   G.level = canOpenAsked ? asked : run.reached;
-  diag("info", "boot", { version: VAD_BUILD, campaign: campaignId(), level: G.level, viennaCount: G.campaigns.vienna.levels.length, fureliseCount: G.campaigns.furelise.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
+  diag("info", "boot", { version: VAD_BUILD, level: G.level, levels: CONFIG.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
@@ -1607,7 +1566,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
-    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty, setCampaign, campaignId,
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },

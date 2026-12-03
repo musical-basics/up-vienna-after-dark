@@ -105,7 +105,7 @@ function inspectCenterViewport(pngBuf) {
   return { sampled, nonBlankRatio: nonBlank / Math.max(1, sampled), uniqueBuckets: unique.size };
 }
 
-test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D scenes, active enemies, and cards without errors", async () => {
+test("All 15 new Vienna places render non-blank 3D scenes, active enemies, and cards without errors", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -117,52 +117,40 @@ test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D s
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
 
-    // 1. Direct URL load of Fur Elise Level 10 (thornwood) with Madame Holunder + upgrades
-    await page.goto(`${url}?campaign=furelise&level=10&wizard=2&cards=force:1,reach:2,blue:1,purple:1,bird:1,star:3,cat:1&staff=2`, {
+    // 1. Direct URL load of Vienna Level 30 with Madame Holunder + upgrades
+    await page.goto(`${url}?level=30&wizard=2&cards=force:1,reach:2,blue:1,purple:1,bird:1,star:3,cat:1&staff=2`, {
       waitUntil: "networkidle",
     });
     await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 25000 });
     await page.waitForTimeout(450);
 
     const directStats = inspectCenterViewport(await page.screenshot());
-    assert.ok(directStats.nonBlankRatio > 0.7, `Direct L10 thornwood nonBlankRatio=${directStats.nonBlankRatio}`);
-    assert.ok(directStats.uniqueBuckets >= 25, `Direct L10 thornwood uniqueBuckets=${directStats.uniqueBuckets}`);
+    assert.ok(directStats.nonBlankRatio > 0.7, `Direct L30 nonBlankRatio=${directStats.nonBlankRatio}`);
+    assert.ok(directStats.uniqueBuckets >= 25, `Direct L30 uniqueBuckets=${directStats.uniqueBuckets}`);
 
     const directState = await page.evaluate(() => ({
       place: window.__vad.G.place,
+      own: window.__vad.CONFIG.levels.find((l) => l.n === 30).place,
       enemies: window.__vad.G.game?.enemies?.length || 0,
       cards: window.__vad.G.cards?.list?.length || 0,
       glSize: [document.getElementById("gl").width, document.getElementById("gl").height],
     }));
-    assert.equal(directState.place, "thornwood");
-    assert.ok(directState.enemies >= 1, "L10 direct load should spawn active enemies");
-    assert.ok(directState.cards >= 1, "L10 direct load should render sheet-music cards");
+    assert.equal(directState.place, directState.own);
+    assert.ok(directState.enemies >= 1, "L30 direct load should spawn active enemies");
+    assert.ok(directState.cards >= 1, "L30 direct load should render sheet-music cards");
     assert.ok(directState.glSize[0] > 0 && directState.glSize[1] > 0, "WebGL canvas must be sized");
 
-    // 2. Audit ALL 11 Fur Elise levels (meadow..maestroglade) & ALL 15 new Vienna levels (library..citadel)
+    // 2. Audit ALL 15 new Vienna levels (library..citadel)
     const checks = [
-      { campaign: "furelise", levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
       { campaign: "vienna", levels: [16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30] },
     ];
 
     for (const group of checks) {
-      await page.evaluate((c) => window.__vad.setCampaign(c), group.campaign);
       for (const n of group.levels) {
         await page.evaluate((lvl) => {
           window.__vad.opt.taught = { r: true, l: true };
           window.__vad.play(lvl);
         }, n);
-        if (n === 11 && group.campaign === "furelise") {
-          // Wait for intro walk to finish and boss entrance to start, then fast-forward entrance timer
-          await page.waitForFunction(() => {
-            const g = window.__vad?.G?.game;
-            return g?.phase === "fight" && g.enemies?.some((e) => e.boss);
-          }, null, { timeout: 6000 });
-          await page.evaluate(() => {
-            const bo = window.__vad.G.game.enemies.find((e) => e.boss);
-            if (bo?.boss) bo.boss.t = 99;
-          });
-        }
         await page.waitForFunction(() => {
           const g = window.__vad?.G;
           return g?.game?.enemies?.length >= 1 && g?.cards?.list?.length >= 1;
@@ -188,10 +176,9 @@ test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D s
       }
     }
 
-    // 3. Verify WebGL context loss -> restore recovers cleanly on thornwood
+    // 3. Verify WebGL context loss -> restore recovers cleanly
     await page.evaluate(() => {
-      window.__vad.setCampaign("furelise");
-      window.__vad.play(10);
+      window.__vad.play(29);
     });
     await page.waitForTimeout(250);
     const recovered = await page.evaluate(async () => {
@@ -210,7 +197,7 @@ test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D s
     const postLossVp = inspectCenterViewport(await page.screenshot());
     assert.ok(postLossVp.nonBlankRatio > 0.65, `Post WebGL restore nonBlankRatio=${postLossVp.nonBlankRatio}`);
 
-    // 4. Verify saved Fur Elise reached === 11 (Maestro Boss unlocked) boots Title attract & enters L1/L3/L10 without throwing
+    // 4. Verify a saved run at reached === 11 boots the title and enters L1/L3/L10 from the map without throwing
     const savedPage = await context.newPage();
     const savedErrors = [];
     savedPage.on("pageerror", (e) => savedErrors.push(`pageerror: ${e.message}`));
@@ -218,10 +205,10 @@ test("All 11 Fur Elise levels and all 15 new Vienna places render non-blank 3D s
     await savedPage.goto(url, { waitUntil: "networkidle" });
     await savedPage.evaluate(() => {
       localStorage.setItem("vienna-after-dark-cc", JSON.stringify({
-        campaign: "furelise", control: "piano", difficulty: "normal", fire: "each", zoom: 1,
+        control: "piano", difficulty: "normal", fire: "each", zoom: 1,
         taught: { r: true, l: true }, moves: { r: "b", l: "c" },
       }));
-      localStorage.setItem("vienna-after-dark-furelise-run", JSON.stringify({
+      localStorage.setItem("vienna-after-dark-run", JSON.stringify({
         v: 1, seed: 42, reached: 11, won: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], wizard: 2, gold: 450, staff: 2, shoes: 0,
         xp: { level: 17, have: 50 }, cards: { force: 1, reach: 2, blue: 1, purple: 1, bird: 1, star: 3, cat: 1 },
         allies: [{ id: "a1", kind: "swordsman", name: "Bruno", power: 1.4 }],

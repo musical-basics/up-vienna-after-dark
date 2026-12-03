@@ -38,7 +38,6 @@ export function compileLevel(cfg, L, partials, settings = {}) {
   const handsUsed = new Set([hand]);
   for (const spec of Object.values(L.phrases || {})) if (spec && typeof spec === "object" && spec.hand) handsUsed.add(spec.hand);
   for (const w of L.waves || []) if (w.hand) handsUsed.add(w.hand);
-  for (const b of L.bossDeck || []) if (b.hand) handsUsed.add(b.hand);
 
   const sets = {}, extras = {};
   for (const h of handsUsed) {
@@ -94,16 +93,10 @@ export function compileLevel(cfg, L, partials, settings = {}) {
     ...rawWaves.filter((w) => w.hand !== firstWaveHand),
   ];
   const startHand = waves[0]?.hand || hand;
-  if (Array.isArray(L.bossDeck)) {
-    for (const b of L.bossDeck) {
-      const bh = b.hand || hand, bSet = sets[bh] || set;
-      if (!bSet[b.id]) throw new Error(`level ${L.n}: bossDeck missing phrase ${b.id} for hand ${bh}`);
-    }
-  }
   const every = cfg.recruit?.everyLevels || 5;
   const boss = L.boss || waves.some((w) => w.foes.some((f) => cfg.enemies[f.kind].boss));
   const recruit = (L.n % every === 0) ? (L.recruit || { phrasesOf: boss ? Math.max(1, L.n - 1) : L.n, who: ["swordsman", "archer"] }) : null;
-  return { pace: 1, letters: false, ...L, hand: startHand, set: sets[startHand] || set, extra: extras[startHand] || extra, sets, extras, bossDeck: L.bossDeck ? L.bossDeck.map((b) => ({ ...b })) : null, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
+  return { pace: 1, letters: false, ...L, hand: startHand, set: sets[startHand] || set, extra: extras[startHand] || extra, sets, extras, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
 }
 export function compileLevels(cfg, data, partials, settings) {
   return (data.levels || data).map((L) => compileLevel(cfg, L, partials, settings)).sort((a, b) => a.n - b.n);

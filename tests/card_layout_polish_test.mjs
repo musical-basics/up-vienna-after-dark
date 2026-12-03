@@ -59,14 +59,16 @@ test("All engraved cards fit stems, beams, clefs, and ledger lines 100% inside t
       const { createCards } = await import("./js/cards.js");
       const { CONFIG } = await import("./js/config.js");
 
-      // Check both Fur Elise (all 11 levels) and Vienna (first 15 levels) across letters=true and letters=false
+      // Check Vienna (first 15 levels) and tall written-out bass figures across letters=true and letters=false
+      const { buildPhrase } = await import("./js/phrases.js");
+      // tall beamed bass figures, written out (the broken chords under a tune): what the cards must fit
+      const L2 = { n: 0, set: { "lh-am": buildPhrase("lh-am", { hand: "l", text: "A2s E3s A3s" }), "lh-e7": buildPhrase("lh-e7", { hand: "l", text: "E2s E3s G#3s" }), "lh-c": buildPhrase("lh-c", { hand: "l", text: "C3s G3s C4s" }), "lh-g": buildPhrase("lh-g", { hand: "l", text: "G2s G3s B3s" }) } };
       const overflows = [];
       let checked = 0;
       let tallBassShrunk = null;
 
-      for (const campId of ["furelise", "vienna"]) {
-        __vad.setCampaign(campId);
-        const levels = campId === "furelise" ? CONFIG.levels : CONFIG.levels.slice(0, 15);
+      for (const campId of ["vienna"]) {
+        const levels = [...CONFIG.levels.slice(0, 15), { ...L2, sets: { l: L2.set } }];
         for (const L of levels) {
           for (const h of Object.keys(L.sets || {})) {
             for (const [id, p] of Object.entries(L.sets[h])) {
@@ -82,7 +84,7 @@ test("All engraved cards fit stems, beams, clefs, and ledger lines 100% inside t
                   cfg: CONFIG,
                   P: { damage: 5, range: 0.45 },
                   phrases: { [id]: p },
-                  enemies: [{ id: 1, kind: L.boss ? "maestro" : "mouse", hp: 20, maxHp: 20, x: 760, z: 0.5, y: 0, phrase: id, golden: false, K: CONFIG.enemies[L.boss ? "maestro" : "mouse"] }],
+                  enemies: [{ id: 1, kind: L.boss ? "bellringer" : "mouse", hp: 20, maxHp: 20, x: 760, z: 0.5, y: 0, phrase: id, golden: false, K: CONFIG.enemies[L.boss ? "bellringer" : "mouse"] }],
                   allies: [],
                   spells: [],
                   bolts: [],
@@ -102,7 +104,7 @@ test("All engraved cards fit stems, beams, clefs, and ledger lines 100% inside t
                 cards.step(g, stage, f, new Map([[p.sheet, eng]]), letters, 1 / 60);
                 const cb = cards.contentBounds(1);
                 const c = cards.get(1);
-                if (campId === "furelise" && L.n === 2 && id === "lh-e7" && letters) {
+                if (L.n === 0 && id === "lh-e7" && letters) {
                   tallBassShrunk = { eHigh: eng.high, sp: c.sp, baseSp: CONFIG.look.staffSpace, frame: cb.frame, notation: cb.notation };
                 }
                 const eps = 0.5;
@@ -151,8 +153,9 @@ test("Multi-enemy card layout glides smoothly without teleports, rapid oscillati
       const { createCards } = await import("./js/cards.js");
       const { CONFIG } = await import("./js/config.js");
 
-      __vad.setCampaign("furelise");
-      const L2 = CONFIG.levels[1];
+      const { buildPhrase } = await import("./js/phrases.js");
+      // tall beamed bass figures, written out (the broken chords under a tune): what the cards must fit
+      const L2 = { n: 0, set: { "lh-am": buildPhrase("lh-am", { hand: "l", text: "A2s E3s A3s" }), "lh-e7": buildPhrase("lh-e7", { hand: "l", text: "E2s E3s G#3s" }), "lh-c": buildPhrase("lh-c", { hand: "l", text: "C3s G3s C4s" }), "lh-g": buildPhrase("lh-g", { hand: "l", text: "G2s G3s B3s" }) } };
       const pids = ["lh-am", "lh-e7", "lh-c", "lh-g"];
       const engraved = new Map();
       for (const id of pids) {
@@ -276,61 +279,6 @@ test("Multi-enemy card layout glides smoothly without teleports, rapid oscillati
   }
 });
 
-test("Live Fur Elise Level 2 (bass clef beamed cards) renders cleanly on screen with zero frame overflow or card overlap", async () => {
-  const port = await freePort();
-  const { child: server, url } = await startServer(port);
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
-
-  try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-    page.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
-
-    await page.goto(url);
-    await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
-    await page.evaluate(() => {
-      __vad.setCampaign("furelise");
-      __vad.opt.taught.r = true;
-      __vad.opt.taught.l = true;
-      __vad.play(2);
-    });
-    await page.waitForFunction(() => __vad.G.screen === "play" && __vad.G.game?.level === 2 && __vad.G.cards.list.length >= 3, null, { timeout: 10000 });
-    await page.waitForTimeout(900);
-
-    const liveCheck = await page.evaluate(() => {
-      const list = __vad.G.cards.list.filter((c) => !c.spoken && !c.gone);
-      const overflows = [];
-      for (const c of list) {
-        const b = __vad.G.cards.contentBounds(c.id);
-        if (!b) continue;
-        if (b.notation.t < b.frame.t - 0.5 || b.notation.b > b.frame.b + 0.5 || b.notation.l < b.frame.l - 0.5 || b.notation.r > b.frame.r + 0.5) {
-          overflows.push({ id: c.id, phrase: c.phrase, frame: b.frame, notation: b.notation });
-        }
-      }
-      let overlaps = 0;
-      for (let i = 0; i < list.length; i++) {
-        const a = __vad.G.cards.contentBounds(list[i].id).card;
-        for (let j = i + 1; j < list.length; j++) {
-          const b = __vad.G.cards.contentBounds(list[j].id).card;
-          if (a.l < b.r - 0.5 && a.r > b.l + 0.5 && a.t < b.b - 0.5 && a.b > b.t + 0.5) overlaps++;
-        }
-      }
-      return { cardCount: list.length, overflows, overlaps };
-    });
-
-    assert.ok(liveCheck.cardCount >= 3, `Expected >=3 active bass-clef cards on screen, got ${liveCheck.cardCount}`);
-    assert.deepEqual(liveCheck.overflows, [], `Live Level 2 notation overflowed card frame: ${JSON.stringify(liveCheck.overflows)}`);
-    assert.equal(liveCheck.overlaps, 0, `Expected 0 overlapping cards on live Level 2`);
-    assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
-    await context.close();
-  } finally {
-    await browser.close();
-    server.kill();
-  }
-});
-
 test("A card stays with its creature while it walks and while the camera pans; only the re-sort nudge is damped", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
@@ -346,8 +294,9 @@ test("A card stays with its creature while it walks and while the camera pans; o
       const { engrave } = await import("./js/notation.js");
       const { createCards } = await import("./js/cards.js");
       const { CONFIG } = await import("./js/config.js");
-      __vad.setCampaign("furelise");
-      const L2 = CONFIG.levels[1];
+      const { buildPhrase } = await import("./js/phrases.js");
+      // tall beamed bass figures, written out (the broken chords under a tune): what the cards must fit
+      const L2 = { n: 0, set: { "lh-am": buildPhrase("lh-am", { hand: "l", text: "A2s E3s A3s" }), "lh-e7": buildPhrase("lh-e7", { hand: "l", text: "E2s E3s G#3s" }), "lh-c": buildPhrase("lh-c", { hand: "l", text: "C3s G3s C4s" }), "lh-g": buildPhrase("lh-g", { hand: "l", text: "G2s G3s B3s" }) } };
       const engraved = new Map();
       for (const id of ["lh-am", "lh-e7"]) engraved.set(L2.set[id].sheet, await engrave(L2.set[id]));
       const dt = 1 / 60;

@@ -13,7 +13,7 @@
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
 import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, friends, landings, around, maybeDrop, moveDrops } from "./party.js";
-import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, advanceMaestroPassage } from "./boss.js";
+import { enterBoss, moveBoss, bellFor, counter, pop, endBoss } from "./boss.js";
 import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
 export { firsts, wants };
 export { ghostState as ghosts, useGhost } from "./ghosts.js";
@@ -169,7 +169,7 @@ function finisher(g, e, P, dmg, hits) {
   const left = e.hp - (e.owed || 0) - pendingOn(g, e) - dmg;
   return left > 0 && left <= g.P.damage ? Math.ceil(left * 100) / 100 : 0;
 }
-export const spoken = (g, e) => (e.kind === "maestro" && e.boss?.deck?.length ? false : pendingOn(g, e) >= e.hp);      // its end is already in the air
+export const spoken = (g, e) => pendingOn(g, e) >= e.hp;      // its end is already in the air
 export const alive = (e) => e.hp > 0;
 // down in the street, where a sword can reach it
 export const inStreet = (e) => !e.up && !e.drop && !(e.K.fly && e.K.fly.high) && !e.safe;
@@ -452,9 +452,7 @@ function complete(g, A, P) {
   say(g, "complete", { phrase: A.phrase, clean, target: target ? target.id : A.target, n: P.notes.length });
   // a boss's music is another one after every hit
   const B = find(g, target ? target.id : A.target);
-  if (B && B.boss && B.boss.state === "fight" && B.phrase === A.phrase) {
-    if (!advanceMaestroPassage(g, B)) givePhrase(g, B);
-  }
+  if (B && B.boss && B.boss.state === "fight" && B.phrase === A.phrase) givePhrase(g, B);
 }
 function lose(g, A) { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i }); }
 // how quickly he reads: seconds for a right note (or chord) while somebody is in reach
@@ -1227,18 +1225,10 @@ export function harm(g, e, n, by) {
     if (n <= 0) return;
   }
   if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
-  if (e.kind === "maestro" && e.boss?.deck?.length && g.control !== "mouse" && n < 900) {
-    const floor = Math.max(10, (e.boss.deck.length - e.boss.passageIdx - 1) * 100 + 10);
-    n = Math.min(n, Math.max(0, e.hp - floor));
-    if (n <= 0) return;
-  }
   const done = Math.min(e.hp, n);
   if (by !== "fire" && by !== "sword") { g.stats.helped += done; g.stats.by[by] = (g.stats.by[by] || 0) + done; }
   e.hp -= n;
   if (e.hp > 0 && e.hp < 0.05) e.hp = 0;
-  if (e.kind === "maestro" && e.boss?.deck?.length && g.control === "mouse" && e.hp > 0) {
-    e.boss.passageIdx = Math.min(e.boss.deck.length - 1, Math.floor((e.maxHp - e.hp) / 100));
-  }
   e.hurt = 0.25;
   g.stats.hpDown += done;
   if (by === "fire" && !e.up && !e.drop && !e.K.boss && !e.K.fly && e.mode !== "charge") { e.x += Math.sign(e.x - g.wizard.x) * g.cfg.crowd.knock; if (e.wind > 0) e.wind = Math.min(e.K.windup, e.wind + g.cfg.crowd.stagger); if (e.cast > 0 && e.K.throw) e.cast = Math.min(e.K.throw.windup, e.cast + g.cfg.crowd.stagger); }

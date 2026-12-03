@@ -143,7 +143,6 @@ export const CONFIG = {
     operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
     baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
     king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
-    maestro:   { name: "The Maestro's Shadow", hp: 800, speed: 34, reach: 125, hit: 16, every: 2.8, windup: 0.85, depth: 0.12, exp: 520, coins: [40, 40], boss: true, body: 70 },
     jack:      { name: "Jack in the box", hp: 20, speed: 34, reach: 66, hit: 8, every: 2.4, windup: 0.5, depth: 0.2, exp: 18, coins: [2, 3],
       throw: { from: 660, keep: 430, every: 4.6, windup: 1.15, speed: 215, hit: 14, depth: 0.14, life: 1000 } },
   },
@@ -193,10 +192,6 @@ export const CONFIG = {
       { act: ["crows", "hop", "straw", "hop", "hop", "leap", "back", "rest"], pause: 0.75, rest: 1.5, keep: 450, hop: { time: 0.5, far: 150, high: 70 }, leap: { mark: 1.0, time: 0.75, high: 420, near: 105, depth: 0.2, hit: 20 }, crows: 2, windup: 0.95, crow: { speed: 190, hit: 14, depth: 0.12, life: 1200, sway: 0.13 }, straw: 1, whirl: { speed: 300, hit: 15, depth: 0.15, life: 1200 }, behind: 0 },
       { act: ["crows", "hop", "leap", "back", "straw", "hop", "crows", "hop", "leap", "back", "rest"], pause: 0.5, rest: 1.2, keep: 420, hop: { time: 0.42, far: 170, high: 90 }, leap: { mark: 0.85, time: 0.62, high: 460, near: 105, depth: 0.2, hit: 20 }, crows: 3, windup: 0.75, crow: { speed: 230, hit: 14, depth: 0.12, life: 1200, sway: 0.15 }, straw: 2, whirl: { speed: 350, hit: 15, depth: 0.15, life: 1200 }, behind: 1 },
     ] },
-    maestro: { handBlock: 4, phases: [
-      { keep: 450, speed: 30, ring: 3.6, windup: 0.95, bells: 1, bell: { speed: 205, hit: 14, depth: 0.14, life: 1100 }, bats: 0 },
-      { keep: 410, speed: 42, ring: 2.8, windup: 0.75, bells: 2, bell: { speed: 245, hit: 16, depth: 0.14, life: 1100 }, bats: 12 },
-    ] },
   },
 
   /* ------------------------------------------------------------------ the ghosts */
@@ -235,8 +230,6 @@ export const CONFIG = {
     library: [60, 860, 1680, 2540], gloriette: [80, 940, 1720, 2520], catacombs: [70, 880, 1660, 2540], naschmarkt: [60, 880, 1680, 2520], carousel: [80, 920, 1700, 2540],
     harbor: [60, 860, 1680, 2540], ridinghall: [70, 900, 1700, 2540], palmhouse: [80, 900, 1680, 2540], belvedere: [70, 920, 1700, 2540], organloft: [60, 880, 1680, 2540],
     tramdepot: [70, 900, 1700, 2540], theatre: [80, 920, 1700, 2540], observatory: [60, 880, 1680, 2540], canal: [80, 900, 1700, 2540], citadel: [70, 900, 1700, 2540],
-    meadow: [80, 1020, 1800, 2540], birchgrove: [80, 960, 1740, 2520], mossbridge: [80, 920, 1720, 2540], wildflower: [80, 960, 1740, 2520], hollowoak: [80, 920, 1700, 2540],
-    pineravine: [80, 940, 1700, 2520], fireflybrook: [80, 940, 1720, 2520], ruinglade: [80, 960, 1740, 2540], moonravine: [80, 940, 1720, 2540], thornwood: [80, 940, 1720, 2540], maestroglade: [80, 940, 1720, 2540],
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -494,50 +487,6 @@ export const CONFIG = {
         { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 700, h: 2, down: "ladder" },
         { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
         { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
-      meadow: [
-        { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 340, x1: 680, h: 2, down: "ladder" },
-        { x0: 1060, x1: 1620, h: 1, down: "plank" },
-        { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
-      birchgrove: [
-        { x0: 200, x1: 760, h: 1, down: "plank" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" },
-        { x0: 1840, x1: 2400, h: 1, down: "plank" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
-      mossbridge: [
-        { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 340, x1: 680, h: 2, down: "steps" },
-        { x0: 1040, x1: 1580, h: 1, down: "plank" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
-        { x0: 1840, x1: 2420, h: 1, down: "steps" } ],
-      wildflower: [
-        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 660, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "plank" },
-        { x0: 1820, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
-      hollowoak: [
-        { x0: 220, x1: 780, h: 1, down: "ladder" }, { x0: 340, x1: 680, h: 2, down: "ladder" },
-        { x0: 1060, x1: 1580, h: 1, down: "plank" },
-        { x0: 1840, x1: 2400, h: 1, down: "ladder" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
-      pineravine: [
-        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
-        { x0: 1840, x1: 2420, h: 1, down: "steps" } ],
-      fireflybrook: [
-        { x0: 220, x1: 780, h: 1, down: "plank" }, { x0: 340, x1: 680, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" },
-        { x0: 1820, x1: 2400, h: 1, down: "plank" }, { x0: 1940, x1: 2300, h: 2, down: "ladder" } ],
-      ruinglade: [
-        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 680, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" },
-        { x0: 1820, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
-      moonravine: [
-        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "plank" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
-        { x0: 1820, x1: 2420, h: 1, down: "steps" } ],
-      thornwood: [
-        { x0: 220, x1: 780, h: 1, down: "ladder" }, { x0: 320, x1: 680, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" },
-        { x0: 1840, x1: 2420, h: 1, down: "ladder" }, { x0: 1960, x1: 2320, h: 2, down: "ladder" } ],
-      maestroglade: [
-        { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 320, x1: 680, h: 2, down: "ladder" },
-        { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
-        { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1960, x1: 2300, h: 2, down: "ladder" } ],
     },
   },
 

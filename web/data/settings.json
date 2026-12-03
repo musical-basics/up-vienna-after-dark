@@ -31,17 +31,6 @@
     "theatre": { "name": "The Marionette Theatre", "music": "opera.mp3" },
     "observatory": { "name": "The Observatory Dome", "music": "snow.mp3" },
     "canal": { "name": "The Frozen Canal", "music": "river.mp3" },
-    "citadel": { "name": "Scarecrow Citadel", "music": "alley.mp3" },
-    "meadow": { "name": "Emerald Meadow", "music": "vineyard.mp3" },
-    "birchgrove": { "name": "Whispering Birch Grove", "music": "maze.mp3" },
-    "mossbridge": { "name": "The Mossy Bridge", "music": "river.mp3" },
-    "wildflower": { "name": "Wildflower Glade", "music": "kaffeehaus.mp3" },
-    "hollowoak": { "name": "The Hollow Oak", "music": "cemetery.mp3" },
-    "pineravine": { "name": "Dark Pine Ravine", "music": "alley.mp3" },
-    "fireflybrook": { "name": "Firefly Brook", "music": "snow.mp3" },
-    "ruinglade": { "name": "Crumbling Ruins", "music": "clocktower.mp3" },
-    "moonravine": { "name": "Moonlight Clearing", "music": "rooftops.mp3" },
-    "thornwood": { "name": "The Thornwood Edge", "music": "fair.mp3" },
-    "maestroglade": { "name": "The Maestro's Glade", "music": "opera.mp3" }
+    "citadel": { "name": "Scarecrow Citadel", "music": "alley.mp3" }
   }
 }

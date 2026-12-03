@@ -17,7 +17,6 @@ const partials = JSON.parse(fs.readFileSync(path.join(WEB, "attack/partials.json
 const settings = settingsOf(JSON.parse(fs.readFileSync(path.join(WEB, "data/settings.json"), "utf8")));
 const cfgOf = (file) => ({ ...CONFIG, levels: compileLevels(CONFIG, JSON.parse(fs.readFileSync(path.join(WEB, "data", file), "utf8")), partials, settings) });
 const VIENNA = cfgOf("levels.json");
-const FURELISE = cfgOf("furelise-levels.json");
 
 function sturdy(g) {
   g.wizard.mana = g.wizard.maxMana = 1e6;
@@ -42,10 +41,10 @@ function playWhole(g, foe) {
   return { P, whole: g.enemies.filter((e) => got.get(e.id) === P.notes.length) };
 }
 
-test("A whole phrase played on a creature never leaves it alive with less than one fireball (both campaigns, each and charge, strong and weak wizards)", () => {
+test("A whole phrase played on a creature never leaves it alive with less than one fireball (each and charge, strong and weak wizards)", () => {
   const slivers = [];
   let checked = 0;
-  for (const [name, cfg] of [["vienna", VIENNA], ["furelise", FURELISE]]) {
+  for (const [name, cfg] of [["vienna", VIENNA]]) {
     for (const L of cfg.levels) {
       if (L.boss) continue;
       for (const wizard of [1, 6]) for (const fire of ["each", "charge"]) {
@@ -66,9 +65,9 @@ test("A whole phrase played on a creature never leaves it alive with less than o
   assert.deepEqual(slivers, [], `creatures left at a sliver after their whole phrase:\n${slivers.join("\n")}`);
 });
 
-test("Count Nachtfalter (0.9 damage) finishes a Fur Elise mouse on the last note of its phrase, not at 0.5 HP", () => {
+test("Count Nachtfalter (0.9 damage) finishes a mouse on the last note of its phrase, not at 0.5 HP", () => {
   for (const fire of ["each", "charge"]) {
-    const g = core.createGame({ cfg: FURELISE, level: 2, seed: 7, fire, wizard: 6 });
+    const g = core.createGame({ cfg: VIENNA, level: 4, seed: 7, fire, wizard: 6 });
     sturdy(g);
     const foe = foeInRange(g, (e) => e.kind === "mouse");
     assert.ok(foe, "a mouse in range");
@@ -105,7 +104,7 @@ test("Per-note damage is unchanged in Vienna: notes before the last still deal n
 test("Blows held back mid-phrase are owed, not lost: they land when the player goes quiet or leaves the phrase", () => {
   // 1. quiet mid-phrase: the creature is protected while he plays, then the held blow lands
   {
-    const g = core.createGame({ cfg: FURELISE, level: 1, seed: 5, fire: "each" });
+    const g = core.createGame({ cfg: VIENNA, level: 3, seed: 5, fire: "each" });
     sturdy(g);
     const foe = foeInRange(g, (e) => g.phrases[e.phrase].notes.length >= 3);
     assert.ok(foe);
@@ -120,7 +119,7 @@ test("Blows held back mid-phrase are owed, not lost: they land when the player g
   }
   // 2. he finishes the phrase: it dies on its last note as before
   {
-    const g = core.createGame({ cfg: FURELISE, level: 1, seed: 5, fire: "each" });
+    const g = core.createGame({ cfg: VIENNA, level: 3, seed: 5, fire: "each" });
     sturdy(g);
     const foe = foeInRange(g, (e) => g.phrases[e.phrase].notes.length >= 3);
     const P = g.phrases[foe.phrase];
@@ -133,7 +132,7 @@ test("Blows held back mid-phrase are owed, not lost: they land when the player g
   }
   // 3. the attack is dropped (it walked out of reach): what was held back lands at once
   {
-    const g = core.createGame({ cfg: FURELISE, level: 1, seed: 5, fire: "each" });
+    const g = core.createGame({ cfg: VIENNA, level: 3, seed: 5, fire: "each" });
     sturdy(g);
     const foe = foeInRange(g, (e) => g.phrases[e.phrase].notes.length >= 3);
     const P = g.phrases[foe.phrase];
