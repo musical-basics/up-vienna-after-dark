@@ -113,8 +113,14 @@ export function createCards(cfg) {
         if (d < at) { at = d; nearestActive = e.id; }
       }
     }
-    const axK = 1 - Math.exp(-Math.max(0, dt) / 0.14);
-    const ayK = 1 - Math.exp(-Math.max(0, dt) / 0.30);
+    // a card goes where its creature goes, at once: the anchor is held only within a small band, so a
+    // jitter or a hop does not shake it, but walking (or the camera panning) never leaves it behind
+    const bandX = 8 * z, bandY = 8 * z;
+    const anchorTo = (c, x, y) => {
+      if (c.ax == null || c.fresh) { c.ax = x; c.ay = y; return; }
+      c.ax = clamp(c.ax, x - bandX, x + bandX);
+      c.ay = clamp(c.ay, y - bandY, y + bandY);
+    };
 
     for (const e of g.enemies) {
       if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
@@ -150,8 +156,7 @@ export function createCards(cfg) {
       const layoutY = (!e.up && !e.K.fly && !e.K.boss) ? a.y * 0.2 : a.y * (e.K.boss ? 0.25 : 1);
       const anchor = c.still ? head : P(a.x, a.z, layoutY + a.tall);
       c.hx = head.x; c.hy = head.y;
-      if (c.ax == null || c.fresh) { c.ax = anchor.x; c.ay = anchor.y; }
-      else { c.ax += (anchor.x - c.ax) * axK; c.ay += (anchor.y - c.ay) * ayK; }
+      anchorTo(c, anchor.x, anchor.y);
       c.tip = c.still ? P(a.x, a.z, a.tall * 0.95) : null;
       c.gap = Math.abs(e.x - g.wizard.x);
       c.gz = a.z;
@@ -175,8 +180,7 @@ export function createCards(cfg) {
       const head = P(x, zLane, h);
       c.tip = o.tip || null;
       c.hx = head.x; c.hy = head.y;
-      if (c.ax == null || c.fresh) { c.ax = head.x; c.ay = head.y; }
-      else { c.ax += (head.x - c.ax) * axK; c.ay += (head.y - c.ay) * ayK; }
+      anchorTo(c, head.x, head.y);
       c.gap = Math.abs(x - g.wizard.x) + (role === "bell" ? -2000 : 0);
       c.gz = zLane;
       c.frontScore = c.gap - (zLane || 0.5) * 140;
@@ -219,13 +223,15 @@ export function createCards(cfg) {
       for (const c of order) {
         let best = null;
         const base = c.ay - 16, lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
+        // where it stood last time, measured from its creature (so the place walks with it)
+        const keepX = c.tdx != null && !c.fresh ? c.ax + c.tdx : null, keepY = c.tdy != null && !c.fresh ? c.ay + c.tdy : null;
         const candX = [];
-        if (c.tx != null && !c.fresh) candX.push(clamp(c.tx, lo, hi));
+        if (keepX != null) candX.push(clamp(keepX, lo, hi));
         for (const dx of tries) candX.push(clamp(c.ax + dx, lo, hi));
 
         for (const x of candX) {
           const ys = [];
-          if (c.ty != null && !c.fresh) ys.push(clamp(c.ty, topLimit + c.h, V.base - 6));
+          if (keepY != null) ys.push(clamp(keepY, topLimit + c.h, V.base - 6));
           ys.push(base, base - 38, base - 78, base - 120, base - 166, base - 218, base - 276, base - 340, base + 56, base + 120, base + 190);
           for (const p of placed) if (p.l < x + c.w / 2 + M && p.r > x - c.w / 2 - M) ys.push(p.t - M, p.b + M + c.h);
 
@@ -235,7 +241,7 @@ export function createCards(cfg) {
             if (placed.some((p) => hits(b, p))) continue;
             let cost = Math.abs(x - c.ax) * 0.95 + (y > base ? (y - base) * 3.8 + 130 : base - y) + cover(b);
             // Smoothness continuity: favor keeping near previous collision-free target
-            if (c.tx != null && !c.fresh) cost += (Math.abs(x - c.tx) + Math.abs(y - c.ty)) * 0.72;
+            if (keepX != null) cost += (Math.abs(x - keepX) + Math.abs(y - keepY)) * 0.72;
             // Front-to-back correspondence: avoid stacking a back card lower (more forward) than an overlapping front card
             for (const p of placed) {
               if (b.l < p.r + 12 && b.r > p.l - 12 && y > p.y + 8) cost += 260;
@@ -257,20 +263,22 @@ export function createCards(cfg) {
 
     const plan = arrange(ordered);
 
-    // Critically damped, velocity-capped glide toward non-overlapping targets (zero sudden teleports)
+    // Critically damped, velocity-capped glide toward non-overlapping targets (zero sudden teleports).
+    // What glides is the card's place relative to its creature (gx, gy); the creature itself is
+    // followed at once, so a card re-sorts smoothly but never trails behind a walking creature.
     for (const c of ordered) {
       const best = plan.at.get(c), lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
-      c.tx = best.x;
-      c.ty = best.y;
-      if (c.fresh) {
-        c.x = best.x;
-        c.y = best.y;
+      c.tdx = best.x - c.ax;
+      c.tdy = best.y - c.ay;
+      if (c.fresh || c.gx == null) {
+        c.gx = c.tdx;
+        c.gy = c.tdy;
         c.fresh = false;
       } else if (dt > 0) {
         const tau = c.target ? 0.20 : 0.34;
         const alpha = 1 - Math.exp(-dt / tau);
-        let dx = (best.x - c.x) * alpha;
-        let dy = (best.y - c.y) * alpha;
+        let dx = (c.tdx - c.gx) * alpha;
+        let dy = (c.tdy - c.gy) * alpha;
         const stepLen = Math.hypot(dx, dy);
         const cap = (c.target ? 340 : 220) * dt;
         if (stepLen > cap && stepLen > 1e-6) {
@@ -278,9 +286,11 @@ export function createCards(cfg) {
           dx *= s;
           dy *= s;
         }
-        c.x = clamp(c.x + dx, lo, hi);
-        c.y = clamp(c.y + dy, topLimit + c.h, V.base - 6);
+        c.gx += dx;
+        c.gy += dy;
       }
+      c.x = clamp(c.ax + c.gx, lo, hi);
+      c.y = clamp(c.ay + c.gy, topLimit + c.h, V.base - 6);
     }
 
     // Soft post-glide non-overlap enforcement preserving front-to-back priority:
@@ -318,6 +328,8 @@ export function createCards(cfg) {
     }
 
     for (const c of ordered) {
+      c.gx = c.x - c.ax;                                     // a nudge apart is kept, as a place relative to its creature
+      c.gy = c.y - c.ay;
       c.ox = c.x - c.hx;
       c.oy = c.y - c.hy;
       c.hush = Math.max(0, (c.hush || 0) - dt);

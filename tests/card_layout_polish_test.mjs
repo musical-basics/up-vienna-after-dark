@@ -330,3 +330,73 @@ test("Live Fur Elise Level 2 (bass clef beamed cards) renders cleanly on screen 
     server.kill();
   }
 });
+
+test("A card stays with its creature while it walks and while the camera pans; only the re-sort nudge is damped", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
+
+    const follow = await page.evaluate(async () => {
+      const { engrave } = await import("./js/notation.js");
+      const { createCards } = await import("./js/cards.js");
+      const { CONFIG } = await import("./js/config.js");
+      __vad.setCampaign("furelise");
+      const L2 = CONFIG.levels[1];
+      const engraved = new Map();
+      for (const id of ["lh-am", "lh-e7"]) engraved.set(L2.set[id].sheet, await engrave(L2.set[id]));
+      const dt = 1 / 60;
+      const project = (x, z, y) => ({ x, y: 500 + (z - 0.5) * 160 - y });
+      const f = { view: { w: 1440, card: 1, base: 720 }, cardTop: 72, block: [], project };
+
+      // runs creatures along a path; returns how far each card strays from where it sits over its
+      // head when they all stand still (rest: the offsets of a still run, measured the same way)
+      function run(list, path, frames, rest = null) {
+        const cards = createCards(CONFIG);
+        const g = { wizard: { x: 200, z: 0.5 }, cam: 0, view: 1440, cfg: CONFIG, P: { damage: 5, range: 0.45 }, phrases: L2.set, enemies: [], allies: [], spells: [], bolts: [], queue: [], attack: null };
+        g.enemies = list.map((o) => ({ id: o.id, kind: o.kind, hp: 10, maxHp: 10, x: o.x, z: o.z, y: 0, phrase: o.phrase, golden: false, K: CONFIG.enemies[o.kind] }));
+        const actors = new Map(g.enemies.map((e) => [e.id, { id: e.id, kind: e.kind, x: e.x, z: e.z, y: 0, tall: 82, dead: -1, seen: true, K: { wide: 68 } }]));
+        const stage = { wiz: { tall: 112 }, actors };
+        const offs = new Map();
+        let worst = 0;
+        for (let frame = 0; frame < frames; frame++) {
+          const t = frame * dt;
+          for (const [i, e] of g.enemies.entries()) { e.x = path(list[i].x, t); actors.get(e.id).x = e.x; }
+          cards.step(g, stage, f, engraved, true, dt);
+          if (frame < 45) continue;                                   // first placement settles
+          for (const e of g.enemies) {
+            const c = cards.get(e.id), off = { x: c.x - e.x, y: c.y };
+            offs.set(e.id, off);
+            if (rest) worst = Math.max(worst, Math.abs(off.x - rest.get(e.id).x), Math.abs(off.y - rest.get(e.id).y));
+          }
+        }
+        return { worst: +worst.toFixed(1), offs };
+      }
+      const still = (x0) => x0;
+      const one = [{ id: 1, kind: "mouse", x: 1100, z: 0.5, phrase: "lh-am" }];
+      const two = [{ id: 1, kind: "mouse", x: 1000, z: 0.3, phrase: "lh-am" }, { id: 2, kind: "hedgehog", x: 1030, z: 0.7, phrase: "lh-e7" }];
+      const restOne = run(one, still, 90).offs, restTwo = run(two, still, 90).offs;
+      return {
+        // one mouse walking in at 60 a second
+        walk: run(one, (x0, t) => x0 - 60 * t, 200, restOne).worst,
+        // the wizard walks and the camera follows: everybody slides across the screen at 235 a second
+        pan: run(one, (x0, t) => x0 + 150 - 235 * t, 150, restOne).worst,
+        // two side by side, their cards placed apart: both walk together and keep their places
+        pair: run(two, (x0, t) => x0 - 70 * t, 200, restTwo).worst,
+      };
+    });
+
+    assert.ok(follow.walk <= 14, `card trails its walking creature by ${follow.walk}px (must stay within 14px)`);
+    assert.ok(follow.pan <= 14, `card trails its creature during a camera pan by ${follow.pan}px (must stay within 14px)`);
+    assert.ok(follow.pair <= 14, `cards of two walking creatures drift ${follow.pair}px from their places (must stay within 14px)`);
+    await context.close();
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
