@@ -598,7 +598,16 @@ export const CONFIG = {
     durations: [5, 6, 7, 8],
     chordWindowMs: 220,   // simultaneous chord press window (ms)
     mouseDuration: 5,
-    mouseCoinsPerTap: 3,
+    // the pay, in scale notes (treasure.js): every right note of a scale pays one; a chord
+    // pays 3, however many keys it has, as a fair player plays one in about the time of 3
+    // scale notes; a tap pays half a note, as a fair tapper taps twice as fast as a fair
+    // player plays scale notes. Every note pays the multiplier: 1x for the first 15 notes
+    // of the chest, 2x for the next 15, and so on up to 5x.
+    chordNotes: 3,
+    tapNotes: 0.5,
+    notesPerRate: 15,
+    maxRate: 5,
+    // the right hand's challenges, then the left hand's (hand: "l"), in the bass clef
     challenges: [
       { id: "cmaj-chord", kind: "chord", name: "C Major Chord (C-E-G)", notes: [60, 64, 67], lesson: "Press C, E, and G together" },
       { id: "gmaj-chord", kind: "chord", name: "G Major Chord (G-B-D)", notes: [67, 71, 74], lesson: "Press G, B, and D together" },
@@ -611,6 +620,16 @@ export const CONFIG = {
       { id: "cmaj-7", kind: "scale", name: "C Major Full Scale (C-D-E-F-G-A-B)", notes: [60, 62, 64, 65, 67, 69, 71], lesson: "Play C, D, E, F, G, A, B ascending in order" },
       { id: "gmaj-5", kind: "scale", name: "G Major 5-Note Scale (G-A-B-C-D)", notes: [67, 69, 71, 72, 74], lesson: "Play G, A, B, C, D smoothly up in order" },
       { id: "dmin-5", kind: "scale", name: "D Minor 5-Note Scale (D-E-F-G-A)", notes: [62, 64, 65, 67, 69], lesson: "Play D, E, F, G, A smoothly up in order" },
+      { id: "lh-cmaj-chord", hand: "l", kind: "chord", name: "Left Hand C Major Chord (C-E-G)", notes: [48, 52, 55], lesson: "Left hand, below middle C: press C, E, and G together" },
+      { id: "lh-gmaj-chord", hand: "l", kind: "chord", name: "Left Hand G Major Chord (G-B-D)", notes: [43, 47, 50], lesson: "Left hand, low G: press G, B, and D together" },
+      { id: "lh-fmaj-chord", hand: "l", kind: "chord", name: "Left Hand F Major Chord (F-A-C)", notes: [41, 45, 48], lesson: "Left hand, low F: press F, A, and C together" },
+      { id: "lh-amin-chord", hand: "l", kind: "chord", name: "Left Hand A Minor Chord (A-C-E)", notes: [45, 48, 52], lesson: "Left hand: press A, C, and E together" },
+      { id: "lh-dmin-chord", hand: "l", kind: "chord", name: "Left Hand D Minor Chord (D-F-A)", notes: [50, 53, 57], lesson: "Left hand: press D, F, and A together" },
+      { id: "lh-cmaj-5", hand: "l", kind: "scale", name: "Left Hand C Major 5-Note Scale (C-D-E-F-G)", notes: [48, 50, 52, 53, 55], lesson: "Left hand: play C, D, E, F, G up in order, little finger on C" },
+      { id: "lh-cmaj-5-down", hand: "l", kind: "scale", name: "Left Hand C Major 5-Note Scale Down (G-F-E-D-C)", notes: [55, 53, 52, 50, 48], lesson: "Left hand: play G, F, E, D, C down in order, thumb on G" },
+      { id: "lh-gmaj-5", hand: "l", kind: "scale", name: "Left Hand G Major 5-Note Scale (G-A-B-C-D)", notes: [43, 45, 47, 48, 50], lesson: "Left hand, low G: play G, A, B, C, D up in order" },
+      { id: "lh-cmaj-7", hand: "l", kind: "scale", name: "Left Hand C Major Full Scale (C-D-E-F-G-A-B)", notes: [48, 50, 52, 53, 55, 57, 59], lesson: "Left hand: play C, D, E, F, G, A, B up in order, third finger over after G" },
+      { id: "lh-dmin-5-down", hand: "l", kind: "scale", name: "Left Hand D Minor 5-Note Scale Down (A-G-F-E-D)", notes: [57, 55, 53, 52, 50], lesson: "Left hand: play A, G, F, E, D down in order, thumb on A" },
     ],
   },
 
