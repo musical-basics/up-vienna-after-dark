@@ -227,3 +227,8 @@ function crow(g, e, F, i, dir) {
 // because bosses/ imports core.js, which imports this file, so whichever of them is loaded first, BOSSES is ready
 let joined = false;
 function join() { if (joined) return; joined = true; for (const [kind, b] of Object.entries(BOSSES)) { START[kind] = b.start; ENTER[kind] = b.enter; RAGE[kind] = b.rage; FIGHT[kind] = b.fight; } }
+
+/* ----------------------------------------- the Music Box, of Claude's Für Elise -- */
+// its own file, bosses/music-box.js; here it only takes its place in the four tables
+import * as musicBox from "./bosses/music-box.js";
+Object.assign(START, { musicbox: musicBox.start }); Object.assign(ENTER, { musicbox: musicBox.enter }); Object.assign(RAGE, { musicbox: musicBox.rage }); Object.assign(FIGHT, { musicbox: musicBox.fight });

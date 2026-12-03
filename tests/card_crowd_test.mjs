@@ -1,7 +1,8 @@
 // The music over a crowd (briefs #3782 and #3788): every creature that can be fought has its card,
 // no card covers another, none shakes or jumps, and a card goes with its creature as it walks and as
 // the camera pans. Level 41 changes hands half way (its right hand's music was never engraved before
-// #3782); level 40 does not.
+// #3782); level 40 does not. And the cards are layered like the street (#2347): of two cards one over
+// the other, the nearer creature's is the lower, in Vienna and in Für Elise's forest.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -34,15 +35,20 @@ let server, browser;
 const runs = {};
 
 // Plays a level at 1440x900: he walks in for 3 s and then stands while the street crowds round him
-// (kept alive), and every frame the cards are written down.
-async function crowd(level, secs) {
+// (kept alive), and every frame the cards are written down. With `elise`, a Für Elise level, and the
+// next two waves called in at once so that the forest crowds too (with creatures up at the back).
+async function crowd(level, secs, elise = false) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(() => localStorage.setItem("vad-analytics", "off"));
-  await page.goto(`${server.url}?level=${level}&seed=7&chest=0`);
+  if (elise) {
+    await page.goto(`${server.url}index.html?campaign=elise`);
+    await page.waitForFunction(() => window.__vad && document.getElementById("loading").classList.contains("gone"), null, { timeout: 60000 });
+    await page.evaluate((n) => { __vad.opt.taught = { r: true, l: true }; __vad.play(n, { chest: false }); }, level);
+  } else await page.goto(`${server.url}?level=${level}&seed=7&chest=0`);
   await page.waitForFunction(() => window.__vad?.ready && __vad.G.screen === "play" && __vad.G.game, null, { timeout: 30000 });
   await page.waitForTimeout(800);
   await page.evaluate(() => {
@@ -68,6 +74,7 @@ async function crowd(level, secs) {
     };
   });
   await page.keyboard.down("ArrowRight"); await page.waitForTimeout(3000); await page.keyboard.up("ArrowRight");
+  if (elise) await page.evaluate(() => { const { G, core } = __vad, g = G.game; for (const i of [1, 2]) g.L.waves[i]?.foes.forEach((f, k) => core.spawnOne(g, f, k + 3 * i, 150 + 120 * i)); });
   await page.waitForTimeout(secs * 1000);
   const rec = await page.evaluate(() => { clearInterval(__keep); return __rec; });
   await context.close();
@@ -82,6 +89,7 @@ before(async () => {
   browser = await chromium.launch({ channel: "chrome", headless: true });
   runs[41] = await crowd(41, 20);
   runs[40] = await crowd(40, 10);
+  runs.elise = await crowd(1, 20, true);
 });
 after(async () => { await browser?.close(); server?.child.kill(); });
 
@@ -195,7 +203,7 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
       walk: run([[1150, 0.5]], -60, 0, 6, 2),            // one creature walking in at 60 a second
       pan: run([[1000, 0.5]], 0, 235, 4, 2),              // he walks and the camera follows at 235 a second
       crowdWalk: run(crowd, -45, 0, 5, 3),                // a crowd walking in together
-      crowdPan: run(crowd, 0, 235, 2.2, 1.5),             // the camera passing over a crowd (that stays clear of the edges)
+      crowdPan: run(crowd, 0, 235, 2.0, 1.5),             // the camera passing over a crowd, for as long as its cards stay clear of the screen's edge
     };
   });
   await context.close();
@@ -203,4 +211,34 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
   assert.ok(out.pan <= 2, `a card lags its creature in a camera pan by ${out.pan} px (at most 2)`);
   assert.ok(out.crowdWalk <= 6, `in a crowd walking together a card strays ${out.crowdWalk} px from its creature (at most 6)`);
   assert.ok(out.crowdPan <= 2, `in a camera pan over a crowd a card strays ${out.crowdPan} px from its creature (at most 2)`);
+});
+
+test("depth: of two cards one over the other the nearer creature's is the lower, in Vienna 41 and Für Elise 1", () => {
+  for (const key of [41, "elise"]) {
+    const { rec, errors } = runs[key];
+    const unclear = new Map();               // near>far: the last time the street did not clearly have them so
+    const came = new Map();                  // when each card was first shown
+    let stacked = 0, deepest = 0;
+    const bad = [];
+    for (const fr of rec) {
+      const all = fr.cards.filter((c) => !c.gone);
+      for (const a of all) for (const b of all) if (a !== b && !(a.depth - b.depth > 0.05)) unclear.set(a.id + ">" + b.id, fr.t);
+      const cs = fr.cards.filter(shown);
+      for (const c of cs) if (!came.has(c.id)) came.set(c.id, fr.t);
+      for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+        const a = cs[i], b = cs[j];
+        if (Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) <= 0 || Math.abs(a.depth - b.depth) <= 0.05) continue;
+        const near = a.depth > b.depth ? a : b, far = near === a ? b : a;
+        stacked++; deepest = Math.max(deepest, near.depth - far.depth);
+        // the wrong way round only while they re-sort: when one of the two has come forward past the other
+        // in the last 3 s, or one card has just come (where there was room, in a full street) and is on
+        // its way to its place
+        const resort = fr.t - (unclear.get(near.id + ">" + far.id) ?? -Infinity) <= 3, fresh = fr.t - Math.max(came.get(near.id), came.get(far.id)) <= 3;
+        if (near.y <= far.y && !resort && !fresh) bad.push({ t: +fr.t.toFixed(2), near: near.id, far: far.id, depths: [+near.depth.toFixed(2), +far.depth.toFixed(2)] });
+      }
+    }
+    assert.ok(stacked >= 100, `${key}: expected cards one over the other in the crowd (${stacked} pair-frames, depths at most ${deepest.toFixed(2)} apart)`);
+    assert.equal(bad.length, 0, `${key}: a card from further back was under a nearer creature's ${bad.length} times, first ${JSON.stringify(bad.slice(0, 4))}`);
+    assert.deepEqual(errors, [], `${key}: browser errors`);
+  }
 });

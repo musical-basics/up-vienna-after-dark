@@ -155,13 +155,18 @@ test("Für Elise: every note of every phrase is the score's, at its place, with 
   assert.ok(checked >= 20, `checked ${checked} phrases`);
 });
 
-test("Für Elise levels 1 to 3 are shaped as planned", () => {
+test("Für Elise: levels 1 to 10 and the Music Box Clearing are shaped as planned", () => {
   const byN = (n) => levels.find((l) => l.n === n);
-  assert.deepEqual(data.levels.map((l) => l.n), [1, 2, 3], "stage 1: levels 1 to 3, the rest wait for the go");
-  assert.deepEqual(data.levels.map((l) => [l.name, l.setting]), [["Meadow Gate", "meadowgate"], ["Brookside", "brook"], ["Willow Ford", "willowford"]]);
-  for (const L of data.levels) {
+  assert.deepEqual(data.levels.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "levels 1 to 10 and the boss");
+  assert.deepEqual(data.levels.map((l) => [l.name, l.setting]), [
+    ["Meadow Gate", "meadowgate"], ["Brookside", "brook"], ["Willow Ford", "willowford"], ["Fern Hollow", "fernhollow"], ["The Mill Race", "millrace"],
+    ["The Bramble Hedge", "bramble"], ["Owl's Watch", "owlswatch"], ["The Woodcutter's Hut", "woodcutter"], ["Misty Stair", "mistystair"], ["The Last Lantern", "lastlantern"],
+    ["The Music Box Clearing", "musicbox"],
+  ]);
+  const plain = data.levels.filter((L) => L.n <= 10);
+  for (const L of plain) {
     const foes = L.waves.flatMap((w) => w.foes), C = byN(L.n);
-    assert.ok(foes.length >= 18 && foes.length <= 24, `level ${L.n}: 18 to 24 creatures (${foes.length})`);
+    assert.ok(foes.length >= 18 && foes.length <= 26, `level ${L.n}: 18 to 26 creatures (${foes.length})`);
     for (const w of L.waves) assert.ok(w.foes.length >= 2 && w.foes.length <= 4, `level ${L.n} "${w.name}": a small group`);
     const per = {};
     for (const f of foes) { assert.equal(f.notes.length, 1); per[f.notes[0]] = (per[f.notes[0]] || 0) + 1; }
@@ -170,6 +175,7 @@ test("Für Elise levels 1 to 3 are shaped as planned", () => {
     const hands = L.waves.map((w) => w.hand || L.hand);
     const switches = hands.filter((h, i) => i > 0 && h !== hands[i - 1]).length;
     assert.ok(switches <= 1, `level ${L.n}: at most one switch of hands`);
+    for (const w of L.waves) for (const f of w.foes) assert.equal(L.phrases[f.notes[0]].hand, w.hand || L.hand, `level ${L.n}: a creature's phrase is in its group's hand`);
   }
   const [l1, l2, l3] = data.levels;
   const lengths = (L) => Object.values(L.phrases).map((p) => p.src.length);
@@ -182,4 +188,49 @@ test("Für Elise levels 1 to 3 are shaped as planned", () => {
   const h3 = l3.waves.map((w) => w.hand);
   assert.deepEqual([...new Set(h3)], ["r", "l"], "level 3: the right hand, then the left");
   assert.equal(h3.filter((h, i) => i > 0 && h !== h3[i - 1]).length, 1, "level 3: exactly one switch");
+
+  // stage 2, as the plan's table has it: the part of the piece, the hand
+  const plan = { 4: ["B", "r"], 5: ["B", "l"], 6: ["C", "r"], 7: ["C", "l"], 8: ["B", "r"], 9: ["C", "l"], 10: ["B", "rl"] };
+  const notes = (p) => p.src.reduce((n, s) => n + s.midi.length, 0);
+  const bars = { B: [23, 40], C: [56, 80] };
+  for (const [n, [section, hands]] of Object.entries(plan)) {
+    const L = data.levels.find((l) => l.n === +n), seq = L.waves.map((w) => w.hand || L.hand);
+    assert.equal(L.section, section, `level ${n}: part ${section}`);
+    assert.equal(seq.filter((h, i) => i === 0 || h !== seq[i - 1]).join(""), hands, `level ${n}: the hands ${hands}`);
+    assert.equal(L.letters, false, `level ${n}: no letters`);
+    // level 10 is part B's runs in the right hand, then part C's repeated A in the left
+    for (const p of Object.values(L.phrases)) {
+      const part = +n === 10 ? (p.hand === "r" ? "B" : "C") : section, [lo, hi] = bars[part];
+      assert.ok(p.src.every((s) => +s.m >= lo && +s.m <= hi), `level ${n}: ${p.name} is from part ${part}`);
+    }
+  }
+  // each harder than the last: longer phrases on every creature, at a quicker pace
+  const perCreature = (L) => { const f = L.waves.flatMap((w) => w.foes); return f.reduce((n, o) => n + notes(L.phrases[o.notes[0]]), 0) / f.length; };
+  for (let n = 4; n <= 10; n++) {
+    const L = data.levels[n - 1], P = data.levels[n - 2];
+    assert.ok(perCreature(L) > perCreature(P), `level ${n}: more notes on each creature than level ${n - 1} (${perCreature(L).toFixed(2)} after ${perCreature(P).toFixed(2)})`);
+    assert.ok(L.pace > P.pace, `level ${n}: quicker than level ${n - 1}`);
+  }
+  // Misty Stair is the longest left-hand level
+  const leftMean = (L) => { const ps = Object.values(L.phrases).filter((p) => p.hand === "l"); return ps.reduce((n, p) => n + notes(p), 0) / ps.length; };
+  for (const L of plain.filter((L) => L.n !== 9 && L.n !== 10 && Object.values(L.phrases).some((p) => p.hand === "l"))) assert.ok(leftMean(data.levels[8]) > leftMean(L), `Misty Stair's left hand is longer than level ${L.n}'s`);
+
+  // the boss: one music box, four whole bars at a time from the barline, both hands
+  const boss = data.levels[10], C = byN(11);
+  assert.equal(boss.section, "X");
+  const foes = boss.waves.flatMap((w) => w.foes);
+  assert.equal(foes.length, 1); assert.equal(foes[0].kind, "musicbox");
+  assert.ok(CONFIG.enemies.musicbox.boss, "the music box is a boss");
+  const byHand = { r: [], l: [] };
+  for (const [id, p] of Object.entries(boss.phrases)) {
+    byHand[p.hand].push(id);
+    const ms = [...new Set(p.src.map((s) => +s.m))];
+    assert.equal(ms.length, 4, `${id}: four bars`);
+    assert.deepEqual(ms, [ms[0], ms[0] + 1, ms[0] + 2, ms[0] + 3], `${id}: one bar after another`);
+    assert.equal(p.src[0].at, 0, `${id}: from the barline`);
+    assert.ok(p.src.every((s) => s.pass === 1), `${id}: the first time through`);
+  }
+  assert.ok(byHand.r.length >= 4 && byHand.l.length >= 4, "four or more passages in each hand");
+  assert.deepEqual(foes[0].notes, byHand.r, "the box begins with the right hand's passages");
+  assert.ok(Object.keys(C.sets.l).length === byHand.l.length, "and has the left hand's ready for when it turns");
 });
