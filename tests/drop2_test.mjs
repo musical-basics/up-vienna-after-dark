@@ -204,7 +204,7 @@ test("Enemy ranged projectiles hit allied units standing in their path", () => {
   assert.ok(evs.some((e) => e.type === "allyhurt" && e.ally === ally.id));
 });
 
-test("E2E Playwright: 50-level Map, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
+test("E2E Playwright: the maps of 50 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -220,25 +220,30 @@ test("E2E Playwright: 50-level Map, hand switch modal, Treasure Chest, and tilte
     await page.goto(url);
     await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
 
-    // 1. Verify Street Map renders all 50 levels cleanly when unlocked
+    // 1. Verify the street maps show all 50 levels when unlocked: map 4 holds 46 to 50 (51 to 60 coming), map 3 holds 31
     await page.evaluate(() => {
       __vad.run.reached = 50;
       __vad.run.won = Array.from({ length: 49 }, (_, i) => i + 1);
+      __vad.run.mapPage = 3;
       __vad.UI.openMap(50);
     });
     await page.waitForSelector("#map.show", { timeout: 5000 });
     const mapInfo = await page.evaluate(() => ({
-      plCount: document.querySelectorAll("#map-sheet .pl").length,
+      plCount: document.querySelectorAll("#map-sheet .mp-scroll .pl").length,
+      comingCount: document.querySelectorAll("#map-sheet .mp-scroll .pl.coming").length,
       lvCount: document.querySelectorAll("#map-sheet .lv").length,
-      has31: !!document.querySelector('#map-sheet [data-n="31"]'),
+      has46: !!document.querySelector('#map-sheet [data-n="46"]'),
       has50: !!document.querySelector('#map-sheet [data-n="50"]'),
       laneSpan: __vad.G.view.lane(1) - __vad.G.view.lane(0),
     }));
-    assert.equal(mapInfo.plCount, 30);
-    assert.equal(mapInfo.lvCount, 20); // 50 - 30 unique places = 20 outer rim levels
-    assert.equal(mapInfo.has31, true);
+    assert.equal(mapInfo.plCount, 15);
+    assert.equal(mapInfo.comingCount, 10); // levels 51 to 60, still to come
+    assert.equal(mapInfo.lvCount, 0); // no place repeats within one map
+    assert.equal(mapInfo.has46, true);
     assert.equal(mapInfo.has50, true);
     assert.ok(mapInfo.laneSpan >= 165, `Tilted laneDepth expected >=165, got ${mapInfo.laneSpan}`);
+    await page.evaluate(() => __vad.UI.openMap(31));
+    assert.equal(await page.evaluate(() => !!document.querySelector('#map-sheet [data-n="31"]') && document.querySelectorAll("#map-sheet .mp-scroll .pl").length), 15);
 
     // 2. Mid-level Left-Hand Switch in Piano mode (level 33)
     await page.evaluate(() => {
