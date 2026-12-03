@@ -547,12 +547,12 @@ LEVELS = [
         "idea": "The repeated bass A, longer: the longest left-hand level",
         "take": [("l", (61, 1), (77, 1), (9, 12))],
         "groups": [
-            ("The first steps in the mist", ["frog", "snowman", "frog"]),
+            ("The first steps in the mist", ["frog", "horse", "frog"]),
             ("Ghosts on the landing", ["operaghost", "skeleton", "operaghost"]),
             ("The stair climbs into cloud", ["bigmummy", "operaghost", "bigmummy"]),
             ("A fiddler on every step", ["skeleton", "bigmummy", "skeleton"]),
             ("Voices in the fog", ["operaghost", "operaghost"]),
-            ("Cold on the stones", ["snowman", "frog", "snowman"]),
+            ("Cold on the stones", ["jack", "frog", "jack"]),
             ("The top of the stair", ["skeleton", "frog", "skeleton"]),
         ],
     },
@@ -692,6 +692,7 @@ def build(args):
         if spec.get("even"):
             per = [notes for (_, _, notes), (_, kinds) in zip(groups, spec["groups"]) for _ in kinds]
             level["mana"] = min(1, round(EVEN * len(per) / sum(per), 2))
+            level["whole"] = True     # a note is a phrase's share of its creature, whoever plays: the last one finishes it
         if spec.get("recruit"):
             level["recruit"] = spec["recruit"]     # the recruits sing short tunes: a level whose phrases are short enough
         levels.append(level)

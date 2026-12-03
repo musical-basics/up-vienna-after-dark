@@ -152,6 +152,7 @@ export function noteDamageFor(g, e, P) {
   const base = g.cfg.fireball.damage;
   const N = Math.max(1, P?.notes?.length || 1);
   if (!e || e.K.boss) return g.P.damage;
+  if (g.L.whole) return Math.max(0.25, Math.ceil((e.maxHp / N) * 100) / 100);     // Für Elise's long phrases: the last note finishes it, whoever plays
   const raw = Math.min(g.P.damage, (e.maxHp / (N * base)) * g.P.damage);
   return Math.max(0.25, Math.ceil(raw * 100) / 100);
 }

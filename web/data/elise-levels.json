@@ -2487,7 +2487,8 @@
      ]
     }
    ],
-   "mana": 0.56
+   "mana": 0.56,
+   "whole": true
   },
   {
    "n": 5,
@@ -3093,6 +3094,7 @@
     }
    ],
    "mana": 0.52,
+   "whole": true,
    "recruit": {
     "phrasesOf": 4,
     "who": [
@@ -3659,7 +3661,8 @@
      ]
     }
    ],
-   "mana": 0.45
+   "mana": 0.45,
+   "whole": true
   },
   {
    "n": 7,
@@ -4327,7 +4330,8 @@
      ]
     }
    ],
-   "mana": 0.4
+   "mana": 0.4,
+   "whole": true
   },
   {
    "n": 8,
@@ -5165,7 +5169,8 @@
      ]
     }
    ],
-   "mana": 0.38
+   "mana": 0.38,
+   "whole": true
   },
   {
    "n": 9,
@@ -5955,7 +5960,7 @@
        ]
       },
       {
-       "kind": "snowman",
+       "kind": "horse",
        "at": 1060,
        "notes": [
         "l61-0"
@@ -6073,7 +6078,7 @@
      "name": "Cold on the stones",
      "foes": [
       {
-       "kind": "snowman",
+       "kind": "jack",
        "at": 900,
        "notes": [
         "l74-0"
@@ -6088,7 +6093,7 @@
        "up": 1
       },
       {
-       "kind": "snowman",
+       "kind": "jack",
        "at": 1380,
        "notes": [
         "l74-0"
@@ -6123,7 +6128,8 @@
      ]
     }
    ],
-   "mana": 0.26
+   "mana": 0.26,
+   "whole": true
   },
   {
    "n": 10,
@@ -7591,6 +7597,7 @@
     }
    ],
    "mana": 0.24,
+   "whole": true,
    "recruit": {
     "phrasesOf": 4,
     "who": [
