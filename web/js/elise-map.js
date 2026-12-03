@@ -143,6 +143,7 @@ export function createForestMap(X) {
     s += `<g id="map-hat" transform="translate(${at[0]} ${at[1] - 46})"><g class="bobhat">${HAT}</g></g></svg>`;
     $("map-sheet").innerHTML = s;
     $("map-sheet").dataset.map = "forest";
+    $("map").classList.remove("streets");              // the street maps' own layout (claude/maps) is not the forest's
     for (const g of document.querySelectorAll("#map-sheet .pl.open")) {
       const n = +g.dataset.n;
       g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); paintMap(); } });
