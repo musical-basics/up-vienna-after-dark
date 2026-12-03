@@ -478,6 +478,12 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 #ghost.dim { background: #0405168c; }
 #map-sheet .lv.open { cursor: pointer; } #map-sheet .lv .no { font-size: 12.5px; fill: #fff; } #map-sheet .lv.dark .no { fill: #8a92c8; }
 #map-sheet .lv.navon { outline: none !important; box-shadow: none !important; } #map-sheet .lv.navon .disc { stroke: #fff; stroke-width: 5; }
+/* the forest map (Für Elise): its stops take the street map's highlight, its own words */
+#map-sheet[data-map="forest"] .pl.navon > circle.disc { stroke: #fff; stroke-width: 6; }
+#map-sheet[data-map="forest"] .pl.navon > circle:nth-of-type(2) { fill: #04100a; }
+#map-sheet .fm-key { font: 700 15px Barlow, sans-serif; fill: #f4e3c4; }
+#map-sheet .fm-soon { font: italic 600 13px Barlow, sans-serif; fill: #a9b5aa; paint-order: stroke; stroke: #04100a; stroke-width: 4px; }
+body[data-campaign="elise"] #map { background: #071a10; }
 
 /* stage 2e: potions on keys, soldiers in the shop */
 #keys .gren.k-health { background: linear-gradient(#6a2230, #a83a4a) !important; } #keys .gren.k-mana { background: linear-gradient(#1c3a78, #3568b8) !important; }

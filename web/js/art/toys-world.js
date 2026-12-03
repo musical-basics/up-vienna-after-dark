@@ -44,7 +44,7 @@ export function chunk(place) {
     street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
   }[place] || 191), N = PLACES[place];
-  for (const x of LAMPX[place] || []) { if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
+  for (const x of LAMPX[place] || []) { if (N && N.lamp) N.lamp(s, x / 100, -3.55); else if (place === "workshop" || place === "clocktower" || (N && N.hung)) hung(s, x / 100, -3.3); else lampPost(s, x / 100, -3.55, place === "vineyard" ? 1.35 : 2.0); }
   ledges(s, place, maker(place === "gate" ? 61 : 19));
   const under = (x, m = 0) => (LG.places[place] || []).some((l) => l.h === 1 && x > l.x0 / 100 - 1.4 - m && x < l.x1 / 100 + 0.3 + m);
   if (N) N.build(s, pl, q, { house, tree, lampPost, L, under });

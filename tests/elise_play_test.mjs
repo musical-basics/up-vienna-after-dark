@@ -1,0 +1,184 @@
+// Für Elise, Claude's cut: levels 1 to 3 play to the end, by the rules, and the forest map works.
+// The rules run first on their own (fast); then a browser plays each level through the real
+// page with a simulated player, and walks the forest map by keys and by mouse.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import net from "node:net";
+import { fileURLToPath } from "node:url";
+import { CONFIG } from "../web/js/config.js";
+import { compileLevels, settingsOf } from "../web/js/levels.js";
+import * as core from "../web/js/core.js";
+
+const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
+const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const WEB = path.join(ROOT, "web");
+const partials = JSON.parse(fs.readFileSync(path.join(WEB, "attack/partials.json"), "utf8"));
+const settings = settingsOf(JSON.parse(fs.readFileSync(path.join(WEB, "data/settings.json"), "utf8")));
+const cfg = { ...CONFIG, levels: compileLevels(CONFIG, JSON.parse(fs.readFileSync(path.join(WEB, "data/elise-levels.json"), "utf8")), partials, settings) };
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, "127.0.0.1", () => { const { port } = srv.address(); srv.close(() => resolve(port)); });
+    srv.on("error", reject);
+  });
+}
+async function startServer(port) {
+  const child = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: WEB, stdio: "ignore" });
+  const url = `http://127.0.0.1:${port}/`;
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(url)).ok) return { child, url }; } catch { /* retry */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  child.kill();
+  throw new Error("Static server failed to start");
+}
+
+// a player who knows the music: plays the nearest creature's phrase, note by note
+function playThrough(level, { wizard = 1, fire = "each", seed = 3 } = {}) {
+  const g = core.createGame({ cfg, level, seed, fire, wizard });
+  g.wizard.hp = g.wizard.maxHp = 1e6;
+  const log = { t: 0, switches: 0, onePass: [], even: [], levelups: [] };
+  let hand = g.hand;
+  const tick = (h) => { core.step(g, h); log.t += h; for (const o of g.out.splice(0)) if (o.type === "levelup") log.levelups.push({ hp: g.wizard.hp, max: g.wizard.maxHp, mana: g.wizard.mana, maxMana: g.wizard.maxMana }); };
+  while (g.phase !== "won" && g.phase !== "lost" && log.t < 900) {
+    const e = g.enemies.filter((e) => e.hp > 0 && e.phrase && core.inRange(g, e) && core.onScreen(g, e) && !core.spoken(g, e)).sort((a, b) => core.dist(g, a) - core.dist(g, b))[0];
+    if (e && g.phase === "fight") {
+      const P = g.phrases[e.phrase], full = e.hp === e.maxHp, dmg = [];
+      for (const n of P.notes) {
+        const before = new Set(g.bolts);
+        assert.equal(core.keyDown(g, n), "right");
+        for (const b of g.bolts) if (!before.has(b) && b.target === e.id) dmg.push(b.dmg);
+        tick(0.1);
+      }
+      for (let i = 0; i < 30; i++) tick(0.05);
+      if (full) { log.onePass.push(e.hp <= 0); if (dmg.length === P.notes.length) log.even.push(dmg); }
+    } else tick(0.1);
+    if (g.hand !== hand) { log.switches++; hand = g.hand; }
+  }
+  return { g, log };
+}
+
+for (const level of [1, 2, 3]) {
+  test(`Für Elise level ${level}: a player who knows the music wins it, every creature falls in one pass, each note hits the same`, () => {
+    for (const wizard of [1, 6]) {
+      const { g, log } = playThrough(level, { wizard });
+      assert.equal(g.phase, "won", `wizard ${wizard}: won`);
+      assert.equal(g.stats.killed, g.stats.total, `wizard ${wizard}: every creature`);
+      assert.ok(log.onePass.length >= 10 && log.onePass.every(Boolean), `wizard ${wizard}: one pass of its phrase finishes a creature (${log.onePass.filter(Boolean).length}/${log.onePass.length})`);
+      for (const d of log.even) assert.ok(d.slice(0, -1).every((x) => x === d[0]) && d.at(-1) >= d[0], `wizard ${wizard}: each note the same, the last one finishing (${d.join(" ")})`);
+      assert.ok(log.switches <= 1, "at most one switch of hands");
+      if (level === 3) assert.equal(log.switches, 1, "level 3: the right hand, then the left");
+      for (const u of log.levelups) assert.ok(u.hp === u.max && u.mana === u.maxMana, "a level up fills health and mana");
+    }
+  });
+}
+
+test("Für Elise: a wrong note keeps you on the note you were on", () => {
+  const g = core.createGame({ cfg, level: 1, seed: 3, fire: "each", wizard: 1 });
+  let e = null;
+  for (let t = 0; t < 120 && !e; t += 0.1) { core.step(g, 0.1); e = g.enemies.find((o) => o.hp > 0 && o.phrase && core.inRange(g, o) && core.onScreen(g, o)); }
+  assert.ok(e, "a creature comes within reach");
+  const P = g.phrases[e.phrase];
+  assert.equal(core.keyDown(g, P.notes[0]), "right");
+  assert.equal(core.keyDown(g, P.notes[0] === 61 ? 62 : 61), "wrong");
+  assert.equal(g.attack.i, 1, "still on the second note");
+  assert.equal(core.keyDown(g, P.notes[1]), "right", "and the second note still plays it on");
+});
+
+test("Für Elise in the browser: the forest map, levels 1 to 3 played to the end, no console errors", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const errors = [];
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
+    await page.goto(`${url}index.html?campaign=elise`, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => window.__vad && document.getElementById("loading").classList.contains("gone"), null, { timeout: 60000 });
+
+    // the title offers both campaigns, each with its own run
+    assert.equal(await page.evaluate(() => __vad.campaign), "elise");
+    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), 3);
+    assert.match(await page.textContent("#map-door"), /Forest map/);
+    await page.evaluate(() => { __vad.run = { ...__vad.run, gold: 321 }; });
+    await page.click('#title-opt-campaign button[data-v="vienna"]');
+    assert.equal(await page.evaluate(() => __vad.campaign), "vienna");
+    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), 50);
+    assert.notEqual(await page.evaluate(() => __vad.run.gold), 321, "Vienna keeps its own coins");
+    assert.match(await page.textContent("#map-door"), /Street map/);
+    await page.click('#title-opt-campaign button[data-v="elise"]');
+    assert.equal(await page.evaluate(() => __vad.run.gold), 321, "and Für Elise its own");
+
+    // the forest map: ten stops and the clearing, three made, the hat on the chosen one
+    await page.evaluate(() => { __vad.opt.taught = { r: true, l: true }; __vad.run = { ...__vad.run, reached: 3, won: [1, 2] }; __vad.UI.openMap(3); });
+    await page.waitForSelector('#map-sheet[data-map="forest"] .fm-stop');
+    const map = await page.evaluate(() => ({
+      stops: document.querySelectorAll("#map-sheet .fm-stop").length,
+      open: [...document.querySelectorAll("#map-sheet .fm-stop.open")].map((g) => +g.dataset.n),
+      sections: [...document.querySelectorAll("#map-sheet .fm-stop")].map((g) => g.dataset.section).join(""),
+      pick: document.querySelectorAll('#map-sheet [data-nav="pick"]').length,
+      hat: document.getElementById("map-hat")?.getAttribute("transform"),
+      sel: __vad.UI.mapSel,
+    }));
+    assert.equal(map.stops, 11);
+    assert.deepEqual(map.open, [1, 2, 3]);
+    assert.equal(map.pick, 3, "only made levels can be picked");
+    assert.match(map.sections, /^AAA[ABC]+X$/);
+    assert.equal(map.sel, 3);
+    assert.match(map.hat, /translate\(450 /, "the hat is on Willow Ford");
+    // keys: the arrows move the pick along the path
+    await page.keyboard.press("ArrowLeft");
+    const left = await page.evaluate(() => __vad.UI.mapSel);
+    assert.ok(left === 1 || left === 2, `the left arrow picks a stop to the left (${left})`);
+    assert.doesNotMatch(await page.getAttribute("#map-hat", "transform"), /translate\(450 /, "the hat follows");
+    // the mouse: one click picks, a second begins
+    const other = left === 1 ? 2 : 1;
+    await page.click(`#map-sheet .fm-stop[data-n="${other}"]`);
+    assert.equal(await page.evaluate(() => __vad.UI.mapSel), other);
+    assert.match(await page.textContent("#mp-name"), other === 1 ? /Meadow Gate/ : /Brookside/);
+    await page.click(`#map-sheet .fm-stop[data-n="${other}"]`);
+    await page.waitForFunction((n) => __vad.G.screen === "play" && __vad.G.game?.level === n, other, { timeout: 15000 });
+    await page.evaluate(() => __vad.toTitle());
+
+    // each level, played to the end by a player who knows the music
+    for (const level of [1, 2, 3]) {
+      await page.evaluate((level) => { __vad.G.speed = 3; __vad.play(level, { chest: false }); }, level);
+      await page.waitForFunction((level) => __vad.G.screen === "play" && __vad.G.game?.level === level, level, { timeout: 15000 });
+      const place = await page.evaluate(() => __vad.G.place);
+      assert.equal(place, ["meadowgate", "brook", "willowford"][level - 1], `level ${level} is in its forest place`);
+      await page.evaluate(() => {
+        const v = window.__vad, S = (window.__drive = { hands: [], phase: null, killed: 0, total: 0, wrong: 0 });
+        S.timer = setInterval(() => {
+          const G = v.G, g = G.game;
+          if (!g) return;
+          S.phase = g.phase; S.killed = g.stats.killed; S.total = g.stats.total; S.wrong = g.stats.wrong || 0;
+          if (S.hands.at(-1) !== g.hand) S.hands.push(g.hand);
+          if (g.phase === "won" || g.phase === "lost") return;
+          if (G.handSwitchOpen) { if (performance.now() - G.handSwitchOpen > 450) { v.press(60, 0.7, "midi"); v.lift(60); } return; }
+          const n = v.want;
+          if (n != null) { v.press(n, 0.7, "midi"); v.lift(n); }
+        }, 60);
+      });
+      await page.waitForFunction(() => /won|lost/.test(window.__drive.phase || ""), null, { timeout: 240000 });
+      const end = await page.evaluate(() => { clearInterval(window.__drive.timer); return window.__drive; });
+      assert.equal(end.phase, "won", `level ${level}: won`);
+      assert.equal(end.killed, end.total, `level ${level}: every creature`);
+      assert.equal(end.hands.length, level === 3 ? 2 : 1, `level ${level}: hands ${end.hands.join(" then ")}`);
+      await page.waitForTimeout(400);
+      await page.evaluate(() => { __vad.G.speed = 1; __vad.toTitle(); });
+    }
+    assert.deepEqual(errors, [], "no console errors");
+    await context.close();
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});

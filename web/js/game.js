@@ -25,6 +25,8 @@ import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
 import { track } from "./analytics.js";
+import { CAMPAIGNS, campaignOf } from "./elise.js";
+import { createForestMap } from "./elise-map.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -46,6 +48,8 @@ if (LOCAL && CONFIG.difficulty?.[Q.get("difficulty")]) opt.difficulty = Q.get("d
 if (LOCAL && CONFIG.controls?.[Q.get("control")]) opt.control = Q.get("control");
 if (!CONFIG.difficulty?.[opt.difficulty]) opt.difficulty = "normal";
 if (!CONFIG.controls?.[opt.control]) opt.control = "piano";
+if (CAMPAIGNS[Q.get("campaign")]) opt.campaign = Q.get("campaign");
+if (!CAMPAIGNS[opt.campaign]) opt.campaign = "vienna";
 // the moving keys are chosen for each hand. A choice made before that he never touched ("c") goes with the new
 // defaults; one he made himself ("b", or an answer for one hand) stays
 opt.moves = opt.moves === "b" ? { r: "b", l: "b" } : { ...CONFIG.moves.first, ...(opt.moves && typeof opt.moves === "object" ? opt.moves : {}) };
@@ -60,11 +64,12 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } cat
 
 /* ------------------------------------------------------------ the campaign -- */
 // what is kept of a run through the levels; a level asked for by its address (?level=)
-// is played outside of it, with the cards, allies and staff the address gives
-const RUNKEY = "vienna-after-dark-run", CAMPAIGN = "vienna";
+// is played outside of it, with the cards, allies and staff the address gives. Each
+// campaign (Vienna, Für Elise) keeps a run of its own.
+let CAMPAIGN = opt.campaign;
 let run = null;
-const readRun = () => { try { return camp.revive(JSON.parse(localStorage.getItem(RUNKEY)), CONFIG); } catch { return null; } };
-const saveRun = () => { if (G.loose) return; try { localStorage.setItem(RUNKEY, JSON.stringify(run)); } catch { /* a private window */ } };
+const readRun = () => { try { return camp.revive(JSON.parse(localStorage.getItem(campaignOf(CAMPAIGN).run)), CONFIG); } catch { return null; } };
+const saveRun = () => { if (G.loose) return; try { localStorage.setItem(campaignOf(CAMPAIGN).run, JSON.stringify(run)); } catch { /* a private window */ } };
 const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
 const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
@@ -417,6 +422,9 @@ function paintTitle() {
   $("wiz-name").textContent = Z.name;
   $("wiz-mark").innerHTML = SPELL[Z.spell];
   $("map-name").textContent = `${run.won.length} of ${CONFIG.levels.length}`;
+  $("map-door").textContent = campaignOf(CAMPAIGN).map;
+  $("title-tag").textContent = campaignOf(CAMPAIGN).tag;
+  if ($("title-opt-campaign")) { seg($("title-opt-campaign"), CAMPAIGN); for (const b of $("title-opt-campaign").querySelectorAll("button")) b.hidden = !G.books?.[b.dataset.v]; }
   $("btn-map").hidden = !begun();
   $("btn-new").hidden = !begun();
   $("btn-shop").hidden = !begun();
@@ -1315,6 +1323,22 @@ const UI = createCampaignUI({
 });
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
+// Für Elise walks its own map, on the same screen as the street map
+const forest = createForestMap({ CONFIG, sfx, run: () => run, UI: () => UI, show, leavePlay: () => leavePlay(), startGalop, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))), nav: () => nav });
+const streetMap = UI.openMap;
+UI.openMap = (sel) => { if (CAMPAIGN === "elise") return forest.open(sel); delete $("map-sheet").dataset.map; return streetMap(sel); };
+// the other campaign: its own levels, its own run, from the title
+function useCampaign(id) {
+  if (!G.books?.[id] || id === CAMPAIGN || G.loose) return;
+  CAMPAIGN = opt.campaign = id;
+  save();
+  CONFIG.levels = G.books[id];
+  run = readRun() || freshRun();
+  body.dataset.campaign = id;
+  diag("info", "campaign", { campaign: id, reached: run.reached });
+  toTitle();
+  idleEngrave();
+}
 $("btn-map").onclick = () => UI.openMap(run.reached);
 $("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
 $("wz-l").onclick = () => UI.lookWizard(-1);
@@ -1465,6 +1489,7 @@ function setDifficulty(v) {
   save();
 }
 for (const id of ["opt-control", "title-opt-control"]) wireSeg(id, (v) => setControl(v));
+wireSeg("title-opt-campaign", (v) => useCampaign(v));
 for (const id of ["opt-difficulty", "title-opt-difficulty"]) wireSeg(id, (v) => setDifficulty(v));
 for (const btn of document.querySelectorAll("#cd-nav button")) btn.onclick = () => UI.postCard(btn.dataset.act, { force: true });
 $("ghosts").addEventListener("click", (e) => {
@@ -1529,14 +1554,18 @@ track.start();
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 (async () => {
-  const [partials, levels, settings, tips] = await Promise.all([
+  const [partials, levels, settings, tips, elise] = await Promise.all([
     fetch("attack/partials.json", { cache: "no-cache" }).then((r) => r.json()),
     fetch("data/levels.json", { cache: "no-cache" }).then((r) => r.json()),
-    maybe("data/settings.json"), maybe("data/tips.json"),
+    maybe("data/settings.json"), maybe("data/tips.json"), maybe(CAMPAIGNS.elise.levels),
     ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
   ]);
   G.settings = settingsOf(settings);
-  CONFIG.levels = compileLevels(CONFIG, levels, partials, G.settings);
+  G.books = { vienna: compileLevels(CONFIG, levels, partials, G.settings) };
+  if (elise) G.books.elise = compileLevels(CONFIG, elise, partials, G.settings);
+  if (!G.books[CAMPAIGN]) CAMPAIGN = opt.campaign = "vienna";
+  CONFIG.levels = G.books[CAMPAIGN];
+  body.dataset.campaign = CAMPAIGN;
   const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
   G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
   const asked = +Q.get("level");
@@ -1545,7 +1574,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   run = G.loose ? looseRun(asked) : readRun() || freshRun();
   if (WIZARD && G.loose) run.wizard = WIZARD;
   G.level = canOpenAsked ? asked : run.reached;
-  diag("info", "boot", { version: VAD_BUILD, level: G.level, levels: CONFIG.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
+  diag("info", "boot", { version: VAD_BUILD, campaign: CAMPAIGN, level: G.level, levels: CONFIG.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
@@ -1567,6 +1596,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
     G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
+    get campaign() { return CAMPAIGN; }, useCampaign, forest,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },

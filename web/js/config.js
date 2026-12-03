@@ -230,6 +230,7 @@ export const CONFIG = {
     library: [60, 860, 1680, 2540], gloriette: [80, 940, 1720, 2520], catacombs: [70, 880, 1660, 2540], naschmarkt: [60, 880, 1680, 2520], carousel: [80, 920, 1700, 2540],
     harbor: [60, 860, 1680, 2540], ridinghall: [70, 900, 1700, 2540], palmhouse: [80, 900, 1680, 2540], belvedere: [70, 920, 1700, 2540], organloft: [60, 880, 1680, 2540],
     tramdepot: [70, 900, 1700, 2540], theatre: [80, 920, 1700, 2540], observatory: [60, 880, 1680, 2540], canal: [80, 900, 1700, 2540], citadel: [70, 900, 1700, 2540],
+    meadowgate: [40, 980, 1600, 2520], brook: [80, 940, 1780, 2560], willowford: [40, 920, 1800, 2580],      // Für Elise's forest: lanterns on posts
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -487,6 +488,17 @@ export const CONFIG = {
         { x0: 220, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 700, h: 2, down: "ladder" },
         { x0: 1040, x1: 1580, h: 1, down: "steps" }, { x0: 1140, x1: 1480, h: 2, down: "ladder" },
         { x0: 1840, x1: 2420, h: 1, down: "steps" }, { x0: 1940, x1: 2320, h: 2, down: "ladder" } ],
+      meadowgate: [          // Für Elise: a dry stone wall with a haystack's loft on it (the gate itself stands clear)
+        { x0: 180, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 640, h: 2, down: "ladder" },
+        { x0: 1760, x1: 2380, h: 1, down: "steps" }, { x0: 1900, x1: 2240, h: 2, down: "ladder" } ],
+      brook: [               // mossy boulders on the bank, a fallen alder across two of them
+        { x0: 240, x1: 880, h: 1, down: "steps" },
+        { x0: 1100, x1: 1640, h: 1, down: "plank" }, { x0: 1220, x1: 1520, h: 2, down: "ladder" },
+        { x0: 1920, x1: 2480, h: 1, down: "steps" } ],
+      willowford: [          // flat stones in the willows' roots, a platform in a willow's arms
+        { x0: 160, x1: 720, h: 1, down: "steps" }, { x0: 300, x1: 620, h: 2, down: "ladder" },
+        { x0: 1200, x1: 1700, h: 1, down: "plank" },
+        { x0: 1960, x1: 2500, h: 1, down: "steps" }, { x0: 2080, x1: 2400, h: 2, down: "ladder" } ],
     },
   },
 

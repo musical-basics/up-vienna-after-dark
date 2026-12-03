@@ -31,6 +31,9 @@
     "theatre": { "name": "The Marionette Theatre", "music": "opera.mp3" },
     "observatory": { "name": "The Observatory Dome", "music": "snow.mp3" },
     "canal": { "name": "The Frozen Canal", "music": "river.mp3" },
-    "citadel": { "name": "Scarecrow Citadel", "music": "alley.mp3" }
+    "citadel": { "name": "Scarecrow Citadel", "music": "alley.mp3" },
+    "meadowgate": { "name": "The Meadow Gate", "music": "vineyard.mp3", "borrowed": "vineyard" },
+    "brook": { "name": "Brookside", "music": "river.mp3", "borrowed": "river" },
+    "willowford": { "name": "Willow Ford", "music": "maze.mp3", "borrowed": "maze" }
   }
 }
