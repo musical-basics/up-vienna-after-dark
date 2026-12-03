@@ -414,7 +414,8 @@ SECTION = {"A": "the theme", "B": "the F major section", "C": "the A minor secti
 
 # what a creature can take: one pass of a phrase finishes it, even a golden one (hp x 1.5),
 # for a wizard with the weakest fireball (4.5 of 5): hp * 1.5 * growth <= 4.5 * (notes + 1)
-KINDS = {"mouse": 5, "bluerat": 5, "hedgehog": 10, "bat": 10, "scarecrow": 15, "crow": 15, "frog": 20}
+KINDS = {"mouse": 5, "bluerat": 5, "hedgehog": 10, "bat": 10, "soldier": 10, "scarecrow": 15, "crow": 15, "cabbage": 15,
+         "frog": 20, "jack": 20, "horse": 20, "snowman": 20, "skeleton": 25, "operaghost": 25, "bigmummy": 35, "hedge": 35}
 
 
 def fits(kind, notes, level):
@@ -468,7 +469,125 @@ LEVELS = [
             ("Out of the willows", ["hedgehog", "bluerat"]),
         ],
     },
+    # stage 2: the F major section and the A minor section, a step harder each time
+    {
+        "n": 4, "name": "Fern Hollow", "setting": "fernhollow", "hand": "r", "letters": False, "pace": 0.98, "section": "B", "even": True,
+        "idea": "The first runs, six or seven notes at a time",
+        "take": [("r", (25, 1), (33, 1), (5, 7))],
+        "groups": [
+            ("The fronds unfurl", ["hedgehog", "mouse", "crow"]),
+            ("Mice under the ferns", ["mouse", "mouse", "mouse"]),
+            ("Down the mossy bank", ["hedgehog", "bluerat", "mouse"]),
+            ("Bats in the bracken", ["bat", "bat", "mouse"]),
+            ("Hedgehogs on the log", ["hedgehog", "hedgehog", "mouse"]),
+            ("Up the hollow", ["bluerat", "bat", "hedgehog"]),
+            ("The ferns close behind", ["bat", "hedgehog", "bat"]),
+        ],
+    },
+    {
+        "n": 5, "name": "The Mill Race", "setting": "millrace", "hand": "l", "letters": False, "pace": 1.0, "section": "B", "even": True,
+        "idea": "The left hand of the F major part",
+        "take": [("l", (24, 2), (32, 1), (4, 6))],
+        "recruit": {"phrasesOf": 4, "who": ["swordsman", "archer"]},
+        "groups": [
+            ("The wheel begins to turn", ["frog", "bluerat", "frog"]),
+            ("Rats along the race", ["bluerat", "bluerat", "crow"]),
+            ("Over the sluice gate", ["crow", "mouse", "crow"]),
+            ("Frogs in the millpond", ["frog", "frog", "hedgehog"]),
+            ("Under the wheel", ["bluerat", "mouse", "bat"]),
+            ("Crows on the mill roof", ["crow", "crow", "bluerat"]),
+            ("The race runs on", ["hedgehog", "crow", "bluerat"]),
+        ],
+    },
+    {
+        "n": 6, "name": "The Bramble Hedge", "setting": "bramble", "hand": "r", "letters": False, "pace": 1.02, "section": "C", "even": True,
+        "idea": "The chords over the drumming A",
+        "take": [("r", (62, 1), (77, 1), (3, 4))],
+        "groups": [
+            ("Thorns in the lantern light", ["hedgehog", "hedgehog", "scarecrow"]),
+            ("Blackberries, and who eats them", ["frog", "crow", "frog"]),
+            ("Cabbages out of the kitchen garden", ["cabbage", "hedgehog", "cabbage"]),
+            ("Crows in the briars", ["crow", "crow", "hedgehog"]),
+            ("A gap in the hedge", ["scarecrow", "cabbage"]),
+            ("Through the thicket", ["hedgehog", "cabbage", "bat"]),
+            ("The scarecrow's corner", ["scarecrow", "frog", "crow"]),
+            ("The hedge's end", ["frog", "scarecrow", "frog"]),
+        ],
+    },
+    {
+        "n": 7, "name": "Owl's Watch", "setting": "owlswatch", "hand": "l", "letters": False, "pace": 1.04, "section": "C", "even": True,
+        "idea": "The repeated bass A, in bursts of six to twelve",
+        "take": [("l", (61, 1), (77, 1), (4, 7))],
+        "groups": [
+            ("The owl opens one eye", ["bat", "crow", "bat"]),
+            ("Something in the old oak", ["crow", "skeleton", "crow"]),
+            ("Wings over the clearing", ["frog", "crow", "frog"]),
+            ("Bones under the roots", ["skeleton", "bat", "skeleton"]),
+            ("The owl's long stare", ["crow", "crow", "bat"]),
+            ("Mice in the leaves", ["mouse", "bluerat", "mouse"]),
+            ("The watch is over", ["bat", "mouse", "bat"]),
+        ],
+    },
+    {
+        "n": 8, "name": "The Woodcutter's Hut", "setting": "woodcutter", "hand": "r", "letters": False, "pace": 1.06, "section": "B", "even": True,
+        "idea": "The thirty-second runs, eight to ten notes at a time",
+        "take": [("r", (30, 1), (36, 1), (8, 10))],
+        "groups": [
+            ("The carved soldiers wake", ["soldier", "soldier", "soldier"]),
+            ("Off the woodcutter's bench", ["horse", "soldier", "jack"]),
+            ("Shavings on the floor", ["soldier", "scarecrow", "soldier"]),
+            ("Crows on the woodpile", ["crow", "soldier", "crow"]),
+            ("Out by the chopping block", ["scarecrow", "soldier", "scarecrow"]),
+            ("The jacks spring up", ["jack", "horse", "jack"]),
+            ("The rocking horses ride", ["horse", "jack", "horse"]),
+        ],
+    },
+    {
+        "n": 9, "name": "Misty Stair", "setting": "mistystair", "hand": "l", "letters": False, "pace": 1.08, "section": "C", "even": True,
+        "idea": "The repeated bass A, longer: the longest left-hand level",
+        "take": [("l", (61, 1), (77, 1), (9, 12))],
+        "groups": [
+            ("The first steps in the mist", ["frog", "snowman", "frog"]),
+            ("Ghosts on the landing", ["operaghost", "skeleton", "operaghost"]),
+            ("The stair climbs into cloud", ["bigmummy", "operaghost", "bigmummy"]),
+            ("A fiddler on every step", ["skeleton", "bigmummy", "skeleton"]),
+            ("Voices in the fog", ["operaghost", "operaghost"]),
+            ("Cold on the stones", ["snowman", "frog", "snowman"]),
+            ("The top of the stair", ["skeleton", "frog", "skeleton"]),
+        ],
+    },
+    {
+        "n": 10, "name": "The Last Lantern", "setting": "lastlantern", "hand": "r", "letters": False, "pace": 1.1, "section": "B", "even": True,
+        "idea": "The runs, then the repeated A: right hand, then left, one switch",
+        "take": [("r", (31, 1), (36, 1), (10, 14)), ("l", (61, 1), (77, 1), (10, 14))],
+        "recruit": {"phrasesOf": 4, "who": ["swordsman", "archer"]},
+        "groups": [
+            ("The last lantern is lit", ["skeleton", "frog"]),
+            ("Ghosts come to its light", ["operaghost", "jack", "operaghost"]),
+            ("Horses out of the dark", ["horse", "skeleton", "horse"]),
+            ("The runs again", ["operaghost", "frog"]),
+            ("The left hand's turn", ["skeleton", "crow"]),
+            ("Tall shadows", ["bigmummy", "skeleton", "bigmummy"]),
+            ("The hedges walk", ["hedge", "operaghost", "hedge"]),
+            ("Nearly there", ["frog", "operaghost"]),
+            ("The music box's tune", ["skeleton", "skeleton"]),
+            ("Into the clearing", ["operaghost", "crow", "operaghost"]),
+        ],
+    },
 ]
+# the boss: the music box plays four bars at a time, in any order, a hand at a time. Each
+# passage is four whole bars that never cross a rest, all of the hand's notes in them
+BOSS = {
+    "n": 11, "name": "The Music Box Clearing", "setting": "musicbox", "hand": "r", "letters": False, "pace": 1, "section": "X",
+    "idea": "Four bars at a time, out of order: right hand, then left, switching every four or five passages",
+    "kind": "musicbox", "title": "The Music Box",
+    "bars": [("r", 25), ("r", 29), ("r", 62), ("r", 66), ("r", 70), ("r", 74), ("l", 25), ("l", 61), ("l", 69), ("l", 73)],
+    "most": 30,                                     # notes in a passage: no more than his mana can pay for
+    "mana": 0.5,                                    # a note's share of a fireball's mana; a whole passage gives it back
+}
+# a note's share of a fireball's mana, where a level says "even": a creature costs about what one of
+# Vienna's does (three or four notes), however long its phrase; the long runs would otherwise leave him dry
+EVEN = 3.5
 LEAST = 3                                           # a slurred pair is a sigh between phrases, not one to play alone
 
 
@@ -564,12 +683,19 @@ def build(args):
             if len(spec["take"]) > 1:
                 wave["hand"] = hand
             waves.append(wave)
-        levels.append({
+        level = {
             "n": spec["n"], "name": spec["name"], "setting": spec["setting"], "hand": spec["hand"], "section": spec["section"],
             "idea": spec["idea"], "letters": spec["letters"], "pace": spec["pace"],
             "names": [phrases[pid]["name"].split(": ")[1] for _, pid, _ in groups[:4]],
             "phrases": phrases, "waves": waves,
-        })
+        }
+        if spec.get("even"):
+            per = [notes for (_, _, notes), (_, kinds) in zip(groups, spec["groups"]) for _ in kinds]
+            level["mana"] = min(1, round(EVEN * len(per) / sum(per), 2))
+        if spec.get("recruit"):
+            level["recruit"] = spec["recruit"]     # the recruits sing short tunes: a level whose phrases are short enough
+        levels.append(level)
+    levels.append(boss_level(BOSS, measures, order, events))
     digest = hashlib.sha256(Path(args.score).read_bytes()).hexdigest()
     return {
         "v": 1,
@@ -577,6 +703,48 @@ def build(args):
         "score": {"file": "piano-adventure/scores/to-sort-2026-12-02/fur-elise-beethoven.mxl", "sha256": digest},
         "reviewed": [s[3] for s in spans],
         "levels": levels,
+    }
+
+
+def passage(spec_bar, hand, measures, order, events, most):
+    """Four whole bars of one hand, from the barline: never across a rest, every note the score's."""
+    ka = index_of(order, measures, (spec_bar, 1))
+    bars = [measures[order[ka + i][0]]["number"] for i in range(4)]
+    if bars != [str(spec_bar + i) for i in range(4)]:
+        raise SystemExit(f"{hand} bars {spec_bar}: the four bars after it are {bars}, not one after the other")
+    p = [e for e in events[hand] if ka <= e["k"] <= ka + 3]
+    if not p or p[0]["onset"] != 0 or p[0]["k"] != ka or p[-1]["k"] != ka + 3:
+        raise SystemExit(f"{hand} bars {spec_bar}: does not fill its four bars")
+    if any(e["gap"] > 0 for e in p[:-1]):
+        raise SystemExit(f"{hand} bars {spec_bar}: there is a rest inside")
+    lo, hi = RANGE[hand]
+    if any(m < lo or m > hi for e in p for m in e["midi"]):
+        raise SystemExit(f"{hand} bars {spec_bar}: out of the hand's reach in the game")
+    if sum(len(e["midi"]) for e in p) > most:
+        raise SystemExit(f"{hand} bars {spec_bar}: more than {most} notes")
+    # a beam carried over a barline cannot be drawn on a card of whole bars: such a passage is not one
+    if any(e["k"] != f["k"] and e["lead"]["beams"].get("1") in ("begin", "continue") for e, f in zip(p, p[1:])):
+        raise SystemExit(f"{hand} bars {spec_bar}: a beam runs over a barline inside it")
+    return p
+
+
+def boss_level(spec, measures, order, events):
+    phrases, ids = {}, {"r": [], "l": []}
+    for hand, first in spec["bars"]:
+        p = passage(first, hand, measures, order, events, spec["most"])
+        pid = f'{hand}{p[0]["m"]}-bars'
+        phrases[pid] = {
+            "text": " ".join(token(e) for e in p), "hand": hand, "name": name_of(p), "xml": xml_of(p, hand),
+            "src": [{"m": e["m"], "pass": e["pass"], "at": e["onset"], "midi": e["midi"], "grace": e["grace"]} for e in p],
+        }
+        ids[hand].append(pid)
+    return {
+        "n": spec["n"], "name": spec["name"], "setting": spec["setting"], "hand": spec["hand"], "section": spec["section"],
+        "idea": spec["idea"], "letters": spec["letters"], "pace": spec["pace"], "mana": spec["mana"],
+        "names": [f'{"Right" if h == "r" else "Left"} hand: bars {", ".join(pid[1:].split("-")[0] for pid in ids[h])}' for h in "rl"],
+        "phrases": phrases,
+        # the wave names the right hand's passages; the box itself takes the left hand's when it turns (bosses/music-box.js)
+        "waves": [{"name": spec["title"], "foes": [{"kind": spec["kind"], "at": 900, "notes": ids["r"], "plain": True}]}],
     }
 
 

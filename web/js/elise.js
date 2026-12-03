@@ -32,6 +32,6 @@ export const STOPS = [
   { n: 7, name: "Owl's Watch", section: "C", at: [985, 380] },
   { n: 8, name: "The Woodcutter's Hut", section: "B", at: [1075, 245] },
   { n: 9, name: "Misty Stair", section: "C", at: [1215, 300] },
-  { n: 10, name: "The Last Lantern", section: "B", at: [1265, 175] },
-  { n: 11, name: "The Music Box Clearing", section: "X", at: [1150, 85], boss: true },
+  { n: 10, name: "The Last Lantern", section: "B", at: [1290, 190] },
+  { n: 11, name: "The Music Box Clearing", section: "X", at: [1135, 85], boss: true },
 ];

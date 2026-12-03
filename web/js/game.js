@@ -27,6 +27,7 @@ import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
 import { track, SUPABASE } from "./analytics.js";
 import { CAMPAIGNS, campaignOf } from "./elise.js";
 import { createForestMap } from "./elise-map.js";
+import { WORDS as MUSIC_BOX, heard as musicBoxHeard } from "./bosses/music-box.js";
 import { account } from "./account.js";
 import { createSaves } from "./saves.js";
 
@@ -739,6 +740,7 @@ function handle() {
     const a = ev.enemy ? S.actors.get(ev.enemy) : null;
     S.event(g, ev);
     const pan = a ? clamp((a.x - g.cam - 720) / 720, -1, 1) : 0;
+    if (musicBoxHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies.musicbox.name })) { G.art.event(ev, G.fr, a); continue; }
     switch (ev.type) {
       case "right": {
         G.cards.flash(ev.phrase, ev.at);
@@ -868,6 +870,7 @@ const BOSS = {
   baron: { enter: "Somebody has wound the carousel", tip: "He rides where the dashes are: <span>step out of his way</span>. Play a ring's note, or leave its middle", rage: ["He turns his horse about", "Twice as many rings"], end: "It stands still at last" },
   king: { enter: "That one was not there before", tip: "<span>Play a crow's note</span>, or dodge it. Off the straw's line, out of the red circle", rage: ["He has changed his head", "And called more crows"], end: "His crows take him home" },
 };
+BOSS.musicbox = MUSIC_BOX; ALIAS.musicbox = "bigmummy";       // Claude's Für Elise: its sounds are in bosses/music-box.js (heard)
 /* --------------------------------------------------------------------- HUD -- */
 const H = {};
 function set(id, k, v, f) { if (H[k] === v) return; H[k] = v; f($(id), v); }

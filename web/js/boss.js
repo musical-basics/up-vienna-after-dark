@@ -219,3 +219,8 @@ function crow(g, e, F, i, dir) {
   g.spells.push(s);
   say(g, "bell", { enemy: e.id, spell: s.id, note: s.note, kind: e.kind });
 }
+
+/* ----------------------------------------- the Music Box, of Claude's Für Elise -- */
+// its own file, bosses/music-box.js; here it only takes its place in the four tables
+import * as musicBox from "./bosses/music-box.js";
+Object.assign(START, { musicbox: musicBox.start }); Object.assign(ENTER, { musicbox: musicBox.enter }); Object.assign(RAGE, { musicbox: musicBox.rage }); Object.assign(FIGHT, { musicbox: musicBox.fight });

@@ -1042,10 +1042,11 @@ function swing(g, h) {
   harm(g, best, P.damage, "sword");
 }
 // one fireball at somebody, now; without mana there is none
+// (a level may say what share of it a note costs, L.mana: Für Elise's long phrases cost what Vienna's short ones do)
 function launch(g, e, phrase, left, dmg = g.P.damage) {
-  const w = g.wizard, C = g.cfg;
-  if (w.mana < C.fireball.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
-  w.mana -= C.fireball.mana;
+  const w = g.wizard, C = g.cfg, cost = C.fireball.mana * (g.L.mana ?? 1);
+  if (w.mana < cost) { g.stats.dry++; say(g, "dry", {}); return null; }
+  w.mana -= cost;
   w.aim = 0.4;
   w.aimAt = e.x >= w.x ? 1 : -1;
   g.stats.fired++;
