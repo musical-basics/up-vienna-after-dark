@@ -711,19 +711,15 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 @keyframes mp-chapter { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 14%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
 @keyframes mp-fade { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #map.streets .mp-leaf { animation: mp-fade .6s .2s both; } }
-/* a phone held upright: the map keeps its height and scrolls sideways under the tabs, and the bar below is smaller */
-@media (orientation: portrait) and (max-width: 600px) {
+/* a phone, upright or on its side: the map keeps the height of its row and scrolls sideways under the tabs (its shape,
+   with the room above the drawing, comes on the map itself: street-maps.js, SIDEWAYS_Q and ROOM), and the bar is smaller */
+@media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
   #map.streets .mp-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
   #map.streets .mp-scroll::-webkit-scrollbar { display: none; }
-  #map.streets .mp-scroll svg { width: auto; height: 100%; aspect-ratio: 1440 / 640; overflow: hidden; }
-  #map.streets .mp-tabs { padding: 8px 8px 4px; gap: 6px; }
-  #map.streets .mp-mapname { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
-  #map.streets .mp-tab { padding: 4px 9px; min-height: 32px; font-size: 14px; }
+  #map.streets .mp-scroll svg { width: auto; height: 100%; overflow: hidden; }
   #map.streets .mp-chapter { padding: 12px 20px 14px; }
   #map.streets .mp-chapter b { font-size: 28px; }
   #game #map.streets { padding: 0; }
-  #map.streets .mapbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what what" "run go"; gap: 8px 12px; padding: 10px 14px 12px; align-items: end; }
-  #map.streets .mp-what { grid-area: what; } #map.streets .mp-run { grid-area: run; align-self: center; } #map.streets .mp-go { grid-area: go; }
   #map.streets .mp-camp { margin-bottom: 4px; } #map.streets .mp-camp button { padding: 3px 8px; min-height: 26px; font-size: 12px; }
   #map.streets .mapbar small { font-size: 14px; }
   #map.streets .mapbar h3 { font-size: 23px; }
@@ -732,4 +728,24 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #map.streets .mp-run em { font-size: 13px; }
   #map.streets #mp-ok { gap: 8px; padding: 5px 14px 5px 5px; } #map.streets #mp-ok .nc { min-width: 44px; min-height: 42px; padding: 1px 4px; } #map.streets #mp-ok .nc canvas { height: 38px !important; width: auto !important; } #map.streets #mp-ok .nc + span { font-size: 19px; }
   #map.streets .mp-go .two { gap: 14px; font-size: 14px; }
+}
+/* upright: the map's name over the tabs, the bar below the map in two rows */
+@media (orientation: portrait) and (max-width: 600px) {
+  #map.streets .mp-tabs { padding: 8px 8px 4px; gap: 6px; }
+  #map.streets .mp-mapname { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
+  #map.streets .mp-tab { padding: 4px 9px; min-height: 32px; font-size: 14px; }
+  #map.streets .mapbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what what" "run go"; gap: 8px 12px; padding: 10px 14px 12px; align-items: end; }
+  #map.streets .mp-what { grid-area: what; } #map.streets .mp-run { grid-area: run; align-self: center; } #map.streets .mp-go { grid-area: go; }
+}
+/* on its side: the screen is too short for the bar below the map, so the bar is a column at the right and the map has
+   the height; the map's name and its tabs on one row above it */
+@media (orientation: landscape) and (max-height: 500px) {
+  #game #map.streets { grid-template-columns: minmax(0, 1fr) clamp(220px, 31vw, 290px); grid-template-rows: minmax(0, 1fr); }
+  #map.streets #map-sheet { grid-area: 1 / 1; }
+  #map.streets .mapbar { grid-area: 1 / 2; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; padding: 10px 14px 10px 16px; border-top: 0; border-left: 4px solid #d9a441; box-shadow: -4px 0 0 #14060c; overflow-y: auto; scrollbar-width: none; }
+  #map.streets .mapbar::-webkit-scrollbar { display: none; }
+  #map.streets .mp-tabs { flex-wrap: nowrap; padding: 6px 8px 3px; gap: 6px; }
+  #map.streets .mp-mapname { flex-direction: row; align-items: baseline; gap: 6px; margin-right: 4px; font-size: 16px; white-space: nowrap; }
+  #map.streets .mp-mapname small { font-size: 11px; }
+  #map.streets .mp-tab { padding: 3px 8px; min-height: 30px; font-size: 13px; white-space: nowrap; }
 }

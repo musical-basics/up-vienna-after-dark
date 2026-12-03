@@ -9,18 +9,19 @@ export const OPENS = 15;                                   // the level whose wi
 export const STRENGTH = 16;                                // and how strong they are: as level 16
 export const isStop = (n) => (n | 0) > 900;
 
-// one stop: who, where (beside its place on map 1, its name below it or, where the road is, to one side), which hand, whose phrases (the place's own level, or the left
+// one stop: who, where (beside its place on map 1, its name below it or, where the road is, to one side; low enough that the
+// hat over him stays on the map, and out of the way of the hat over his neighbour), which hand, whose phrases (the place's own level, or the left
 // hand's levels before it), the short street before him, and what he carries
 export const STOPS = [
   {
-    n: 901, kind: "waiter", setting: "kaffeehaus", at: [470, 58], hand: "l", from: [12, 8], weather: null,
+    n: 901, kind: "waiter", setting: "kaffeehaus", at: [410, 95], side: "left", hand: "l", from: [12, 8], weather: null,
     name: "The Phantom Waiter's table", idea: "Left hand: skips, steps and the first chord", short: "Waiter",
     names: ["Skips, left hand", "C major five-finger (LH)", "C major triad (LH)"],
     warm: { name: "Last orders", foes: [["cup", ["CE", "C-D-E", "EDF"]], ["mouse", ["E-F-G", "CCC", "DF"]], ["cup", ["FEG", "G-F-E", "DDD"]], ["bluerat", ["CEDF", "F-E-D", "CE"]], ["cup", ["DFEG", "triad", "C-D-E"]]] },
     boss: ["CEDF", "C-D-E", "DFEG", "E-F-G", "CCCC", "G-F-E", "FEG", "triads"],
   },
   {
-    n: 902, kind: "ferryman", setting: "river", at: [1215, 33], side: "left", hand: "r", from: [9, 11], weather: "fog",
+    n: 902, kind: "ferryman", setting: "river", at: [1200, 95], hand: "r", from: [9, 11], weather: "fog",
     name: "The crossing in the fog", idea: "Fourths, fifths and Jingle Bells", short: "Ferryman",
     names: ["Perfect 4th (melodic)", "Perfect 5th (melodic)", "G pentascale", "Deck the Halls"],
     warm: { name: "Something on the water", foes: [["frog", ["CF", "FCF", "GAB"]], ["frog", ["GCG", "EEE", "CDE"]], ["bat", ["CG", "DCB", "FC"]], ["frog", ["CGCG", "GFED", "EDC"]], ["operaghost", ["GABCD", "CFCF", "GC"]]] },
@@ -34,7 +35,7 @@ export const STOPS = [
     boss: ["ABCDE", "DFDF", "DEFGA", "EDCB", "AGFE", "FDF", "ABC", "FGA"],
   },
   {
-    n: 904, kind: "countess", setting: "maze", at: [1140, 503], hand: "r", from: [14], weather: null,
+    n: 904, kind: "countess", setting: "maze", at: [1140, 535], hand: "r", from: [14], weather: null,
     name: "The Countess's own garden", idea: "Five fingers on G and F, the C major scale", short: "Countess",
     names: ["G major five-finger", "F major five-finger", "C major scale"],
     warm: { name: "Mind the topiary", foes: [["hedgehog", ["GAB", "FGA", "CDEF"]], ["soldier", ["EFG", "EDC", "GAB"]], ["hedgehog", ["DCBA", "CBAG", "FGA"]], ["mouse", ["CDEF", "GAB", "EDC"]], ["soldier", ["GABCD", "FGABC", "EFG"]]] },

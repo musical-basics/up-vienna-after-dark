@@ -113,7 +113,7 @@ async function startServer(port) {
   throw new Error("Static server failed to start");
 }
 async function boot(browser, url, size = { width: 1440, height: 900 }, query = "") {
-  const phone = size.width < 600;
+  const phone = size.width < 600 || size.height < 600;
   const ctx = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
@@ -190,6 +190,93 @@ test("E2E: each map draws its levels, no drawn stop overlaps another, names stay
         assert.equal(M.tabs.length, 4, tag);
       }
       assert.deepEqual(errors, [], `${size.width}x${size.height}: no errors`);
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
+
+// Every stop picked, one after another as a finger or the arrows pick them, and what the screen shows of it then
+// (run in the page). On a phone the map is cut at its own edges, so the visible map is the map's row between the tabs
+// and the bar; on a computer the drawing may reach past its row, but never under the tabs or the bar. A name is its
+// letters and their outline, not the font's whole line box; the hat is drawn as high as it bobs.
+function pickEach(ns) {
+  const V = window.__vad, sheet = document.getElementById("map-sheet"), out = [];
+  const R = (b) => ({ l: b.left, r: b.right, t: b.top, b: b.bottom });
+  const meet = (A, B) => !(A.r <= B.l + 0.5 || B.r <= A.l + 0.5 || A.b <= B.t + 0.5 || B.b <= A.t + 0.5);
+  const hit = (L, c) => { const x = Math.max(L.l, Math.min(c.x, L.r)), y = Math.max(L.t, Math.min(c.y, L.b)); return Math.hypot(x - c.x, y - c.y) < c.r - 0.5; };
+  const outside = (b, v) => b.t < v.t - 0.5 || b.b > v.b + 0.5 || b.l < v.l - 0.5 || b.r > v.r + 0.5;
+  const pen = document.createElement("canvas").getContext("2d");
+  const letters = (t) => {
+    const b = t.getBoundingClientRect(), m = t.getScreenCTM(), cs = getComputedStyle(t), fs = parseFloat(cs.fontSize);
+    pen.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const mt = pen.measureText(t.textContent), base = m.f + m.d * (+t.getAttribute("y") || 0), sw = ((parseFloat(cs.strokeWidth) || 0) * m.d) / 2;
+    return { l: b.left - sw, r: b.right + sw, t: base - mt.actualBoundingBoxAscent * m.d - sw, b: base + mt.actualBoundingBoxDescent * m.d + sw };
+  };
+  // what of a stop is drawn: all but its glow and the hidden part of the picture in its round window
+  const drawn = (el) => !el.closest("[clip-path], clipPath") && !(el.getAttribute("fill") || "").startsWith("url(");
+  for (const n of ns) {
+    V.UI.mapSel = n; V.UI.paintMap();
+    const scroll = sheet.querySelector(".mp-scroll"), svg = scroll.querySelector("svg"), k = svg.getScreenCTM().d;
+    let v = { l: 0, t: 0, r: innerWidth, b: innerHeight };
+    const cut = (el) => { const b = el.getBoundingClientRect(); v = { l: Math.max(v.l, b.left), t: Math.max(v.t, b.top), r: Math.min(v.r, b.right), b: Math.min(v.b, b.bottom) }; };
+    cut(sheet);
+    if (getComputedStyle(svg).overflow !== "visible") { cut(svg); cut(scroll); }
+    const covers = [...sheet.querySelectorAll(".mp-mapname, .mp-tab"), document.querySelector("#map .mapbar")].map((el) => R(el.getBoundingClientRect()));
+    const stops = [...svg.querySelectorAll(":scope > .pl, :scope > .lv, :scope > .bs")].map((g) => {
+      const what = g.classList.contains("bs") ? `the ${g.dataset.kind}` : `${g.classList.contains("lv") ? "lamp" : "level"} ${g.dataset.n || g.querySelector(".no")?.textContent}`;
+      const parts = [...g.querySelectorAll("circle, text, path, rect, ellipse")].filter(drawn).map((el) => (el.tagName === "text" ? letters(el) : R(el.getBoundingClientRect())));
+      const discs = [...g.querySelectorAll("circle")].filter(drawn).map((c) => { const b = c.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }; }).filter((c) => c.r >= 6 * k);
+      const crown = g.classList.contains("bs") ? R(g.querySelector(":scope > g:nth-of-type(2)").getBoundingClientRect()) : null, nm = g.querySelector(".nm");
+      return { what, sel: g.classList.contains("sel"), parts, discs, crown, name: nm && { ...letters(nm), text: nm.textContent } };
+    });
+    const hatG = svg.querySelector("[id='map-hat']"), c = hatG && hatG.getScreenCTM();
+    const hat = c ? [[-22, -10, 22, 4], [-14, -27, 14, -4], [-5, -32, 5, -22]].map(([l, t, r, b]) => ({ l: c.e + l * k, r: c.e + r * k, t: c.f + (t - 9) * k, b: c.f + b * k })) : [];
+    const S = stops.find((s) => s.sel), bad = [];
+    if (!S) { out.push(`${n}: nothing picked`); continue; }
+    for (const b of S.parts) if (outside(b, v)) { bad.push(`cut off at the edge of the map (${["l", "t", "r", "b"].map((e) => `${e} ${b[e].toFixed(0)}/${v[e].toFixed(0)}`).join(" ")})`); break; }
+    for (const b of S.parts) if (covers.some((cv) => meet(b, cv))) { bad.push("under the tabs or the bar"); break; }
+    for (const h of hat) {
+      if (outside(h, v) || covers.some((cv) => meet(h, cv))) bad.push("the hat over it is cut off or under the tabs");
+      for (const B of stops) if (B !== S && ((B.name && meet(h, B.name)) || hit(h, B.discs[0] || { x: -1e9, y: 0, r: 0 }))) bad.push(`the hat over it covers ${B.what}`);
+    }
+    for (const A of stops) {
+      if (!A.name) continue;
+      for (const B of stops) {
+        if (B === A) continue;
+        if (B.discs.some((d) => hit(A.name, d)) || (B.crown && meet(A.name, B.crown))) bad.push(`the name "${A.name.text}" runs into ${B.what}`);
+        if (B.name && meet(A.name, B.name) && A.what < B.what) bad.push(`the names "${A.name.text}" and "${B.name.text}" overlap`);
+      }
+    }
+    const moved = ["game", "map", "map-sheet"].filter((id) => document.getElementById(id).scrollTop);
+    if (moved.length || document.scrollingElement.scrollTop) bad.push(`the screen itself scrolled (${moved})`);
+    for (const b of new Set(bad)) out.push(`${n} picked: ${b}`);
+  }
+  return out;
+}
+
+test("E2E: on a phone, upright or on its side (and on the computer), every stop on every map is whole and readable when picked: under the tabs, above the bar, its name clear of every other stop and name, the hat over it covering none", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { width: 430, height: 932 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
+      const tag = `${size.width}x${size.height}`, { ctx, page, errors } = await boot(browser, url, size);
+      // every map reached, every level won, the five boss stops open and beaten (each stop as large as it is ever drawn)
+      await setRun(page, LAST, 3);
+      await page.evaluate(() => { __vad.run.bosses = [901, 902, 903, 904, 905]; });
+      for (let p = 0; p < MAPS.length; p++) {
+        const [a, b] = rangeOf(p), ns = [...range(a, Math.min(b, LAST)), ...(p === 0 ? [901, 902, 903, 904, 905] : [])];
+        await page.evaluate((n) => __vad.UI.openMap(n), ns[0]);
+        await page.waitForSelector(`#map.show #map-sheet .mp-scroll[data-page="${p}"] svg`, { timeout: 5000 });
+        const map = await page.evaluate(() => { const b = document.querySelector("#map-sheet .mp-scroll").getBoundingClientRect(); return { h: b.height, w: b.width }; });
+        assert.ok(map.h > 300 && map.w > 300, `${tag} map ${p + 1}: the map has room on the screen (${map.w.toFixed(0)} x ${map.h.toFixed(0)})`);
+        assert.deepEqual(await page.evaluate(pickEach, ns), [], `${tag} map ${p + 1}`);
+      }
+      assert.deepEqual(errors, [], `${tag}: no errors`);
       await ctx.close();
     }
   } finally {
