@@ -573,8 +573,10 @@ function play(level, opts = {}) {
 const sheetsOf = (n) => {
   const l = levelOf(n), seen = new Set();
   if (!l) return [];
-  const all = { ...l.extra, ...l.set, ...(l.sets?.r || {}), ...(l.sets?.l || {}), ...(l.extras?.r || {}), ...(l.extras?.l || {}) };
-  return Object.values(all).filter((p) => !G.engraved.has(p.sheet) && !seen.has(p.sheet) && seen.add(p.sheet));
+  // each hand's music on its own: a level that changes hands names its phrases the same in both
+  // (p0_a is the right hand's and the left hand's), so merged by name one hand would never be engraved
+  const all = [l.extra, l.set, l.sets?.r, l.sets?.l, l.extras?.r, l.extras?.l].flatMap((s) => Object.values(s || {}));
+  return all.filter((p) => !G.engraved.has(p.sheet) && !seen.has(p.sheet) && seen.add(p.sheet));
 };
 async function idleEngrave() {
   for (const l of [...CONFIG.levels].sort((a, b) => Math.abs(a.n - G.level) - Math.abs(b.n - G.level))) for (const p of sheetsOf(l.n)) {
@@ -970,7 +972,7 @@ let blocks = [], blockAt = 0;
 function blocked() {
   if (performance.now() < blockAt) return blocks;
   blockAt = performance.now() + 300;
-  blocks = ["friends", "kit", "ghosts"].map($).filter((el) => el.childElementCount && G.screen === "play").map((el) => { const b = el.getBoundingClientRect(), S = G.view.S; return { l: b.left / S - 4, r: b.right / S + 4, t: b.top / S - 4, b: b.bottom / S + 4 }; });
+  blocks = [...["friends", "kit", "ghosts"].map($), ...document.querySelectorAll("#hud .plate")].filter((el) => el.childElementCount && G.screen === "play").map((el) => { const b = el.getBoundingClientRect(), S = G.view.S; return { l: b.left / S - 4, r: b.right / S + 4, t: b.top / S - 4, b: b.bottom / S + 4 }; });
   return blocks;
 }
 
