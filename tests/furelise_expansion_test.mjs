@@ -317,15 +317,23 @@ test("End-to-end campaign switcher, Forest Map, Level 1/2/11 play cleanly in hea
         else if (ch.kind === "scale") for (const m of ch.notes) { __vad.press(m); __vad.lift(m); }
         else document.getElementById("tr-tap")?.click();
       };
-      for (let r = 0; r < 3; r++) pressAll(); // reps 1-3 done -> enters 2x tier
+      const upTo = (rate) => { const at = []; for (let r = 0; r < 30 && ch.rate < rate; r++) pressAll(); at.push(ch.reps); return at[0]; };
+      const twoAt = upTo(2); // 15 notes paid -> enters 2x tier
       labels.push(document.getElementById("tr-rate")?.textContent);
-      for (let r = 0; r < 3; r++) pressAll(); // reps 4-6 done -> enters 3x tier
+      const threeAt = upTo(3); // 30 notes paid -> enters 3x tier
       labels.push(document.getElementById("tr-rate")?.textContent);
-      return { labels, coins: ch.coins, reps: ch.reps };
+      const tag = document.querySelector("#treasure .tr-tag").textContent, board = document.getElementById("tr-board").innerHTML;
+      return { labels, coins: ch.coins, reps: ch.reps, twoAt, threeAt, per: ch.notesPerRep, hand: ch.hand, chHand: ch.challenge.hand, tag, leftBoard: board.includes("LEFT HAND") };
     });
     assert.deepEqual(badgeLabels.labels, ["1x gold/note", "2x gold/note", "3x gold/note"]);
-    assert.equal(badgeLabels.reps, 6);
+    assert.equal(badgeLabels.twoAt, Math.ceil(15 / badgeLabels.per), "2x after 15 notes paid");
+    assert.equal(badgeLabels.threeAt, Math.ceil(30 / badgeLabels.per), "3x after 30 notes paid");
     assert.ok(badgeLabels.coins > 0);
+    // Fur Elise level 2 is a left-hand level: its chest is a left-hand challenge, and says so
+    assert.equal(badgeLabels.hand, "l");
+    assert.equal(badgeLabels.chHand, "l");
+    assert.match(badgeLabels.tag, /Left hand/);
+    assert.equal(badgeLabels.leftBoard, true);
 
     assert.deepEqual(errors, [], `Browser errors: ${errors.join("; ")}`);
     await context.close();

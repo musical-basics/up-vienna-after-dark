@@ -1386,11 +1386,16 @@ function closeHandSwitch({ force = false } = {}) {
   syncScreens();
 }
 function openChest() {
-  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control });
+  // the hand that is playing now (a level can switch hands): a left-hand chest asks for the left hand, in the keys its level uses
+  const g = G.game, hand = g?.hand || levelOf(G.level)?.hand || "r";
+  const keys = hand === "l" ? Object.values(g?.sets?.[hand] || {}).flatMap((p) => p.notes) : null;
+  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control, hand, keys });
   G.treasure = ch;
   G.frozen = true;
   letEverythingGo();
   sfx.take();
+  const tag = document.querySelector("#treasure .tr-tag");
+  if (tag) tag.textContent = ch.kind !== "burst" && ch.hand === "l" ? "Treasure Chest · Left hand" : "Treasure Chest";
   $("tr-title").textContent = ch.name;
   $("tr-lesson").textContent = ch.lesson;
   if (ch.kind === "burst") {
@@ -1399,7 +1404,7 @@ function openChest() {
   } else {
     const tok = (m) => { const n = nameOf(m).replace("♯", "#").replace("♭", "b"); return n + "q"; };
     const text = ch.kind === "chord" ? ch.notes.map((m) => tok(m).replace(/q$/, "")).join("+") + "w" : ch.notes.map(tok).join(" ");
-    const phrase = buildPhrase("tr", { hand: "r", key: 0, text });
+    const phrase = buildPhrase("tr", { hand: ch.hand, key: 0, text });
     engrave(phrase).then((e) => { if (G.treasure === ch) $("tr-staff").replaceChildren(notesOn(e, 74)); }).catch(oops);
   }
   syncScreens();
@@ -1424,7 +1429,7 @@ function paintTreasure() {
   const rateEl = $("tr-rate");
   if (rateEl) {
     const rate = ch.rate || 1;
-    rateEl.textContent = `${rate}x gold/note`;
+    rateEl.textContent = ch.kind === "burst" ? `${rate}x gold` : `${rate}x gold/note`;
     rateEl.dataset.rate = String(rate);
   }
   $("tr-coins").textContent = `+${ch.coins} coins`;
