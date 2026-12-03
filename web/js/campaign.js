@@ -110,6 +110,7 @@ export function refused(cfg, run, id) {
   const t = thing(cfg, id);
   if (!t) return "nothing";
   if (t.level && !run.won.includes(t.level)) return "level";
+  if (t.ghost && !(run.ghosts && run.ghosts[t.ghost])) return "ghost";      // a ghost's steps: not before he has that ghost
   if (t.unit) return run.allies.length >= cfg.recruit.party ? "party" : run.gold < priceOf(cfg, run, id) ? "coins" : null;
   if (owned(cfg, run, id) >= t.most) return t.shelf === "items" ? "full" : "all";
   return run.gold < priceOf(cfg, run, id) ? "coins" : null;
@@ -122,6 +123,15 @@ export function buy(cfg, run, id) {
   run.bought[id] = (run.bought[id] | 0) + 1;
   if (t.unit) run.allies.push(soldier(cfg, run, t.unit, { paid: true })); else if (t.shelf === "items") run.bag[id]++; else run.shop[id] = (run.shop[id] | 0) + 1;
   return true;
+}
+// what it says on the shelf. A ghost's steps say what he has now and what the next step makes of it ("3.2 → 3.8"),
+// and once they are all his, what he has
+export function saysOf(cfg, run, id) {
+  const t = thing(cfg, id);
+  if (!t.ghost) return t.says.replace("{gives}", t.gives);
+  const n = Math.min(t.most, (run.shop && run.shop[id]) | 0), K = cfg.ghosts[t.ghost];
+  const at = (key, i) => (i ? t[key][i - 1] : K[key]), num = (v) => String(Math.round(v * 10) / 10);
+  return t.says.replace(/\{(damage|again)\}/g, (m, key) => (n < t.most ? `${num(at(key, n))} → ${num(at(key, n + 1))}` : num(at(key, n))));
 }
 // what everything there is would cost (once each item, every upgrade to its end; soldiers apart)
 export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : t.most); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }

@@ -34,3 +34,15 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   `analytics` is the game's schema): `a19899d6-b590-48b9-aa23-0ff38af3a7d3` (host `public.vienna.local`, from a test run before
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
+
+## Soldiers walk with him; the ghosts rest and can be bought up (2026-12-03, brief #3799)
+
+- **Soldiers** (`web/js/party.js` `moveAllies`, numbers in `config.js` `allies.escort`): each keeps a place in a loose escort
+  around the wizard, those who fight hand to hand before him, those who shoot behind him. As soon as an enemy is on the
+  screen they go for it (hand to hand only for whom they can reach), and when nobody is on the screen they come back to
+  his side. (They had charged on to the next enemy from the start of a level.)
+- **The ghosts rest** after a summon (`config.js` `ghosts.*.again`, 90 s) and come again; the seconds are counted down on
+  their portraits (piano and mouse mode) and on the mouse mode's E slot. **Mozart** hits harder: 6 a golden bolt (was 4.5).
+- **Their steps in the shop** ("For good", `shop.upgrades.beethoven` / `.mozart`, only once that ghost is won): three
+  each, 90, 140 and 216 coins; each makes his blows harder and brings him back sooner. Kept in `run.shop`.
+- Test: `tests/allies_ghosts_test.mjs`.

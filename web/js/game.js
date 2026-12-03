@@ -571,8 +571,10 @@ function play(level, opts = {}) {
 const sheetsOf = (n) => {
   const l = levelOf(n), seen = new Set();
   if (!l) return [];
-  const all = { ...l.extra, ...l.set, ...(l.sets?.r || {}), ...(l.sets?.l || {}), ...(l.extras?.r || {}), ...(l.extras?.l || {}) };
-  return Object.values(all).filter((p) => !G.engraved.has(p.sheet) && !seen.has(p.sheet) && seen.add(p.sheet));
+  // each hand's music on its own: a level that changes hands names its phrases the same in both
+  // (p0_a is the right hand's and the left hand's), so merged by name one hand would never be engraved
+  const all = [l.extra, l.set, l.sets?.r, l.sets?.l, l.extras?.r, l.extras?.l].flatMap((s) => Object.values(s || {}));
+  return all.filter((p) => !G.engraved.has(p.sheet) && !seen.has(p.sheet) && seen.add(p.sheet));
 };
 async function idleEngrave() {
   for (const l of [...CONFIG.levels].sort((a, b) => Math.abs(a.n - G.level) - Math.abs(b.n - G.level))) for (const p of sheetsOf(l.n)) {
@@ -755,6 +757,7 @@ function handle() {
       case "gone": case "back": sfx.woo(pan); break;
       case "lamp": sfx.lamp(clamp((ev.x - g.cam - 720) / 720, -1, 1)); if (ev.n === 1) toast("Every lamp you pass is lit, and gives you <span>a little mana</span>", "soft", 3); break;
       case "ghost": sfx.ghost(); break;
+      case "ghostback": sfx.twinkle(0); break;                                     // rested: his portrait says ready
       case "knock": sfx.knock(ev.n, ev.of); break;
       case "ghostheal": sfx.ghostheal(); break;
       case "mozart": sfx.twinkle(0); sfx.star(0); break;
@@ -904,9 +907,9 @@ function hud(all) {
   const actKey = g.control === "mouse" ? `${g.bag.health}/${g.bag.mana}/${g.grenades}/${g.bag.revive}/${gh.map((o) => o.who + (o.used ? "u" : o.ready ? "r" : "w")).join(",")}` : "piano";
   set("action-bar", "act", actKey, (el) => {
     if (g.control !== "mouse") { el.innerHTML = ""; return; }
-    const ghOpen = gh.find((o) => o.ready), ghAny = gh.length > 0;
-    const ghLabel = ghOpen ? CONFIG.ghosts[ghOpen.who].short : ghAny ? "Used" : "None";
-    const ghSvg = ghOpen ? GHOST[ghOpen.who] : ghAny ? GHOST[gh[0].who] : GHOST.beethoven;
+    const ghOpen = gh.find((o) => o.ready), ghAny = gh.length > 0, soon = soonest(gh);
+    const ghLabel = ghOpen ? `${CONFIG.ghosts[ghOpen.who].short} <i class="ok">ready</i>` : soon ? `${CONFIG.ghosts[soon.who].short} <i class="cd" data-who="${soon.who}"></i>` : ghAny ? "Wait" : "None";
+    const ghSvg = ghOpen ? GHOST[ghOpen.who] : soon ? GHOST[soon.who] : ghAny ? GHOST[gh[0].who] : GHOST.beethoven;
     el.innerHTML = [
       `<button type="button" class="act-slot ${g.bag.health ? "" : "empty"}" data-act="health"><kbd>1</kbd>${SHOPI.health}<b>${g.bag.health}</b></button>`,
       `<button type="button" class="act-slot ${g.bag.mana ? "" : "empty"}" data-act="mana"><kbd>2</kbd>${SHOPI.mana}<b>${g.bag.mana}</b></button>`,
@@ -916,20 +919,37 @@ function hud(all) {
       `<span class="act-tip">WASD Move · Click / Space Fire</span>`,
     ].join("");
   });
+  ghostClocks(gh);
 }
 
-// the ghosts he may call: a small portrait each, with its notes
+// the ghosts he may call: a small portrait each, with its notes. Called, he rests: the seconds before he can be called
+// again are on his face, counting down (ghostClocks), and his notes stay, dimmed, so nothing moves; rested, he is ready
 function paintGhosts(el, g, list) {
   el.replaceChildren(...list.map((o) => {
     const d = document.createElement("div"), on = g.attack && g.attack.phrase === o.phrase, e = G.engraved.get(g.phrases[o.phrase].sheet);
     d.className = `gh ${o.used ? "used" : on ? "on" : o.ready ? "ready" : "wait"}`;
     d.dataset.who = o.who;
-    d.innerHTML = `<span class="face">${GHOST[o.who]}</span><span class="nt"></span>`;
+    d.innerHTML = `<span class="face">${GHOST[o.who]}<span class="cd"></span><b class="sec"></b></span><span class="tag">${o.used ? "back in" : o.ready || on ? "ready" : "wait"}</span><span class="nt"><em class="left"></em></span>`;
     const nt = d.lastElementChild;
-    if (o.used) nt.textContent = "has been";
-    else if (e) nt.append(notesOn(e, 62, (i) => (on && i < g.attack.i ? "#d63a12" : on && i === g.attack.i ? "#1a4fa0" : "#1a1220")));
+    if (e) nt.append(notesOn(e, 62, (i) => (on && i < g.attack.i ? "#d63a12" : on && i === g.attack.i ? "#1a4fa0" : "#1a1220")));
     return d;
   }));
+  ghostClocks(list, true);
+}
+// the ghost who is back soonest, of those who rest
+const soonest = (list) => list.filter((o) => o.used).sort((a, b) => a.wait - b.wait)[0] || null;
+// the clocks on the portraits and on the action bar: whole seconds, written only when they change, and a ring that
+// fills while he rests
+function ghostClocks(list, all = false) {
+  for (const o of list) {
+    const d = $("ghosts").querySelector(`.gh[data-who="${o.who}"]`);
+    if (!d) continue;
+    const s = o.used ? String(Math.max(1, Math.ceil(o.wait))) : "", k = o.used && o.of > 0 ? (1 - o.wait / o.of).toFixed(3) : "1", cd = d.querySelector(".cd"), sec = d.querySelector(".sec");
+    if (all || sec.textContent !== s) { sec.textContent = s; sec.classList.toggle("on", !!s); cd.classList.toggle("on", !!s); d.querySelector(".left").textContent = s ? s + "s" : ""; }
+    if (all || cd.dataset.k !== k) { cd.dataset.k = k; cd.style.setProperty("--k", k); }
+  }
+  const b = $("action-bar").querySelector(".cd[data-who]"), o = b && list.find((x) => x.who === b.dataset.who);
+  if (o) { const s = Math.max(1, Math.ceil(o.wait)) + "s"; if (b.textContent !== s) b.textContent = s; }
 }
 // a phrase on a small canvas, so many pixels high
 function notesOn(e, h, col = () => "#1a1220") {
@@ -943,7 +963,7 @@ let blocks = [], blockAt = 0;
 function blocked() {
   if (performance.now() < blockAt) return blocks;
   blockAt = performance.now() + 300;
-  blocks = ["friends", "kit", "ghosts"].map($).filter((el) => el.childElementCount && G.screen === "play").map((el) => { const b = el.getBoundingClientRect(), S = G.view.S; return { l: b.left / S - 4, r: b.right / S + 4, t: b.top / S - 4, b: b.bottom / S + 4 }; });
+  blocks = [...["friends", "kit", "ghosts"].map($), ...document.querySelectorAll("#hud .plate")].filter((el) => el.childElementCount && G.screen === "play").map((el) => { const b = el.getBoundingClientRect(), S = G.view.S; return { l: b.left / S - 4, r: b.right / S + 4, t: b.top / S - 4, b: b.bottom / S + 4 }; });
   return blocks;
 }
 

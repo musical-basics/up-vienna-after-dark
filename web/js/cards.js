@@ -6,10 +6,10 @@ import { wants } from "./phrases.js";
 import { clamp, TAU } from "./art/kit.js";
 
 export function createCards(cfg) {
-  const C = new Map(), prevOrder = new Map(), pairLead = new Map();
+  const C = new Map();
   let sp = cfg.look.staffSpace, z = 1; // staff space and camera card zoom factor
   const api = { list: [] };
-  api.reset = () => { C.clear(); prevOrder.clear(); pairLead.clear(); api.list = []; };
+  api.reset = () => { C.clear(); api.list = []; };
 
   // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
   // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
@@ -57,49 +57,6 @@ export function createCards(cfg) {
     return { next, done: p.notes.map((_, i) => (p.chords.findIndex((k) => k.includes(i)) < A.chord || A.got.includes(i))) };
   };
 
-  // Hysteresis on front-to-back creature order so minor bobbing or hopping never flips cards back and forth.
-  function sortWithHysteresis(cards, dt) {
-    const HYST_GAP = 54;
-    const SWAP_HOLD = 0.32;
-    const activeIds = new Set(cards.map((c) => c.id));
-    for (const id of prevOrder.keys()) if (!activeIds.has(id)) prevOrder.delete(id);
-    for (const key of pairLead.keys()) {
-      const [a, b] = key.split("|").map(Number);
-      if (!activeIds.has(a) || !activeIds.has(b)) pairLead.delete(key);
-    }
-    const ordered = [...cards].sort((a, b) => {
-      const oa = prevOrder.has(a.id) ? prevOrder.get(a.id) : 1e6;
-      const ob = prevOrder.has(b.id) ? prevOrder.get(b.id) : 1e6;
-      return oa - ob || a.frontScore - b.frontScore;
-    });
-    for (let pass = 0; pass < ordered.length; pass++) {
-      let swapped = false;
-      for (let i = 0; i < ordered.length - 1; i++) {
-        const a = ordered[i], b = ordered[i + 1];
-        const key = `${a.id}|${b.id}`;
-        const aWasTracked = prevOrder.has(a.id), bWasTracked = prevOrder.has(b.id);
-        if (!aWasTracked && bWasTracked) {
-          if (b.frontScore < a.frontScore) { ordered[i] = b; ordered[i + 1] = a; swapped = true; }
-          continue;
-        }
-        if (b.frontScore + HYST_GAP < a.frontScore) {
-          const held = (pairLead.get(key) || 0) + dt;
-          pairLead.set(key, held);
-          if (held >= SWAP_HOLD || (!aWasTracked && !bWasTracked)) {
-            ordered[i] = b; ordered[i + 1] = a;
-            pairLead.delete(key);
-            swapped = true;
-          }
-        } else {
-          pairLead.delete(key);
-        }
-      }
-      if (!swapped) break;
-    }
-    ordered.forEach((c, idx) => prevOrder.set(c.id, idx));
-    return ordered;
-  }
-
   api.step = (g, stage, f, engraved, letters, dt) => {
     const V = f.view, P = f.project;
     z = V.card || 1; sp = cfg.look.staffSpace * z;
@@ -113,22 +70,14 @@ export function createCards(cfg) {
         if (d < at) { at = d; nearestActive = e.id; }
       }
     }
-    // a card goes where its creature goes, at once: the anchor is held only within a small band, so a
-    // jitter or a hop does not shake it, but walking (or the camera panning) never leaves it behind
-    const bandX = 8 * z, bandY = 8 * z;
-    const anchorTo = (c, x, y) => {
-      if (c.ax == null || c.fresh) { c.ax = x; c.ay = y; return; }
-      c.ax = clamp(c.ax, x - bandX, x + bandX);
-      c.ay = clamp(c.ay, y - bandY, y + bandY);
-    };
 
     for (const e of g.enemies) {
       if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
       const a = stage.actors.get(e.id), eng = engraved.get(g.phrases[e.phrase].sheet);
       if (!a || !eng) continue;
       let c = C.get(e.id);
-      if (!c) { c = { id: e.id, born: 0, x: 0, y: 0, fresh: true, done: 0, wrong: 0, flashes: [], hp: e.hp }; C.set(e.id, c); }
-      c.keep = true;
+      if (!c) { c = { id: e.id, born: 0, x: 0, y: 0, done: 0, wrong: 0, flashes: [], hp: e.hp }; C.set(e.id, c); }
+      c.keep = true; c.gone = 0;
       c.born += dt;
       c.eng = eng;
       c.kind = a.kind;
@@ -150,18 +99,18 @@ export function createCards(cfg) {
       c.lit = (c.lit || 0) + ((c.active ? 1 : 0) - (c.lit || 0)) * Math.min(1, dt * 14);
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
-
+      // (the Baron rides round and round: his music stays over the middle of it, where it can be read)
       const head = c.still ? P(c.still.cx + 40, 0.5, a.tall * 0.86) : P(a.x, a.z, a.y * (e.K.boss ? 0.25 : 1) + a.tall);
-      // Stabilized layout anchor dampens hops/bobs while thread remains attached to the live head.
-      const layoutY = (!e.up && !e.K.fly && !e.K.boss) ? a.y * 0.2 : a.y * (e.K.boss ? 0.25 : 1);
-      const anchor = c.still ? head : P(a.x, a.z, layoutY + a.tall);
-      c.hx = head.x; c.hy = head.y;
-      anchorTo(c, anchor.x, anchor.y);
+      c.hx = head.x; c.hy = head.y;                          // the thread goes to the head itself, hops and all
       c.tip = c.still ? P(a.x, a.z, a.tall * 0.95) : null;
+      if (c.still) follow(c, c.still.cx + 40, 0.5, a.tall * 0.86, dt);
+      else follow(c, a.x, a.z, (a.mode === "hop" ? 0 : a.y) * (e.K.boss ? 0.25 : 1) + a.tall, dt);
+      c.home = P(c.wx, c.wz, c.wh);
+      c.depth = c.still ? 1 : a.z;
       c.gap = Math.abs(e.x - g.wizard.x);
-      c.gz = a.z;
-      c.frontScore = c.gap - (a.z || 0.5) * 140;
-      if (c.spoken) { c.gone2 = (c.gone2 || 0) + dt; } else { c.gone2 = 0; wanted.push(c); }
+      c.rank = e.K.boss ? 1 : 2;
+      c.gone2 = c.spoken ? (c.gone2 || 0) + dt : 0;
+      wanted.push(c);                                       // (one that is spoken stays where it is while it fades)
     }
 
     // the green notes of the hurt, and a bell's own note
@@ -169,178 +118,280 @@ export function createCards(cfg) {
       const eng = engraved.get(g.phrases[phrase].sheet);
       if (!eng) return;
       let c = C.get(id);
-      if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, fresh: true, done: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
+      if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, done: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
       Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
       c.born += dt;
       c.hp += ((o.hp || 0) - c.hp) * Math.min(1, dt * 12);
       c.active = o.active; c.target = false; c.play = c.active ? marks(g, g.phrases[phrase]) : null;
+      c.done = Math.max(0, c.done - dt * 7);
       c.lit = (c.lit || 0) + ((c.active ? 1 : 0) - (c.lit || 0)) * Math.min(1, dt * 14);
       c.wrong = Math.max(0, c.wrong - dt * 1.6);
       for (let i = c.flashes.length - 1; i >= 0; i--) { c.flashes[i].t += dt; if (c.flashes[i].t > 0.5) c.flashes.splice(i, 1); }
       const head = P(x, zLane, h);
       c.tip = o.tip || null;
       c.hx = head.x; c.hy = head.y;
-      anchorTo(c, head.x, head.y);
-      c.gap = Math.abs(x - g.wizard.x) + (role === "bell" ? -2000 : 0);
-      c.gz = zLane;
-      c.frontScore = c.gap - (zLane || 0.5) * 140;
+      follow(c, x, zLane, h, dt);
+      c.home = P(c.wx, c.wz, c.wh);
+      c.depth = zLane;
+      c.gap = Math.abs(x - g.wizard.x);
+      c.rank = role === "bell" ? 0 : 3;                       // a bell's note first, a friend's last
       wanted.push(c);
     };
     for (const e of g.allies) { if (e.hp <= 0 || !e.phrase || !onScreen(g, e)) continue; const a = stage.actors.get(e.id); if (a) small(e.id, "ally", e.phrase, a.x, a.z, a.tall, { hp: e.hp, maxHp: e.maxHp, active: !!g.attack && g.attack.phrase === e.phrase }); }
+    // (a ring circles; its note stays over the spot it circles)
     let nth = 0;
     for (const s of g.spells) if (s.phrase && (s.loop || onScreen(g, s))) { if (s.loop) small("s" + s.id, "bell", s.phrase, s.cx + (nth++ ? 130 : -60), 0.2, 250, { active: false, met: s.met != null, tip: P(s.x, s.z, 96) }); else small("s" + s.id, "bell", s.phrase, s.x, s.z, 96, { active: false, met: s.met != null }); }
-    for (const [id, c] of C) if (!c.keep) { c.gone = (c.gone || 0) + dt; c.done = 1; if (c.gone > 0.25) C.delete(id); }
+    for (const [id, c] of C) if (!c.keep) { c.gone = (c.gone || 0) + dt; c.done = 1; c.ref = null; if (c.gone > 0.25) C.delete(id); }
 
-    const topLimit = f.cardTop, M = 10 * z;
-    const box = (c, x, y) => ({ l: x - c.w / 2, r: x + c.w / 2, t: y - c.h, b: y, y, id: c.id });
-    const covered = (b) => (f.block || []).some((k) => b.l < k.r && b.r > k.l && b.t < k.b && b.b > k.t);
-    const hits = (p, q) => p.l < q.r + M && p.r > q.l - M && p.t < q.b + M && p.b > q.t - M;
+    place(wanted, g, stage, f, Math.max(0, dt || 0));
 
-    const heads = [];
-    for (const a of stage.actors.values()) if (a.dead < 0 && a.seen) {
-      const h = P(a.x, a.z, a.y + a.tall);
-      heads.push({ id: a.id, l: h.x - a.K.wide * 0.45, r: h.x + a.K.wide * 0.45, t: h.y, b: h.y + a.tall * 0.85, w: 0.05 });
-    }
-    {
-      const w = P(g.wizard.x, g.wizard.z, stage.wiz.tall);
-      heads.push({ id: 0, l: w.x - 50, r: w.x + 80, t: w.y, b: w.y + stage.wiz.tall * 0.9, w: 0.07 });
-    }
-    const cover = (b) => {
-      let s = 0;
-      for (const h of heads) {
-        const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t);
-        if (ow > 0 && oh > 0) s += ow * oh * h.w;
-      }
-      return s;
-    };
-
-    const tries = [0, 36, -36, 72, -72, 112, -112, 160, -160, 210, -210, 270, -270, 340, -340, 420, -420];
-    const ordered = sortWithHysteresis(wanted, Math.max(0, dt));
-
-    function arrange(order) {
-      const placed = [], at = new Map();
-      let total = 0, jam = 0;
-      for (const c of order) {
-        let best = null;
-        const base = c.ay - 16, lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
-        // where it stood last time, measured from its creature (so the place walks with it)
-        const keepX = c.tdx != null && !c.fresh ? c.ax + c.tdx : null, keepY = c.tdy != null && !c.fresh ? c.ay + c.tdy : null;
-        const candX = [];
-        if (keepX != null) candX.push(clamp(keepX, lo, hi));
-        for (const dx of tries) candX.push(clamp(c.ax + dx, lo, hi));
-
-        for (const x of candX) {
-          const ys = [];
-          if (keepY != null) ys.push(clamp(keepY, topLimit + c.h, V.base - 6));
-          ys.push(base, base - 38, base - 78, base - 120, base - 166, base - 218, base - 276, base - 340, base + 56, base + 120, base + 190);
-          for (const p of placed) if (p.l < x + c.w / 2 + M && p.r > x - c.w / 2 - M) ys.push(p.t - M, p.b + M + c.h);
-
-          for (const y of ys) {
-            const b = box(c, x, y);
-            if (y > V.base - 6 || b.t < topLimit - 0.5 || covered(b)) continue;
-            if (placed.some((p) => hits(b, p))) continue;
-            let cost = Math.abs(x - c.ax) * 0.95 + (y > base ? (y - base) * 3.8 + 130 : base - y) + cover(b);
-            // Smoothness continuity: favor keeping near previous collision-free target
-            if (keepX != null) cost += (Math.abs(x - keepX) + Math.abs(y - keepY)) * 0.72;
-            // Front-to-back correspondence: avoid stacking a back card lower (more forward) than an overlapping front card
-            for (const p of placed) {
-              if (b.l < p.r + 12 && b.r > p.l - 12 && y > p.y + 8) cost += 260;
-            }
-            if (!best || cost < best.cost) best = { cost, x, y, b };
-          }
-        }
-        if (!best) {
-          const x = clamp(c.ax, lo, hi), y = clamp(Math.max(base - 64, topLimit + c.h), topLimit + c.h, V.base - 6);
-          best = { cost: 5000, x, y, b: box(c, x, y) };
-          jam++;
-        }
-        placed.push(best.b);
-        at.set(c, best);
-        total += best.cost;
-      }
-      return { at, total, jam };
-    }
-
-    const plan = arrange(ordered);
-
-    // Critically damped, velocity-capped glide toward non-overlapping targets (zero sudden teleports).
-    // What glides is the card's place relative to its creature (gx, gy); the creature itself is
-    // followed at once, so a card re-sorts smoothly but never trails behind a walking creature.
-    for (const c of ordered) {
-      const best = plan.at.get(c), lo = c.w / 2 + 8, hi = V.w - c.w / 2 - 8;
-      c.tdx = best.x - c.ax;
-      c.tdy = best.y - c.ay;
-      if (c.fresh || c.gx == null) {
-        c.gx = c.tdx;
-        c.gy = c.tdy;
-        c.fresh = false;
-      } else if (dt > 0) {
-        const tau = c.target ? 0.20 : 0.34;
-        const alpha = 1 - Math.exp(-dt / tau);
-        let dx = (c.tdx - c.gx) * alpha;
-        let dy = (c.tdy - c.gy) * alpha;
-        const stepLen = Math.hypot(dx, dy);
-        const cap = (c.target ? 340 : 220) * dt;
-        if (stepLen > cap && stepLen > 1e-6) {
-          const s = cap / stepLen;
-          dx *= s;
-          dy *= s;
-        }
-        c.gx += dx;
-        c.gy += dy;
-      }
-      c.x = clamp(c.ax + c.gx, lo, hi);
-      c.y = clamp(c.ay + c.gy, topLimit + c.h, V.base - 6);
-    }
-
-    // Soft post-glide non-overlap enforcement preserving front-to-back priority:
-    // ordered[i] (front) holds priority over ordered[j] (back) when nudging apart.
-    const SEP_GAP = 6 * z;
-    for (let iter = 0; iter < 4; iter++) {
-      for (let i = 0; i < ordered.length - 1; i++) {
-        const a = ordered[i];
-        for (let j = i + 1; j < ordered.length; j++) {
-          const b = ordered[j];
-          const ox = (a.w + b.w) / 2 + SEP_GAP - Math.abs(a.x - b.x);
-          const oy = Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h) + SEP_GAP;
-          if (ox <= 0 || oy <= 0) continue;
-          const bLo = b.w / 2 + 8, bHi = V.w - b.w / 2 - 8;
-          const upTarget = b.y - oy;
-          const sideDir = b.x >= a.x ? 1 : -1;
-          const sideTarget = b.x + sideDir * ox;
-          if (upTarget - b.h >= topLimit - 0.5 && oy <= ox * 1.15) {
-            b.y = upTarget;
-          } else if (sideTarget >= bLo && sideTarget <= bHi) {
-            b.x = sideTarget;
-          } else if (upTarget - b.h >= topLimit - 0.5) {
-            b.y = upTarget;
-          } else {
-            const downTarget = b.y + oy;
-            if (downTarget <= V.base - 6) b.y = downTarget;
-            else {
-              b.x = clamp(sideTarget, bLo, bHi);
-              const remX = (a.w + b.w) / 2 + SEP_GAP - Math.abs(a.x - b.x);
-              if (remX > 0) a.x = clamp(a.x - sideDir * remX, a.w / 2 + 8, V.w - a.w / 2 - 8);
-            }
-          }
-        }
-      }
-    }
-
-    for (const c of ordered) {
-      c.gx = c.x - c.ax;                                     // a nudge apart is kept, as a place relative to its creature
-      c.gy = c.y - c.ay;
-      c.ox = c.x - c.hx;
-      c.oy = c.y - c.hy;
-      c.hush = Math.max(0, (c.hush || 0) - dt);
-      if (c.role) c.done = c.hush > 0 ? 1 : 0;
-    }
-
-    // Back-to-front paint order: frontmost creatures (lowest frontScore) paint last (on top)
+    // painted from the back of the street to the front, so a nearer creature's card is in front;
+    // the one being played on top, and one that is going under everything
     api.list = [...C.values()]
       .filter((c) => c.eng)
-      .sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit || 0) - (b.lit || 0) || (b.frontScore ?? b.gap) - (a.frontScore ?? a.gap));
+      .sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit > 0.05 ? 1 : 0) - (b.lit > 0.05 ? 1 : 0) || (a.depth ?? 0) - (b.depth ?? 0) || b.gap - a.gap);
   };
+
+  /* ------------------------------------------------------------------ the places --
+     Where each card goes, so that every creature's music is over it and no card ever covers another.
+     1. Its home is right over its creature's head. The creature is followed in the world (eased by a
+        few hundredths of a second, and not up and down with a hop) and put on the screen with this
+        frame's camera, so a card never trails a walking creature or a panning camera.
+     2. The place it would rather be is kept as an offset from that home. It is chosen when the card
+        comes, and chosen again only when it must: when a card before it is given a place that meets
+        it, or when it has been held off its place for a while. Then it is the free place nearest its
+        home and nearest where the card is now: up rather than aside, and a nearer creature's card the
+        lower one. The cards choose in turn: a bell's note, a boss, then the creatures from the front
+        of the street to the back. Now and then one card far from its creature takes a clearly better
+        free place. So one card at a time changes its mind, and none from one frame to the next.
+     3. Every frame each card is carried along with its creature and glides a little toward that place
+        (critically damped, at a speed an eye can follow). Then no two may meet: for each two, the way
+        they are apart now (side by side, or one over the other) is kept, so they slide round each
+        other's edges and never through, and the way changes only while they are apart both ways at
+        once. The cards are moved the least they must to keep apart, and that is never more than the
+        frame's own walk and glide: no card jumps, and none is pushed to and fro.
+     With no room on the whole screen for a new card, the creature farthest from him waits for its
+     music (a small tag over its head says so) and gets it as soon as there is room. */
+  const GLIDE = 0.42, FAST = 240, KEEP = 110, AT = 16, MEND = 150;
+  const DX = [0, 30, -30, 60, -60, 95, -95, 135, -135, 180, -180, 230, -230, 290, -290, 360, -360, 440, -440, 540, -540, 660, -660];
+
+  // critically damped: toward the target, quickly at first, then gently, and never past it
+  function ease(cur, vel, to, time, dt) {
+    const w = 2 / time, k = w * dt, d = 1 / (1 + k + 0.48 * k * k + 0.235 * k * k * k);
+    const ch = cur - to, tmp = (vel + w * ch) * dt;
+    return [to + (ch + tmp) * d, (vel - w * tmp) * d];
+  }
+  function follow(c, x, zz, h, dt) {
+    if (c.wx == null) { c.wx = x; c.wz = zz; c.wh = h; c.vwx = c.vwz = c.vwh = 0; return; }
+    if (!(dt > 0)) return;
+    [c.wx, c.vwx] = ease(c.wx, c.vwx, x, 0.05, dt);
+    [c.wz, c.vwz] = ease(c.wz, c.vwz, zz, 0.12, dt);
+    [c.wh, c.vwh] = ease(c.wh, c.vwh, h, 0.22, dt);
+  }
+
+  function place(cards, g, stage, f, dt) {
+    const V = f.view, P = f.project, topLimit = f.cardTop, floor = V.base - 6, M = 10 * z;
+    const box = (c, x, y) => ({ l: x - c.w / 2, r: x + c.w / 2, t: y - c.h, b: y, x, y });
+    const hits = (p, q, m = M) => p.l < q.r + m && p.r > q.l - m && p.t < q.b + m && p.b > q.t - m;
+    const overlap = (p, q) => p.l < q.r && p.r > q.l && p.t < q.b && p.b > q.t;
+    // what stands on the glass (the plates at the top, his friends, the ghosts' portraits) is no place for a card
+    const covered = (b) => (f.block || []).some((k) => b.l < k.r && b.r > k.l && b.t < k.b && b.b > k.t);
+    // heads are worth seeing: a card may cover one, but it would rather not
+    const heads = [];
+    for (const a of stage.actors.values()) if (a.dead < 0 && a.seen) { const h = P(a.x, a.z, a.y + a.tall); heads.push({ l: h.x - a.K.wide * 0.45, r: h.x + a.K.wide * 0.45, t: h.y, b: h.y + a.tall * 0.85, w: 0.05 }); }
+    { const w = P(g.wizard.x, g.wizard.z, stage.wiz.tall); heads.push({ l: w.x - 50, r: w.x + 80, t: w.y, b: w.y + stage.wiz.tall * 0.9, w: 0.07 }); }
+    const cover = (b) => { let s = 0; for (const h of heads) { const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t); if (ow > 0 && oh > 0) s += ow * oh * h.w; } return s; };
+
+    for (const c of cards) {
+      c.lo = c.w / 2 + 8; c.hi = Math.max(c.lo, V.w - c.w / 2 - 8);
+      c.minY = topLimit + c.h; c.maxY = Math.max(c.minY, floor);
+      c.base = clamp(c.home.y - AT, c.minY, c.maxY);            // its bottom edge, right over the head
+      // where it is: where it was, carried along with its creature since (null: not on the screen)
+      c.qx = c.ref ? c.ref.x + c.home.x - c.ref.hx : null; c.qy = c.ref ? c.ref.y + c.home.y - c.ref.hy : null;
+      c.now = c.ref ? box(c, clamp(c.qx, c.lo, c.hi), clamp(c.qy, c.minY, c.maxY)) : null;
+      c.moved = (c.moved || 0) + dt;
+    }
+    const live = cards.filter((c) => !c.spoken);
+    const order = [...live].sort((a, b) => a.rank - b.rank || b.depth - a.depth || a.gap - b.gap || (String(a.id) > String(b.id) ? 1 : -1));
+    const pref = (c) => box(c, clamp(c.home.x + c.px, c.lo, c.hi), clamp(c.base + c.py, c.minY, c.maxY));
+
+    // what a place costs c: the way from its home (up is cheaper than aside, under its head dear), the
+    // heads it covers, the way from where it is now, and a farther creature's card under a nearer one's
+    const costOf = (c, b, taken) => {
+      let k = Math.abs(b.x - c.home.x) + (b.y <= c.base ? (c.base - b.y) * 0.75 : (b.y - c.base) * 4 + 160) + cover(b);
+      if (c.now) k += 0.6 * (Math.abs(b.x - c.now.x) + Math.abs(b.y - c.now.y));
+      for (const o of taken) if (o.c !== c && o.b.l < b.r && o.b.r > b.l) {
+        if (o.c.depth < c.depth - 0.05 && b.y < o.b.b) k += 300;
+        if (o.c.depth > c.depth + 0.05 && b.y > o.b.b) k += 300;
+      }
+      return k;
+    };
+    // can it glide there in a straight line, past every card as it is now?
+    const clear = (c, b) => {
+      if (!c.now) return true;
+      const n = Math.ceil(Math.hypot(b.x - c.now.x, b.y - c.now.y) / (Math.min(c.w, c.h) * 0.3));
+      for (let i = 1; i < n; i++) {
+        const q = box(c, c.now.x + ((b.x - c.now.x) * i) / n, c.now.y + ((b.y - c.now.y) * i) / n);
+        for (const o of cards) if (o !== c && o.now && overlap(q, o.now)) return false;
+      }
+      return true;
+    };
+    // the best free place for c, the others' places being taken (and, for a card that is coming, where
+    // the others are now as well: a card never comes on top of another)
+    function find(c, taken, coming) {
+      let best = null;
+      const tryAt = (x0, y) => {
+        const x = clamp(x0, c.lo, c.hi);
+        if (y > c.maxY + 0.5 || y < c.minY - 0.5) return;
+        const b = box(c, x, y);
+        if (covered(b) || taken.some((o) => o.c !== c && hits(b, o.b))) return;
+        if (coming && cards.some((o) => o !== c && o.now && hits(b, o.now))) return;
+        let k = costOf(c, b, taken);
+        if (best && k >= best.cost) return;
+        if (!clear(c, b)) k += 250;                            // a way round another card is longer
+        if (!best || k < best.cost) best = { cost: k, b };
+      };
+      for (const dx of DX) {
+        const x = clamp(c.home.x + dx, c.lo, c.hi), ys = [c.base];
+        for (const o of taken) if (o.b.l < x + c.w / 2 + M && o.b.r > x - c.w / 2 - M) ys.push(o.b.t - M);       // just over one already there
+        for (let k = 1; k <= 8; k++) ys.push(c.base - k * 48);
+        ys.push(c.base + 64, c.base + 128);                     // lower than its head only when there is no other room
+        for (const y of ys) tryAt(x, y);
+      }
+      if (!best) for (let x = c.lo; x <= c.hi + 0.5; x += 36) for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) tryAt(x, y);       // anywhere free
+      return best;
+    }
+
+    // the places they would rather be: kept while no card before them is given a place that meets
+    // them (a little, as creatures jostle, does not count), chosen again when they must
+    const taken = [], redo = [], waits = new Set();
+    for (const c of order) {
+      // one that waits, waits until its card has gone from where it was, and a moment more if it was sent
+      if (c.waitT > 0 && (c.ref || (c.sent && c.waitT < 0.6))) { waits.add(c); continue; }
+      if (c.px == null || !c.ref || c.held > 1.5) { c.held = 0; redo.push(c); continue; }
+      const b = pref(c), slack = -Math.min(c.w, c.h) * 0.25;
+      if (covered(b) || taken.some((o) => hits(b, o.b, slack))) { redo.push(c); continue; }
+      taken.push({ c, b });
+    }
+    let sent = 0;
+    for (const c of redo) {
+      let best = find(c, taken, !c.ref);
+      if (!best && c.ref) best = { b: c.now };                // nowhere better: it stays where it is, and the others make way
+      if (!best) {
+        // a card that is coming waits for room; with none on the whole screen, a friend's notes step
+        // back, or else the creature farthest from him waits instead (never the one being played)
+        if (!sent && !c.role && !find(c, taken, false)) {
+          const far = taken
+            .filter((o) => o.c.rank === 3 || (o.c.rank === 2 && !c.role && o.c.gap > c.gap + 60 && !(o.c.lit > 0.3) && !o.c.target))
+            .sort((a, b) => b.c.rank - a.c.rank || b.c.gap - a.c.gap)[0];
+          if (far) { taken.splice(taken.indexOf(far), 1); waits.add(far.c); far.c.sent = true; sent++; }
+        }
+        waits.add(c);
+        continue;
+      }
+      c.px = best.b.x - c.home.x; c.py = best.b.y - c.base; c.moved = 0;
+      taken.push({ c, b: best.b });
+    }
+    // now and then one card that is far from its creature takes a clearly better free place
+    for (const o of taken) {
+      const c = o.c;
+      if (c.moved < 1.5 || !c.ref || waits.has(c)) continue;
+      const others = taken.filter((p) => p !== o), cur = costOf(c, o.b, others);
+      c.moved = 0.8;                                           // (it looks again a little later)
+      if (cur < KEEP) continue;
+      const best = find(c, others, false);
+      if (best && best.cost < cur - KEEP) { c.px = best.b.x - c.home.x; c.py = best.b.y - c.base; c.moved = 0; o.b = best.b; }
+      break;
+    }
+    for (const c of live) {
+      if (!waits.has(c)) { c.waitT = 0; c.sent = false; continue; }
+      c.waitT = (c.waitT || 0) + Math.max(dt, 1e-3);
+      c.done = Math.max(c.done, Math.min(1, c.waitT * 6));    // it fades where it is
+      c.px = c.py = null;
+    }
+
+    // where each one is: carried along, a little of the glide, and then the least move that keeps them apart
+    const K = cards.filter((c) => c.ref || (c.px != null && !waits.has(c)));
+    const n = K.length, X = new Float64Array(n), Y = new Float64Array(n), RX = new Float64Array(n), RY = new Float64Array(n);
+    const TX = new Float64Array(n), TY = new Float64Array(n), WX = new Float64Array(n), WY = new Float64Array(n), mass = new Float64Array(n);
+    const lo = new Float64Array(n), hi = new Float64Array(n), top = new Float64Array(n), bot = new Float64Array(n);
+    K.forEach((c, i) => {
+      mass[i] = 1 + 3 * (c.lit || 0);                          // the one being played gives way the least
+      if (!c.ref) {                                            // it comes, in its place
+        X[i] = RX[i] = TX[i] = clamp(c.home.x + c.px, c.lo, c.hi); Y[i] = RY[i] = TY[i] = clamp(c.base + c.py, c.minY, c.maxY);
+        c.gvx = c.gvy = 0; c.qx = X[i]; c.qy = Y[i];
+      } else {
+        RX[i] = c.ref.x; RY[i] = c.ref.y;
+        let x = c.qx, y = c.qy;
+        if (c.px == null || c.spoken) { TX[i] = x; TY[i] = y; c.gvx = c.gvy = 0; }     // going: it only goes along with its creature
+        else {
+          TX[i] = clamp(c.home.x + c.px, c.lo, c.hi); TY[i] = clamp(c.base + c.py, c.minY, c.maxY);
+          let vx, vy;
+          [x, vx] = ease(c.qx, c.gvx || 0, TX[i], GLIDE, dt);
+          [y, vy] = ease(c.qy, c.gvy || 0, TY[i], GLIDE, dt);
+          const mx = x - c.qx, my = y - c.qy, d = Math.hypot(mx, my), cap = FAST * dt;
+          if (d > cap) { x = c.qx + (mx * cap) / d; y = c.qy + (my * cap) / d; vx *= cap / d; vy *= cap / d; }
+          c.gvx = vx; c.gvy = vy;
+        }
+        X[i] = x; Y[i] = y;
+      }
+      WX[i] = X[i]; WY[i] = Y[i];
+      // the edges of the screen; a card that is outside them (the screen changed) comes in gently
+      lo[i] = Math.min(c.lo, RX[i] + MEND * dt); hi[i] = Math.max(c.hi, RX[i] - MEND * dt);
+      top[i] = Math.min(c.minY, RY[i] + MEND * dt); bot[i] = Math.max(c.maxY, RY[i] - MEND * dt);
+    });
+    // for each two, the way they are apart now, which they keep: side by side, or one over the other
+    const cons = [];
+    for (const c of K) c.way = new Map();
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const a = K[i], b = K[j];
+      const sx = RX[j] >= RX[i] ? 1 : -1, nx = (a.w + b.w) / 2 + M, cx = sx * (RX[j] - RX[i]);
+      const sy = RY[j] - b.h / 2 >= RY[i] - a.h / 2 ? 1 : -1, ny = (sy > 0 ? b.h : a.h) + M, cy = sy * (RY[j] - RY[i]);
+      const okx = cx >= nx - 0.5, oky = cy >= ny - 0.5;
+      // apart both ways: the way their places will be apart, or the way they were
+      const tx = sx * (TX[j] - TX[i]) >= nx - 0.5, ty = sy * (TY[j] - TY[i]) >= ny - 0.5, was = a.prevWay?.get(b.id);
+      const way = okx && oky ? (tx !== ty ? (tx ? "x" : "y") : was || (cx - nx >= cy - ny ? "x" : "y")) : okx ? "x" : oky ? "y" : cx - nx >= cy - ny ? "x" : "y";
+      a.way.set(b.id, way); b.way.set(a.id, way);
+      const [s, need, cur] = way === "x" ? [sx, nx, cx] : [sy, ny, cy];
+      cons.push({ i, j, y: way === "y", s, need: Math.min(need, cur + MEND * dt) });       // (two that meet now part gently)
+    }
+    for (const c of K) c.prevWay = c.way;
+    // the least move (each two in turn, again and again, and the edges of the screen) that keeps them apart
+    for (let it = 0; it < 60; it++) {
+      let worst = 0;
+      for (const k of cons) {
+        const A = k.y ? Y : X, d = k.s * (A[k.j] - A[k.i]);
+        if (d >= k.need) continue;
+        const e = k.need - d, mi = mass[k.i], mj = mass[k.j];
+        A[k.i] -= (k.s * e * mj) / (mi + mj); A[k.j] += (k.s * e * mi) / (mi + mj);
+        worst = Math.max(worst, e);
+      }
+      for (let i = 0; i < n; i++) { X[i] = clamp(X[i], lo[i], hi[i]); Y[i] = clamp(Y[i], top[i], bot[i]); }
+      if (worst < 0.02) break;
+    }
+    // (should that not have settled, they go only as far toward it as keeps them apart)
+    let t = 1;
+    for (const k of cons) {
+      const A = k.y ? Y : X, R = k.y ? RY : RX, d1 = k.s * (A[k.j] - A[k.i]), d0 = k.s * (R[k.j] - R[k.i]);
+      if (d1 < k.need - 0.25 && d0 > d1) t = Math.min(t, Math.max(0, (d0 - k.need + 0.25) / (d0 - d1)));
+    }
+    if (t < 1) for (let i = 0; i < n; i++) { X[i] = RX[i] + (X[i] - RX[i]) * t; Y[i] = RY[i] + (Y[i] - RY[i]) * t; }
+
+    K.forEach((c, i) => {
+      if (c.ref && dt > 0) {
+        // the speed it really had: one that is held back gathers no speed against the other
+        const rx = (X[i] - c.qx) / dt, ry = (Y[i] - c.qy) / dt;
+        c.gvx = rx * c.gvx > 0 ? Math.sign(c.gvx) * Math.min(Math.abs(c.gvx), Math.abs(rx)) : 0;
+        c.gvy = ry * c.gvy > 0 ? Math.sign(c.gvy) * Math.min(Math.abs(c.gvy), Math.abs(ry)) : 0;
+        // held off its place for a while: it will choose another
+        const held = Math.hypot(X[i] - WX[i], Y[i] - WY[i]) > 0.5 && Math.hypot(X[i] - TX[i], Y[i] - TY[i]) > 24;
+        c.held = held ? (c.held || 0) + dt : 0;
+      }
+      c.x = X[i]; c.y = Y[i];
+      c.ref = c.done >= 1 && (waits.has(c) || c.spoken) ? null : { x: c.x, y: c.y, hx: c.home.x, hy: c.home.y };
+    });
+    for (const c of cards) if (!K.includes(c)) c.ref = null;
+  }
 
   api.wrong = (phrase, at = -1) => { for (const c of C.values()) if (c.phrase === phrase) { c.wrong = 1; if (at >= 0) c.flashes.push({ i: at, t: 0, bad: true }); } };
   api.flash = (phrase, i) => { for (const c of C.values()) if (c.phrase === phrase) c.flashes.push({ i, t: 0 }); };
@@ -371,7 +422,19 @@ export function createCards(cfg) {
   api.draw = (c2, f, art) => {
     for (const c of api.list) art.thread(c2, c, f);
     for (const c of api.list) drawCard(c2, c, f, art);
+    for (const c of api.list) if (c.waitT > 0 && !c.role && !c.gone && !c.spoken) waiting(c2, c);
   };
+  // no room for its card just now: a small tag over its head says its music is coming
+  function waiting(x, c) {
+    const w = 34 * z, h = 18 * z, px = c.hx, py = c.hy - 22 * z;
+    x.save();
+    x.globalAlpha = 0.9 * Math.min(1, c.waitT * 4);
+    x.fillStyle = "#0b0f28"; x.strokeStyle = "#fff6df"; x.lineWidth = 2;
+    x.beginPath(); x.roundRect(px - w / 2, py - h / 2, w, h, h / 2); x.fill(); x.stroke();
+    x.fillStyle = "#fff6df";
+    for (const d of [-9, 0, 9]) { x.beginPath(); x.arc(px + d * z, py, 2.4 * z, 0, TAU); x.fill(); }
+    x.restore();
+  }
 
   function drawCard(x, c, f, art) {
     const cs = c.sp || sp;

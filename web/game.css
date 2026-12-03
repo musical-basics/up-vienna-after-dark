@@ -442,7 +442,7 @@ button.navon { filter: brightness(1.16); }
 .sh-shelves { position: absolute; right: 26px; top: 22px; width: min(58vw, 860px); display: grid; gap: 10px; }
 .shelf h3 { font: 700 23px/1.1 Cinzel, serif; color: #ffe1a0; margin: 0 0 5px 4px; }
 .shelf .row { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-.shelf:nth-child(2) .row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; } .shelf:nth-child(3) .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shelf:nth-child(2) .row { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 7px; } .shelf:nth-child(3) .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ware { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 6px 8px; border-radius: 15px; border: 3px solid #d9a441; background: linear-gradient(#6a3a2a, #341510); box-shadow: 0 0 0 2px #14060c, inset 0 2px 0 #ffffff26; text-align: center; min-height: 168px; }
 .shelf:nth-child(2) .ware { background: linear-gradient(#2c3f86, #101638); } .shelf:nth-child(3) .ware { background: linear-gradient(#1f5a3a, #0a2016); min-height: 132px; }
 .ware:hover { filter: brightness(1.14); }
@@ -472,7 +472,18 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 .gh.ready { border-color: #ffe08a; animation: ghready 1.6s infinite alternate ease-in-out; }
 .gh.on { border-color: #ff8a3a; box-shadow: 0 0 0 2px #04050d, 0 0 22px #ffb04a; }
 .gh.wait { opacity: .62; } .gh.wait .nt { background: #cfc8bc; }
-.gh.used { opacity: .4; filter: grayscale(.8); } .gh.used .nt { background: none; color: #c9d2e4; font: 600 16px/1 Barlow, sans-serif; }
+/* a ghost who was called rests: the seconds before he can be called again on his face, a ring that fills, his notes dimmed
+   (#3799). Whole seconds in figures of one width, so nothing jumps; the label above says ready, wait or back in */
+.gh { position: relative; } .gh .face { position: relative; }
+.gh .cd { position: absolute; inset: -3px; border-radius: 50%; display: none; background: conic-gradient(#ffe08a calc(var(--k, 0) * 1turn), #3a4478 0); -webkit-mask: radial-gradient(circle closest-side, transparent 85%, #000 87%); mask: radial-gradient(circle closest-side, transparent 85%, #000 87%); }
+.gh .cd.on { display: block; }
+.gh .sec { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); display: none; min-width: 48px; padding: 3px 6px 2px; border-radius: 10px; background: #0b1030; border: 2px solid #ffe08a; box-shadow: 0 0 0 2px #04050d; text-align: center; font: 800 20px/1 Barlow, sans-serif; font-variant-numeric: tabular-nums; color: #fff; white-space: nowrap; }
+.gh .sec.on { display: block; }
+.gh .sec::after { content: "s"; font-size: 14px; font-weight: 700; margin-left: 1px; color: #ffe6a8; }
+.gh .tag { position: absolute; left: 54px; top: -13px; padding: 2px 8px 3px; border-radius: 8px; border: 2px solid #04050d; font: 800 12px/1 Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; background: #3a4478; color: #e4e8f6; pointer-events: none; }
+.gh.ready .tag, .gh.on .tag { background: #ffe08a; color: #2a1206; }
+.gh .nt .left { display: none; font-style: normal; font-variant-numeric: tabular-nums; }
+.gh.used .face > svg { filter: grayscale(.9) brightness(.8); opacity: .75; } .gh.used .nt { opacity: .42; } .gh.used { border-color: #3a4478; }
 @keyframes ghready { to { box-shadow: 0 0 0 2px #04050d, 0 0 18px #ffe08a99; } }
 .gw { text-align: center; display: grid; justify-items: center; gap: 10px; max-width: 720px; } .gw .face { width: 118px; height: 118px; } .gw .nc { background: #fffaf0; border-radius: 12px; padding: 4px 16px; box-shadow: 0 0 0 3px #d9a441; } .gw .nc canvas { display: block; }
 #ghost.dim { background: #0405168c; }
@@ -589,7 +600,11 @@ body[data-control="mouse"] #ghosts .nt { background: #220b15; border: 1.5px soli
 body[data-control="mouse"] #ghosts .gh.ready .nt::before { content: "[E] Ready"; }
 body[data-control="mouse"] #ghosts .gh.wait .nt::before { content: "Wait"; }
 body[data-control="mouse"] #ghosts .gh.on .nt::before { content: "Active!"; }
-body[data-control="mouse"] #ghosts .gh.used .nt { border-color: transparent; }
+body[data-control="mouse"] #ghosts .gh.used .nt { opacity: 1; color: #c9d2e4; }
+body[data-control="mouse"] #ghosts .gh.used .nt::before { content: "Back in\00a0"; }
+body[data-control="mouse"] #ghosts .gh.used .nt .left { display: inline; color: #fff; }
+body[data-control="mouse"] #ghosts .gh .tag { display: none; }
+.act-slot i { font-style: normal; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.4em; color: #ffe6a8; } .act-slot i.ok { min-width: 0; color: #ffe08a; text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
 #action-bar { display: none; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 4; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#4a1a2acc, #260b16e0); box-shadow: 0 0 0 2px #14060c, 0 10px 26px #04050d99; }
 body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opacity: 1; pointer-events: auto; }
 .act-slot { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 11px; border-radius: 11px; border: 2px solid #d9a44199; background: #2a0d18d9; color: #fff3d8; min-height: 44px; font: 600 14px/1.1 Barlow, sans-serif; }
@@ -642,6 +657,21 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #treasure .tr-visual { margin-top: 8px; gap: 10px; }
   #treasure .tr-meter { margin-top: 10px; gap: 6px; }
   #treasure .tr-count { font-size: 30px; }
+  /* the shop upright: Kasimir's words on top, the shelves the width of the screen under them, four to a row with
+     their words, scrolling between his words and the purse (eight "for good" no longer fit one row of a phone) */
+  .sh-top { left: 12px; right: 12px; top: 10px; max-width: none; } .sh-top h2 { font-size: 22px; }
+  .sh-top p { font-size: 14px; line-height: 1.3; padding: 7px 12px 8px; margin-top: 6px; max-width: none; } .sh-top p::after { left: 40px; }
+  .sh-shelves { left: 10px; right: 10px; width: auto; top: 122px; bottom: 128px; overflow-y: auto; overscroll-behavior: contain; align-content: start; gap: 8px; }
+  .shelf h3 { font-size: 17px; margin-bottom: 4px; }
+  .shelf .row, .shelf:nth-child(2) .row, .shelf:nth-child(3) .row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ware { min-height: 0 !important; padding: 6px 3px 7px; border-radius: 12px; } .ware b { font-size: 13px; } .ware .ico { width: 30px; height: 30px; }
+  .ware p { display: block; font-size: 11.5px; min-height: 0; } .price { font-size: 16px; }
+  .sh-foot { left: 10px; right: 10px; width: auto; bottom: 66px; gap: 8px; } #sh-out { padding: 8px 16px; }
+  .sh-purse { left: 10px; bottom: 10px; padding: 4px 14px 6px; } .sh-purse b { font-size: 28px; } .sh-purse span { font-size: 15px; }
+  .ros { min-height: 36px; padding: 2px 8px 2px 4px; } .ros svg { width: 26px; height: 26px; }
+  /* the two ghosts side by side, their clocks and notes whole on the screen; the action bar's slots, all of them */
+  body:not([data-control="mouse"]) #ghosts { left: 8px; gap: 8px; transform: scale(.8); transform-origin: left bottom; }
+  #action-bar { gap: 4px; padding: 5px 6px; } .act-slot { gap: 4px; padding: 5px 6px; } .act-slot kbd { display: none; }
 }
 
 /* ============================================ the street maps: one for every fifteen levels (street-maps.js) */
