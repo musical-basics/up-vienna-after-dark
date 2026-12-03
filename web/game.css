@@ -139,6 +139,9 @@ select { font: inherit; padding: 8px 10px; max-width: 100%; border-radius: 8px; 
 #loading b { font: 700 40px/1 Cinzel, serif; color: #ffe6a8; }
 #loading span { font-size: 18px; opacity: .8; }
 #loading.gone { opacity: 0; pointer-events: none; }
+#loading.failed { z-index: 99; padding: 24px; justify-items: center; gap: 14px; }
+#loading.failed small { max-width: min(640px, 90vw); font-size: 14px; opacity: .6; overflow-wrap: anywhere; }
+#loading.failed button { margin-top: 6px; cursor: pointer; }
 body.art-loading::after { content: ""; position: fixed; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 5px solid #fff3; border-top-color: #fff; animation: spin .8s linear infinite; z-index: 30; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
@@ -591,3 +594,45 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 .mp-camp button { padding: 4px 10px; min-height: 28px; font-size: 13px; border-radius: 8px; }
 body[data-campaign="furelise"] #map { background: #081e1a; }
 @media (max-width: 900px) { .act-tip { display: none; } #action-bar { gap: 6px; padding: 6px 8px; } }
+
+/* a phone held upright (the same query as UPRIGHT in game.js): the level's name on a row of its own,
+   health and the tally under it, and nothing laid over them; a panel taller than the screen scrolls */
+@media (orientation: portrait) and (max-width: 600px) {
+  #hud { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "where where" "vitals tally"; gap: 8px 10px; padding-inline: 10px; }
+  #hud .where { grid-area: where; justify-self: center; max-width: 100%; min-width: 0; padding: 5px 16px 7px; }
+  #hud .lvl { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+  #hud .waves { margin-top: 3px; }
+  #hud .waves i { width: 28px; }
+  #hud .vitals { grid-area: vitals; width: auto; max-width: 220px; justify-self: stretch; gap: 4px; padding: 7px 12px; }
+  #hud .bar .track { height: 14px; }
+  #hud .bar .num { font-size: 16px; }
+  #hud .tally { grid-area: tally; gap: 10px; padding: 6px 10px; }
+  #hud .tally b { font-size: 20px; }
+  #hud .tally span { font-size: 12px; white-space: nowrap; }
+  #btn-pause { width: 38px; height: 38px; }
+  #toast, #gather { top: calc(var(--hud-b, 100px) + 8px); }
+  #boss { top: calc(var(--hud-b, 92px) + 4px); width: 92vw; }
+  body:has(#boss.show) #toast { top: calc(var(--hud-b, 92px) + 90px); left: 50%; }
+  #party { top: calc(var(--hud-b, 108px) + 8px); }
+  #banner { left: 50%; }
+  #game .screen { padding: 12px; }
+  #game .screen.dim .panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 18px 20px; }
+  #game .screen.dim h2 { font-size: 28px; }
+  #game .screen.dim .lead { font-size: 17px; }
+  #result .sums { gap: 8px 16px; margin-top: 12px; }
+  #result .sum { font-size: 15px; }
+  #result .gold { margin-top: 12px; }
+  #result .gold b { font-size: 34px; }
+  #result .tip { margin-top: 12px; padding: 10px 14px 12px; }
+  #result .tip p { font-size: 16px; }
+  #result .tip small { font-size: 14px; }
+  #result .go { margin-top: 14px; }
+  #result .res-hint { font-size: 13px; }
+  #result .res-actions { gap: 8px; }
+  #result .btn-stay { padding: 7px 12px; min-height: 38px; font-size: 15px; }
+  #result #res-next { padding: 9px 18px; }
+  #result #res-next span { font-size: 26px; }
+  #treasure .tr-visual { margin-top: 8px; gap: 10px; }
+  #treasure .tr-meter { margin-top: 10px; gap: 6px; }
+  #treasure .tr-count { font-size: 30px; }
+}

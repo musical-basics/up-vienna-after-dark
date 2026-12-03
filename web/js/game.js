@@ -22,6 +22,7 @@ import * as con from "./convert.js";
 import { WIZARDS } from "./art/toys-wizards.js";
 import { CARD, DROP, SPELL, SHOP as SHOPI, GHOST } from "./icons.js";
 import { ARTS } from "./art/index.js";
+import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,9 +30,10 @@ const Q = new URLSearchParams(location.search);
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const body = document.body;
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const UPRIGHT = matchMedia("(orientation: portrait) and (max-width: 600px)");      // a phone held upright (the same query as in game.css)
 const VAD_BUILD = "2026-12-02-diag-1";
-window.addEventListener("error", (e) => console.error("[VAD-DIAG] window.error", e.message, e.filename, e.lineno, e.error?.stack));
-window.addEventListener("unhandledrejection", (e) => console.error("[VAD-DIAG] unhandledrejection", e.reason?.stack || e.reason));
+window.addEventListener("error", (e) => diag("info", "window.error", e.message, e.filename, e.lineno, e.error?.stack));      // the browser prints these itself; with ?diag=1, with more
+window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledrejection", e.reason?.stack || e.reason));
 
 /* ------------------------------------------------------------ what is kept -- */
 const KEY = "vienna-after-dark-cc";
@@ -450,16 +452,20 @@ function startAttract() {
   G.stage.reset(core.createGame({ cfg: CONFIG, level: l.n, seed: 3 }));
   G.cards.reset();
   G.attract = { t: 0 };
-  const all = [...new Set(l.waves.flatMap((w) => w.foes.map((f) => f.kind)))], order = ["frog", "snowman", "skeleton", "hedge", "operaghost", "mouse", "cabbage", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
+  const order = ["frog", "snowman", "skeleton", "hedge", "operaghost", "mouse", "cabbage", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
+  const foesOf = (L) => [...new Set((L ? L.waves : []).flatMap((w) => w.foes.map((f) => f.kind)))].filter((k) => KIND[k] && !CONFIG.enemies[k]?.boss);
+  // a boss is never on the title: his level alone (the Maestro's) brings the ones from the levels before it
+  let all = foesOf(l);
+  for (let n = l.n - 1; !all.length && n >= 1; n--) all = foesOf(levelOf(n));
   let kinds = order.filter((k) => all.includes(k));
-  if (!kinds.length) kinds = all.filter((k) => KIND[k]);
+  if (!kinds.length) kinds = all;
   if (!kinds.length) kinds = ["mouse", "hedgehog", "bat", "crow"];
   kinds = kinds.slice(-6);
   while (kinds.length < 4) kinds.push(kinds[0]);
-  console.info("[VAD-DIAG] startAttract", { campaign: campaignId(), level: l.n, place: l.place, kinds });
+  diag("info", "startAttract", { campaign: campaignId(), level: l.n, place: l.place, kinds });
   const actor = (id, kind, o) => {
     const K = KIND[kind];
-    if (!K) { console.error("[VAD-DIAG] startAttract missing KIND", kind); return; }
+    if (!K) { diag("error", "startAttract missing KIND", kind); return; }
     G.stage.actors.set(id, { id, kind, K, tall: K.tall, y: CONFIG.enemies[kind].fly ? CONFIG.enemies[kind].fly.height : CONFIG.enemies[kind].float ? CONFIG.enemies[kind].float.height : 0, up: 0, slow: 0, burn: 0, marks: 0, rage: 0, drop: null, calm: 0, face: -1, vx: 0, walk: id, step: 0.08, hurt: 0, wind: 0, strike: 0, roll: 0, rollA: 0, cast: 0, golden: false, mode: "walk", dead: -1, age: 1, lit: 0, litTo: 0, seed: id, hp: 5, maxHp: 5, ...o });
   };
   kinds.forEach((kind, i) => actor(1000 + i, kind, { x: TITLE_X + 1010 + i * 84, z: [0.72, 0.2, 0.5, 0.05, 0.42, 0.8][i], vx: -22 }));
@@ -582,7 +588,7 @@ function beginLevel(level, opts = {}) {
   G.attract = null;
   for (const p of sheetsOf(level)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
   G.place = L.place; G.weather = L.weather;
-  console.info("[VAD-DIAG] beginLevel", { campaign: campaignId(), level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
+  diag("info", "beginLevel", { campaign: campaignId(), level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   $("toast").className = "play-only";
   $("gather").className = "play-only";
@@ -932,7 +938,7 @@ const frameErrs = new Set();
 function guardFrame(tag, fn) {
   try { return fn(); }
   catch (err) {
-    if (!frameErrs.has(tag)) { frameErrs.add(tag); console.error(`[VAD-DIAG] frame:${tag}`, err, err?.stack); }
+    if (!frameErrs.has(tag)) { frameErrs.add(tag); diag("error", `frame:${tag}`, err, err?.stack); }
     return undefined;
   }
 }
@@ -940,7 +946,9 @@ let lastDiagSize = "";
 function size() {
   const W = Math.max(1, innerWidth || 1280), H_ = Math.max(1, innerHeight || 720), minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
   const inPlayLook = G.screen === "pause" && G.pauseState.from !== "shop";
-  const zoom = /^(play|result|cards|ghost)$/.test(G.screen) || inPlayLook ? opt.zoom : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
+  // held upright, a phone sees less of the street, nearer, so the street is not a thin strip along the bottom
+  const playLook = /^(play|result|cards|ghost)$/.test(G.screen) || inPlayLook, up = UPRIGHT.matches;
+  const zoom = playLook ? opt.zoom * (up ? CONFIG.look.upright / CONFIG.screen.width : 1) : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
   const dpr = Math.min(devicePixelRatio || 1, 2) * G.quality;
   const cap = Math.min(dpr, Math.sqrt(5.2e6 / (W * H_)));
   const pw = Math.round(W * cap), ph = Math.round(H_ * cap);
@@ -950,7 +958,11 @@ function size() {
   document.documentElement.style.setProperty("--keys", CONFIG.look.keysHeight + "px");
   const w = W / S, h = H_ / S;
   G.view = { W, H: H_, S, w, h, dpr: cap, zoom, card: Math.max(1, CONFIG.zoom.card * zoom), x0: (w - 1440 * zoom) / 2, keysH: keysH / S, base: h - keysH / S, horizon: h - keysH / S - CONFIG.look.ground };
-  G.view.cardTop = 88 / S;
+  // the cards stay below the top of the screen's plates: upright, those are two rows high
+  const hudB = up ? Math.round($("hud").getBoundingClientRect().bottom) : 0;
+  if (up) document.documentElement.style.setProperty("--hud-b", hudB + "px"); else document.documentElement.style.removeProperty("--hud-b");
+  G.view.top = up ? Math.max(88, hudB + 8) : 88;
+  G.view.cardTop = G.view.top / S;
   if (G.game) core.setView(G.game, CONFIG.screen.width * zoom);
   const laneFar = G.view.horizon + CONFIG.look.horizon + 26;
   G.view.lane = (z) => laneFar + z * CONFIG.look.laneDepth;
@@ -958,7 +970,7 @@ function size() {
   const sig = `${W}x${H_}:${gl.width}x${gl.height}:${cv.width}x${cv.height}:${G.screen}`;
   if (sig !== lastDiagSize) {
     lastDiagSize = sig;
-    console.info("[VAD-DIAG] size", { W, H: H_, S: +S.toFixed(4), glSize: [gl.width, gl.height], cvSize: [cv.width, cv.height], screen: G.screen });
+    diag("info", "size", { W, H: H_, S: +S.toFixed(4), glSize: [gl.width, gl.height], cvSize: [cv.width, cv.height], screen: G.screen });
   }
 }
 addEventListener("resize", size);
@@ -1059,7 +1071,7 @@ function draw(dt) {
     view: V, t: G.t, dt, cam: cam - V.x0, place: G.place, weather: G.weather || null, stage: S, wiz: S.wiz, game: g, wizard: wizardNow(),
     title: !g, range: core.rangeOf(g || { cfg: CONFIG }), sx: Math.sin(G.t * 71) * shake, sy: Math.cos(G.t * 83) * shake, phase: g ? g.phase : "title",
   };
-  f.cardTop = ($("boss").classList.contains("show") ? 182 : 88) / V.S;      // below his bar, when there is one
+  f.cardTop = ($("boss").classList.contains("show") ? V.top + 94 : V.top) / V.S;      // below his bar, when there is one
   f.block = g ? blocked() : null;
   f.project = (x, z, h) => G.art.project(x, z, h, f);
   G.fr = f;
@@ -1105,7 +1117,7 @@ function recruitScene(L, R, F) {
   Object.assign(G.stage.wiz, { x: TITLE_X + CONFIG.recruit.at, z: 0.5, face: 1, turn: 1, vx: 0, vz: 0 });
   R.allies.forEach((a, i) => person(a.id, a.kind, TITLE_X + 130 - (i % 3) * 62, [0.2, 0.8, 0.5, 0.05, 0.95, 0.35][i % 6], 1));
   G.place = L.place; G.weather = L.weather;
-  console.info("[VAD-DIAG] recruitScene", { campaign: campaignId(), level: L.n, place: L.place, glSize: [gl.width, gl.height] });
+  diag("info", "recruitScene", { campaign: campaignId(), level: L.n, place: L.place, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   for (const id of UI.rec.r.ids) { const p = F.set[id]; if (!G.engraved.has(p.sheet)) engrave(p).then((e) => G.engraved.set(p.sheet, e)); }
   if (G.pressed) music.play(L.music);
@@ -1302,7 +1314,7 @@ async function setArt(n) {
 }
 
 /* --------------------------------------------------------------------- boot -- */
-function oops(e) { console.error("[VAD-DIAG] oops", e, e?.stack); }
+function oops(e) { diag("error", "oops", e, e?.stack); }
 const UI = createCampaignUI({
   G, CONFIG, sfx, show, run: () => run, saveRun, play: (n) => play(n), toTitle: () => toTitle(), proceed: () => proceed(), leavePlay: () => leavePlay(), letGo: () => letEverythingGo(), startGalop, stopGalop,
   wizards: () => WIZARDS, setWizard: (n) => { if (!WIZARD) G.art.setWizard?.(n); }, settings: () => G.settings, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))),
@@ -1478,7 +1490,7 @@ function setCampaign(v) {
   save();
   if (G.screen === "map") { UI.mapSel = run.reached; UI.paintMap?.(); }
   else if (G.screen === "title") { paintTitle(); startAttract(); }
-  console.info("[VAD-DIAG] setCampaign", { id, levels: G.campaigns[id]?.levels?.length || 0, reached: run?.reached, screen: G.screen });
+  diag("info", "setCampaign", { id, levels: G.campaigns[id]?.levels?.length || 0, reached: run?.reached, screen: G.screen });
 }
 for (const id of ["title-opt-campaign", "mp-campaign"]) wireSeg(id, (v) => setCampaign(v));
 for (const id of ["opt-control", "title-opt-control"]) wireSeg(id, (v) => setControl(v));
@@ -1535,11 +1547,11 @@ if ($("title-vol-music")) $("title-vol-music").oninput = (e) => setMusicVolume(e
 $("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
 
-const maybe = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 (async () => {
   const [partials, levels, furLevels, settings, tips] = await Promise.all([
-    fetch("attack/partials.json", { cache: "no-store" }).then((r) => r.json()),
-    fetch("data/levels.json", { cache: "no-store" }).then((r) => r.json()),
+    fetch("attack/partials.json", { cache: "no-cache" }).then((r) => r.json()),
+    fetch("data/levels.json", { cache: "no-cache" }).then((r) => r.json()),
     maybe("data/furelise-levels.json"),
     maybe("data/settings.json"), maybe("data/tips.json"),
     ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
@@ -1558,7 +1570,7 @@ const maybe = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.j
   run = G.loose ? looseRun(asked) : readRun() || freshRun();
   if (WIZARD && G.loose) run.wizard = WIZARD;
   G.level = canOpenAsked ? asked : run.reached;
-  console.info("[VAD-DIAG] boot", { version: VAD_BUILD, campaign: campaignId(), level: G.level, viennaCount: G.campaigns.vienna.levels.length, fureliseCount: G.campaigns.furelise.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
+  diag("info", "boot", { version: VAD_BUILD, campaign: campaignId(), level: G.level, viennaCount: G.campaigns.vienna.levels.length, fureliseCount: G.campaigns.furelise.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
@@ -1584,4 +1596,4 @@ const maybe = (url) => fetch(url, { cache: "no-store" }).then((r) => (r.ok ? r.j
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },
   };
-})().catch((e) => { oops(e); $("loading").innerHTML = `<b>Vienna After Dark</b><span>Something did not load: ${String(e.message || e)}</span>`; });
+})().catch((e) => { oops(e); window.vadBootFailed?.(e); });      // on the screen, even when the lamps were already lit (#loading hidden)

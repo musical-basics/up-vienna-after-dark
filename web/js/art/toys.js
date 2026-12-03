@@ -17,6 +17,7 @@ import { createWeather } from "./toys-weather.js";
 import { createGhosts } from "./toys-ghosts.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace } from "./kit.js";
+import { diag, DIAG } from "../diag.js";
 
 const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4 };
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
@@ -29,12 +30,12 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const guard = (tag, fn) => {
     try { fn(); }
     catch (err) {
-      if (!loggedErrs.has(tag)) { loggedErrs.add(tag); console.error(`[VAD-DIAG] toys:${tag}`, err, err?.stack); }
+      if (!loggedErrs.has(tag)) { loggedErrs.add(tag); diag("error", `toys:${tag}`, err, err?.stack); }
     }
   };
   let contextLost = false;
-  const onLost = (e) => { e.preventDefault(); contextLost = true; console.warn("[VAD-DIAG] webglcontextlost"); };
-  const onRestored = () => { contextLost = false; console.info("[VAD-DIAG] webglcontextrestored"); onContextRestored?.(); };
+  const onLost = (e) => { e.preventDefault(); contextLost = true; diag("warn", "webglcontextlost"); };
+  const onRestored = () => { contextLost = false; diag("info", "webglcontextrestored"); onContextRestored?.(); };
   gl.addEventListener("webglcontextlost", onLost);
   gl.addEventListener("webglcontextrestored", onRestored);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1.6, 4, 120);
@@ -82,7 +83,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     scene.fog = new T.Fog(o.fog, 24, 62);
     made = o;
     weather.enter(p, sky, PLACES[p] && PLACES[p].air, o.inside, o);
-    console.info("[VAD-DIAG] toys.use", { requestedPlace: req, resolvedPlace: p, cached, worldChildren: o.g.children.length, placesCount: Object.keys(PLACES).length });
+    diag("info", "toys.use", { requestedPlace: req, resolvedPlace: p, cached, worldChildren: o.g.children.length, placesCount: Object.keys(PLACES).length });
   }
   // the moon: a painted ball
   const moon = new T.Group();
@@ -220,7 +221,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     cam.updateMatrixWorld();
     if (!camErrLogged && (!cam.position.toArray().every(Number.isFinite) || !cam.projectionMatrix.elements.every(Number.isFinite))) {
       camErrLogged = true;
-      console.error("[VAD-DIAG] aimCamera non-finite matrix", { pos: cam.position.toArray(), proj: cam.projectionMatrix.elements, view, camX });
+      diag("error", "aimCamera non-finite matrix", { pos: cam.position.toArray(), proj: cam.projectionMatrix.elements, view, camX });
     }
     horizon = yh / view.S;
   }
@@ -308,10 +309,10 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (place === "vineyard" && f.dt > 0 && Math.random() < 0.12) dust(cx + (Math.random() - 0.5) * 14, 0.4 + Math.random() * 1.6, -3 + Math.random() * 4, { vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.4) * 0.2, s: 0.16, col: "#c8f078", life: 2.2, drag: 0.1 });
     if (!contextLost && !R.getContext()?.isContextLost?.()) {
       R.render(scene, cam);
-      if (diagFrames < 5) {
+      if (DIAG && diagFrames < 5) {                         // gl.getError() waits on the card: only when asked for
         diagFrames++;
         const glCtx = R.getContext();
-        console.info(`[VAD-DIAG] render frame #${diagFrames}`, {
+        diag("info", `render frame #${diagFrames}`, {
           place,
           worldChildren: made?.g?.children?.length || 0,
           toysCount: toys.size,

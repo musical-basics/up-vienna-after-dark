@@ -644,6 +644,7 @@ export const CONFIG = {
   /* ----------------------------------------------------------------- the look */
   look: {
     keysHeight: 92,       // the on-screen piano
+    upright: 900,         // a phone held upright: this much of the street is in view (all that is in range), not the whole width
     ground: 282,          // how deep the ground you look down on is (tilted 2.5D arena)
     horizon: 34,          // how far up it the walking lanes begin
     laneDepth: 170,       // how far apart on the screen the farthest and the nearest lane are

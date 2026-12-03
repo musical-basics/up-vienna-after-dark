@@ -6,7 +6,7 @@
 <title>Vienna After Dark</title>
 <meta name="description" content="Vienna is attacked at night. You are a wizard whose staff is a keytar: play the notes over the enemies' heads and fireballs fly.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1030'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23ffeeb8'/%3E%3Cpath d='M6 27l7-17 4 2-6 16z' fill='%23ff8a3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="game.css?v=20261202d">
+<link rel="stylesheet" href="game.css?v=20261203a">
 </head>
 <body data-art="3" data-screen="load">
 <div id="game">
@@ -204,6 +204,22 @@
   </section>
   <div id="loading"><b>Vienna After Dark</b><span>Lighting the lamps</span></div>
 </div>
-<script type="module" src="js/game.js?v=20261202d"></script>
+<script>
+// a start that fails says so on the screen, with a way to try again (game.js calls this too)
+window.vadBootFailed = function (err) {
+  var box = document.getElementById("loading");
+  if (!box || box.classList.contains("failed")) return;
+  box.className = "failed";
+  box.setAttribute("role", "alert");
+  box.innerHTML = '<b>Vienna After Dark</b><span>The game could not start.</span><small></small><button type="button" class="big small" id="boot-reload">Reload</button>';
+  box.querySelector("small").textContent = String((err && err.message) || err || "");
+  box.querySelector("button").onclick = function () { location.reload(); };
+};
+addEventListener("error", function (e) {
+  var box = document.getElementById("loading");
+  if (box && !box.classList.contains("gone")) window.vadBootFailed(e.error || e.message);
+});
+</script>
+<script type="module" src="js/game.js?v=20261203a" onerror="vadBootFailed('A part of the game did not download.')"></script>
 </body>
 </html>
