@@ -8,8 +8,9 @@ import { clamp, TAU } from "./art/kit.js";
 export function createCards(cfg) {
   const C = new Map();
   let sp = cfg.look.staffSpace, z = 1; // staff space and camera card zoom factor
+  let planner = null, planT = 0;       // the layout being worked out for the cards (see place), and the time since one was begun
   const api = { list: [] };
-  api.reset = () => { C.clear(); api.list = []; };
+  api.reset = () => { C.clear(); api.list = []; planner = null; };
 
   // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
   // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
@@ -162,10 +163,14 @@ export function createCards(cfg) {
      3. The place it would rather be is kept as an offset from that home. It is chosen when the card
         comes, and chosen again only when it must: when a card before it is given a place that meets
         it or is the wrong way round with it, or when it has been held off its place for a while. Then
-        it is the free place nearest its home: up rather than aside. The cards choose in turn: a bell's
-        note, a boss, then the creatures from the front of the street to the back. One card at a time
-        that is far from its creature takes a clearly nearer free place (so the threads stay short where
-        there is room), and none changes its mind from one frame to the next.
+        it is the free place nearest its home: up rather than aside, and not one it could reach only by
+        passing through another card (two the wrong way round part sideways first). The cards choose in
+        turn: a bell's note, a boss, then the creatures from the front of the street to the back. A card
+        that is coming may take a place near its creature from one or two others, who go elsewhere.
+        Whenever a card comes, and every half second, a layout for them all is worked out afresh, the
+        threads as short as can be, and taken if they are clearly shorter than now and it still fits;
+        and one card at a time that is far from its creature takes a clearly nearer free place. So the
+        threads stay short where there is room, and none changes its mind from one frame to the next.
      4. Every frame each card is carried along with its creature and glides a little toward that place
         (critically damped, at a speed an eye can follow). Then no two may meet: for each two, the way
         they are apart now (side by side, or one over the other) is kept, so they slide round each
@@ -204,9 +209,19 @@ export function createCards(cfg) {
     for (const a of stage.actors.values()) if (a.dead < 0 && a.seen) { const h = P(a.x, a.z, a.y + a.tall); heads.push({ l: h.x - a.K.wide * 0.45, r: h.x + a.K.wide * 0.45, t: h.y, b: h.y + a.tall * 0.85, w: 0.05 }); }
     { const w = P(g.wizard.x, g.wizard.z, stage.wiz.tall); heads.push({ l: w.x - 50, r: w.x + 80, t: w.y, b: w.y + stage.wiz.tall * 0.9, w: 0.07 }); }
     // the street's order: a is further back than b; and two boxes that are the wrong way round (one over the
-    // other, the card from further back the lower)
+    // other, the card from further back the lower; t: how near they may come before it counts)
     const behind = (a, b) => a.depth < b.depth - DEEP;
-    const wrong = (c, b, o, q) => b.l < q.r && b.r > q.l && (behind(c, o) ? b.y > q.t - M + 0.5 : behind(o, c) ? q.y > b.t - M + 0.5 : false);
+    const wrong = (c, b, o, q, t = 0.5) => b.l < q.r && b.r > q.l && (behind(c, o) ? b.y > q.t - M + t : behind(o, c) ? q.y > b.t - M + t : false);
+    // a place that would have two cards pass through each other on their way: side by side now and side by
+    // side there, but the other way round; or one over the other now and there, the other way up. Two that
+    // are the wrong way round now must first part sideways: their places are side by side, as they are now
+    const flip = (c, b, o, q) => {
+      if (!c.now || !o.now) return false;
+      const n = c.now, m = o.now;
+      if (wrong(c, n, o, m)) return (b.l < q.r + M && b.r > q.l - M) || (b.x - q.x) * (n.x - m.x) < 0;
+      if (n.t < m.b + M && n.b > m.t - M && b.t < q.b + M && b.b > q.t - M) return (b.x - q.x) * (n.x - m.x) < 0;
+      return n.l < m.r + M && n.r > m.l - M && b.l < q.r + M && b.r > q.l - M && (b.y - q.y) * (n.y - m.y) < 0;
+    };
     const cover = (b) => { let s = 0; for (const h of heads) { const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t); if (ow > 0 && oh > 0) s += ow * oh * h.w; } return s; };
 
     for (const c of cards) {
@@ -240,14 +255,15 @@ export function createCards(cfg) {
       return true;
     };
     // the best free place for c, the others' places being taken (and, for a card that is coming, where
-    // the others are now as well: a card never comes on top of another, nor the wrong way round with it)
-    function find(c, taken, coming, travel) {
+    // the others are now as well: a card never comes on top of another, nor the wrong way round with it).
+    // Not one it would reach only by passing through another card, unless there is no other (loose)
+    function find(c, taken, coming, travel, loose = false) {
       let best = null;
       const tryAt = (x0, y) => {
         const x = clamp(x0, c.lo, c.hi);
         if (y > c.maxY + 0.5 || y < c.minY - 0.5) return;
         const b = box(c, x, y);
-        if (covered(b) || taken.some((o) => o.c !== c && (hits(b, o.b) || wrong(c, b, o.c, o.b)))) return;
+        if (covered(b) || taken.some((o) => o.c !== c && (hits(b, o.b) || wrong(c, b, o.c, o.b) || (!loose && flip(c, b, o.c, o.b))))) return;
         if (coming && cards.some((o) => o !== c && o.now && (hits(b, o.now) || wrong(c, b, o, o.now)))) return;
         let k = costOf(c, b, travel);
         if (best && k >= best.cost) return;
@@ -262,21 +278,28 @@ export function createCards(cfg) {
         for (const y of ys) tryAt(x, y);
       }
       if (!best) for (let x = c.lo; x <= c.hi + 0.5; x += 36) for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) tryAt(x, y);       // anywhere free
+      if (!best && !loose && c.now) return find(c, taken, coming, travel, true);
       return best;
     }
 
     // where a card that is coming can be put now when its place is not free yet: clear of every card as it
-    // is now, as near its place as can be, and it glides there. The right way round with each card if it
-    // can be; after a quarter of a second with no such room, anywhere clear (its music matters more)
-    function door(c, b) {
-      let best = null, any = null;
+    // is now, as near its place as can be (and no further from it than `far`), and it glides there. The
+    // right way round with each card if it can be, and then rather not on the far side of a card it would
+    // have to pass on its way (T: where the others are going); after a quarter of a second with no such
+    // room, anywhere clear (its music matters more)
+    function door(c, b, T = null, far = Infinity) {
+      let best = null, any = null, good = null;
+      const pass = (q) => T && cards.some((o) => { const t = o !== c && o.now && T.get(o); return t && q.t < o.now.b + M && q.b > o.now.t - M && b.t < t.b + M && b.b > t.t - M && (q.x - o.now.x) * (b.x - t.x) < 0; });
       for (let x = c.lo; x <= c.hi + 0.5; x += 24) for (let y = c.maxY; y >= c.minY - 0.5; y -= 16) {
         const q = box(c, x, y), k = Math.abs(x - b.x) + Math.abs(y - b.y);
-        if ((best && k >= best.k) || covered(q) || cards.some((o) => o !== c && o.now && hits(q, o.now))) continue;
+        if (Math.hypot(x - b.x, y - b.y) > far) continue;
+        if ((good && k >= good.k) || covered(q) || cards.some((o) => o !== c && o.now && hits(q, o.now))) continue;
         if (!any || k < any.k) any = { k, x, y };
-        if (!cards.some((o) => o !== c && o.now && wrong(c, q, o, o.now))) best = { k, x, y };
+        if (cards.some((o) => o !== c && o.now && wrong(c, q, o, o.now))) continue;
+        if (!best || k < best.k) best = { k, x, y };
+        if (!pass(q)) good = { k, x, y };
       }
-      return best || (c.waitT >= 0.25 ? any : null);
+      return good || best || (c.waitT >= 0.25 ? any : null);
     }
 
     // the places they would rather be: kept while no card before them is given a place that meets
@@ -290,9 +313,58 @@ export function createCards(cfg) {
       if (covered(b) || taken.some((o) => hits(b, o.b, slack) || wrong(c, b, o.c, o.b))) { redo.push(c); continue; }
       taken.push({ c, b });
     }
+    // a card that is coming may take a place near its creature from one or two cards that chose after it
+    // (further back in the street, none being played; with `any`, nearer ones too), who go to the best free
+    // places left. The nearest places first, and only the first few that would move others are worked out
+    function claim(c, taken, bound, any = false) {
+      let best = null, tries = 0;
+      const idx = order.indexOf(c);
+      const movable = (q) => (any || order.indexOf(q.c) > idx) && !(q.c.lit > 0.3) && !q.c.target && q.c.ref && q.c.rank >= c.rank;
+      const cand = [];
+      for (const dx of DX) {
+        const x = clamp(c.home.x + dx, c.lo, c.hi);
+        for (let k = 0; k <= 6; k++) {
+          const y = c.base - k * 48;
+          if (y < c.minY - 0.5 || y > c.maxY + 0.5) continue;
+          const b = box(c, x, y), cost = costOf(c, b, 0);
+          if (cost < bound && !covered(b)) cand.push({ cost, b });
+        }
+      }
+      cand.sort((p, q) => p.cost - q.cost);
+      for (const { cost, b } of cand) {
+        if ((best && cost >= best.cost) || tries >= 6) break;
+        const hit = taken.filter((q) => hits(b, q.b) || wrong(c, b, q.c, q.b));
+        if (!hit.length || hit.length > 2 || !hit.every(movable)) continue;
+        tries++;
+        const rest = taken.filter((q) => !hit.includes(q)); rest.push({ c, b });
+        let tot = cost, ok = true; const moves = [];
+        for (const q of hit) { const f = find(q.c, rest, false, 0.3); if (!f) { ok = false; break; } tot += f.cost - costOf(q.c, q.b, 0.3); rest.push({ c: q.c, b: f.b }); moves.push([q, f.b]); }
+        if (ok && (!best || tot < best.cost)) best = { cost: tot, b, moves };
+      }
+      return best;
+    }
     let sent = 0;
     for (const c of redo) {
       let best = find(c, taken, !c.ref);
+      if (!c.ref && !c.role) {
+        let cl = claim(c, taken, best ? best.cost - 120 : Infinity);
+        // (with no room for it anywhere near its creature, from nearer creatures' cards too: a creature far
+        // back that comes late would otherwise find the room over it all taken by the cards in front)
+        if (!cl && !best) { const to = find(c, taken, false); if (!to || to.cost > 400) cl = claim(c, taken, to ? to.cost - 120 : Infinity, true); }
+        if (cl && (!best || cl.cost < best.cost - 120)) {
+          // (it comes in where there is room, not far from that place, if that place is not free yet)
+          const free = !cards.some((o) => o !== c && o.now && (hits(cl.b, o.now) || wrong(c, cl.b, o, o.now)));
+          const at = free ? null : door(c, cl.b, null, c.w * 2);
+          if (free || at) {
+            for (const [q, b] of cl.moves) { q.c.px = b.x - q.c.home.x; q.c.py = b.y - q.c.base; q.c.moved = 0; q.c.held = 0; q.b = b; }
+            c.px = cl.b.x - c.home.x; c.py = cl.b.y - c.base; c.moved = 0; c.enter = at;
+            taken.push({ c, b: cl.b });
+            continue;
+          }
+        }
+      }
+      // (one that must choose again and finds only a much worse place stays where it is, if that is free)
+      if (best && c.ref && costOf(c, best.b, 0) > costOf(c, c.now, 0) + 100 && !covered(c.now) && !taken.some((o) => hits(c.now, o.b) || wrong(c, c.now, o.c, o.b))) best = null;
       if (!best && c.ref) best = { b: c.now };                // nowhere better: it stays where it is, and the others make way
       if (!best) { const to = find(c, taken, false), at = to && door(c, to.b); if (at) { best = to; c.enter = at; } }
       if (!best) {
@@ -320,6 +392,166 @@ export function createCards(cfg) {
       const best = find(c, others, false, 0);
       if (best && best.cost < cur - KEEP) { c.px = best.b.x - c.home.x; c.py = best.b.y - c.base; c.moved = 0; o.b = best.b; }
       break;
+    }
+
+    // whenever a card has come, and every half second while none waits, a new layout for them all is
+    // worked out (see plan). For a card that is coming it is worked out at once, so that the card comes
+    // to its new place; otherwise for a millisecond and a half a frame, over as many frames as it takes
+    planT += dt;
+    const fresh = taken.some((o) => !o.c.ref);
+    if (taken.length > 1 && !waits.size && (fresh || (!planner && planT >= 0.5))) { planT = 0; planner = { gen: plan(), fresh, ids: new Set(taken.map((o) => o.c.id)) }; }
+    if (planner) {
+      const t0 = performance.now();
+      let r;
+      do r = planner.gen.next(); while (!r.done && (planner.fresh || performance.now() - t0 <= 1.5));
+      if (r.done) {
+        const Pn = r.value, { fresh: fr, ids } = planner;
+        planner = null;
+        // taken only if its threads are clearly shorter, and only if it still fits the street as it is now
+        if (Pn && Pn.tot < Pn.now - (fr ? 60 : Math.max(150, Pn.now * 0.1)) && taken.every((o) => ids.has(o.c.id))) {
+          const nb = new Map();
+          for (const { s: q, b } of Pn.L) {
+            const o = taken.find((t) => t.c === q.c);
+            if (!o || o.c.lit > 0.3 || o.c.target) continue;
+            const c = o.c;
+            nb.set(o, box(c, clamp(c.home.x + b.x - q.home.x, c.lo, c.hi), clamp(c.base + b.y - q.base, c.minY, c.maxY)));
+          }
+          const at = (o) => nb.get(o) || o.b;
+          // (as loosely as places are kept: the creatures have jostled a little since)
+          let ok = taken.every((o) => !nb.has(o) || (!covered(at(o)) && taken.every((p) => p === o || !(hits(at(o), at(p), -Math.min(o.c.w, o.c.h) * 0.25) || wrong(o.c, at(o), p.c, at(p), 6)))));
+          // (one that is only coming now comes in where there is room, if its new place is not free yet)
+          const enter = new Map(), T = new Map(taken.map((t) => [t.c, at(t)]));
+          for (const [o, b] of nb) {
+            if (!ok || o.c.ref || !cards.some((p) => p !== o.c && p.now && (hits(b, p.now) || wrong(o.c, b, p, p.now)))) continue;
+            const e = door(o.c, b, T, o.c.w * 2);
+            if (e) enter.set(o.c, e); else ok = false;
+          }
+          if (ok) for (const [o, b] of nb) { const c = o.c; c.px = b.x - c.home.x; c.py = b.y - c.base; c.moved = 0; c.held = 0; o.b = b; if (enter.has(c)) c.enter = enter.get(c); else if (!c.ref) c.enter = null; }
+        }
+      }
+    }
+    // A layout for them all, as the cards were when it was begun, with the threads as short as can be.
+    // The cards are put one at a time, each in the free place nearest its creature (the front of the
+    // street first; and three times more in an order a little shuffled, the best of the four kept); each
+    // is then moved, twice over, to the best place left it by the others; and the three farthest from their
+    // creatures each try a place nearer, the one or two cards there going to the best places left them.
+    // No card is planned to pass through another on its way, and a little of the way counts against a place.
+    // It yields after each place it works out, so that it can be spread over frames
+    function* plan() {
+      const S = taken.map((o) => ({ c: o.c, b: o.b, home: { x: o.c.home.x, y: o.c.home.y }, base: o.c.base, now: o.c.ref ? o.c.now : null, w: o.c.w, h: o.c.h, lo: o.c.lo, hi: o.c.hi, minY: o.c.minY, maxY: o.c.maxY, depth: o.c.depth, rank: o.c.rank, fixed: o.c.lit > 0.3 || !!o.c.target }));
+      let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      // its thread (the card's bottom edge may be anywhere over the head), and dearly under the head
+      const thread = (c, x, y) => Math.hypot(Math.max(0, Math.abs(x - c.home.x) - (c.w / 2 - 20)), Math.max(0, c.home.y - y + 3)) + (y > c.base ? (y - c.base) * 1.5 + 40 : 0);
+      const lb = (c, x, y) => thread(c, x, y) + (c.now ? 0.07 * Math.hypot(x - c.now.x, y - c.now.y) : 0);
+      const pc = (c, b) => lb(c, b.x, b.y) + cover(b);
+      const lead = (c, b) => thread(c, b.x, b.y) + cover(b);
+      const okAt = (c, b, list) => !covered(b) && !list.some((o) => o.s !== c && (hits(b, o.b) || wrong(c, b, o.s, o.b) || flip(c, b, o.s, o.b)));
+      // the best free place for c, the others in list being where they are, tried on a grid
+      const grid = (c, list) => {
+        let best = null;
+        const tryAt = (x0, y0) => {
+          const x = clamp(x0, c.lo, c.hi), y = clamp(y0, c.minY, c.maxY), l = lb(c, x, y);
+          if (best && l >= best.k) return;
+          const b = box(c, x, y), k = l + cover(b);
+          if (best && k >= best.k) return;
+          if (okAt(c, b, list)) best = { k, b };
+        };
+        const xs = [c.home.x]; for (const d of DX) xs.push(c.home.x + d);
+        for (const o of list) xs.push(o.b.r + M + c.w / 2, o.b.l - M - c.w / 2);
+        const ys = [c.base]; for (let y = c.base - 24; y >= c.minY; y -= 24) ys.push(y);
+        for (let y = c.base + 40; y <= c.maxY; y += 40) ys.push(y);
+        ys.push(c.minY); for (const o of list) ys.push(o.b.t - M, o.b.b + M + c.h);
+        for (const x of xs) for (const y of ys) tryAt(x, y);
+        return best;
+      };
+      // the same, quicker: for each way aside, the heights that are free there are worked out from the
+      // others (what they cover, the street's order, and the way each is passed), and only the best of
+      // those heights is tried (should that miss by a hair, the grid)
+      const best1 = (c, list) => {
+        const n = c.now, hw = c.w / 2, H = c.h;
+        const xs = [];
+        const add = (x0) => { const x = clamp(x0, c.lo, c.hi), ax = Math.max(0, Math.abs(x - c.home.x) - (hw - 20)); xs.push([Math.hypot(ax, Math.max(0, c.home.y - c.base + 3)) + (n ? 0.07 * Math.abs(x - n.x) : 0), x]); };
+        add(c.home.x); for (const d of DX) add(c.home.x + d);
+        for (const o of list) { add(o.b.r + M + hw); add(o.b.l - M - hw); }
+        xs.sort((a, b) => a[0] - b[0]);
+        let best = null, last = NaN;
+        const F = [];
+        for (const [lx, x] of xs) {
+          if (best && lx >= best.k) break;
+          if (x === last) continue;
+          last = x;
+          const l = x - hw, r = x + hw;
+          F.length = 0;
+          for (const o of list) {
+            const q = o.b, s = o.s;
+            if (s === c) continue;
+            const hx = l < q.r + M && r > q.l - M;
+            if (hx) F.push(q.t - M, q.b + M + H);
+            if (l < q.r && r > q.l) { if (behind(c, s)) F.push(q.t - M + 0.5, Infinity); else if (behind(s, c)) F.push(-Infinity, q.y + H + M - 0.5); }
+            if (n && s.now) {
+              const m = s.now;
+              if (wrong(c, n, s, m)) { if (hx || (x - q.x) * (n.x - m.x) < 0) F.push(-Infinity, Infinity); continue; }
+              if (n.t < m.b + M && n.b > m.t - M && (x - q.x) * (n.x - m.x) < 0) F.push(q.t - M, q.b + M + H);
+              if (hx && n.l < m.r + M && n.r > m.l - M && n.y !== m.y) { if (n.y < m.y) F.push(q.y, Infinity); else F.push(-Infinity, q.y); }
+            }
+          }
+          for (const k of f.block || []) if (l < k.r && r > k.l) F.push(k.t, k.b + H);
+          // the free heights: what is left of the screen's own once the spans above are taken out
+          const I = []; for (let i = 0; i < F.length; i += 2) I.push([F[i], F[i + 1]]);
+          I.sort((a, b) => a[0] - b[0]);
+          let y0 = c.minY;
+          const segs = [];
+          for (const [a, b] of I) {
+            if (a >= y0 + 2e-6 && y0 <= c.maxY) segs.push([y0 + 1e-6, Math.min(a - 1e-6, c.maxY)]);
+            if (b > y0) y0 = b;
+            if (y0 > c.maxY) break;
+          }
+          if (y0 <= c.maxY) segs.push([Math.min(y0 + 1e-6, c.maxY), c.maxY]);
+          for (const [a, b] of segs) {
+            const ys = [clamp(c.base, a, b), a, b];
+            if (n) ys.push(clamp(n.y, a, b), clamp(c.b.y, a, b));
+            for (const hd of heads) if (l < hd.r && r > hd.l) for (const y of [hd.t, hd.b, hd.t + H, hd.b + H]) if (y > a && y < b) ys.push(y);
+            for (const y of ys) {
+              const k0 = lb(c, x, y);
+              if (best && k0 >= best.k) continue;
+              const bx = box(c, x, y), k = k0 + cover(bx);
+              if (!best || k < best.k) best = { k, b: bx };
+            }
+          }
+        }
+        return best && !okAt(c, best.b, list) ? grid(c, list) : best;
+      };
+      const now = S.reduce((t, q) => t + pc(q, q.b), 0);
+      let bestPlan = null;
+      for (let it = 0; it < 4; it++) {
+        const jit = S.map(() => rnd());
+        const L = S.filter((q) => q.fixed).map((q) => ({ s: q, b: q.b }));
+        const ord = S.filter((q) => !q.fixed).sort((a, b) => a.rank - b.rank || (b.depth - a.depth) + (it ? (jit[S.indexOf(a)] - jit[S.indexOf(b)]) * 0.2 : 0));
+        let ok = true;
+        for (const q of ord) { const f = best1(q, L); yield; if (!f) { ok = false; break; } L.push({ s: q, b: f.b }); }
+        if (!ok) continue;
+        for (let pass = 0; pass < 2; pass++) for (const o of L) { if (o.s.fixed) continue; const f = best1(o.s, L.filter((q) => q !== o)); yield; if (f && f.k < pc(o.s, o.b) - 1) o.b = f.b; }
+        for (const o of [...L].filter((q) => !q.s.fixed && lead(q.s, q.b) > 90).sort((p, q) => lead(q.s, q.b) - lead(p.s, p.b)).slice(0, 3)) {
+          const c = o.s;
+          let bestE = null;
+          for (const dx of [0, -c.w / 2, c.w / 2, -c.w, c.w]) for (const dy of [0, -(c.h + M), -2 * (c.h + M)]) {
+            const b = box(c, clamp(c.home.x + dx, c.lo, c.hi), clamp(c.base + dy, c.minY, c.maxY));
+            if (covered(b)) continue;
+            const k0 = pc(c, b), cur = pc(c, o.b);
+            if (k0 >= cur - 40) continue;
+            const hit = L.filter((q) => q !== o && (hits(b, q.b) || wrong(c, b, q.s, q.b) || flip(c, b, q.s, q.b)));
+            if (hit.some((q) => q.s.fixed || flip(c, b, q.s, q.b)) || hit.length > 3) continue;
+            const rest = L.filter((q) => q !== o && !hit.includes(q)); rest.push({ s: c, b });
+            let d = k0 - cur, ok2 = true; const mv = [];
+            for (const q of hit) { const f = best1(q.s, rest); yield; if (!f) { ok2 = false; break; } d += f.k - pc(q.s, q.b); rest.push({ s: q.s, b: f.b }); mv.push([q, f.b]); }
+            if (ok2 && d < -40 && (!bestE || d < bestE.d)) bestE = { d, b, mv };
+          }
+          if (bestE) { o.b = bestE.b; for (const [q, b] of bestE.mv) q.b = b; }
+        }
+        const tot = L.reduce((t, o) => t + pc(o.s, o.b), 0);
+        if (!bestPlan || tot < bestPlan.tot) bestPlan = { tot, L };
+      }
+      return bestPlan && { ...bestPlan, now };
     }
     for (const c of live) {
       if (!waits.has(c)) { c.waitT = 0; c.sent = false; continue; }

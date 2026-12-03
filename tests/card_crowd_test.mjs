@@ -69,7 +69,7 @@ async function crowd(level, secs, elise = false) {
       __rec.push({
         t: g.t, dt: a[5], w: f.view.w,
         fight: fight.map((e) => ({ id: e.id, on: seen.get(e.id) })),
-        cards: list.map((c, i) => ({ id: c.id, i, x: c.x, y: c.y, w: c.w, h: c.h, done: c.done, born: c.born, gone: !!c.gone, spoken: !!c.spoken, role: c.role || null, lit: c.lit || 0, depth: c.depth, homeX: c.home ? c.home.x : c.hx })),
+        cards: list.map((c, i) => ({ id: c.id, i, x: c.x, y: c.y, w: c.w, h: c.h, done: c.done, born: c.born, gone: !!c.gone, spoken: !!c.spoken, role: c.role || null, lit: c.lit || 0, depth: c.depth, homeX: c.home ? c.home.x : c.hx, hx: c.hx, hy: c.hy })),
       });
     };
   });
@@ -241,4 +241,27 @@ test("depth: of two cards one over the other the nearer creature's is the lower,
     assert.equal(bad.length, 0, `${key}: a card from further back was under a nearer creature's ${bad.length} times, first ${JSON.stringify(bad.slice(0, 4))}`);
     assert.deepEqual(errors, [], `${key}: browser errors`);
   }
+});
+
+// how long a card's dotted line is: from the bottom of the card (as near over the head as the card's
+// width allows) to the creature's head, as the stage draws it
+const leader = (c) => { const x = c.x + Math.max(-c.w / 2 + 20, Math.min(c.w / 2 - 20, c.hx - c.x)); return Math.hypot(c.hx - x, c.hy - (c.y - 3)); };
+
+test("near: in a crowd each card sits near its creature, in Vienna 41", () => {
+  // (once he has walked in. With the cards as they were before, 41's lines averaged 260 to 330 px over
+  // seven runs, a tenth of them longer than 570 to 710; with a layout worked out for them all, 180 to
+  // 290 over fifteen, a tenth longer than 290 to 650. Für Elise 1 is not held to it: its longest lines
+  // are a card that came when there was no room near its creature, before and after alike)
+  const L = [];
+  let t = 0;
+  for (const fr of runs[41].rec) {
+    t += fr.dt || 0;
+    if (t < 3) continue;
+    for (const c of fr.cards) if (shown(c) && !c.role) L.push(leader(c));
+  }
+  L.sort((a, b) => a - b);
+  const avg = L.reduce((s, x) => s + x, 0) / L.length, tenth = L[Math.floor(L.length * 0.9)];
+  assert.ok(L.length > 1000, `expected a crowd of cards, got ${L.length} card-frames`);
+  assert.ok(avg <= 285, `the dotted lines from the cards to their creatures average ${avg.toFixed(0)} px (at most 285)`);
+  assert.ok(tenth <= 560, `a tenth of the dotted lines are longer than ${tenth.toFixed(0)} px (at most 560)`);
 });
