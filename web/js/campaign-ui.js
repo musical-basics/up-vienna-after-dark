@@ -187,7 +187,7 @@ export function createCampaignUI(X) {
     box("Recruitment", `${CONFIG.hands[F.hand].name}. For one round you are a priest. They walk at you, faster and faster, and stop for nothing. <b>Play what is over one of them, three or four times over, and it changes sides.</b> You can step up and down. <b>A wrong note ends it, and so does the first one that hits you.</b> ${cap(many_(kinds))} can be yours.`, "Begin", false);
     paintTop();
   };
-  function box(head, lead, go, end) { $("rc-head").textContent = head; $("rc-lead").innerHTML = lead; $("rc-go").textContent = go; $("rc-end").hidden = !end; $("rc-came").innerHTML = ""; $("rc-box").classList.add("show"); X.nav().refresh($("rc-go")); }
+  function box(head, lead, go, end) { $("rc-head").textContent = head; $("rc-lead").innerHTML = lead; $("rc-go").textContent = go; $("rc-end").hidden = !end; $("rc-came").innerHTML = ""; $("rc-box").classList.add("show"); if (U.rec) U.rec.boxAt = performance.now(); X.nav().refresh($("rc-go")); }
   // "a swordsman and a flute archer", "two swordsmen"
   const ONE = { swordsman: "a swordsman", archer: "a flute archer", knight: "a knight" }, MANY = { swordsman: "swordsmen", archer: "flute archers", knight: "knights" };
   const many_ = (kinds) => { const n = {}; for (const k of kinds) n[k] = (n[k] || 0) + 1; return Object.entries(n).map(([k, v]) => (v === 1 ? ONE[k] || "a " + CONFIG.allies.kinds[k].name.toLowerCase() : `${["", "", "two", "three", "four", "five"][v] || v} ${MANY[k] || CONFIG.allies.kinds[k].name.toLowerCase() + "s"}`)).join(" and "); };
@@ -209,6 +209,18 @@ export function createCampaignUI(X) {
     if (Q.done && performance.now() - Q.doneAt > 500) { const loose = Q.loose; U.rec = null; X.unpriest(); loose ? X.toTitle() : X.proceed(); }
   };
   U.running = () => !!U.rec && U.rec.r.phase === "run" && !U.rec.paused;
+  // the box before the round (Begin) and the one after it: any key goes on, like its button. A short wait first, so
+  // the note just played (the one that opened it, or the last one of the round) does not skip it. "go", "wait", or null
+  // when no such box is up (the pause box keeps its two buttons and the usual keys).
+  U.recAny = () => {
+    const Q = U.rec;
+    if (!Q || Q.paused || !$("rc-box").classList.contains("show")) return null;
+    const done = Q.done;
+    if (!done && Q.r.phase !== "ready") return null;
+    if (performance.now() - (Q.boxAt || 0) < (done ? CONFIG.recruit.anyKeyAfterEnd : CONFIG.recruit.anyKeyAfterBegin)) return "wait";
+    U.goRecruit();
+    return "go";
+  };
   // the menu key: a pause, with a way out
   U.leaveRecruit = () => { const Q = U.rec; if (!Q) return; if (Q.r.phase === "run") { if (Q.paused) return U.goRecruit(); Q.paused = true; Q.r.walk.up = Q.r.walk.down = false; box("Paused", "Those you have converted stay yours.", "Go on", true); } else if (Q.done) U.goRecruit(); else { U.rec = null; X.unpriest(); X.toTitle(); } };
   U.endRecruit = () => { const Q = U.rec; if (!Q) return; Q.paused = false; $("rc-box").classList.remove("show"); con.leave(Q.r); events(); };

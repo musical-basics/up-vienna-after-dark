@@ -28,6 +28,8 @@
 const URL_ = "https://pvcnemlbbmuzynslfhcx.supabase.co";
 const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB2Y25lbWxiYm11enluc2xmaGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYxMTkyMDMsImV4cCI6MjEwMTY5NTIwM30.l0oBJkO6PbbATgHYrZFtnH7EdeXZzSiKjWcJiGHpmOA";
 const APP = "vienna-after-dark";
+// the same project and public key, for the saves (saves.js)
+export const SUPABASE = { url: URL_, anon: ANON };
 
 const referrer = () => document.referrer || null;
 

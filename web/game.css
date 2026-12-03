@@ -543,12 +543,15 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 .tr-visual { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
 #tr-staff:empty { display: none; }
 .tr-keys { width: min(440px, 100%); height: auto; display: block; background: #14060c; padding: 4px; border-radius: 10px; border: 2px solid #d9a441; }
-.tr-keys .wk { fill: #f8eed9; stroke: #14060c; stroke-width: 1.6; }
-.tr-keys .bk { fill: #251526; stroke: #14060c; stroke-width: 1.4; }
-.tr-keys .wk.on { fill: #ffe08a; }
-.tr-keys .bk.on { fill: #c67c1e; }
-.tr-keys .wk.cur, .tr-keys .bk.cur { fill: #6cf0a4; }
+.tr-keys .tw { fill: #f8eed9; stroke: #14060c; stroke-width: 1.6; }
+.tr-keys .tb { fill: #251526; stroke: #14060c; stroke-width: 1.4; }
+.tr-keys .tw.on { fill: #ffe08a; }
+.tr-keys .tb.on { fill: #c67c1e; }
+.tr-keys .tw.cur, .tr-keys .tb.cur { fill: #6cf0a4; }
 .tr-keys text { font: 700 13px Barlow, sans-serif; fill: #2a1208; }
+.tr-keys text.hand { font: 700 13px 'Barlow Condensed', sans-serif; letter-spacing: .08em; fill: #ffd46a; }
+.tr-keys text.midc { font: 600 12px Barlow, sans-serif; fill: #d9c7a8; }
+.tr-keys .mid { fill: #7a5a8a; }
 .tr-meter { margin-top: 16px; display: grid; gap: 10px; }
 .tr-count { font: 700 42px/1 Cinzel, serif; color: #ffe08a; text-shadow: 0 3px 0 #14060c; }
 .tr-bar { height: 14px; border-radius: 8px; background: #14060c; border: 2px solid #d9a44199; overflow: hidden; }
@@ -562,6 +565,7 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 .tr-rate[data-rate="4"] { background: rgba(255, 138, 42, 0.34); border-color: rgba(255, 152, 58, 0.95); color: #fff8d6; transform: scale(1.08); }
 .tr-rate[data-rate="5"] { background: linear-gradient(135deg, rgba(255, 214, 92, 0.44), rgba(255, 120, 48, 0.42)); border-color: #ffe285; color: #ffffff; box-shadow: 0 0 14px rgba(255, 200, 80, 0.45); transform: scale(1.12); }
 .tr-panel .go { justify-content: center; margin-top: 16px; }
+.tr-panel .big[hidden] { display: none; }   /* .big's inline-flex would show "Tap!" on a piano chest, and "Go on" (which pays nothing) before time is up */
 
 /* result hint & post-card navigation */
 .res-hint { margin-top: 12px; font-size: 15px; color: #ffe1a0cc; text-align: right; }

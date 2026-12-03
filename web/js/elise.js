@@ -3,11 +3,11 @@
 // the wizards, the shop and the cards are the same game's.
 export const CAMPAIGNS = {
   vienna: {
-    id: "vienna", name: "Vienna", levels: "data/levels.json", run: "vienna-after-dark-run",
+    id: "vienna", name: "Vienna", levels: "data/levels.json", run: "vienna-after-dark-run", runKey: "vienna-after-dark-run",
     tag: "The city is asleep. Something is walking in from the fields.", map: "Street map",
   },
   elise: {
-    id: "elise", name: "Für Elise", levels: "data/elise-levels.json", run: "vienna-after-dark-elise-run",
+    id: "elise", name: "Für Elise", levels: "data/elise-levels.json", run: "vienna-after-dark-elise-run", runKey: "vienna-after-dark-elise-run",
     tag: "Past the city gate, the forest is humming a tune you know.", map: "Forest map",
   },
 };

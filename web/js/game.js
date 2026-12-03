@@ -24,9 +24,11 @@ import { ARTS } from "./art/index.js";
 import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
-import { track } from "./analytics.js";
+import { track, SUPABASE } from "./analytics.js";
 import { CAMPAIGNS, campaignOf } from "./elise.js";
 import { createForestMap } from "./elise-map.js";
+import { account } from "./account.js";
+import { createSaves } from "./saves.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -34,7 +36,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const body = document.body;
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const UPRIGHT = matchMedia("(orientation: portrait) and (max-width: 600px)");      // a phone held upright (the same query as in game.css)
-const VAD_BUILD = "2026-12-02-diag-1";
+const VAD_BUILD = "2026-12-03-saves-1";
 window.addEventListener("error", (e) => diag("info", "window.error", e.message, e.filename, e.lineno, e.error?.stack));      // the browser prints these itself; with ?diag=1, with more
 window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledrejection", e.reason?.stack || e.reason));
 
@@ -63,13 +65,21 @@ const WIZARD = LOCAL && /^[1-7]$/.test(Q.get("wizard") || "") ? +Q.get("wizard")
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch { /* a private window */ } };
 
 /* ------------------------------------------------------------ the campaign -- */
-// what is kept of a run through the levels; a level asked for by its address (?level=)
-// is played outside of it, with the cards, allies and staff the address gives. Each
-// campaign (Vienna, Für Elise) keeps a run of its own.
+// what is kept of a run through the levels, per campaign (Vienna, Für Elise) and per player (2026-12-03): a signed-in
+// account's on the server and in this browser under that account's own key, a guest's in this browser (saves.js; who is
+// signed in: account.js). The options (opt, above) stay this browser's. A level asked for by its address (?level=) is
+// played outside of it, with the cards, allies and staff the address gives
 let CAMPAIGN = opt.campaign;
+const campaignId = () => (CAMPAIGNS[CAMPAIGN] ? CAMPAIGN : "vienna");
 let run = null;
-const readRun = () => { try { return camp.revive(JSON.parse(localStorage.getItem(campaignOf(CAMPAIGN).run)), CONFIG); } catch { return null; } };
-const saveRun = () => { if (G.loose) return; try { localStorage.setItem(campaignOf(CAMPAIGN).run, JSON.stringify(run)); } catch { /* a private window */ } };
+account.start();                                                                        // asked while the levels load
+const saves = createSaves({
+  campaigns: CAMPAIGNS, account, url: SUPABASE.url, anon: SUPABASE.anon, fetch: (...a) => fetch(...a),
+  storage: (() => { try { return localStorage; } catch { return null; } })(),
+  log: (...a) => diag("info", "saves", ...a),
+});
+const readRun = (id = campaignId()) => { try { return camp.revive(saves.read(id), CONFIG); } catch { return null; } };
+const saveRun = (id = campaignId()) => { if (G.loose) return; saves.write(id, run); };
 const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
 const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
@@ -144,6 +154,7 @@ const input = createInput({
     if (G.screen === "teach") { if (down && !repeat) taught(dir); return true; }
     if (G.screen === "recruit" && UI.running()) { if (!repeat) UI.recWalk(dir, down); return true; }
     if (!down) UI.recWalk(dir, false);
+    if (G.screen === "recruit" && down && !repeat && UI.recAny()) return true;
     if (menu()) { if (down) nav.move(dir); return true; }
     if (G.screen !== "play" || !G.game) { if (!down && G.game) core.move(G.game, dir, false); return false; }
     if (!repeat) { core.move(G.game, dir, down); moveLit(dir, down); }
@@ -165,6 +176,7 @@ const input = createInput({
       return false;
     }
     if (code === "Escape") return back();
+    if (G.screen === "recruit" && !/^(Shift|Meta|Control|Alt|CapsLock|Tab)/.test(code) && UI.recAny()) return true;
     if (G.screen === "play" && G.game) {
       if (code === "KeyQ") { core.holdGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); keyLit(G.game.H.grenade, "down"); return true; }
       if (opt.control === "mouse" && code === "KeyE") { core.useGhost(G.game); handle(); return true; }
@@ -270,6 +282,11 @@ function press(p, v, from) {
     const r = UI.recNote(p);
     keyLit(p, r === "right" ? "right" : r === "wrong" ? "wrong" : "down");
     return;
+  }
+  if (G.screen === "recruit" && !isMenu(p)) {
+    const a = UI.recAny();
+    if (a === "go" && !dirOf(p)) { audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); }
+    if (a) return;
   }
   if (G.screen === "result") {
     if (since > 350) {
@@ -987,6 +1004,7 @@ function frame(now) {
   G.last = now;
   watchSpeed(raw);
   tickAudio(raw);
+  if (swapNow()) swapRun();
   if (!G.art || !G.view) return;
   if (G.art.usesGL && (!gl.width || !gl.height)) size();
   const live = G.screen === "play";
@@ -1311,6 +1329,31 @@ async function setArt(n) {
   a.enter(G.place || "street", G.weather);
 }
 
+/* ---------------------------------------------------- the run follows the account -- */
+// Another account signed in (or out) while the page is open, or a further run of this account's from the server
+// (another device): the run on screen is swapped, on the title or the map only. Never in the middle of a level, its
+// result, its cards or the shop: a level in hand finishes on the run it began with, and is kept for the account that
+// was playing it (saves.js sends it only while that account is the one signed in).
+let swapDue = false, adoptDue = false;
+account.onChange(() => { swapDue = true; });
+saves.onAdopt = (cid) => { if (cid === campaignId()) adoptDue = true; };
+const swapNow = () => (swapDue || adoptDue) && !G.loose && !!run && (G.screen === "title" || G.screen === "map");
+function swapRun() {
+  const moved = account.uid !== saves.owner;
+  swapDue = false;
+  if (!moved && !adoptDue) return;
+  adoptDue = false;
+  if (moved) { saves.setOwner(account.uid); saves.sync().catch(oops); }
+  run = readRun() || freshRun();
+  G.level = run.reached;
+  if (G.screen === "map") { UI.mapSel = run.reached; UI.paintMap?.(); }
+  else { paintTitle(); startAttract(); }
+  diag("info", "swapRun", { who: saves.owner ? "account" : "guest", reached: run.reached, won: run.won.length });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) saves.flush(true); });
+addEventListener("pagehide", () => saves.flush(true));
+addEventListener("online", () => saves.flush());
+
 /* --------------------------------------------------------------------- boot -- */
 function oops(e) { diag("error", "oops", e, e?.stack); }
 const UI = createCampaignUI({
@@ -1341,7 +1384,7 @@ function useCampaign(id) {
   idleEngrave();
 }
 $("btn-map").onclick = () => UI.openMap(run.reached);
-$("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
+$("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); run.began = Date.now(); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
 $("wz-l").onclick = () => UI.lookWizard(-1);
 $("wz-r").onclick = () => UI.lookWizard(1);
 $("wz-ok").onclick = () => UI.okWizard();
@@ -1393,11 +1436,16 @@ function closeHandSwitch({ force = false } = {}) {
   syncScreens();
 }
 function openChest() {
-  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control });
+  // the hand that is playing now (a level can switch hands): a left-hand chest asks for the left hand, in the keys its level uses
+  const g = G.game, hand = g?.hand || levelOf(G.level)?.hand || "r";
+  const keys = hand === "l" ? Object.values(g?.sets?.[hand] || {}).flatMap((p) => p.notes) : null;
+  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control, hand, keys });
   G.treasure = ch;
   G.frozen = true;
   letEverythingGo();
   sfx.take();
+  const tag = document.querySelector("#treasure .tr-tag");
+  if (tag) tag.textContent = ch.kind !== "burst" && ch.hand === "l" ? "Treasure Chest · Left hand" : "Treasure Chest";
   $("tr-title").textContent = ch.name;
   $("tr-lesson").textContent = ch.lesson;
   if (ch.kind === "burst") {
@@ -1406,7 +1454,7 @@ function openChest() {
   } else {
     const tok = (m) => { const n = nameOf(m).replace("♯", "#").replace("♭", "b"); return n + "q"; };
     const text = ch.kind === "chord" ? ch.notes.map((m) => tok(m).replace(/q$/, "")).join("+") + "w" : ch.notes.map(tok).join(" ");
-    const phrase = buildPhrase("tr", { hand: "r", key: 0, text });
+    const phrase = buildPhrase("tr", { hand: ch.hand, key: 0, text });
     engrave(phrase).then((e) => { if (G.treasure === ch) $("tr-staff").replaceChildren(notesOn(e, 74)); }).catch(oops);
   }
   syncScreens();
@@ -1431,7 +1479,7 @@ function paintTreasure() {
   const rateEl = $("tr-rate");
   if (rateEl) {
     const rate = ch.rate || 1;
-    rateEl.textContent = `${rate}x gold/note`;
+    rateEl.textContent = ch.kind === "burst" ? `${rate}x gold` : `${rate}x gold/note`;
     rateEl.dataset.rate = String(rate);
   }
   $("tr-coins").textContent = `+${ch.coins} coins`;
@@ -1569,13 +1617,20 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   body.dataset.campaign = CAMPAIGN;
   const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
   G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
+  // whose run it is: Clerk (account.js) was asked while the levels loaded and is waited for a little more here, so no run
+  // is shown before that is known; then the account's runs on the server (saves.js), a little longer. A Clerk or a
+  // server that answers later swaps the run on the title (swapRun).
+  const who = await account.known(4000);
+  saves.setOwner(who);
+  if (who) await Promise.race([saves.sync(), new Promise((r) => setTimeout(r, 3000))]).catch(oops);
+  adoptDue = false;
   const asked = +Q.get("level");
   const canOpenAsked = !!levelOf(asked) && (LOCAL || asked <= (readRun()?.reached || 1));
   G.loose = LOCAL && !!levelOf(asked);
   run = G.loose ? looseRun(asked) : readRun() || freshRun();
   if (WIZARD && G.loose) run.wizard = WIZARD;
   G.level = canOpenAsked ? asked : run.reached;
-  diag("info", "boot", { version: VAD_BUILD, campaign: CAMPAIGN, level: G.level, levels: CONFIG.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
+  diag("info", "boot", { version: VAD_BUILD, account: who ? "signed in" : "guest", campaign: CAMPAIGN, level: G.level, levels: CONFIG.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
@@ -1596,7 +1651,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
-    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, saves, account, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
     get campaign() { return CAMPAIGN; }, useCampaign, forest,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
