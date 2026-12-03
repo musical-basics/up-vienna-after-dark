@@ -293,6 +293,7 @@ export const CONFIG = {
     soldiers: 2,          // so many to begin with; every bigger barracks is one more
     party: 12,            // no more than this many walk with him
     start: 1.6,           // seconds before the first
+    anyKeyAfterBegin: 600, anyKeyAfterEnd: 900,          // ms: from then on any key goes on from the box before and after the round
     first: 0.05, every: 4.75, quicker: 0.9, least: 1.1,   // seconds to the first unit, then between two, each time that much quicker
     speed: 84, faster: 1.11,                              // how quickly they walk, units a second, and how much quicker each is than the one before
     phrases: [3, 4],      // so many phrases over each, one at a time

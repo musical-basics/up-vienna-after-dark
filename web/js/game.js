@@ -153,6 +153,7 @@ const input = createInput({
     if (G.screen === "teach") { if (down && !repeat) taught(dir); return true; }
     if (G.screen === "recruit" && UI.running()) { if (!repeat) UI.recWalk(dir, down); return true; }
     if (!down) UI.recWalk(dir, false);
+    if (G.screen === "recruit" && down && !repeat && UI.recAny()) return true;
     if (menu()) { if (down) nav.move(dir); return true; }
     if (G.screen !== "play" || !G.game) { if (!down && G.game) core.move(G.game, dir, false); return false; }
     if (!repeat) { core.move(G.game, dir, down); moveLit(dir, down); }
@@ -174,6 +175,7 @@ const input = createInput({
       return false;
     }
     if (code === "Escape") return back();
+    if (G.screen === "recruit" && !/^(Shift|Meta|Control|Alt|CapsLock|Tab)/.test(code) && UI.recAny()) return true;
     if (G.screen === "play" && G.game) {
       if (code === "KeyQ") { core.holdGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); keyLit(G.game.H.grenade, "down"); return true; }
       if (opt.control === "mouse" && code === "KeyE") { core.useGhost(G.game); handle(); return true; }
@@ -279,6 +281,11 @@ function press(p, v, from) {
     const r = UI.recNote(p);
     keyLit(p, r === "right" ? "right" : r === "wrong" ? "wrong" : "down");
     return;
+  }
+  if (G.screen === "recruit" && !isMenu(p)) {
+    const a = UI.recAny();
+    if (a === "go" && !dirOf(p)) { audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down"); }
+    if (a) return;
   }
   if (G.screen === "result") {
     if (since > 350) {
