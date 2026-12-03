@@ -4,9 +4,9 @@
 // #3782); level 40 does not. And the cards are layered like the street (#2347): of two cards one over
 // the other, the nearer creature's is the lower, in Vienna and in Für Elise's forest, on a desk and on
 // a phone. Level 45 crowds the street so full that two cards the wrong way round (a creature came
-// forward) often have no room to slide apart: then one of the two fades and comes back where it is
-// the right way round, so its creature is without its card for a moment. And in a crowd the cards sit
-// near their creatures, so the dotted lines to them stay short.
+// forward) often have no room to slide apart: then one of the two (or both) fades and comes back where
+// it is the right way round, so its creature is without its card for a moment, never more than half a
+// second. And in a crowd the cards sit near their creatures, so the dotted lines to them stay short.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";

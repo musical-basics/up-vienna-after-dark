@@ -176,14 +176,19 @@ export function createCards(cfg) {
         they are apart now (side by side, or one over the other) is kept, so they slide round each
         other's edges and never through, and the way changes only while they are apart both ways at
         once. Two that are the wrong way round (a creature came forward) slide apart sideways, and the
-        card from further back goes up past the other. Should the street be too full on both sides for
-        them to part so within UNTANGLE seconds, one of the two (one that has a free place the right way
-        round, the card from further back first; never the one being played) fades where it is and comes
-        back there, as a card that comes does. The cards are moved the least they must to keep apart,
-        never more than the frame's own walk and glide: no card jumps, and none is pushed to and fro.
+        card from further back goes up past the other. Should the street be too full for them to part so
+        within UNTANGLE seconds, one of the two (the card from further back first; never the one being
+        played), or else both, fade where they are and come back where they are the right way round with
+        every card, as a card that comes does: only to a place free now (one the others are on their way
+        to, at a pinch, and they choose again; at a greater pinch one only just clear of them, and they
+        part gently), which is kept for it meanwhile. With no such place they keep trying. Should its
+        place be gone once it has faded, it comes back within BACK seconds wherever there is room (its
+        music matters more), and goes aside no more for COOL seconds. The cards are moved the least they
+        must to keep apart, never more than the frame's own walk and glide: no card jumps, and none is
+        pushed to and fro.
      With no room on the whole screen for a new card, the creature farthest from him waits for its
      music (a small tag over its head says so) and gets it as soon as there is room. */
-  const GLIDE = 0.42, FAST = 240, KEEP = 90, AT = 16, MEND = 150, DEEP = 0.03, UNTANGLE = 2;
+  const GLIDE = 0.42, FAST = 240, KEEP = 90, AT = 16, MEND = 150, DEEP = 0.03, UNTANGLE = 0.8, BACK = 0.3, COOL = 3;
   const DX = [0, 30, -30, 60, -60, 95, -95, 135, -135, 180, -180, 230, -230, 290, -290, 360, -360, 440, -440, 540, -540, 660, -660];
 
   // critically damped: toward the target, quickly at first, then gently, and never past it
@@ -235,6 +240,7 @@ export function createCards(cfg) {
       c.qx = c.ref ? c.ref.x + c.home.x - c.ref.hx : null; c.qy = c.ref ? c.ref.y + c.home.y - c.ref.hy : null;
       c.now = c.ref ? box(c, clamp(c.qx, c.lo, c.hi), clamp(c.qy, c.minY, c.maxY)) : null;
       c.moved = (c.moved || 0) + dt;
+      c.cool = Math.max(0, (c.cool || 0) - dt);
     }
     const live = cards.filter((c) => !c.spoken);
     const order = [...live].sort((a, b) => a.rank - b.rank || b.depth - a.depth || a.gap - b.gap || (String(a.id) > String(b.id) ? 1 : -1));
@@ -259,15 +265,17 @@ export function createCards(cfg) {
     };
     // the best free place for c, the others' places being taken (and, for a card that is coming, where
     // the others are now as well: a card never comes on top of another, nor the wrong way round with it).
-    // Not one it would reach only by passing through another card, unless there is no other (loose)
-    function find(c, taken, coming, travel, loose = false) {
+    // Not one it would reach only by passing through another card, unless there is no other (loose). With
+    // skip, a card that is going too: where it is now does not count; m: how near the others as they are
+    // now it may be
+    function find(c, taken, coming, travel, loose = false, skip = null, m = M) {
       let best = null;
       const tryAt = (x0, y) => {
         const x = clamp(x0, c.lo, c.hi);
         if (y > c.maxY + 0.5 || y < c.minY - 0.5) return;
         const b = box(c, x, y);
         if (covered(b) || taken.some((o) => o.c !== c && (hits(b, o.b) || wrong(c, b, o.c, o.b) || (!loose && flip(c, b, o.c, o.b))))) return;
-        if (coming && cards.some((o) => o !== c && o.now && (hits(b, o.now) || wrong(c, b, o, o.now)))) return;
+        if (coming && cards.some((o) => o !== c && o !== skip && o.now && (hits(b, o.now, m) || wrong(c, b, o, o.now)))) return;
         let k = costOf(c, b, travel);
         if (best && k >= best.cost) return;
         if (!clear(c, b)) k += 250;                            // a way round another card is longer
@@ -281,7 +289,7 @@ export function createCards(cfg) {
         for (const y of ys) tryAt(x, y);
       }
       if (!best) for (let x = c.lo; x <= c.hi + 0.5; x += 36) for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) tryAt(x, y);       // anywhere free
-      if (!best && !loose && c.now) return find(c, taken, coming, travel, true);
+      if (!best && !loose && c.now) return find(c, taken, coming, travel, true, skip, m);
       return best;
     }
 
@@ -290,7 +298,7 @@ export function createCards(cfg) {
     // right way round with each card if it can be, and then rather not on the far side of a card it would
     // have to pass on its way (T: where the others are going); after a quarter of a second with no such
     // room, anywhere clear (its music matters more). One that went aside to be the right way round comes
-    // back only so
+    // back only so, for as long as it goes aside (see BACK)
     function door(c, b, T = null, far = Infinity) {
       let best = null, any = null, good = null;
       const pass = (q) => T && cards.some((o) => { const t = o !== c && o.now && T.get(o); return t && q.t < o.now.b + M && q.b > o.now.t - M && b.t < t.b + M && b.b > t.t - M && (q.x - o.now.x) * (b.x - t.x) < 0; });
@@ -309,11 +317,20 @@ export function createCards(cfg) {
     // the places they would rather be: kept while no card before them is given a place that meets
     // them (a little, as creatures jostle, does not count), chosen again when they must
     const taken = [], redo = [], waits = new Set();
+    // one that goes aside, to be the right way round, fades first (unless it is now being played), and the
+    // place it is to come back to is kept for it before any other card's: none goes there meanwhile. One
+    // that has found no place the right way round within BACK seconds comes back wherever there is room
+    // (and sends no other away for it), and goes aside no more for a while
+    const kept = (c) => box(c, clamp(c.home.x + c.asideTo.px, c.lo, c.hi), clamp(c.base + c.asideTo.py, c.minY, c.maxY));
+    for (const c of order) {
+      if (c.aside && (c.target || c.lit > 0.3)) c.aside = false;
+      if (c.aside && c.waitT > BACK) { c.aside = false; c.cool = COOL; c.back = true; }
+      if (!c.aside) c.asideTo = null;
+      else if (c.ref && c.asideTo) taken.push({ c, b: kept(c) });
+    }
     for (const c of order) {
       // one that waits, waits until its card has gone from where it was, and a moment more if it was sent
       if (c.waitT > 0 && (c.ref || (c.sent && c.waitT < 0.6))) { waits.add(c); continue; }
-      // one that goes aside, to be the right way round, fades first (unless it is now being played)
-      if (c.aside && (c.target || c.lit > 0.3)) c.aside = false;
       if (c.aside && c.ref) { waits.add(c); continue; }
       if (c.px == null || !c.ref || c.held > 1.5) { c.held = 0; redo.push(c); continue; }
       const b = pref(c), slack = -Math.min(c.w, c.h) * 0.25;
@@ -326,7 +343,7 @@ export function createCards(cfg) {
     function claim(c, taken, bound, any = false) {
       let best = null, tries = 0;
       const idx = order.indexOf(c);
-      const movable = (q) => (any || order.indexOf(q.c) > idx) && !(q.c.lit > 0.3) && !q.c.target && q.c.ref && q.c.rank >= c.rank;
+      const movable = (q) => (any || order.indexOf(q.c) > idx) && !(q.c.lit > 0.3) && !q.c.target && q.c.ref && !q.c.aside && q.c.rank >= c.rank;
       const cand = [];
       for (const dx of DX) {
         const x = clamp(c.home.x + dx, c.lo, c.hi);
@@ -352,8 +369,11 @@ export function createCards(cfg) {
     }
     let sent = 0;
     for (const c of redo) {
-      let best = find(c, taken, !c.ref);
-      if (!c.ref && !c.role) {
+      // (one that went aside comes back to the place kept for it, if no card is on it and it is still the right
+      // way round with them all)
+      const k = c.aside && c.asideTo && !c.ref ? kept(c) : null;
+      let best = k && !covered(k) && !taken.some((o) => o.c !== c && !o.c.ref && (hits(k, o.b) || wrong(c, k, o.c, o.b))) && !cards.some((o) => o !== c && o.now && (overlap(k, o.now) || wrong(c, k, o, o.now))) ? { b: k, cost: costOf(c, k) } : find(c, taken, !c.ref);
+      if (!c.ref && !c.role && !c.aside) {
         let cl = claim(c, taken, best ? best.cost - 120 : Infinity);
         // (with no room for it anywhere near its creature, from nearer creatures' cards too: a creature far
         // back that comes late would otherwise find the room over it all taken by the cards in front)
@@ -364,7 +384,7 @@ export function createCards(cfg) {
           const at = free ? null : door(c, cl.b, null, c.w * 2);
           if (free || at) {
             for (const [q, b] of cl.moves) { q.c.px = b.x - q.c.home.x; q.c.py = b.y - q.c.base; q.c.moved = 0; q.c.held = 0; q.b = b; }
-            c.px = cl.b.x - c.home.x; c.py = cl.b.y - c.base; c.moved = 0; c.enter = at; c.aside = false;
+            c.px = cl.b.x - c.home.x; c.py = cl.b.y - c.base; c.moved = 0; c.enter = at; c.aside = c.back = false;
             taken.push({ c, b: cl.b });
             continue;
           }
@@ -373,21 +393,24 @@ export function createCards(cfg) {
       // (one that must choose again and finds only a much worse place stays where it is, if that is free)
       if (best && c.ref && costOf(c, best.b, 0) > costOf(c, c.now, 0) + 100 && !covered(c.now) && !taken.some((o) => hits(c.now, o.b) || wrong(c, c.now, o.c, o.b))) best = null;
       if (!best && c.ref) best = { b: c.now };                // nowhere better: it stays where it is, and the others make way
-      if (!best) { const to = find(c, taken, false), at = to && door(c, to.b); if (at) { best = to; c.enter = at; } }
+      if (!best) {
+        const to = find(c, taken, false), at = to ? door(c, to.b) : c.back ? door(c, box(c, c.home.x, c.base)) : null;
+        if (at) { best = to || { b: box(c, at.x, at.y) }; c.enter = at; }
+      }
       if (!best) {
         // a card that is coming waits for room; with none on the whole screen, a friend's notes step
         // back, or else the creature farthest from him waits instead (never the one being played; and
         // none for one that went aside: it only waits)
-        if (!sent && !c.role && !c.aside && !find(c, taken, false)) {
+        if (!sent && !c.role && !c.aside && !c.back && !find(c, taken, false)) {
           const far = taken
-            .filter((o) => o.c.rank === 3 || (o.c.rank === 2 && !c.role && o.c.gap > c.gap + 60 && !(o.c.lit > 0.3) && !o.c.target))
+            .filter((o) => !o.c.aside && (o.c.rank === 3 || (o.c.rank === 2 && !c.role && o.c.gap > c.gap + 60 && !(o.c.lit > 0.3) && !o.c.target)))
             .sort((a, b) => b.c.rank - a.c.rank || b.c.gap - a.c.gap)[0];
           if (far) { taken.splice(taken.indexOf(far), 1); waits.add(far.c); far.c.sent = true; sent++; }
         }
         waits.add(c);
         continue;
       }
-      c.px = best.b.x - c.home.x; c.py = best.b.y - c.base; c.moved = 0; c.aside = false;
+      c.px = best.b.x - c.home.x; c.py = best.b.y - c.base; c.moved = 0; c.aside = c.back = false;
       taken.push({ c, b: best.b });
     }
     // one card at a time that is far from its creature takes a clearly nearer free place
@@ -416,7 +439,7 @@ export function createCards(cfg) {
         const Pn = r.value, { fresh: fr, ids } = planner;
         planner = null;
         // taken only if its threads are clearly shorter, and only if it still fits the street as it is now
-        if (Pn && Pn.tot < Pn.now - (fr ? 60 : Math.max(150, Pn.now * 0.1)) && taken.every((o) => ids.has(o.c.id))) {
+        if (Pn && Pn.tot < Pn.now - (fr ? 60 : Math.max(150, Pn.now * 0.1)) && taken.every((o) => ids.has(o.c.id) && !o.c.aside)) {
           const nb = new Map();
           for (const { s: q, b } of Pn.L) {
             const o = taken.find((t) => t.c === q.c);
@@ -564,7 +587,7 @@ export function createCards(cfg) {
     for (const c of live) {
       if (!waits.has(c)) { c.waitT = 0; c.sent = false; continue; }
       c.waitT = (c.waitT || 0) + Math.max(dt, 1e-3);
-      c.done = c.ref ? Math.max(c.done, Math.min(1, c.waitT * 6)) : 1;    // it fades where it is (one not yet shown is not shown)
+      c.done = c.ref ? Math.max(c.done, Math.min(1, c.waitT * (c.aside ? 12 : 6))) : 1;    // it fades where it is (one not yet shown is not shown)
       c.px = c.py = null;
     }
 
@@ -621,11 +644,11 @@ export function createCards(cfg) {
         let st = a.pass?.get(b.id);
         if (!st) {
           const s0 = fi === j ? sx : -sx, edge = s0 > 0 ? RX[fi] >= far.hi - 1 : RX[fi] <= far.lo + 1;
-          st = { s: edge ? -sx : sx, since: 0, at: -Infinity, age: 0 };
+          st = { s: edge ? -sx : sx, since: 0, at: -Infinity, age: 0, look: UNTANGLE };
         }
         let d = st.s * (RX[j] - RX[i]);
         st.since += dt; st.age += dt;
-        if (st.age > UNTANGLE && cx < (a.w + b.w) / 2) stuck.push([far, far === a ? b : a]);
+        if (st.age > st.look && cx < (a.w + b.w) / 2) { st.look = st.age + 0.1; stuck.push([far, far === a ? b : a]); }     // (looked at ten times a second)
         if (d > st.at + 4) { st.at = d; st.since = 0; } else if (st.since > 0.5) { st.s = -st.s; st.since = 0; st.at = -Infinity; d = -d; }   // (measured the new way)
         (a.passNow || (a.passNow = new Map())).set(b.id, st);
         cons.push({ i, j, y: true, s: sy, need: ny }, { i, j, y: false, s: st.s, need: Math.min(nx, d + MEND * dt), soft: true });
@@ -636,14 +659,25 @@ export function createCards(cfg) {
     }
     for (const c of K) { c.prevWay = c.way; c.pass = c.passNow; }
     // two the wrong way round that the street has had no room to part: one of them fades where it is and
-    // comes back where it is the right way round. The one with such a place free now, the card from
-    // further back first; with none, the card from further back, to wait for room. Never the one being
-    // played
+    // comes back where it is the right way round, or else both do (see 4 above). Only to a place free now:
+    // with none, they keep trying
     for (const [far, near] of stuck) {
-      if (far.aside || near.aside) continue;
-      const can = [far, near].filter((c) => c.ref && !c.spoken && !c.target && !(c.lit > 0.3));
-      const go = can.find((c) => find(c, taken, true)) || can[0];
-      if (go) go.aside = true;
+      if (far.aside || near.aside || far.cool > 0 || near.cool > 0) continue;
+      const may = (c) => c.ref && !c.spoken && !c.target && !(c.lit > 0.3);
+      const send = (c, b) => { c.aside = true; c.asideTo = { px: b.x - c.home.x, py: b.y - c.base }; };
+      // (one alone, or else both, should there be places for the two once both have gone. A place the others
+      // are on their way to, at a pinch: it is clear now, and they choose again; and at a greater pinch one
+      // only just clear: they part gently)
+      const both = may(far) && may(near);
+      for (const [T, m] of [[taken, M], [[], M], [[], 2]]) {
+        let fd = null;
+        const go = [far, near].find((c) => may(c) && (fd = find(c, T, true, 0.3, false, null, m)));
+        if (go) { send(go, fd.b); break; }
+        if (!both) continue;
+        const fF = find(far, T.filter((o) => o.c !== near), true, 0.3, false, near, m);
+        const fN = fF && find(near, [...T.filter((o) => o.c !== far), { c: far, b: fF.b }], true, 0.3, false, far, m);
+        if (fN) { send(far, fF.b); send(near, fN.b); break; }
+      }
     }
     // the least move (each two in turn, again and again, and the edges of the screen) that keeps them apart
     for (let it = 0; it < 60; it++) {
