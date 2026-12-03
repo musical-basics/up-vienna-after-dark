@@ -159,8 +159,15 @@ export function noteDamageFor(g, e, P) {
 export function pendingOn(g, e) {
   let sum = 0;
   for (const b of g.bolts) if (b.target === e.id) sum += b.dmg;
-  for (const q of g.queue) if (q.target === e.id) sum += q.left * (q.dmg ?? g.P.damage);
+  for (const q of g.queue) if (q.target === e.id) sum += q.left * (q.dmg ?? g.P.damage) + (q.finish || 0);
   return sum;
+}
+// the last note of a phrase that a creature carried all the way: if less than one fireball of it
+// would be left standing, that note finishes it, so a sliver never needs the phrase played again
+function finisher(g, e, P, dmg, hits) {
+  if (!e || e.K.boss || hits < P.notes.length) return 0;
+  const left = e.hp - (e.owed || 0) - pendingOn(g, e) - dmg;
+  return left > 0 && left <= g.P.damage ? Math.ceil(left * 100) / 100 : 0;
 }
 export const spoken = (g, e) => (e.kind === "maestro" && e.boss?.deck?.length ? false : pendingOn(g, e) >= e.hp);      // its end is already in the air
 export const alive = (e) => e.hp > 0;
@@ -380,7 +387,7 @@ function stray(g, midi, quiet) {
 }
 function begin(g, id, midi, count = true) {
   const heal = isHeal(id), ghost = isGhost(id), e = heal ? patients(g, id)[0] : ghost ? null : nearest(g, id);
-  g.attack = { phrase: id, i: 0, chord: 0, got: [], sent: 0, target: e ? e.id : 0, idle: 0, orphan: !e && !ghost, heal, ghost };
+  g.attack = { phrase: id, i: 0, chord: 0, got: [], sent: 0, hits: {}, target: e ? e.id : 0, idle: 0, orphan: !e && !ghost, heal, ghost };
   say(g, "begin", { phrase: id, enemy: heal || !e ? 0 : e.id, ally: heal && e ? e.id : 0 });
   return rightNote(g, g.attack, midi, count);
 }
@@ -395,8 +402,10 @@ function rightNote(g, A, midi, count = true) {
   say(g, "right", { midi, phrase: A.phrase, at, of: P.notes.length, last, heal: !!A.heal, ghost: !!A.ghost });
   if (g.fire === "each" && !A.heal && !A.ghost) {                                   // rule 2: every right note sends its fireball at once
     const e = targetOf(g, A);
-    const dmg = e ? noteDamageFor(g, e, P) : g.P.damage;
+    let dmg = e ? noteDamageFor(g, e, P) : g.P.damage;
+    if (e && last) dmg += finisher(g, e, P, dmg, (A.hits[e.id] || 0) + 1);
     const b = e ? launch(g, e, A.phrase, 0, dmg) : null;
+    if (b) A.hits[e.id] = (A.hits[e.id] || 0) + 1;
     if (!e) empty(g, midi);                                          // whoever carried it is gone: it flies all the same
     A.sent++;
   }
@@ -433,7 +442,8 @@ function complete(g, A, P) {
     const first = find(g, A.target);
     target = nearest(g, A.phrase, g.cfg.slack) || (first && !spoken(g, first) ? first : null);
     const dmg = target ? noteDamageFor(g, target, P) : g.P.damage;
-    if (target) g.queue.push({ id: g.nextId++, target: target.id, phrase: A.phrase, left, dmg }); else say(g, "fizzle", { n: left });
+    const finish = target ? finisher(g, target, P, left * dmg, left) : 0;
+    if (target) g.queue.push({ id: g.nextId++, target: target.id, phrase: A.phrase, left, dmg, finish }); else say(g, "fizzle", { n: left });
   }
   if (clean) {
     g.stats.clean++;
@@ -510,6 +520,7 @@ function tick(g, h) {
     shoot(g, h);
   }
   fly(g, h);
+  settle(g);
   phases(g);
 }
 
@@ -1054,11 +1065,11 @@ function shoot(g, h) {
     const q = g.queue[i];
     if (find(g, q.target)) continue;
     const n = nearest(g, q.phrase, C.slack);                 // its enemy is gone: the next one carrying the same
-    if (n) q.target = n.id; else { say(g, "fizzle", { n: q.left }); g.queue.splice(i, 1); }
+    if (n) { q.target = n.id; q.finish = 0; } else { say(g, "fizzle", { n: q.left }); g.queue.splice(i, 1); }
   }
   if (w.fireCd > 0 || !g.queue.length) return;
   const q = g.queue[0], e = find(g, q.target);
-  if (!launch(g, e, q.phrase, q.left - 1, q.dmg ?? g.P.damage)) { g.queue.shift(); return; }
+  if (!launch(g, e, q.phrase, q.left - 1, (q.dmg ?? g.P.damage) + (q.left === 1 ? q.finish || 0 : 0))) { g.queue.shift(); return; }
   w.fireCd = C.fireball.gap / g.P.attack;
   if (--q.left <= 0) g.queue.shift();
 }
@@ -1196,10 +1207,23 @@ function land(g, b, e) {
   const D = g.cfg.drops.splash, S = [P.splash, g.buffs.splash > 0 ? D : null].filter(Boolean).sort((a, c) => c.share - a.share)[0];
   if (S) { say(g, "splash", { x, z, r: S.radius, enemy: e.id }); around(g, x, z, S.radius, (o) => harm(g, o, Math.round(n * S.share * 10) / 10, "splash"), e.id); }
 }
+// he is in the middle of this creature's music, and still playing: other blows leave it alive for his notes
+const playingOn = (g, e) => !!g.attack && g.attack.target === e.id && !e.K.boss && g.control !== "mouse" && g.phrases[g.attack.phrase]?.notes.length > 1 && g.attack.idle < (g.cfg.owedAfter ?? 3);
+// once he is done with it (finished, gone elsewhere, or quiet), what was held back lands, after his own fireballs
+function settle(g) {
+  for (const e of g.enemies) {
+    if (!(e.owed > 0) || !alive(e) || playingOn(g, e) || g.bolts.some((b) => b.target === e.id && b.by === "fire") || g.queue.some((q) => q.target === e.id)) continue;
+    const n = e.owed;
+    e.owed = 0;
+    harm(g, e, n, e.owedBy || "ally");
+  }
+}
 export function harm(g, e, n, by) {
   if (e.safe || e.hp <= 0) return;
-  if (g.attack && g.attack.target === e.id && !e.K.boss && g.control !== "mouse" && by !== "fire" && g.phrases[g.attack.phrase]?.notes.length > 1) {
-    n = Math.min(n, Math.max(0, e.hp - 0.5));
+  if (by !== "fire" && playingOn(g, e)) {                    // his notes finish it; what the others would have done is owed, not lost
+    const keep = Math.min(n, Math.max(0, e.hp - 0.5));
+    if (n > keep) { e.owed = (e.owed || 0) + (n - keep); e.owedBy = by; }
+    n = keep;
     if (n <= 0) return;
   }
   if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;

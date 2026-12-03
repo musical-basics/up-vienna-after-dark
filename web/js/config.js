@@ -39,6 +39,7 @@ export const CONFIG = {
   // near, depth: how near it must land to somebody to hit him
   stray: { from: 0.12, to: 1, near: 44, depth: 0.12 },
   slack: 90,              // music begun within range may be finished this far beyond it
+  owedAfter: 3,           // while he plays a creature's music, other blows leave it its last sliver; quiet this many seconds, and they land
 
   /* --------------------------------------------------------------- the wizard */
   wizard: {
