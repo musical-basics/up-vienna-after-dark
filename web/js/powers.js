@@ -31,7 +31,14 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
     cat: lv("cat") ? { damage: at("cat", "damage"), every: at("cat", "every"), speed: C.cat.speed, near: C.cat.near, reach: C.cat.reach } : null,
     healEvery: at("balm", "secs", cfg.allies.healEvery),
     heal: cfg.allies.heal + at("chorus", "heal", 0) + own("heal"),
+    ghosts: Object.fromEntries(Object.keys(cfg.ghosts).map((who) => [who, ghostOf(cfg, who, shop && shop[who])])),
   };
+}
+// a ghost after so many of his steps in the shop: what a knock (a golden bolt) is worth, and the seconds before he can
+// be called again
+export function ghostOf(cfg, who, steps = 0) {
+  const K = cfg.ghosts[who], U = cfg.shop.upgrades[who], n = U ? Math.max(0, Math.min(U.most, steps | 0)) : 0;
+  return { damage: n ? U.damage[n - 1] : K.damage, again: n ? U.again[n - 1] : K.again, steps: n };
 }
 
 // a card's words at a level: {damage} is that level's number, {share%} as a share

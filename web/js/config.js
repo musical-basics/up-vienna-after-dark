@@ -200,11 +200,17 @@ export const CONFIG = {
   },
 
   /* ------------------------------------------------------------------ the ghosts */
-  // won from a boss, for good (the campaign): once a level, their notes call them.
-  // Beethoven knocks: every knock hits everybody on the screen. Mozart's run heals and sends golden bolts.
+  // won from a boss, for good (the campaign): their notes call them, and then they rest `again` seconds before
+  // they can be called again (the clock is on their portraits; Lionel, #3799). The shop's steps for them are in
+  // shop.upgrades. Beethoven knocks: every knock hits everybody on the screen. Mozart's run heals and sends
+  // golden bolts, at most `bolts` a burst.
+  // A summon, before the level's growth: Beethoven 8 knocks x 3.2 = 25.6 into every enemy on the screen (76.8 with
+  // three of them, 128 with five). Mozart 5 bursts x 3 bolts x 6 = 90 with three or more on the screen, 30 into a
+  // lone one (it was 4.5 a bolt: 67.5 and 22.5, below Beethoven's three-enemy 76.8 although he is won ten levels
+  // later; now he passes Beethoven on a few enemies and heals, and Beethoven still wins a crowd)
   ghosts: {
-    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
-    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, heal: 0.65, party: 1.0, mana: 8, damage: 4.5, grow: 0.04, stay: 4.6, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy" },
+    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, again: 90, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
+    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, bolts: 3, heal: 0.65, party: 1.0, mana: 8, damage: 6, grow: 0.04, stay: 4.6, again: 90, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy" },
   },
 
   taunts: {
@@ -323,7 +329,17 @@ export const CONFIG = {
     cards: 2,             // so many show their notes at once, the worst hurt
     ahead: 250,           // the cat and the bird go this far ahead of him
     near: 720,            // the bird goes for whoever is this near to him
-    catchUp: 1.7,         // soldiers charge: on to the next enemy, from the start, this much quicker when it is far
+    // soldiers walk with him (Lionel, #3799): each has his own place in a loose escort around him, [how far along the
+    // street from him, how much deeper in it]; those who fight hand to hand go before him, the way the enemies come,
+    // those who shoot behind him; more than there are places stand a row further out. As soon as an enemy is on the
+    // screen they go for it (whom they can reach), and when nobody is on the screen any more they come back
+    escort: {
+      before: [[125, 0.2], [125, -0.2], [175, 0.04], [190, 0.32], [190, -0.3], [235, -0.13], [240, 0.18]],
+      behind: [[-110, 0.22], [-110, -0.22], [-160, 0.05], [-175, 0.33], [-175, -0.3], [-220, -0.13], [-225, 0.18]],
+      row: 60,            // a row further out is this much further along
+      loose: 30,          // this near his place a soldier stands still: they keep with him, not in step with every footstep
+    },
+    catchUp: 1.7,         // a soldier this far (220) from where he wants to be runs this much quicker; walking with him, never slower than he walks
     goneOnFall: true,     // an ally that dies is gone for good, also when the wizard falls in the same fight
     // the green notes, by hand: whichever fits just now
     notes: {
@@ -350,6 +366,11 @@ export const CONFIG = {
       purse:  { name: "Purse magnet", price: 50, more: 1.5, most: 3, gives: 70, says: "Coins come from farther off" },
       chant:  { name: "The priest's chant", price: 70, more: 1.5, most: 3, gives: 0.1, says: "Recruits walk 10% slower" },
       heal:   { name: "Healing", price: 60, more: 1.5, most: 3, gives: 6, says: "Green notes heal {gives} more" },
+      // a ghost's steps, on the shelf once he has won that ghost (Lionel, #3799): each makes his blows harder and brings
+      // him back sooner. damage: a knock (a golden bolt) after each step; again: seconds before he can be called again.
+      // In its words {damage} and {again} are what he has now and what the next step makes of it
+      beethoven: { name: "Beethoven's ghost", ghost: "beethoven", price: 90, more: 1.55, most: 3, damage: [3.8, 4.4, 5], again: [80, 70, 60], says: "Knocks {damage}, back in {again} s" },
+      mozart:    { name: "Mozart's ghost", ghost: "mozart", price: 90, more: 1.55, most: 3, damage: [7, 8, 9], again: [80, 70, 60], says: "Golden bolts {damage}, back in {again} s" },
     },
     barracks: {
       budget:    { name: "Bigger barracks", price: 95, more: 1.55, most: 3, gives: 1, says: "One more soldier in every recruitment" },

@@ -10,8 +10,17 @@ export function makeAllies(g, list) {
   return (list || []).map((a, i) => {
     const K = C.kinds[a.kind];
     const hp = Math.round(K.hp * C.health * a.power * up.hp);
-    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: g.wizard.x + 60 - 46 * Math.floor(i / 2) - (i % 2) * 20, run: null, z: clamp(0.5 + [0.22, -0.22, 0.34, -0.34, 0.16, -0.16][i % 6], g.edge[0], g.edge[1]), y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + i * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
+    const at = placeOf(g, !!K.dart, (list || []).slice(0, i).filter((b) => !!C.kinds[b.kind].dart === !!K.dart).length);       // he begins in his place by the wizard
+    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + i * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
   });
+}
+// his place in the escort: the n-th of those who shoot (behind the wizard) or of those who fight hand to hand (before
+// him, the way the enemies come). Against the edge of the street he stands on the wizard's other side
+function placeOf(g, shoots, n) {
+  const E = g.cfg.allies.escort, list = shoots ? E.behind : E.before, [dx, dz] = list[n % list.length], w = g.wizard;
+  let z = w.z + dz;
+  if (z < g.edge[0] + 0.02 || z > g.edge[1] - 0.02) z = w.z - dz;
+  return { x: w.x + dx + Math.sign(dx) * E.row * Math.floor(n / list.length), z: clamp(z, g.edge[0], g.edge[1]) };
 }
 export const allyAlive = (a) => a.hp > 0;
 export const findAlly = (g, id) => g.allies.find((a) => a.id === id && a.hp > 0) || null;
@@ -64,26 +73,26 @@ export function hurtAlly(g, a, n, data) {
   g.stats.allyDown++;
   say(g, "allydown", { ally: a.id, name: a.name, x: a.x, z: a.z });
 }
-// soldiers charge: from the start of the round, on to the next enemy, wherever that is; they
-// neither wait for him nor come back. (blows fall in the fight alone)
-const forward = (g) => /intro|fight|between/.test(g.phase);
+// soldiers walk with him (Lionel, #3799, after a while in which they charged on to the next enemy from the start):
+// each keeps his place in a loose escort around him (placeOf). As soon as an enemy is on the screen they go for it,
+// those who fight hand to hand only for whom they can reach; when nobody is on the screen any more they come back to
+// his side. (blows fall in the fight alone)
 export function moveAllies(g, h) {
-  const C = g.cfg.allies, fight = g.phase === "fight", go = forward(g);
+  const C = g.cfg.allies, w = g.wizard, fight = g.phase === "fight", rank = { true: 0, false: 0 };
   g.allies.forEach((a, k) => {
     if (a.hp <= 0) { a.vx = 0; return; }
-    const K = a.K;
+    const K = a.K, n = rank[!!K.dart]++;
     a.hurt = Math.max(0, a.hurt - h);
     a.cd = Math.max(0, a.cd - h);
     if (a.run) return ride(g, a, h);
     let foe = null, at = Infinity;
-    if (go) for (const e of g.enemies) {
-      if (!alive(e) || e.safe) continue;
-      // whom he cannot reach comes last: he goes and stands under it
-      const d = Math.abs(e.x - a.x) + (a.prey && a.prey !== e.id ? 40 : 0) + (K.dart ? 0 : g.allies.filter((b) => b !== a && b.hp > 0 && b.prey === e.id).length * 90) + (K.dart || inStreet(e) ? 0 : 5000);
+    if (fight) for (const e of g.enemies) {
+      if (!alive(e) || e.safe || !onScreen(g, e) || !(K.dart || inStreet(e))) continue;
+      const d = Math.abs(e.x - a.x) + (a.prey && a.prey !== e.id ? 40 : 0) + (K.dart ? 0 : g.allies.filter((b) => b !== a && b.hp > 0 && b.prey === e.id).length * 90);
       if (d < at) { at = d; foe = e; }
     }
     a.prey = foe ? foe.id : 0;
-    let tx = a.x, tz = a.z;
+    let tx = a.x, tz = a.z, still = 3;
     if (foe && K.dart) {
       const side = a.x <= foe.x ? -1 : 1, d = Math.abs(foe.x - a.x);
       tx = d > K.reach * 0.9 ? foe.x + side * K.reach * 0.8 : a.x;      // near enough; he does not run away
@@ -92,16 +101,19 @@ export function moveAllies(g, h) {
       const side = a.x <= foe.x ? -1 : 1;
       tx = foe.x + side * (K.charge ? (a.cd > 0 ? 190 : K.reach * 0.75) : K.reach * (0.55 + 0.4 * ((k * 2) % 3) / 2) + (foe.K.body || 0) * 0.6);
       tz = clamp(Math.max(0, foe.z) + (K.charge ? 0 : [0.06, -0.06, 0.13, -0.13, 0.18, -0.18][k % 6]), g.edge[0], g.edge[1]);
+    } else {
+      const p = placeOf(g, !!K.dart, n);
+      tx = p.x; tz = p.z; still = C.escort.loose;
     }
-    const far = Math.abs(tx - a.x), v = K.speed * (far > 220 ? C.catchUp : 1);
+    const far = Math.abs(tx - a.x), v = Math.max(K.speed * (far > 220 ? C.catchUp : 1), foe ? 0 : Math.abs(w.vx) * 1.1);
     if (a.wind < 0) {
-      const dx = clamp(tx - a.x, -v * h, v * h), dz = clamp(tz - a.z, -K.depth * h, K.depth * h);
-      a.x += far < 3 ? 0 : dx;
+      const dx = far < still ? 0 : clamp(tx - a.x, -v * h, v * h), dz = !foe && Math.abs(tz - a.z) < 0.04 ? 0 : clamp(tz - a.z, -K.depth * h, K.depth * h);
+      a.x += dx;
       a.z += dz;
-      a.vx = far < 3 ? 0 : dx / h;
+      a.vx = dx / h;
       a.vz = dz / h;
     } else { a.vx = a.vz = 0; }
-    a.face = foe ? (foe.x >= a.x ? 1 : -1) : a.face;
+    a.face = foe ? (foe.x >= a.x ? 1 : -1) : Math.abs(a.vx) > 20 ? Math.sign(a.vx) : w.face;
     if (a.wind >= 0) {
       a.wind -= h;
       if (a.wind < 0) {
