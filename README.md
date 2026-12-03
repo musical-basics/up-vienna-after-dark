@@ -21,3 +21,7 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   to the database is intercepted in the browser; nothing is written).
 - Tests: `node --test tests/*.mjs`. The two above serve piano-game's clock files from the checkout beside this repository
   (`PIANO_GAME=<folder>` to say where).
+- **Test visitors to leave out of any Vienna count** (written while the analytics were built, 2026-12-03; kept, not deleted:
+  `analytics` is the game's schema): `a19899d6-b590-48b9-aa23-0ff38af3a7d3` (host `public.vienna.local`, from a test run before
+  the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
+
