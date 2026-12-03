@@ -263,6 +263,8 @@ test("E2E: the stops on map 1 are drawn clear of the places, shut then open, pic
       await page.waitForTimeout(300);
       M = await sheetNow(page);
       assert.ok(M.stops.every((s) => s.open && s.pick), `${tag}: open once level 15 is won`);
+      // (with level 15 picked, against the other stops only; each stop picked, against the tabs, the bar and the hat,
+      // on every screen: street_maps_test.mjs, "whole and readable when picked")
       const all = [...M.places, ...M.stops];
       for (const A of M.stops) {
         for (const B of all) if (B !== A) assert.ok(Math.hypot(A.x - B.x, A.y - B.y) >= A.r + B.r, `${tag}: ${A.n} overlaps ${B.n}`);

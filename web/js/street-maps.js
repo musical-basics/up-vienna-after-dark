@@ -12,7 +12,11 @@ import { isStop, stopAt, stopMarks } from "./boss-stops.js";
 export const PER = 15;                                                 // levels on one map
 export const pageOf = (n) => Math.max(0, Math.floor(((n | 0) - 1) / PER));
 export const rangeOf = (p) => [p * PER + 1, (p + 1) * PER];
-export const UPRIGHT_Q = "(orientation: portrait) and (max-width: 600px)";   // a phone held upright (as in game.css)
+// a phone, held upright or on its side: the map keeps the full height of its row and scrolls sideways (as in game.css)
+export const SIDEWAYS_Q = "(orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 500px)";
+// and there the map is cut at its edges, so it has this much room above the drawing: the crown on a boss stop near the
+// top of map 1, and the hat over it, are never cut off under the tabs
+export const ROOM = 22;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const f = (v) => Math.round(v * 10) / 10;
 const rngOf = (seed) => { let q = seed; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
@@ -21,8 +25,10 @@ const rngOf = (seed) => { let q = seed; return () => (q = (q * 16807) % 21474836
 export const MAPS = [
   {
     name: "Vienna by night", short: "Through the city",
-    // where each place lies, along the way through the city (1440 x 640), as on the original map
-    at: { vineyard: [128, 168], gate: [288, 296], street: [150, 452], alley: [352, 520], market: [520, 392], kaffeehaus: [470, 196], fair: [690, 130], workshop: [720, 330], rooftops: [648, 520], clocktower: [888, 470], snow: [920, 236], river: [1090, 118], cemetery: [1300, 180], maze: [1148, 350], opera: [1300, 500] },
+    // where each place lies, along the way through the city (1440 x 640), as on the original map; the rooftops, the snow,
+    // the river and the cemetery a step from where they were, so no name runs into a number, and the boss stops beside
+    // them have room clear of the hat over a picked place
+    at: { vineyard: [128, 168], gate: [288, 296], street: [150, 452], alley: [352, 520], market: [520, 392], kaffeehaus: [470, 196], fair: [690, 130], workshop: [720, 330], rooftops: [660, 526], clocktower: [888, 470], snow: [906, 240], river: [1085, 110], cemetery: [1300, 220], maze: [1148, 350], opera: [1300, 500] },
     sky: ["#27316e", "#151a48", "#0b0e2c", "#141846"], first: true,
     draw: drawFirst,
   },
@@ -34,7 +40,7 @@ export const MAPS = [
   },
   {
     name: "Storm on the Ring", short: "Round the Ring",
-    at: { gloriette: [156, 398], kaffeehaus: [220, 214], naschmarkt: [428, 138], clocktower: [650, 112], catacombs: [872, 118], rooftops: [1092, 160], harbor: [1284, 268], palmhouse: [1222, 450], canal: [1012, 524], workshop: [790, 548], alley: [566, 542], tramdepot: [348, 500], belvedere: [478, 330], library: [720, 322], theatre: [962, 332] },
+    at: { gloriette: [156, 398], kaffeehaus: [220, 214], naschmarkt: [428, 138], clocktower: [650, 112], catacombs: [872, 118], rooftops: [1092, 160], harbor: [1284, 268], palmhouse: [1222, 450], canal: [1012, 524], workshop: [790, 548], alley: [566, 542], tramdepot: [368, 506], belvedere: [478, 330], library: [720, 322], theatre: [962, 332] },
     sky: ["#2a2d5e", "#16173c", "#0a0a22", "#121233"],
     draw: drawStorm,
   },
@@ -270,7 +276,7 @@ function drawImperial() {
 function drawStorm() {
   const danube = "M1500 120C1400 170 1380 260 1420 330S1500 460 1520 520";
   const canal = "M1440 300C1320 330 1220 380 1130 470S980 600 900 700";
-  const keep = near([[156, 398, 120, 90], [220, 214, 100, 80], [428, 138, 120, 70], [650, 112, 90, 70], [872, 118, 100, 70], [1092, 160, 90, 70], [1284, 268, 90, 80], [1222, 450, 130, 80], [1012, 524, 90, 70], [790, 548, 120, 70], [566, 542, 90, 70], [348, 500, 120, 70], [478, 330, 110, 80], [720, 322, 120, 80], [962, 332, 110, 80], [40, 360, 120, 300]]);
+  const keep = near([[156, 398, 120, 90], [220, 214, 100, 80], [428, 138, 120, 70], [650, 112, 90, 70], [872, 118, 100, 70], [1092, 160, 90, 70], [1284, 268, 90, 80], [1222, 450, 130, 80], [1012, 524, 90, 70], [790, 548, 120, 70], [566, 542, 90, 70], [368, 506, 120, 70], [478, 330, 110, 80], [720, 322, 120, 80], [962, 332, 110, 80], [40, 360, 120, 300]]);
   let s = blocks(23, 300, (x, y) => keep(x, y) && !(x > 1360 && y > 120 && y < 520), ["#1c2052", "#20255c", "#181c48"], 0.22, "#ffc66a");
   // the Ringstrasse under the road, and the city's inner streets
   s += `<ellipse cx="720" cy="330" rx="590" ry="222" fill="none" stroke="#343c80" stroke-width="30" opacity=".5"/><ellipse cx="720" cy="330" rx="590" ry="222" fill="none" stroke="#141846" stroke-width="2" stroke-dasharray="10 12" opacity=".8"/><ellipse cx="720" cy="330" rx="330" ry="104" fill="none" stroke="#2c3470" stroke-width="12" opacity=".45"/>`;
@@ -281,7 +287,7 @@ function drawStorm() {
   // a few of the places' own shapes: Schonbrunn's hill, the Naschmarkt, the clock tower's square, St Stephen's, the pier,
   // the Palm House, the toymaker's workshop, the tram lines, the Belvedere's pool, the Hofburg, the theatre
   s += hill(156, 410, 120, 78) + stalls(292, 116, 4, -6) + `<circle cx="650" cy="112" r="64" fill="#3a448c" opacity=".5"/>` + cathedral(872, 120, 6) + pier(1300, 300, 56, -70);
-  s += glasshouse(1222, 452, 8) + workshopYard(790, 548) + rails("M200 560C260 530 300 510 348 500") + rails("M348 500C380 470 420 450 470 440") + shed(348, 500, 130, 60, -12);
+  s += glasshouse(1222, 452, 8) + workshopYard(790, 548) + rails("M200 560C260 532 304 516 368 506") + rails("M368 506C394 474 426 450 470 440") + shed(368, 506, 130, 60, -12);
   s += pool(478, 330, 150, 34, 0) + palace(720, 322, 220, 110, 2, 3, [[-80, -30, 12], [70, 28, 10]]) + theatreHouse(962, 344, 0) + alleyway(566, 542, -6);
   // the storm front over the top, a bolt or two
   s += cloud(150, 40, 1.4, "#2c2e5c", 0.9) + cloud(420, 10, 1.6, "#2a2c58", 0.9) + cloud(760, 24, 1.5, "#2c2e5c", 0.85) + cloud(1080, 6, 1.7, "#2a2c58", 0.9) + cloud(1360, 40, 1.4, "#2c2e5c", 0.9);
@@ -321,7 +327,8 @@ export function drawMap(p, ctx) {
   const { r, sel, levels, settings, pre = "", lamps = true } = ctx, M = MAPS[p], stops = stopsOf(p, levels), mains = stops.filter((st) => st.L);
   const selL = levels.find((l) => l.n === sel), selPlace = selL && pageOf(sel) === p ? selL.setting : null;
   const [s0, s1, s2, out] = M.sky;
-  let s = `<svg class="street m${p + 1}" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid ${ctx.slice ? "slice" : "meet"}"><defs><radialGradient id="${pre}mg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="${s0}"/><stop offset=".7" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></radialGradient><radialGradient id="${pre}ml"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><radialGradient id="${pre}fg"><stop offset="0" stop-color="#d4d9f6" stop-opacity=".34"/><stop offset=".6" stop-color="#c9cff0" stop-opacity=".14"/><stop offset="1" stop-color="#c9cff0" stop-opacity="0"/></radialGradient></defs><rect x="-900" y="-500" width="3240" height="1640" fill="${out}"/><rect x="-200" y="-200" width="1840" height="1040" fill="url(#${pre}mg)"/>`;
+  const top = ctx.slice ? ROOM : 0;
+  let s = `<svg class="street m${p + 1}" viewBox="0 ${-top} 1440 ${640 + top}" style="aspect-ratio: 1440 / ${640 + top}" preserveAspectRatio="xMidYMid ${ctx.slice ? "slice" : "meet"}"><defs><radialGradient id="${pre}mg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="${s0}"/><stop offset=".7" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></radialGradient><radialGradient id="${pre}ml"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><radialGradient id="${pre}fg"><stop offset="0" stop-color="#d4d9f6" stop-opacity=".34"/><stop offset=".6" stop-color="#c9cff0" stop-opacity=".14"/><stop offset="1" stop-color="#c9cff0" stop-opacity="0"/></radialGradient></defs><rect x="-900" y="-500" width="3240" height="1640" fill="${out}"/><rect x="-200" y="-200" width="1840" height="1040" fill="url(#${pre}mg)"/>`;
   s += bgOf(p);
   // the road: all of it, dotted; what he has walked of it, in gold; past the levels made, only a faint track
   const pts = mains.map((st) => [st.x, st.y]), walked = Math.max(1, mains.filter((st) => st.n <= r.reached).length);
@@ -382,14 +389,16 @@ function lampsAlong(pts, stops, walked, pre) {
 }
 
 /* ------------------------------------------------------------------------------------------ the screen -- */
-// the street map's screen, on the sheet of the map screen: the tabs, the map (on a phone held upright it scrolls
-// sideways), the page turned when a new map is reached. U is the campaign's screens (mapSel, okMap, paintMap).
+// the street map's screen, on the sheet of the map screen: the tabs, the map (on a phone it scrolls sideways), the
+// page turned when a new map is reached. U is the campaign's screens (mapSel, okMap, paintMap).
 export function createStreetMaps(X, U) {
   const { CONFIG, sfx } = X, $ = (id) => document.getElementById(id), run = () => X.run();
-  const upright = () => typeof matchMedia === "function" && matchMedia(UPRIGHT_Q).matches;
+  const SIDEWAYS = typeof matchMedia === "function" ? matchMedia(SIDEWAYS_Q) : null, sideways = () => !!SIDEWAYS?.matches;
+  // the phone turned (or the window made narrow) while the map is open: drawn again for the new shape
+  SIDEWAYS?.addEventListener?.("change", () => { if ($("map")?.matches(".show.streets")) U.paintMap(); });
   const made = (p) => CONFIG.levels.some((l) => mapOf(l.n) === p);
   const lastN = () => Math.max(...CONFIG.levels.map((l) => l.n));
-  const ctxOf = (r, sel, extra = {}) => ({ r, sel, levels: CONFIG.levels, settings: X.settings() || {}, slice: upright(), ...extra });
+  const ctxOf = (r, sel, extra = {}) => ({ r, sel, levels: CONFIG.levels, settings: X.settings() || {}, slice: sideways(), ...extra });
   // the map he has reached the most of, as far as it shows; an old run that never said starts from its last level's map
   const seenOf = (r) => (Number.isInteger(r.mapPage) ? r.mapPage : mapOf(Math.max(1, r.reached - 1)));
 
@@ -405,7 +414,7 @@ export function createStreetMaps(X, U) {
     scroll.dataset.page = p;
     for (const g of scroll.querySelectorAll(".pl.open, .lv.open, .bs.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); U.paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; U.paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
     for (const b of tabs.querySelectorAll(".mp-tab:not([disabled])")) b.onclick = () => turnTo(+b.dataset.page);
-    // upright, the map is wider than the screen: it stays where he left it, or comes to the stop he is on
+    // on a phone, the map is wider than the screen: it stays where he left it, or comes to the stop he is on
     if (samePage) scroll.scrollLeft = keep; else centre(scroll);
     // a new map reached: the page turns to it
     const seen = seenOf(r);
