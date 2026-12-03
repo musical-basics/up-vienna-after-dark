@@ -639,3 +639,59 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #treasure .tr-meter { margin-top: 10px; gap: 6px; }
   #treasure .tr-count { font-size: 30px; }
 }
+
+/* ============================================ the street maps: one for every fifteen levels (street-maps.js) */
+/* the words on the map at the sizes of the original map (stage 2c); the forest's map keeps its own */
+#map.streets #map-sheet .nm { font-size: 19px; stroke-width: 5px; }
+#map.streets #map-sheet .sel .nm { font-size: 23px; }
+#map.streets #map-sheet .no { font-size: 20px; }
+#map.streets #map-sheet .lv .no { font-size: 17px; }
+#map.streets #map-sheet .coming .no { font-size: 15px; fill: #8a92c8; }
+#map.streets #map-sheet .cm { font: 700 17px Cinzel, serif; fill: #7a82c0; paint-order: stroke; stroke: #080a24; stroke-width: 5px; letter-spacing: .04em; }
+#map.streets #map-sheet { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+#map.streets #map-sheet > * { grid-column: 1; min-width: 0; }
+#map.streets .mp-scroll, #map.streets .mp-leaf { grid-row: 2; min-height: 0; position: relative; }
+#map.streets .mp-scroll svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the tabs, one for each map: the one he is on in gold, those not reached yet locked */
+#map.streets .mp-tabs { grid-row: 1; position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 16px 2px; }
+.mp-mapname { display: inline-flex; flex-direction: column; margin-right: 14px; font: 700 21px/1.05 Cinzel, serif; color: #ffe1a0; text-shadow: 0 2px 0 #080a24, 0 0 14px #080a24; }
+.mp-mapname small { font: 600 13px/1.15 Barlow, sans-serif; color: #c9b88a; letter-spacing: .06em; text-transform: uppercase; }
+.mp-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; min-height: 36px; border-radius: 11px; border: 2px solid #d9a44199; background: #12163ee6; color: #f4e3c4; font: 600 16px/1 Barlow, sans-serif; cursor: pointer; }
+.mp-tab b { font-weight: 700; }
+.mp-tab:hover { border-color: #ffe1a0; }
+.mp-tab.on { background: linear-gradient(#f3d183, #c08a2c); color: #2a1208; border-color: #ffe9b0; }
+.mp-tab.locked { cursor: default; color: #8a92c8; border-color: #3a4580; border-style: dashed; background: #0b0e2ccc; }
+#map.streets .mp-tab .lk { width: 13px; height: 13px; flex: none; overflow: visible; }
+/* the page turning to a new map: the old one lifts away like a leaf, the new one's name comes up */
+#map.streets .mp-leaf { overflow: hidden; z-index: 2; pointer-events: none; background: #0b0e2c; transform-origin: 0 50%; backface-visibility: hidden; box-shadow: 0 0 40px #000a; animation: mp-leaf 1.3s .25s cubic-bezier(.55, 0, .75, .45) both; }
+#map.streets .mp-leaf svg { width: 100%; height: 100%; display: block; }
+@keyframes mp-leaf { 0% { transform: perspective(2400px) rotateY(0); filter: brightness(1); } 100% { transform: perspective(2400px) rotateY(-100deg); filter: brightness(.4); } }
+#map.streets .mp-chapter { grid-row: 2; align-self: center; justify-self: center; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: calc(100% - 24px); padding: 16px 36px 18px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#4a1a2af2, #260b16f2); box-shadow: 0 0 0 3px #14060c, 0 18px 50px #000c; text-align: center; animation: mp-chapter 3.6s .8s ease both; }
+.mp-chapter small { font: 600 15px Barlow, sans-serif; color: #ffcf8a; letter-spacing: .08em; text-transform: uppercase; }
+.mp-chapter b { font: 700 40px/1.05 Cinzel, serif; color: #ffe1a0; }
+.mp-chapter span { font: 500 17px Barlow, sans-serif; color: #f4e3c4; }
+@keyframes mp-chapter { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 14%, 74% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes mp-fade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #map.streets .mp-leaf { animation: mp-fade .6s .2s both; } }
+/* a phone held upright: the map keeps its height and scrolls sideways under the tabs, and the bar below is smaller */
+@media (orientation: portrait) and (max-width: 600px) {
+  #map.streets .mp-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #map.streets .mp-scroll::-webkit-scrollbar { display: none; }
+  #map.streets .mp-scroll svg { width: auto; height: 100%; aspect-ratio: 1440 / 640; overflow: hidden; }
+  #map.streets .mp-tabs { padding: 8px 8px 4px; gap: 6px; }
+  #map.streets .mp-mapname { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
+  #map.streets .mp-tab { padding: 4px 9px; min-height: 32px; font-size: 14px; }
+  #map.streets .mp-chapter { padding: 12px 20px 14px; }
+  #map.streets .mp-chapter b { font-size: 28px; }
+  #game #map.streets { padding: 0; }
+  #map.streets .mapbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what what" "run go"; gap: 8px 12px; padding: 10px 14px 12px; align-items: end; }
+  #map.streets .mp-what { grid-area: what; } #map.streets .mp-run { grid-area: run; align-self: center; } #map.streets .mp-go { grid-area: go; }
+  #map.streets .mp-camp { margin-bottom: 4px; } #map.streets .mp-camp button { padding: 3px 8px; min-height: 26px; font-size: 12px; }
+  #map.streets .mapbar small { font-size: 14px; }
+  #map.streets .mapbar h3 { font-size: 23px; }
+  #map.streets .mapbar p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #map.streets #mp-line { font-size: 14px; margin-bottom: 4px; } #map.streets #mp-line span { margin-left: 8px; }
+  #map.streets .mp-run em { font-size: 13px; }
+  #map.streets #mp-ok { gap: 8px; padding: 5px 14px 5px 5px; } #map.streets #mp-ok .nc { min-width: 44px; min-height: 42px; padding: 1px 4px; } #map.streets #mp-ok .nc canvas { height: 38px !important; width: auto !important; } #map.streets #mp-ok .nc + span { font-size: 19px; }
+  #map.streets .mp-go .two { gap: 14px; font-size: 14px; }
+}

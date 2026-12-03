@@ -1320,6 +1320,7 @@ const UI = createCampaignUI({
   recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
   controlMode: () => opt.control, clearShopDue: () => { G.shopDue = false; }, nextThing: () => nextThing(),
   playNextLoose: (lvl) => { const next = nextOf(lvl); if (next) play(next.n); else toTitle(); },
+  campaignId: () => CAMPAIGN,
 });
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());

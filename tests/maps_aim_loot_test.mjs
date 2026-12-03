@@ -131,7 +131,7 @@ test("Scaled gold & tiered loot drops (coin..mini_chest) scale cleanly from L1 t
   assert.equal(groundRat.hp, 10, "Aerial shot should fly above ground enemy without hitting it");
 });
 
-test("E2E: All 15 new maps render cleanly, Street Map displays 30 places, mouse aims top 20%, and HUD has zero overlap", async () => {
+test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, mouse aims top 20%, and HUD has zero overlap", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -154,33 +154,36 @@ test("E2E: All 15 new maps render cleanly, Street Map displays 30 places, mouse 
       await page.waitForTimeout(140);
     }
 
-    // 2. Test 30-place Street Map layout & non-overlap
-    await page.evaluate(() => {
-      const r = __vad.run;
-      r.reached = 50;
-      r.won = Array.from({ length: 49 }, (_, i) => i + 1);
-      __vad.UI.openMap(30);
-    });
-    await page.waitForSelector("#map.show #map-sheet .pl", { timeout: 10000 });
-    const mapStats = await page.evaluate(() => {
-      const pls = [...document.querySelectorAll("#map-sheet .pl")];
-      const lvs = [...document.querySelectorAll("#map-sheet .lv")];
-      const centers = pls.map((g) => {
-        const m = g.getAttribute("transform").match(/translate\(([^ ]+) ([^)]+)\)/);
-        return [+m[1], +m[2]];
-      });
-      let minDist = Infinity;
-      for (let i = 0; i < centers.length; i++) {
-        for (let j = i + 1; j < centers.length; j++) {
-          const d = Math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]);
-          if (d < minDist) minDist = d;
+    // 2. The street maps, one per fifteen levels: each draws its fifteen stops, none on top of another
+    for (const [sel, first] of [[8, 1], [20, 16], [38, 31], [50, 46]]) {
+      await page.evaluate((n) => {
+        const r = __vad.run;
+        r.reached = 50;
+        r.won = Array.from({ length: 49 }, (_, i) => i + 1);
+        r.mapPage = 3;
+        __vad.UI.openMap(n);
+      }, sel);
+      await page.waitForSelector("#map.show #map-sheet .mp-scroll .pl", { timeout: 10000 });
+      const mapStats = await page.evaluate(() => {
+        const pls = [...document.querySelectorAll("#map-sheet .mp-scroll .pl")];
+        const centers = pls.map((g) => {
+          const m = g.getAttribute("transform").match(/translate\(([^ ]+) ([^)]+)\)/);
+          return [+m[1], +m[2]];
+        });
+        let minDist = Infinity;
+        for (let i = 0; i < centers.length; i++) {
+          for (let j = i + 1; j < centers.length; j++) {
+            const d = Math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]);
+            if (d < minDist) minDist = d;
+          }
         }
-      }
-      return { plCount: pls.length, lvCount: lvs.length, minDist };
-    });
-    assert.equal(mapStats.plCount, 30, "Street map must render all 30 unique places");
-    assert.equal(mapStats.lvCount, 20, "Street map must render 20 revisit nodes for levels 31-50");
-    assert.ok(mapStats.minDist >= 100, `Expected non-overlapping nodes (minDist=${mapStats.minDist})`);
+        return { plCount: pls.length, lvCount: document.querySelectorAll("#map-sheet .lv").length, minDist };
+      });
+      assert.equal(mapStats.plCount, 15, `The map holding level ${sel} must draw its 15 stops`);
+      assert.equal(mapStats.lvCount, 0, "No place repeats within one map");
+      assert.ok(await page.evaluate((n) => !!document.querySelector(`#map-sheet .pl[data-n="${n}"]`), first), `The map holding level ${sel} starts at level ${first}`);
+      assert.ok(mapStats.minDist >= 100, `Expected non-overlapping nodes (minDist=${mapStats.minDist})`);
+    }
 
     // 3. Test Keyboard + Mouse mode: top-20% aerial cursor aim + non-overlapping bottom HUD (#ghosts vs #action-bar)
     await page.evaluate(() => {
