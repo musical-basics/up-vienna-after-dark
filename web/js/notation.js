@@ -33,6 +33,9 @@ const OPTIONS = {
   staffLineWidth: 0.17, stemWidth: 0.24, ledgerLineThickness: 0.28,
 };
 
+// a phrase in the score's own notation: its runs of sixteenths a little roomier, so a letter fits under each note
+const SCORED = { ...OPTIONS, spacingLinear: 0.54, spacingNonLinear: 0.5 };
+
 export function xmlOf(p) {
   const beatsArr = p.renderBeats || p.beats;
   const beats = beatsArr.reduce((a, b) => a + b, 0);
@@ -123,21 +126,23 @@ export async function engrave(p) {
   const key = p.sheet;
   if (cache.has(key)) return cache.get(key);
   const tk = await loadVerovio();
-  tk.setOptions(OPTIONS);
-  if (!tk.loadData(xmlOf(p))) throw new Error(`Verovio could not read ${p.id}`);
+  tk.setOptions(p.xml ? SCORED : OPTIONS);
+  if (!tk.loadData(p.xml || xmlOf(p))) throw new Error(`Verovio could not read ${p.id}`);
   const ops = read(tk.renderToSVG(1));
-  // the five lines give the scale
-  const lines = ops.filter((o) => o.kind === "staff" && !o.note && !o.fill && /^M[\d.\s-]+[ ,][\d.-]+\s*L/.test(o.d))
+  // the five lines give the scale (a phrase of several bars has them once a bar: one line for each height)
+  const drawn = ops.filter((o) => o.kind === "staff" && !o.note && !o.fill && /^M[\d.\s-]+[ ,][\d.-]+\s*L/.test(o.d))
     .map((o) => ({ o, n: o.d.match(/-?[\d.]+/g).map(Number) }))
     .filter((l) => l.n.length === 4 && l.n[1] === l.n[3])
     .map((l) => ({ ...l, y: l.n[1] * l.o.m[3] + l.o.m[5], x0: l.n[0] * l.o.m[0] + l.o.m[4], x1: l.n[2] * l.o.m[0] + l.o.m[4] }))
     .sort((a, b) => a.y - b.y);
+  const staffOps = new Set(drawn.map((l) => l.o)), lines = [];
+  for (const l of drawn) { const same = lines.find((m) => Math.abs(m.y - l.y) < 0.5); if (same) { same.x0 = Math.min(same.x0, l.x0); same.x1 = Math.max(same.x1, l.x1); } else lines.push({ ...l }); }
   if (lines.length < 5) throw new Error(`no staff in ${p.id}`);
   const sp = (lines[4].y - lines[0].y) / 4, y0 = lines[0].y, x0 = Math.min(...lines.map((l) => l.x0)), x1 = Math.max(...lines.map((l) => l.x1));
   const order = [], out = [];
   const to = [1 / sp, 0, 0, 1 / sp, -x0 / sp, -y0 / sp];
   for (const o of ops) {
-    if (lines.some((l) => l.o === o)) continue;
+    if (staffOps.has(o)) continue;
     if (o.note && !order.includes(o.note)) order.push(o.note);
     const m = mul(to, o.m);
     out.push({ path: pathOf(o.d, m), fill: o.fill, width: o.width ? (o.width * Math.hypot(o.m[0], o.m[1])) / sp : 0, note: o.note, kind: o.kind });
@@ -159,7 +164,7 @@ export async function engrave(p) {
     const staffW = (x1 - x0) / sp;
     box = { x0: 0, x1: staffW, y0: -0.065, y1: 4.065 };
     for (const o of ops) {
-      if (lines.some((l) => l.o === o) || !o.d) continue;
+      if (staffOps.has(o) || !o.d) continue;
       const strokeSp = o.width ? (o.width * Math.hypot(o.m[0], o.m[1])) / sp : 0;
       const b = boundsIn(o.d, mul(to, o.m), pathEl, strokeSp * 0.55);
       box.x0 = Math.min(box.x0, b.x0);

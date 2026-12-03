@@ -412,7 +412,9 @@ export function createCards(cfg) {
     if (c.letters) {
       x.textAlign = "center"; x.textBaseline = "alphabetic";
       x.font = `${art.letterFont.replace("SIZE", cfg.look.letterSize * z * (cs / sp))}`;
-      const fitted = c.eng.notes.length > 1 ? Math.min(1, ((c.eng.notes[1].x - c.eng.notes[0].x) * cs) / (cfg.look.letterSize * z * (cs / sp) * 0.95)) : 1;
+      // the letters fit the narrowest gap between two notes (a chord's notes stand one above the other: no gap)
+      const gaps = c.eng.notes.slice(1).map((n, i) => n.x - c.eng.notes[i].x).filter((d) => d > 0.6), widest = Math.max(...c.eng.notes.map((n) => x.measureText(n.name).width));
+      const fitted = gaps.length ? Math.min(1, (Math.min(...gaps) * cs) / Math.max(cfg.look.letterSize * z * (cs / sp) * 0.95, widest * 1.08)) : 1;
       const letterBaseY = topY + Math.max(4.4, c.eng.low || 4.6) * cs + cs * 1.55;
       c.eng.notes.forEach((n, i) => {
         x.fillStyle = c.play && c.play.done[i] ? I.done : c.play && c.play.next.includes(i) ? I.next : I.letter;

@@ -48,8 +48,12 @@ export function buildPhrase(id, spec, partial, hand = "r") {
     p.notes = p.notes.map((n) => n + 12 * o);
   }
   p.sheet = `${p.hand}|${p.key}|${p.renderText || p.text}${p.beams ? "|" + JSON.stringify(p.beams) : ""}`;
+  // a phrase cut from a score brings the score's own notation (its bars, beams and clefs)
+  if (spec.xml && !o) { p.xml = spec.xml; p.src = spec.src || null; p.sheet = `xml|${p.hand}|${p.text}|${hashOf(spec.xml)}`; }
   return p;
 }
+
+const hashOf = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; };
 
 // the notes a phrase may begin with, and those that may come next in an attack
 export const firsts = (p) => p.chords[0].map((i) => p.notes[i]);

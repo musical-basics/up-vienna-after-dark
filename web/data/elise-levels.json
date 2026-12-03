@@ -1,0 +1,1835 @@
+{
+ "v": 1,
+ "about": "Für Elise for Vienna After Dark, Claude's cut. Written by tools/elise_phrases.py from Lionel's MusicXML; do not edit by hand, run the tool. Every note is the score's: src says where (bar, pass through the repeats, onset in divisions).",
+ "score": {
+  "file": "piano-adventure/scores/to-sort-2026-12-02/fur-elise-beethoven.mxl",
+  "sha256": "21787ffe3196193718ecfdca7c8b631d63d7fe66b532635f4c5e9cab039c524f"
+ },
+ "reviewed": [],
+ "levels": [
+  {
+   "n": 1,
+   "name": "Meadow Gate",
+   "setting": "meadowgate",
+   "hand": "r",
+   "section": "A",
+   "idea": "The theme, a few notes at a time",
+   "letters": true,
+   "pace": 1,
+   "names": [
+    "E D♯ E D♯ E",
+    "B D C A",
+    "C E A B",
+    "E G♯ B C"
+   ],
+   "phrases": {
+    "r0-0": {
+     "text": "E5s D#5s E5s D#5s E5s",
+     "hand": "r",
+     "name": "Bars 0 to 1: E D♯ E D♯ E",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "0",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "0",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        76
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r1-18": {
+     "text": "B4s D5s C5s A4e",
+     "hand": "r",
+     "name": "Bars 1 to 2: B D C A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        69
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r2-18": {
+     "text": "C4s E4s A4s B4e",
+     "hand": "r",
+     "name": "Bars 2 to 3: C E A B",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>B</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        60
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        69
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        71
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r3-18": {
+     "text": "E4s G#4s B4s C5e",
+     "hand": "r",
+     "name": "Bars 3 to 4: E G♯ B C",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>C</step><octave>5</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        68
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        72
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r4-18": {
+     "text": "E4s E5s D#5s E5s D#5s E5s",
+     "hand": "r",
+     "name": "Bars 4 to 5: E E D♯ E D♯ E",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        76
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r7-18": {
+     "text": "D4s C5s B4s A4q",
+     "hand": "r",
+     "name": "Bars 7 to 8: D C B A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        62
+       ],
+       "grace": false
+      },
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "8",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        69
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r9b-18": {
+     "text": "B4s C5s D5s E5e.",
+     "hand": "r",
+     "name": "Bars 9 to 10: B C D E",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>18</duration><voice>1</voice><type>eighth</type><dot/></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 18,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 24,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 30,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      }
+     ]
+    }
+   },
+   "waves": [
+    {
+     "name": "The gate creaks open",
+     "foes": [
+      {
+       "kind": "mouse",
+       "at": 820,
+       "notes": [
+        "r0-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1060,
+       "notes": [
+        "r0-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1300,
+       "notes": [
+        "r0-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Mice in the clover",
+     "foes": [
+      {
+       "kind": "mouse",
+       "at": 860,
+       "notes": [
+        "r1-18"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1100,
+       "notes": [
+        "r1-18"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1340,
+       "notes": [
+        "r1-18"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Hedgehogs on the stile",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 900,
+       "notes": [
+        "r2-18"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1140,
+       "notes": [
+        "r2-18"
+       ]
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1380,
+       "notes": [
+        "r2-18"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Up from the long grass",
+     "foes": [
+      {
+       "kind": "mouse",
+       "at": 820,
+       "notes": [
+        "r3-18"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1060,
+       "notes": [
+        "r3-18"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1300,
+       "notes": [
+        "r3-18"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "The scarecrows turn their heads",
+     "foes": [
+      {
+       "kind": "scarecrow",
+       "at": 860,
+       "notes": [
+        "r4-18"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1100,
+       "notes": [
+        "r4-18"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1340,
+       "notes": [
+        "r4-18"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Under the gate",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 900,
+       "notes": [
+        "r7-18"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1140,
+       "notes": [
+        "r7-18"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "mouse",
+       "at": 1380,
+       "notes": [
+        "r7-18"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "The path into the trees",
+     "foes": [
+      {
+       "kind": "scarecrow",
+       "at": 820,
+       "notes": [
+        "r9b-18"
+       ]
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1060,
+       "notes": [
+        "r9b-18"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1300,
+       "notes": [
+        "r9b-18"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "name": "Brookside",
+   "setting": "brook",
+   "hand": "l",
+   "section": "A",
+   "idea": "The broken chords under the theme",
+   "letters": false,
+   "pace": 0.95,
+   "names": [
+    "A E A",
+    "E E G♯",
+    "C G C",
+    "G G B"
+   ],
+   "phrases": {
+    "l2-0": {
+     "text": "A2s E3s A3s",
+     "hand": "l",
+     "name": "Bar 2: A E A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>A</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        45
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        57
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l3-0": {
+     "text": "E2s E3s G#3s",
+     "hand": "l",
+     "name": "Bar 3: E E G♯",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>G</step><alter>1</alter><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        40
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        56
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l10-0": {
+     "text": "C3s G3s C4s",
+     "hand": "l",
+     "name": "Bar 10: C G C",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        48
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        55
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        60
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l11-0": {
+     "text": "G2s G3s B3s",
+     "hand": "l",
+     "name": "Bar 11: G G B",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>G</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        43
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        55
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        59
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l13-0": {
+     "text": "E2s E3s E4s",
+     "hand": "l",
+     "name": "Bar 13: E E E",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        40
+       ],
+       "grace": false
+      },
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        64
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l24b-0": {
+     "text": "A2s E3s A3s Bb3+C4s A3+C4s G3+Bb3+C4s",
+     "hand": "l",
+     "name": "Bar 24: A E A B♭+C A+C G+B♭+C",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>A</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>flat</accidental><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><note><chord/><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type></note><note><chord/><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 0,
+       "midi": [
+        45
+       ],
+       "grace": false
+      },
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 12,
+       "midi": [
+        57
+       ],
+       "grace": false
+      },
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 18,
+       "midi": [
+        58,
+        60
+       ],
+       "grace": false
+      },
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 24,
+       "midi": [
+        57,
+        60
+       ],
+       "grace": false
+      },
+      {
+       "m": "24",
+       "pass": 2,
+       "at": 30,
+       "midi": [
+        55,
+        58,
+        60
+       ],
+       "grace": false
+      }
+     ]
+    }
+   },
+   "waves": [
+    {
+     "name": "Stepping stones",
+     "foes": [
+      {
+       "kind": "mouse",
+       "at": 820,
+       "notes": [
+        "l2-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1060,
+       "notes": [
+        "l2-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1300,
+       "notes": [
+        "l2-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Rats along the bank",
+     "foes": [
+      {
+       "kind": "bluerat",
+       "at": 860,
+       "notes": [
+        "l3-0"
+       ]
+      },
+      {
+       "kind": "bluerat",
+       "at": 1100,
+       "notes": [
+        "l3-0"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "mouse",
+       "at": 1340,
+       "notes": [
+        "l3-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Bells over the water",
+     "foes": [
+      {
+       "kind": "bat",
+       "at": 900,
+       "notes": [
+        "l10-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1140,
+       "notes": [
+        "l10-0"
+       ]
+      },
+      {
+       "kind": "bat",
+       "at": 1380,
+       "notes": [
+        "l10-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Hedgehogs in the reeds",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 820,
+       "notes": [
+        "l11-0"
+       ]
+      },
+      {
+       "kind": "bluerat",
+       "at": 1060,
+       "notes": [
+        "l11-0"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1300,
+       "notes": [
+        "l11-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Under the alders",
+     "foes": [
+      {
+       "kind": "bat",
+       "at": 860,
+       "notes": [
+        "l13-0"
+       ]
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1100,
+       "notes": [
+        "l13-0"
+       ]
+      },
+      {
+       "kind": "bluerat",
+       "at": 1340,
+       "notes": [
+        "l13-0"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Where the brook runs into the dark",
+     "foes": [
+      {
+       "kind": "frog",
+       "at": 900,
+       "notes": [
+        "l24b-0"
+       ]
+      },
+      {
+       "kind": "bat",
+       "at": 1140,
+       "notes": [
+        "l24b-0"
+       ],
+       "up": 1
+      },
+      {
+       "kind": "frog",
+       "at": 1380,
+       "notes": [
+        "l24b-0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "name": "Willow Ford",
+   "setting": "willowford",
+   "hand": "r",
+   "section": "A",
+   "idea": "The whole theme: the right hand, then the left",
+   "letters": false,
+   "pace": 0.95,
+   "names": [
+    "E D♯ E D♯ E B D C A",
+    "C E A B",
+    "E G♯ B C",
+    "E E D♯ E D♯ E B D C A"
+   ],
+   "phrases": {
+    "r0-0": {
+     "text": "E5s D#5s E5s D#5s E5s B4s D5s C5s A4e",
+     "hand": "r",
+     "name": "Bars 0 to 2: E D♯ E D♯ E B D C A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"3\"><note><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "0",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "0",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "1",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        69
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r2-18": {
+     "text": "C4s E4s A4s B4e",
+     "hand": "r",
+     "name": "Bars 2 to 3: C E A B",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>B</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        60
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "2",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        69
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        71
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r3-18": {
+     "text": "E4s G#4s B4s C5e",
+     "hand": "r",
+     "name": "Bars 3 to 4: E G♯ B C",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>C</step><octave>5</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        68
+       ],
+       "grace": false
+      },
+      {
+       "m": "3",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        72
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r4-18": {
+     "text": "E4s E5s D#5s E5s D#5s E5s B4s D5s C5s A4e",
+     "hand": "r",
+     "name": "Bars 4 to 6: E E D♯ E D♯ E B D C A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><alter>1</alter><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>sharp</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><accidental>natural</accidental><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"3\"><note><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "4",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        75
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "5",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "6",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        69
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r7-18": {
+     "text": "D4s C5s B4s A4q",
+     "hand": "r",
+     "name": "Bars 7 to 8: D C B A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>D</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        62
+       ],
+       "grace": false
+      },
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "7",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "8",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        69
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r9b-18": {
+     "text": "B4s C5s D5s E5e. G4s F5s E5s D5e.",
+     "hand": "r",
+     "name": "Bars 9 to 11: B C D E G F E D",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>B</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>E</step><octave>5</octave></pitch><duration>18</duration><voice>1</voice><type>eighth</type><dot/></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>F</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"3\"><note><pitch><step>D</step><octave>5</octave></pitch><duration>18</duration><voice>1</voice><type>eighth</type><dot/></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 18,
+       "midi": [
+        71
+       ],
+       "grace": false
+      },
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 24,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "9",
+       "pass": 2,
+       "at": 30,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        67
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        77
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        74
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "r11-18": {
+     "text": "F4s E5s D5s C5e. E4s D5s C5s B4e",
+     "hand": "r",
+     "name": "Bars 11 to 13: F E D C E D C B",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><note><pitch><step>F</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"2\"><note><pitch><step>C</step><octave>5</octave></pitch><duration>18</duration><voice>1</voice><type>eighth</type><dot/></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>D</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note></measure><measure number=\"3\"><note><pitch><step>B</step><octave>4</octave></pitch><duration>12</duration><voice>1</voice><type>eighth</type></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        65
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        76
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 18,
+       "midi": [
+        64
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 24,
+       "midi": [
+        74
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 30,
+       "midi": [
+        72
+       ],
+       "grace": false
+      },
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        71
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l10-0": {
+     "text": "C3s G3s C4s",
+     "hand": "l",
+     "name": "Bar 10: C G C",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>C</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>C</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        48
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        55
+       ],
+       "grace": false
+      },
+      {
+       "m": "10",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        60
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l11-0": {
+     "text": "G2s G3s B3s",
+     "hand": "l",
+     "name": "Bar 11: G G B",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>G</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>G</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>B</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        43
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        55
+       ],
+       "grace": false
+      },
+      {
+       "m": "11",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        59
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l12-0": {
+     "text": "A2s E3s A3s",
+     "hand": "l",
+     "name": "Bar 12: A E A",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>A</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>A</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        45
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "12",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        57
+       ],
+       "grace": false
+      }
+     ]
+    },
+    "l13-0": {
+     "text": "E2s E3s E4s",
+     "hand": "l",
+     "name": "Bar 13: E E E",
+     "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name print-object=\"no\">Piano</part-name></score-part></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time print-object=\"no\"><beats>3</beats><beat-type>8</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes><note><pitch><step>E</step><octave>2</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">begin</beam><beam number=\"2\">begin</beam></note><note><pitch><step>E</step><octave>3</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">continue</beam><beam number=\"2\">continue</beam></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>6</duration><voice>1</voice><type>16th</type><beam number=\"1\">end</beam><beam number=\"2\">end</beam></note><barline location=\"right\"><bar-style>none</bar-style></barline></measure></part></score-partwise>",
+     "src": [
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 0,
+       "midi": [
+        40
+       ],
+       "grace": false
+      },
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 6,
+       "midi": [
+        52
+       ],
+       "grace": false
+      },
+      {
+       "m": "13",
+       "pass": 1,
+       "at": 12,
+       "midi": [
+        64
+       ],
+       "grace": false
+      }
+     ]
+    }
+   },
+   "waves": [
+    {
+     "name": "The willows wake",
+     "foes": [
+      {
+       "kind": "scarecrow",
+       "at": 820,
+       "notes": [
+        "r0-0"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1060,
+       "notes": [
+        "r0-0"
+       ]
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "Down to the water",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 860,
+       "notes": [
+        "r2-18"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1100,
+       "notes": [
+        "r2-18"
+       ],
+       "up": 1
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "Bells in the branches",
+     "foes": [
+      {
+       "kind": "bat",
+       "at": 900,
+       "notes": [
+        "r3-18"
+       ]
+      },
+      {
+       "kind": "bat",
+       "at": 1140,
+       "notes": [
+        "r3-18"
+       ]
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "The long phrase",
+     "foes": [
+      {
+       "kind": "frog",
+       "at": 820,
+       "notes": [
+        "r4-18"
+       ]
+      },
+      {
+       "kind": "scarecrow",
+       "at": 1060,
+       "notes": [
+        "r4-18"
+       ],
+       "up": 1
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "Across the stones",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 860,
+       "notes": [
+        "r7-18"
+       ]
+      },
+      {
+       "kind": "bluerat",
+       "at": 1100,
+       "notes": [
+        "r7-18"
+       ]
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "Crows in the willows",
+     "foes": [
+      {
+       "kind": "crow",
+       "at": 900,
+       "notes": [
+        "r9b-18"
+       ]
+      },
+      {
+       "kind": "crow",
+       "at": 1140,
+       "notes": [
+        "r9b-18"
+       ],
+       "up": 1
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "Frogs at the ford",
+     "foes": [
+      {
+       "kind": "frog",
+       "at": 820,
+       "notes": [
+        "r11-18"
+       ]
+      },
+      {
+       "kind": "frog",
+       "at": 1060,
+       "notes": [
+        "r11-18"
+       ]
+      }
+     ],
+     "hand": "r"
+    },
+    {
+     "name": "The left hand's turn",
+     "foes": [
+      {
+       "kind": "mouse",
+       "at": 860,
+       "notes": [
+        "l10-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1100,
+       "notes": [
+        "l10-0"
+       ],
+       "up": 1
+      }
+     ],
+     "hand": "l"
+    },
+    {
+     "name": "Deep water",
+     "foes": [
+      {
+       "kind": "bluerat",
+       "at": 900,
+       "notes": [
+        "l11-0"
+       ]
+      },
+      {
+       "kind": "hedgehog",
+       "at": 1140,
+       "notes": [
+        "l11-0"
+       ]
+      }
+     ],
+     "hand": "l"
+    },
+    {
+     "name": "The far bank",
+     "foes": [
+      {
+       "kind": "bat",
+       "at": 820,
+       "notes": [
+        "l12-0"
+       ]
+      },
+      {
+       "kind": "mouse",
+       "at": 1060,
+       "notes": [
+        "l12-0"
+       ],
+       "up": 1
+      }
+     ],
+     "hand": "l"
+    },
+    {
+     "name": "Out of the willows",
+     "foes": [
+      {
+       "kind": "hedgehog",
+       "at": 860,
+       "notes": [
+        "l13-0"
+       ]
+      },
+      {
+       "kind": "bluerat",
+       "at": 1100,
+       "notes": [
+        "l13-0"
+       ]
+      }
+     ],
+     "hand": "l"
+    }
+   ]
+  }
+ ]
+}
