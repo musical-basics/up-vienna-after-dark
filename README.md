@@ -21,6 +21,15 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   to the database is intercepted in the browser; nothing is written).
 - Tests: `node --test tests/*.mjs`. The two above serve piano-game's clock files from the checkout beside this repository
   (`PIANO_GAME=<folder>` to say where).
+- **The run follows the account** (2026-12-03; Lionel: another account on the same browser saw the first one's
+  stats). `web/js/account.js` loads Clerk (only under `app.ultimatepianist.com/vienna-after-dark/`, the main game's
+  session; localStorage `vad-account` = `on` / `off` forces it) and `web/js/saves.js` keeps the run: a guest's in the old
+  key, an account's under `<runKey>@<clerk user id>` and on the server (`app.vad_saves`, one row per account and
+  campaign, written only by `app.vad_save`: piano-game `tools/migrations/2026-12-03-vienna-after-dark-saves.sql`). The
+  further run wins (a campaign begun later, else more levels won, else the later save), in `better()` and on the server
+  alike. A guest's run moves into an account that has none, once. A Clerk or a server that is away: the game plays on
+  from this browser's copy. The options stay per browser. Note: piano-game `docs/notes/vienna-after-dark-saves-follow-the-account.md`.
+  Tests: `tests/saves_test.mjs`, `tests/account_saves_test.mjs` (Clerk and the server stubbed; nothing is written).
 - **Test visitors to leave out of any Vienna count** (written while the analytics were built, 2026-12-03; kept, not deleted:
   `analytics` is the game's schema): `a19899d6-b590-48b9-aa23-0ff38af3a7d3` (host `public.vienna.local`, from a test run before
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).

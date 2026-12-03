@@ -216,10 +216,11 @@ window.vadBootFailed = function (err) {
   box.querySelector("button").onclick = function () { location.reload(); };
 };
 addEventListener("error", function (e) {
+  if (e.filename && /clerk/i.test(e.filename)) return;      // the account's script (js/account.js): without it a guest plays on
   var box = document.getElementById("loading");
   if (box && !box.classList.contains("gone")) window.vadBootFailed(e.error || e.message);
 });
 </script>
-<script type="module" src="js/game.js?v=20261203b" onerror="vadBootFailed('A part of the game did not download.')"></script>
+<script type="module" src="js/game.js?v=20261203c" onerror="vadBootFailed('A part of the game did not download.')"></script>
 </body>
 </html>

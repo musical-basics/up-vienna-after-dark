@@ -25,7 +25,9 @@ import { ARTS } from "./art/index.js";
 import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
-import { track } from "./analytics.js";
+import { track, SUPABASE } from "./analytics.js";
+import { account } from "./account.js";
+import { createSaves } from "./saves.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -33,7 +35,7 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const body = document.body;
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const UPRIGHT = matchMedia("(orientation: portrait) and (max-width: 600px)");      // a phone held upright (the same query as in game.css)
-const VAD_BUILD = "2026-12-02-diag-1";
+const VAD_BUILD = "2026-12-03-saves-1";
 window.addEventListener("error", (e) => diag("info", "window.error", e.message, e.filename, e.lineno, e.error?.stack));      // the browser prints these itself; with ?diag=1, with more
 window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledrejection", e.reason?.stack || e.reason));
 
@@ -62,13 +64,21 @@ const WIZARD = LOCAL && /^[1-7]$/.test(Q.get("wizard") || "") ? +Q.get("wizard")
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch { /* a private window */ } };
 
 /* ------------------------------------------------------------ the campaign -- */
-// what is kept of a run through the levels; a level asked for by its address (?level=)
-// is played outside of it, with the cards, allies and staff the address gives
+// what is kept of a run through the levels, per campaign and per player (2026-12-03): a signed-in account's on the server
+// and in this browser under that account's own key, a guest's in this browser (saves.js; who is signed in: account.js).
+// The options (opt, above) stay this browser's. A level asked for by its address (?level=) is played outside of it, with
+// the cards, allies and staff the address gives
 const campaignId = () => (CAMPAIGNS[opt.campaign] ? opt.campaign : "vienna");
 const activeCampaign = () => CAMPAIGNS[campaignId()];
 let run = null;
-const readRun = (id = campaignId()) => { try { return camp.revive(JSON.parse(localStorage.getItem((CAMPAIGNS[id] || CAMPAIGNS.vienna).runKey)), CONFIG); } catch { return null; } };
-const saveRun = (id = campaignId()) => { if (G.loose) return; try { localStorage.setItem((CAMPAIGNS[id] || CAMPAIGNS.vienna).runKey, JSON.stringify(run)); } catch { /* a private window */ } };
+account.start();                                                                        // asked while the levels load
+const saves = createSaves({
+  campaigns: CAMPAIGNS, account, url: SUPABASE.url, anon: SUPABASE.anon, fetch: (...a) => fetch(...a),
+  storage: (() => { try { return localStorage; } catch { return null; } })(),
+  log: (...a) => diag("info", "saves", ...a),
+});
+const readRun = (id = campaignId()) => { try { return camp.revive(saves.read(id), CONFIG); } catch { return null; } };
+const saveRun = (id = campaignId()) => { if (G.loose) return; saves.write(id, run); };
 const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
 const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
@@ -996,6 +1006,7 @@ function frame(now) {
   G.last = now;
   watchSpeed(raw);
   tickAudio(raw);
+  if (swapNow()) swapRun();
   if (!G.art || !G.view) return;
   if (G.art.usesGL && (!gl.width || !gl.height)) size();
   const live = G.screen === "play";
@@ -1320,6 +1331,31 @@ async function setArt(n) {
   a.enter(G.place || "street", G.weather);
 }
 
+/* ---------------------------------------------------- the run follows the account -- */
+// Another account signed in (or out) while the page is open, or a further run of this account's from the server
+// (another device): the run on screen is swapped, on the title or the map only. Never in the middle of a level, its
+// result, its cards or the shop: a level in hand finishes on the run it began with, and is kept for the account that
+// was playing it (saves.js sends it only while that account is the one signed in).
+let swapDue = false, adoptDue = false;
+account.onChange(() => { swapDue = true; });
+saves.onAdopt = (cid) => { if (cid === campaignId()) adoptDue = true; };
+const swapNow = () => (swapDue || adoptDue) && !G.loose && !!run && (G.screen === "title" || G.screen === "map");
+function swapRun() {
+  const moved = account.uid !== saves.owner;
+  swapDue = false;
+  if (!moved && !adoptDue) return;
+  adoptDue = false;
+  if (moved) { saves.setOwner(account.uid); saves.sync().catch(oops); }
+  run = readRun() || freshRun();
+  G.level = run.reached;
+  if (G.screen === "map") { UI.mapSel = run.reached; UI.paintMap?.(); }
+  else { paintTitle(); startAttract(); }
+  diag("info", "swapRun", { who: saves.owner ? "account" : "guest", reached: run.reached, won: run.won.length });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) saves.flush(true); });
+addEventListener("pagehide", () => saves.flush(true));
+addEventListener("online", () => saves.flush());
+
 /* --------------------------------------------------------------------- boot -- */
 function oops(e) { diag("error", "oops", e, e?.stack); }
 const UI = createCampaignUI({
@@ -1334,7 +1370,7 @@ const UI = createCampaignUI({
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
 $("btn-map").onclick = () => UI.openMap(run.reached);
-$("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
+$("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "New campaign"; run = camp.again(run, (Math.floor(Math.random() * 1e6) + 1) | 0); run.began = Date.now(); saveRun(); G.level = 1; UI.openWizards(() => toTitle(), { fresh: true }); } else { b.dataset.sure = 1; b.textContent = "Really begin again? Cards and allies go; the shop's things stay"; setTimeout(() => { delete b.dataset.sure; b.textContent = "New campaign"; }, 3500); } };
 $("wz-l").onclick = () => UI.lookWizard(-1);
 $("wz-r").onclick = () => UI.lookWizard(1);
 $("wz-ok").onclick = () => UI.okWizard();
@@ -1580,13 +1616,20 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   CONFIG.levels = G.campaigns[campaignId()].levels;
   const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
   G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
+  // whose run it is: Clerk (account.js) was asked while the levels loaded and is waited for a little more here, so no run
+  // is shown before that is known; then the account's runs on the server (saves.js), a little longer. A Clerk or a
+  // server that answers later swaps the run on the title (swapRun).
+  const who = await account.known(4000);
+  saves.setOwner(who);
+  if (who) await Promise.race([saves.sync(), new Promise((r) => setTimeout(r, 3000))]).catch(oops);
+  adoptDue = false;
   const asked = +Q.get("level");
   const canOpenAsked = !!levelOf(asked) && (LOCAL || asked <= (readRun()?.reached || 1));
   G.loose = LOCAL && !!levelOf(asked);
   run = G.loose ? looseRun(asked) : readRun() || freshRun();
   if (WIZARD && G.loose) run.wizard = WIZARD;
   G.level = canOpenAsked ? asked : run.reached;
-  diag("info", "boot", { version: VAD_BUILD, campaign: campaignId(), level: G.level, viennaCount: G.campaigns.vienna.levels.length, fureliseCount: G.campaigns.furelise.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
+  diag("info", "boot", { version: VAD_BUILD, account: who ? "signed in" : "guest", campaign: campaignId(), level: G.level, viennaCount: G.campaigns.vienna.levels.length, fureliseCount: G.campaigns.furelise.levels.length, local: LOCAL, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio });
   for (const p of sheetsOf(G.level)) G.engraved.set(p.sheet, await engrave(p));
   idleEngrave();
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
@@ -1607,7 +1650,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
-    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty, setCampaign, campaignId,
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, saves, account, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty, setCampaign, campaignId,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },
