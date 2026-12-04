@@ -37,7 +37,7 @@ export const isFriend = (id) => isHeal(id) || isCall(id);
 // who carries green notes: the worst hurt
 export const patients = (g, id) => g.allies.filter((a) => a.hp > 0 && a.phrase === id).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
 
-// green notes over the hurt: never a note an enemy's music (or a bell) begins with
+// green notes over the hurt: a short passage (config.js allies.passages) that begins on no note an enemy's music (or a bell) begins with
 // (a priest's converts carry no green notes: nothing heals a convert. Their own card only sets them on, callNotes)
 export function greenNotes(g, h = 0) {
   const half = (a) => a.hp < a.maxHp * g.cfg.allies.below, mine = g.allies.filter((a) => !a.convert);
@@ -62,11 +62,14 @@ export function greenNotes(g, h = 0) {
     n++;
     say(g, "green", { ally: a.id, phrase: id });
   }
+  // a passage begun whose card is gone (he is past half again, or fell): it is let go, no harm done
+  const A = g.attack;
+  if (A && A.heal && !A.call && !mine.some((a) => a.hp > 0 && a.phrase === A.phrase)) { g.attack = null; say(g, "lost-attack", { phrase: A.phrase, at: A.i, gone: true }); }
 }
 export function healAlly(g, id) {
   const a = patients(g, id).find((o) => !o.convert);
   if (!a) return null;
-  const n = Math.min(a.maxHp - a.hp, Math.round(g.P.heal * g.late.hp));
+  const len = g.phrases[id]?.notes.length || 1, n = Math.min(a.maxHp - a.hp, Math.round(g.P.heal * g.late.hp * (1 + (g.cfg.allies.healMore || 0) * (len - 1))));
   a.hp += n;
   a.phrase = null;
   g.stats.healed += n;

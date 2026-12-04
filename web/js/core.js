@@ -213,6 +213,9 @@ export function openPhrases(g) {
 // Green notes and bells keep the same promise, and make room for an enemy's.
 const sameNotes = (a, b) => !!(a && b && a.notes.length === b.notes.length && a.notes.every((n, i) => n === b.notes[i]));
 const meet = (p, q) => !!(p && q && firsts(p).some((n) => firsts(q).includes(n)));
+// green notes (a passage now) and an enemy's music would rather not meet at all: halfway through the passage a note
+// the enemy's begins with is the passage's (the next note of what is being played is always its own)
+const crosses = (green, q) => !!(green && q && green.notes.some((n) => firsts(q).includes(n)));
 export function fitsWith(g, id, o = {}) {
   const p = g.phrases[id];
   if (!p) return false;
@@ -225,13 +228,16 @@ export function fitsWith(g, id, o = {}) {
     if (g.attack && g.attack.ghost && meet(p, g.phrases[g.attack.phrase])) return false;
     for (const s of g.spells) if (s.note != null && !s.met && p.notes.includes(s.note)) return false;
     const busy = g.attack && isFriend(g.attack.phrase) ? g.attack.phrase : null;
-    for (const a of g.allies) if (a.hp > 0 && a.phrase && (o.all || a.phrase === busy) && meet(p, g.phrases[a.phrase])) return false;
+    for (const a of g.allies) if (a.hp > 0 && a.phrase && (o.all || a.phrase === busy) && crosses(g.phrases[a.phrase], p)) return false;
   }
   return true;
 }
 // a note for an ally who is hurt, or for a bell: one that nothing on the screen begins
 // with, and that is in no music which is just being played
+// (green notes are a passage: what has to be free is the note it begins with. Its later notes may be any: halfway
+// through it they are its own, and before it is begun they begin nothing, note() and openPhrases)
 export function gainNotes(g, head, who) {
+  if (head === "heal:") return greenFor(g, who);
   const used = new Set(), mine = head === "heal:" || head === "call:";
   for (const e of g.enemies) if (alive(e) && e.phrase) { const p = g.phrases[e.phrase]; for (const n of mine && !e.K.boss ? firsts(p) : p.notes) used.add(n); }
   for (const s of g.spells) if (s.note != null) used.add(s.note);
@@ -243,6 +249,22 @@ export function gainNotes(g, head, who) {
   const best = list.filter((id) => !g.phrases[id].notes.some((n) => later.has(n)));
   if (mine) return (best.length ? best : list)[0] || null;
   return list.length ? list.slice(0, 5)[Math.floor(g.rng() * Math.min(5, list.length))] : null;
+}
+// a green passage for a soldier: its first note begins nothing else (an enemy's music, a bell, another card), is in no
+// boss's music and in none being played; rather one nobody still to come begins with. They come in turn, not always the same
+function greenFor(g, who) {
+  const taken = new Set();
+  for (const e of g.enemies) if (alive(e) && e.phrase) { const p = g.phrases[e.phrase]; for (const n of e.K.boss ? p.notes : firsts(p)) taken.add(n); }
+  for (const s of g.spells) if (s.note != null) taken.add(s.note);
+  if (g.attack) for (const n of g.phrases[g.attack.phrase].notes) taken.add(n);
+  for (const a of g.allies) if (a !== who && a.hp > 0 && a.phrase) for (const n of firsts(g.phrases[a.phrase])) taken.add(n);
+  const later = new Set(g.enemies.filter((e) => alive(e) && !e.phrase).flatMap((e) => e.pool.flatMap((id) => (g.phrases[id] ? firsts(g.phrases[id]) : []))));
+  const all = Object.keys(g.phrases).filter((id) => id.startsWith("heal:")), list = all.filter((id) => !firsts(g.phrases[id]).some((n) => taken.has(n)));
+  const best = list.filter((id) => !firsts(g.phrases[id]).some((n) => later.has(n))), from = best.length ? best : list, turn = g.greenTurn || 0;
+  if (!from.length) return null;
+  const after = (id) => (all.indexOf(id) - turn + all.length) % all.length, id = from.reduce((a, b) => (after(b) < after(a) ? b : a));
+  g.greenTurn = all.indexOf(id) + 1;
+  return id;
 }
 export function givePhrase(g, e) {
   const pool = e.pool.filter((id) => g.phrases[id]);
@@ -327,7 +349,7 @@ function note(g, midi) {
     if (bell) { counter(g, bell); return "right"; }
     if (A.got.some((i) => P.notes[i] === midi)) { stray(g, midi, true); return "spare"; }       // a note of the chord, struck twice: no harm, but it fires
     const other = open.get(midi);
-    if (other && !A.heal && !A.ghost && isFriend(other) && g.phrases[other].notes.length === 1) {       // nor is it lost to a green note (or a convert's)
+    if (other && !A.heal && !A.ghost && isFriend(other) && g.phrases[other].notes.length === 1) {       // nor is it lost to a convert's card (one note; green notes are a passage now, and begin one as any music does)
       g.stats.right++; g.stats.phrases++;
       say(g, "right", { midi, phrase: other, at: 0, of: 1, last: true, heal: true, call: isCall(other) });
       if (isCall(other)) callAlly(g, other); else healAlly(g, other);

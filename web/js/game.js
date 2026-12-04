@@ -814,7 +814,7 @@ function handle() {
       case "allyhit": sfx.clank(pan); break;
       case "allyhurt": sfx.clank(pan); break;
       case "allydown": sfx.allydown(pan); if (!ev.convert) toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
-      case "green": if (!opt.told.green) { opt.told.green = true; save(); toast(`<span>Green notes</span> heal your friends`, "soft", 3.4); } break;
+      case "green": if (!opt.told.green) { opt.told.green = true; save(); toast(`Play a friend's <span>green notes</span> through to heal him`, "soft", 3.4); } break;
       case "left": sfx.take(); if (!opt.told.drop) { opt.told.drop = true; save(); toast("Something was left behind: <span>walk to it</span>", "soft", 3); } break;
       case "take": sfx.take(); toast({ splash: g.P.priest ? "<span>Splash</span>: every note turns whoever is near, for a while" : "<span>Splash</span>: every bolt splashes for a while", grenade: `<span>A grenade</span>: hold ${nameOf(g.H.grenade)}, the longer, the farther`, staff: g.P.priest ? "<span>A better staff</span>: every note turns more, for good" : "<span>A better staff</span>: every bolt hits harder, for good" }[ev.kind], "soft", 2.4); break;
       case "rear": sfx.rear(pan); if (!opt.told.horse) { opt.told.horse = true; save(); toast("It will run along that line: <span>step aside</span>", "soft", 2.8); } break;

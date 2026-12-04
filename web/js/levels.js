@@ -17,9 +17,18 @@ export function settingsOf(data) {
   return out;
 }
 
-function buildExtras(cfg, partials, hand) {
+// how many notes of a green passage a level plays: one fewer than its usual enemy card (the median), never one note
+// and never more than the passages have (config.js allies.passages). Where the usual card is two notes: two
+export const healLength = (cfg, usual) => { const P = cfg.allies.passages; return Math.max(P.least, Math.min(P.most, usual - 1)); };
+export const usualOf = (lengths) => { const s = [...lengths].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : Infinity; };
+
+function buildExtras(cfg, partials, hand, len = cfg.allies.passages.most) {
   const extra = {};
-  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; extra["call:" + p.notes[0]] = { ...p, id: "call:" + p.notes[0], call: true }; }      // (call: a priest's convert's card)
+  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; extra["call:" + p.notes[0]] = { ...p, id: "call:" + p.notes[0], call: true }; }      // (call: a priest's convert's card)
+  for (const words of cfg.allies.passages[hand]) {
+    const text = words.split(" ").slice(0, len).map((w) => w + "q").join(" "), p = buildPhrases({ x: { text, name: "Green notes" } }, partials, hand).x, id = "heal:" + p.notes.join("-");
+    extra[id] = { ...p, id, heal: true };
+  }
   for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key, label: G.tune } }, partials, hand).x, id: "ghost:" + who, ghost: who };
   return extra;
 }
@@ -65,9 +74,9 @@ export function compileLevel(cfg, L, partials, settings = {}, ctx = {}) {
       for (const n of p.notes) if (n < Hh.low || n > Hh.high) throw new Error(`level ${L.n}: ${p.id} has a note (${n}) outside the ${Hh.name.toLowerCase()}'s range`);
     }
     sets[h] = built;
-    extras[h] = buildExtras(cfg, partials, h);
+    extras[h] = null;                                         // (below, when the waves are known)
   }
-  const set = sets[hand], extra = extras[hand];
+  const set = sets[hand];
   let switchHand = null, switchSet = null, switchExtra = null;
   if (L.handSwitchAt > 0) {
     switchHand = hand === "r" ? "l" : "r";
@@ -79,9 +88,8 @@ export function compileLevel(cfg, L, partials, settings = {}, ctx = {}) {
       for (const n of fitted.notes) if (n < SH.low || n > SH.high) throw new Error(`level ${L.n} switchSet: ${id} note (${n}) outside ${SH.name}`);
       switchSet[id] = fitted;
     }
-    switchExtra = buildExtras(cfg, partials, switchHand);
     sets[switchHand] = { ...(sets[switchHand] || {}), ...switchSet };
-    extras[switchHand] = switchExtra;
+    extras[switchHand] = null;
   }
   const S = settings[L.setting] || { place: L.setting, name: L.name, music: null };
   const rawWaves = L.waves.map((w) => {
@@ -97,6 +105,12 @@ export function compileLevel(cfg, L, partials, settings = {}, ctx = {}) {
       }),
     };
   });
+  // the green notes of each hand: shorter than the usual enemy card in that hand (the level's, when no wave is in it),
+  // each creature's music counted as often as it may carry it
+  const lengths = (h) => rawWaves.filter((w) => !h || w.hand === h).flatMap((w) => w.foes.flatMap((f) => f.notes.map((id) => (sets[w.hand] || set)[id].notes.length)));
+  for (const h of Object.keys(extras)) { const n = lengths(h); extras[h] = buildExtras(cfg, partials, h, healLength(cfg, usualOf(n.length ? n : lengths(null)))); }
+  if (switchHand) switchExtra = extras[switchHand];
+  const extra = extras[hand];
   // Group same-hand waves together so a round performs at most one clean hand switch.
   const firstWaveHand = rawWaves[0]?.hand || hand;
   const waves = [

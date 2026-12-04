@@ -254,7 +254,7 @@ test("soldiers keep their health from level to level, won or lost; new ones come
   enlist(cfg, b3, 5, ["archer"]);
   const g4 = next(stored(b3), 6);
   assert.deepEqual(g4.allies.map((a) => Math.round(share(a) * 100)), [40, 50, 100, 100], "the bought and the recruited come whole");
-  // a green note heals a soldier in a level, as before
+  // green notes heal a soldier in a level, as before (a short passage, played through)
   const h = core.createGame({ cfg, level: 3, seed: 3, wizard: 1, fire: "each", allies: stored(b3).allies });
   h.wizard.hp = h.wizard.maxHp = 1e6;
   const hurt = h.allies[0], hp0 = hurt.hp;
@@ -263,7 +263,7 @@ test("soldiers keep their health from level to level, won or lost; new ones come
   assert.ok(green, "a green note over the wounded soldier");
   h.attack = null;
   const hp1 = hurt.hp;
-  assert.equal(core.keyDown(h, h.phrases[green].notes[0]), "right");
+  for (const n of h.phrases[green].notes) assert.equal(core.keyDown(h, n), "right");
   assert.ok(hurt.hp > hp1, `healed (${hp1} -> ${hurt.hp})`);
   const after = core.score(h).allies.find((a) => a.id === hurt.id);
   const kept = stored(b3); keepSide(cfg, kept, { allies: [after] });

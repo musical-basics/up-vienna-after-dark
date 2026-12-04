@@ -379,7 +379,8 @@ export const CONFIG = {
     },
     gang: 2,              // no more than so many enemies set on one of them; the rest come on at the wizard
     crowd: 3, crowding: 0.75, // more than so many are in one another's way: each strikes (crowd / how many) to that power as hard
-    heal: 10,             // what their green notes give back
+    heal: 10,             // what their green notes give back (when they were one note); a passage gives `healMore` of it more
+    healMore: 0.12,       // for every note past the first: a longer one takes longer to play, and per minute they heal about as much as before
     healEvery: 5,         // seconds after a heal in which nobody carries any
     below: 0.5,           // and only who has less than this share of his health does
     cards: 2,             // so many show their notes at once, the worst hurt
@@ -398,7 +399,17 @@ export const CONFIG = {
     },
     catchUp: 1.7,         // a soldier this far (220) from where he wants to be runs this much quicker; walking with him, never slower than he walks
     goneOnFall: true,     // an ally that dies is gone for good, also when the wizard falls in the same fight
-    // the green notes, by hand: whichever fits just now
+    // the green notes are a short passage, never one note (Lionel, 2026-12-04: "It shouldn't just be one note to heal
+    // your ally. The healing passages should take from a smaller subsection of passages that are shorter than the usual
+    // ones from the enemies but still longer than just one note"). These few, by hand, on white keys only and within the
+    // keys the hand has on the screen (right G3 to F5, left G2 to G4): bits of scales and broken chords. A level plays the first notes of each,
+    // one fewer than its usual enemy card (the median), at least `least` and at most `most` (levels.js healLength); they come in turn
+    passages: {
+      least: 2, most: 4,
+      r: ["C5 D5 E5 F5", "E5 D5 C5 B4", "G3 A3 B3 C4", "A4 G4 F4 E4", "C4 E4 G4 C5", "F5 D5 B4 G4", "A3 C4 E4 A4", "F4 A4 C5 F5"],
+      l: ["D3 E3 F3 G3", "G4 F4 E4 D4", "G2 A2 B2 C3", "A3 G3 F3 E3", "C3 E3 G3 C4", "F4 D4 B3 G3", "A2 C3 E3 A3", "F3 A3 C4 F4"],
+    },
+    // a bell's note and a priest's convert's card, by hand: one note each, whichever fits just now
     notes: {
       r: [{ from: "int-6th-mel", start: 1, count: 1 }, { from: "int-7th-mel", start: 1, count: 1 }, { from: "int-8ve-mel", start: 1, count: 1 }, "note-G4", "note-F4", "note-D4", "note-E4", "note-C4"],
       l: [{ from: "broken-F-lh", start: 1, count: 1 }, { from: "broken-G-lh", start: 1, count: 1 }, { from: "broken-F-lh", start: 2, count: 1 }, "note-G3", "note-F3", "note-D3", "note-E3", "note-C3"],

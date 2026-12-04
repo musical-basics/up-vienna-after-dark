@@ -22,11 +22,11 @@ export function createCampaignUI(X) {
   const run = () => X.run();
 
   /* ------------------------------------------------------- one note, engraved -- */
-  const single = (midi, hand) => {
+  const single = (midi, hand) => {                            // (a bell's note: one note; green notes are a passage now)
     const L = CONFIG.levels.find((l) => l.hand === hand);
-    if (L?.extra?.["heal:" + midi]) return L.extra["heal:" + midi];
-    const alt = CONFIG.levels.find((l) => l.extras?.[hand]?.["heal:" + midi]);
-    return alt ? alt.extras[hand]["heal:" + midi] : CONFIG.levels[0]?.extra?.["heal:" + midi];
+    if (L?.extra?.["bell:" + midi]) return L.extra["bell:" + midi];
+    const alt = CONFIG.levels.find((l) => l.extras?.[hand]?.["bell:" + midi]);
+    return alt ? alt.extras[hand]["bell:" + midi] : CONFIG.levels[0]?.extra?.["bell:" + midi];
   };
   async function noteInto(el, midi, hand, h = 64) {
     const p = single(midi, hand);

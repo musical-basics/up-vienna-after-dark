@@ -95,6 +95,33 @@ cards that should also come in."
   "you" cards about 13% to 11.5%).
 - Test: `tests/soldier_cards_test.mjs`.
 
+## Green notes are a short passage (2026-12-04, brief #3969)
+
+Lionel: "also the healing passages are too easy. It shouldn't just be one note to heal your ally. The healing passages
+should take from a smaller subsection of passages that are shorter than the usual ones from the enemies but still
+longer than just one note."
+
+- A soldier's green card is now a passage from a few of its own (`config.js` `allies.passages`): eight per hand, bits
+  of scales and broken chords on white keys, right hand G3 to F5, left hand G2 to G4 (within the keys on the screen).
+- How many notes: one fewer than the level's usual enemy card in that hand (the median, each creature's music counted
+  as often as it may carry it), at least 2 and at most 4 (`levels.js` `healLength`, `usualOf`). In Vienna that is 2
+  notes in 41 level-hands, 3 in 19 and 4 in 32 (levels 51 to 75 all 4); levels 11 to 50 are 18 at 3 and 27 at 2, the
+  2 where the usual card there is 3 notes. Für Elise: 2 in 2, 3 in 1, 4 in 11. Where the usual card is 2 notes or 1
+  (levels 1, 5, 6, 8, 9) they are 2.
+- The passages come in turn (`core.js` `greenFor`). A passage never begins on a note any enemy's music begins with, a
+  bell's, another card's, a boss's or one in the music being played; its later notes may be anything, since halfway
+  through a passage the next note is its own, as the next note of any music being played is (`note()`). So halfway
+  through a passage an enemy's note goes to the enemy, unless it is the passage's own next note; halfway through an
+  enemy's music its next note is the enemy's, and a green note begins its passage, as any music does (one note used to
+  heal at once without losing the attack; a convert's card, still one note, still does). Nothing is healed till the
+  last note. Over every level a soldier who needs green notes always has some; the fewest different passages a level
+  showed in a 150 s run was 2 (level 44), most show 5 to 8.
+- A passage heals 12% more for every note past the first (`allies.healMore`): 10 was one note's, now 11, 12 or 14
+  (times the level's growth, Green song and the shop's Healing included). A longer passage takes longer to play, so
+  per minute they heal about what one note did.
+- Bells and a priest's convert's card stay one note (`allies.notes`).
+- Test: `tests/heal_passages_test.mjs`.
+
 ## Every character is his own, like an alt (2026-12-04)
 
 Lionel: "you're not supposed to be able to change your level 60 wizard into a level 60 priest just like that ... when you
