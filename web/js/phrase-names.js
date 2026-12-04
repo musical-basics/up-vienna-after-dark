@@ -95,7 +95,7 @@ function scaleOf(ms, H, three) {
   const key = H.tonic === f.t && H.spell ? H.spell : (f.type === "major" ? MAJOR_KEY : MINOR_KEY)[f.t];
   const first = ((f.lo % 7) + 7) % 7 + 1;
   if (!f.bottom && !f.top && first + f.span - 1 > 8) return null;          // (across the key note: no "notes 6 to 3")
-  const count = f.bottom && f.span === 15 ? ["2 octaves", "2 oct"] : f.bottom ? [`${f.span} notes`, `${f.span}`] : f.top ? [`top ${f.span} notes`, `top ${f.span}`] : [`notes ${first} to ${first + f.span - 1}`, `${first} to ${first + f.span - 1}`];
+  const count = f.bottom && f.span === 15 ? ["2 octaves", "2 oct"] : f.bottom ? [`${f.span} notes`, `${f.span} notes`] : f.top ? [`top ${f.span} notes`, `top ${f.span}`] : [`notes ${first} to ${first + f.span - 1}`, `${first} to ${first + f.span - 1}`];
   return { key, type: f.type, count, way, bottom: f.bottom };
 }
 const WAY = { up: ["", ""], down: ["descending", "down"], "up and down": ["up and down", "up/down"], "down and up": ["down and up", "down/up"] };
@@ -103,21 +103,20 @@ function scaleLabel(S, what = "scale", extra = "") {
   const base = `${S.key} ${SCALE_WORD[S.type]} ${what}${extra}`, short = `${S.key} ${SCALE_SHORT[S.type]} ${what}${extra}`;
   const [dir, dirS] = WAY[S.way], j = (...a) => a.filter(Boolean).join(", ");
   const [n, nS] = S.count, least = `${S.key} ${SCALE_SHORT[S.type]}`;
-  // narrower: "down" for "descending" before the count goes, then the count before the direction; but a run from the
-  // middle or the top of the scale keeps which notes it is, however narrow ("D major scale" alone says it starts on D)
-  const forms = S.bottom ? [j(base, n, dir), j(base, n, dirS), j(base, dir), j(base, dirS), base, j(short, nS, dirS), j(short, dirS), short, least]
-    : [j(base, n, dir), j(base, n, dirS), j(base, nS, dirS), j(short, n, dirS), j(short, nS, dirS), j(least, nS, dirS), j(least, nS)];
-  return { ...made(...forms), of: `the ${base}`, weak: true };
+  // narrower and narrower, and every form still says which notes of the scale they are (from its key note or not,
+  // how many) and which way they go: "down" for "descending", "maj" for "major", then no "scale" (then, from label(),
+  // the notes themselves). "D major scale" alone would say E F# G A starts on D, "C major scale" not that it is 5 notes
+  return { ...made(j(base, n, dir), j(base, n, dirS), j(short, n, dirS), j(least, n, dirS), j(least, nS, dirS)), of: `the ${base}`, weak: true };
 }
 
 /* ------------------------------------------------------------------ chords -- */
-// the chord whose notes these are (all three of a triad; a seventh chord's with its root and seventh), or null
+// the chord whose notes these are, all of them (D F G is no G7: it has no B), or null
 function chordOf(pcs, H, bass) {
   const P = uniq(pcs), out = [];
   for (let r = 0; r < 12; r++) for (const [q, iv] of CHORDS) {
     const set = iv.map((x) => (x + r) % 12);
     if (!P.every((x) => set.includes(x)) || !P.includes(r)) continue;
-    if (q === "7" ? !(P.length === 4 || (P.length === 3 && P.includes((r + 10) % 12) && H.quality === "7" && H.root === r)) : P.length !== 3) continue;
+    if (P.length !== iv.length) continue;
     out.push({ r, q });
   }
   if (out.some((c) => c.q !== "7")) for (let i = out.length - 1; i >= 0; i--) if (out[i].q === "7") out.splice(i, 1);
@@ -141,14 +140,14 @@ function brokenChord(ms, H) {
   if (!c) return null;
   if (ms.length >= 4 && ms.length % 4 === 0) {
     const g = ms.slice(0, 4);
-    if (g[0] < g[2] && g[2] < g[1] && g[1] === g[3] && ms.every((m, i) => m === g[i % 4])) return { ...made(`Alberti bass in ${c.word}`, `Alberti bass, ${c.short}`, "Alberti bass"), of: `an Alberti bass in ${c.word}` };
+    if (g[0] < g[2] && g[2] < g[1] && g[1] === g[3] && ms.every((m, i) => m === g[i % 4])) return { ...made(`Alberti bass in ${c.word}`, `Alberti bass, ${c.short}`, `Alberti, ${c.short}`), of: `an Alberti bass in ${c.word}`, chord: true };
   }
   // the chord's notes from the lowest up: an arpeggio goes from each to the next
   const tones = CHORDS.find(([q]) => q === c.q)[1].map((x) => (x + c.r) % 12), ladder = [];
   for (let m = Math.min(...ms); m <= Math.max(...ms); m++) if (tones.includes(pcOf(m))) ladder.push(m);
   const at = ms.map((m) => ladder.indexOf(m)), d = at.slice(1).map((x, i) => x - at[i]);
   const art = /^[AEF]/.test(c.word) ? "an" : "a";
-  if (d.some((x) => x === 0)) return { ...made(`${c.word} broken chord`, `${c.short} broken chord`, `${c.short} broken`, c.short), of: `${art} ${c.word} broken chord`, weak: true };
+  if (d.some((x) => x === 0)) return { ...made(`${c.word} broken chord`, `${c.short} broken chord`), of: `${art} ${c.word} broken chord`, weak: true, chord: true };
   let turns = 0;
   for (let i = 1; i < d.length; i++) if (Math.sign(d[i]) !== Math.sign(d[i - 1])) turns++;
   const span = Math.max(...ms) - Math.min(...ms);
@@ -156,9 +155,9 @@ function brokenChord(ms, H) {
   const [dir, dirS] = way ? WAY[way] : ["", ""], j = (...a) => a.filter(Boolean).join(", ");
   if (way && span >= 12) {
     const oct = span >= 24 ? ["2 octaves", "2 oct"] : ["", ""];
-    return { ...made(j(`${c.word} arpeggio`, oct[0], dir), j(`${c.word} arpeggio`, dir), j(`${c.word} arpeggio`, dirS), `${c.word} arpeggio`, j(`${c.short} arpeggio`, oct[1], dirS), j(`${c.short} arp`, dirS), `${c.short} arp`, c.short), of: `the ${c.word} arpeggio`, weak: true };
+    return { ...made(j(`${c.word} arpeggio`, oct[0], dir), j(`${c.word} arpeggio`, oct[0], dirS), j(`${c.word} arpeggio`, oct[1], dirS), j(`${c.short} arpeggio`, oct[1], dirS), j(`${c.short} arp`, oct[1], dirS)), of: `the ${c.word} arpeggio`, weak: true, chord: true };
   }
-  return { ...made(j(`${c.word} broken chord`, dir), j(`${c.word} broken chord`, dirS), `${c.word} broken chord`, `${c.short} broken chord`, j(`${c.short} broken`, dirS), `${c.short} broken`, c.short), of: `${art} ${c.word} broken chord`, weak: true };
+  return { ...made(j(`${c.word} broken chord`, dir), j(`${c.word} broken chord`, dirS), j(`${c.short} broken chord`, dirS)), of: `${art} ${c.word} broken chord`, weak: true, chord: true };
 }
 
 // chords struck whole: one (or the same one again), or a few different ones
@@ -169,7 +168,7 @@ function blockChords(ev, H) {
     const c = cs[0], inv = inversionOf(c, pcOf(ev[0][0].m)), size = ev[0].length;
     const what = c.q === "7" ? "chord" : size === 3 ? "triad" : "chord", n = size > 3 && c.q !== "7" ? `${size} notes` : "";
     const j = (...a) => a.filter(Boolean).join(", ");
-    return made(j(`${c.word} ${what}`, n, INVERSION[inv]), j(`${c.word} ${what}`, INV_SHORT[inv]), j(`${c.word} ${what}`, n), `${c.word} ${what}`, j(`${c.short} ${what}`, INV_SHORT[inv]), `${c.short} ${what}`, c.short);
+    return made(j(`${c.word} ${what}`, n, INVERSION[inv]), j(`${c.word} ${what}`, n, INV_SHORT[inv]), j(`${c.short} ${what}`, n, INV_SHORT[inv]), j(c.short, n, INV_SHORT[inv]));
   }
   if (ev.length > 4) return null;
   const list = cs.map((c) => c.symbol);
@@ -182,7 +181,7 @@ function twoNotes(e0, e1) {
   const iv = intervalOf(e0.m, e1.m);
   if (iv === 0 || iv > 12) return null;
   const up = e1.m > e0.m ? "up" : "down";
-  return made(`${INTERVAL[iv]} ${up}: ${e0.n} to ${e1.n}`, `${INTERVAL[iv]} ${up}`, `${INTERVAL_SHORT[iv]} ${up}`, INTERVAL_SHORT[iv]);
+  return made(`${INTERVAL[iv]} ${up}: ${e0.n} to ${e1.n}`, `${INTERVAL[iv]} ${up}`, `${INTERVAL_SHORT[iv]} ${up}`);
 }
 // the same notes struck again, one key or a few each in turn: C C C C, or E E E G G G
 function repeated(ms, names) {
@@ -197,8 +196,8 @@ function alternating(ms, names) {
   if (ms.length < 3 || uniq(ms).length !== 2 || ms.some((m, i) => m !== ms[i % 2])) return null;
   const iv = intervalOf(ms[0], ms[1]);
   if (iv > 12) return null;
-  if (ms.length === 3 && iv <= 2) { const w = ms[1] > ms[0] ? "Upper" : "Lower"; return made(`${w} neighbour: ${names.join(" ")}`, `${w} neighbour`, "Neighbour"); }
-  if (iv === 12) return made(`Octave leaps: ${names[0]} to ${names[1]}`, `Octave leaps on ${names[0]}`, "Octave leaps", "Octaves");
+  if (ms.length === 3 && iv <= 2) { const w = ms[1] > ms[0] ? "Upper" : "Lower"; return made(`${w} neighbour: ${names.join(" ")}`, `${w} neighbour`); }
+  if (iv === 12) return made(`Octave leaps: ${names[0]} to ${names[1]}`, `Octave leaps on ${names[0]}`, "Octave leaps");
   const shown = ms.length <= 4 ? names.join(" ") : `${names[0]} and ${names[1]}, back and forth`;
   return made(`${INTERVAL[iv]}: ${shown}`, `${INTERVAL[iv]}, back and forth`, INTERVAL[iv], INTERVAL_SHORT[iv]);
 }
@@ -211,7 +210,7 @@ function brokenThirds(ms) {
   const walk = pairs.slice(1).map((p, i) => p[0] - pairs[i][0]);
   if (!walk.every((w) => Math.abs(w) <= 2 && w !== 0 && Math.sign(w) === Math.sign(walk[0]))) return null;
   const way = walk[0] > 0 ? "up" : "down";
-  return { ...made(`Broken thirds walking ${way}`, `Broken 3rds, ${way}`, "Broken 3rds"), of: `broken thirds walking ${way}` };
+  return { ...made(`Broken thirds walking ${way}`, `Broken 3rds, ${way}`), of: `broken thirds walking ${way}`, ofShort: `broken 3rds, ${way}` };
 }
 // a run by step that is no scale (three notes of a lesson that is not about scales, say): its notes
 function steps(ms, names) {
@@ -219,7 +218,7 @@ function steps(ms, names) {
   const d = ms.slice(1).map((x, i) => x - ms[i]);
   if (!d.every((x) => x !== 0 && Math.abs(x) <= 2 && Math.sign(x) === Math.sign(d[0]))) return null;
   const w = d[0] > 0 ? "up" : "down", chrom = d.every((x) => Math.abs(x) === 1) ? "Chromatic steps" : "Steps";
-  return { ...made(`${chrom} ${w}: ${names.join(" ")}`, `${chrom} ${w}`, `Steps ${w}`), weak: chrom === "Steps" };
+  return { ...made(`${chrom} ${w}: ${names.join(" ")}`, `${chrom} ${w}`, chrom === "Steps" ? "" : `Half steps ${w}`), weak: chrom === "Steps" };
 }
 
 // two notes struck together, again and again: the same two, a scale in octaves, or thirds (sixths) walking by step
@@ -240,8 +239,8 @@ function pairs(ev, H, three) {
   const d = lows.slice(1).map((x, i) => x - lows[i]);
   if (!d.every((x) => x !== 0 && Math.abs(x) <= 2 && Math.sign(x) === Math.sign(d[0]))) return null;
   const w = d[0] > 0 ? "up" : "down";
-  if (ivs.every((x) => x === 3 || x === 4)) return { ...made(`Thirds walking ${w}`, `3rds walking ${w}`, "3rds"), of: `thirds walking ${w}` };
-  if (ivs.every((x) => x === 8 || x === 9)) return { ...made(`Sixths walking ${w}`, `6ths walking ${w}`, "6ths"), of: `sixths walking ${w}` };
+  if (ivs.every((x) => x === 3 || x === 4)) return { ...made(`Thirds walking ${w}`, `3rds walking ${w}`, `3rds ${w}`), of: `thirds walking ${w}`, ofShort: `3rds, ${w}` };
+  if (ivs.every((x) => x === 8 || x === 9)) return { ...made(`Sixths walking ${w}`, `6ths walking ${w}`, `6ths ${w}`), of: `sixths walking ${w}`, ofShort: `6ths, ${w}` };
   return null;
 }
 // a bass note, then the rest of its chord twice: a waltz's bass
@@ -250,7 +249,7 @@ function waltz(ev, H) {
   for (let i = 0; i < ev.length; i += 3) if (ev[i + 1].some((x, k) => x.m !== ev[i + 2][k]?.m) || ev[i + 1].length !== ev[i + 2].length) return null;
   const c = chordOf(ev.flat().map((x) => pcOf(x.m)), H, pcOf(ev[0][0].m));
   if (!c || c.r !== pcOf(ev[0][0].m)) return null;
-  return { ...made(`Waltz bass in ${c.word}`, `Waltz bass, ${c.short}`, "Waltz bass"), of: `a waltz bass in ${c.word}` };
+  return { ...made(`Waltz bass in ${c.word}`, `Waltz bass, ${c.short}`, `Waltz, ${c.short}`), of: `a waltz bass in ${c.word}`, chord: true };
 }
 
 // what the notes are, if they make one of the patterns above
@@ -337,7 +336,7 @@ function barsOf(piece, src) {
   const a = bar(src[0]), b = bar(src[src.length - 1]);
   if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
   const where = a === b ? (a === 0 ? "the pickup" : `bar ${a}`) : a === 0 ? `pickup to bar ${b}` : `bars ${a} to ${b}`;
-  const W = where[0].toUpperCase() + where.slice(1), short = a === b ? `Bar ${a}` : `Bars ${a}-${b}`;
+  const W = where[0].toUpperCase() + where.slice(1), short = a === 0 ? (a === b ? "Pickup" : `Pickup-bar ${b}`) : a === b ? `Bar ${a}` : `Bars ${a}-${b}`;
   return made(`${piece}, ${where}`, W, short);
 }
 function pieceLabel(P, o, h) {
@@ -355,7 +354,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const digits = (forms) => [...forms, ...forms.map((f) => f.replace(/\bthirds\b/g, "3rds").replace(/\bsixths\b/g, "6ths"))];
 function fallback(p, o, h) {
   const P = o.partial;
-  if (!P) return made(`${p.notes.length} notes: ${p.names.join(" ")}`, `${p.notes.length} notes`);
+  if (!P) return describe(p);
   const name = cleanName(P.name), forms = shorter(name);
   // a melody over something: the right hand plays the melody, the left what is under it
   const over = P.hands === "rl" && /^A melody over (.+)$/i.exec(forms[forms.length - 1]);
@@ -370,18 +369,39 @@ function fallback(p, o, h) {
   // a part of it: of the pattern the whole of it makes ("Part of broken thirds walking up"), else of the lesson it is
   // from, never the lesson's name alone, which would say the card is all of it
   const W = o.full && !isNamed(P) ? label(o.full, { ...o, whole: true, full: null }) : null;
-  if (W && W.of) return made(...digits([W.of, ...trims(W.of)].map((t) => `Part of ${t}`)));
+  if (W && W.of && !W.chord) return made(...digits([W.of].map((t) => `Part of ${t}`)), W.ofShort && `Part of ${W.ofShort}`);
+  if (W && W.chord) return describe(p);
   const of = forms.map(lower), last = of[of.length - 1];
   const less = over ? (h === "l" ? [over[1], /bass/.test(over[1]) && "the bass"].filter(Boolean) : ["the melody"]) : trims(last);
   return made(...(P.hands === "rl" ? of.map((f) => `Part of ${f}, ${handWord(h)}`) : []), ...digits([...of, ...less].map((f) => `Part of ${f}`)));
+}
+
+// what the notes are, said plainly, when no pattern names them: "Notes: D F G F D"; chords as their notes, lowest
+// first ("Chords: C E G, G D G", or one alone "Together: C G C")
+function describe(p, word = "Notes") {
+  const ev = eventsOf(p), one = (e) => e.map((x) => x.n).join(" ");
+  if (ev.every((e) => e.length === 1)) { const list = one(ev.flat().map((x) => [x]).flat()); return made(`${word}: ${list}`, list); }
+  if (ev.length === 1) return made(`Together: ${one(ev[0])}`, one(ev[0]));
+  const list = ev.map(one).join(", ");
+  return made(`${ev.every((e) => e.length > 1) ? "Chords" : word}: ${list}`, list);
+}
+// a lesson for both hands is named for the two together ("Hands together", "A melody over an Alberti bass",
+// "Parallel thirds"), which is never what one hand's card plays alone: its card says what its own notes are. A
+// cadence's left hand is its bass, whatever chord its notes might also spell (C A F is the bass of C Am F, no F major)
+const isCadence = (P) => P.kind === "cadence";
+function oneHandOf(p, P, h) {
+  const ev = eventsOf(p);
+  if (h === "l" && isCadence(P) && ev.every((e) => e.length === 1)) return describe(p, "Bass notes");
+  return patternOf(p, hintOf(P)) || describe(p, h === "l" && /melody over|bass/i.test(P.name) ? "Bass notes" : /^A melody over/i.test(P.name) ? "Melody" : "Notes");
 }
 
 // the label of a phrase. o.partial: the Piano Attack partial it was cut from (null: written out); o.whole: the card is
 // every note of that hand's part of it; o.other: the hand plays the other hand's notes of a one-hand partial; o.piece
 // and o.src: the score a written-out passage is from, and where in it; o.label: words given with it
 export function labelOf(p, o = {}) {
-  const { text, forms } = label(p, o);
-  return { text, forms };
+  const { forms } = label(p, o), plain = describe(p).forms, notes = plain[plain.length - 1];
+  // and, should none of them fit the card, the notes themselves: never a shorter form that says less, or wrongly
+  return made(...forms, notes.length < forms[forms.length - 1].length && notes);
 }
 function label(p, o) {
   const P = o.partial || null, h = p.hand;
@@ -389,6 +409,7 @@ function label(p, o) {
   if (o.piece && o.src && o.src.length) { const b = barsOf(o.piece, o.src); if (b) return b; }
   if (p.notes.length === 1) return oneNote(p, P);
   if (isPiece(P)) return pieceLabel(P, o, h);
+  if (P && P.hands === "rl") return oneHandOf(p, P, h);
   if (isNamed(P) && o.whole && !o.other) return fallback(p, o, h);
   // the notes' own pattern; in a lesson named for something else (a progression's bass C A F is no F major broken
   // chord), only the plainest: an interval, a repeated note, a neighbour, a chord struck
