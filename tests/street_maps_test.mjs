@@ -45,7 +45,7 @@ test("each map holds its own fifteen levels: every level on exactly one map, onc
     }
   }
   for (const L of LEVELS) assert.ok(seen.has(L.n), `level ${L.n} is on no map`);
-  // map 4 holds 46 to 50 today; 51 to 60 wait as dim stops, coming
+  // map 4 holds 46 to 60; a level not made yet would wait there as a dim stop, coming
   const coming = stopsOf(3, LEVELS).filter((st) => !st.L).map((st) => st.n);
   const expectComing = Array.from({ length: 60 - LAST }, (_, i) => LAST + 1 + i);
   assert.deepEqual(coming, expectComing);
@@ -176,8 +176,10 @@ test("E2E: each map draws its levels, no drawn stop overlaps another, names stay
         assert.equal(M.stops.filter((s) => s.sel).length, 1, `${tag}: one level picked`);
         assert.equal(M.stops.find((s) => s.sel).n, sel, tag);
         // the drawn stop circles: none overlaps another (a lamp sits on its own stop's rim, by design)
+        const ownerOf = (L) => M.stops.filter((s) => !s.lamp).sort((a, b) => Math.hypot(a.x - L.x, a.y - L.y) - Math.hypot(b.x - L.x, b.y - L.y))[0];
         for (let i = 0; i < M.stops.length; i++) for (let j = i + 1; j < M.stops.length; j++) {
           const A = M.stops[i], B = M.stops[j], d = Math.hypot(A.x - B.x, A.y - B.y);
+          if ((A.lamp && ownerOf(A) === B) || (B.lamp && ownerOf(B) === A)) continue;
           assert.ok(d >= A.r + B.r, `${tag}: stops ${A.n} and ${B.n} overlap (${d.toFixed(1)} < ${(A.r + B.r).toFixed(1)})`);
         }
         // a place's name crosses no other stop and no other name
@@ -235,12 +237,14 @@ function pickEach(ns) {
     const hatG = svg.querySelector("[id='map-hat']"), c = hatG && hatG.getScreenCTM();
     const hat = c ? [[-22, -10, 22, 4], [-14, -27, 14, -4], [-5, -32, 5, -22]].map(([l, t, r, b]) => ({ l: c.e + l * k, r: c.e + r * k, t: c.f + (t - 9) * k, b: c.f + b * k })) : [];
     const S = stops.find((s) => s.sel), bad = [];
+    // the stop the hat stands over: the one picked, or for a lamp on a place's rim, its place
+    const home = c && stops.find((B) => B.discs[0] && Math.abs(B.discs[0].x - c.e) < 1 && B.discs[0].y > c.f);
     if (!S) { out.push(`${n}: nothing picked`); continue; }
     for (const b of S.parts) if (outside(b, v)) { bad.push(`cut off at the edge of the map (${["l", "t", "r", "b"].map((e) => `${e} ${b[e].toFixed(0)}/${v[e].toFixed(0)}`).join(" ")})`); break; }
     for (const b of S.parts) if (covers.some((cv) => meet(b, cv))) { bad.push("under the tabs or the bar"); break; }
     for (const h of hat) {
       if (outside(h, v) || covers.some((cv) => meet(h, cv))) bad.push("the hat over it is cut off or under the tabs");
-      for (const B of stops) if (B !== S && ((B.name && meet(h, B.name)) || hit(h, B.discs[0] || { x: -1e9, y: 0, r: 0 }))) bad.push(`the hat over it covers ${B.what}`);
+      for (const B of stops) if (B !== S && B !== home && ((B.name && meet(h, B.name)) || hit(h, B.discs[0] || { x: -1e9, y: 0, r: 0 }))) bad.push(`the hat over it covers ${B.what}`);
     }
     for (const A of stops) {
       if (!A.name) continue;

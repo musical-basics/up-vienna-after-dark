@@ -34,6 +34,9 @@ export function revive(data, cfg) {
   for (const id of Object.keys(r.cards)) if (!cfg.cards.list[id]) delete r.cards[id];
   const last = Math.max(...cfg.levels.map((l) => l.n));
   r.reached = Math.min(last, Math.max(1, r.reached | 0));
+  // a level won opens the one after it, as afterLevel does: a run that won the last level there was (50) before the
+  // next ones were made (51) finds the next one open
+  for (const n of r.won) { const next = cfg.levels.find((l) => l.n > n); if (next) r.reached = Math.max(r.reached, next.n); }
   if (!cfg.wizards[r.wizard]) r.wizard = 1;
   r.allies = r.allies.filter((a) => a && cfg.allies.kinds[a.kind]);
   return r;

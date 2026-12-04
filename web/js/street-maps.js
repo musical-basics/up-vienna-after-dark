@@ -3,7 +3,7 @@
 //   Map 1, levels 1 to 15: Claude's own map of its fifteen places along the way through the city (stage 2c), as drawn.
 //   Map 2, levels 16 to 30: Imperial Vienna, the palaces and gardens, the Danube and the fields beyond.
 //   Map 3, levels 31 to 45: the storm, the road round the Ring and in to the heart of the city.
-//   Map 4, levels 46 to 60: beyond the walls, out of the gate to the Citadel and on into the woods (51 to 60 to come).
+//   Map 4, levels 46 to 60: beyond the walls, out of the gate to the Citadel and on into the woods.
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
@@ -46,9 +46,10 @@ export const MAPS = [
   },
   {
     name: "Beyond the walls", short: "Out to the Citadel",
-    at: { ridinghall: [156, 196], organloft: [326, 452], gate: [520, 246], observatory: [700, 452], citadel: [884, 248] },
-    // where the levels still to come will stand, along the road into the woods
-    slot: [null, null, null, null, null, [1030, 452], [1128, 552], [1240, 500], [1204, 382], [1094, 302], [1104, 172], [1214, 112], [1322, 178], [1332, 310], [1352, 448]],
+    at: { ridinghall: [156, 196], organloft: [326, 452], gate: [520, 246], observatory: [700, 452], citadel: [884, 248],
+      // 51 to 60, the road into the woods: down from the Citadel to the fair, along the bottom, up the far side and
+      // back over the top, then in to the river at the heart of the fog. The long names lie where nothing is below them
+      fair: [990, 500], workshop: [1190, 545], alley: [1360, 500], cemetery: [1350, 310], kaffeehaus: [1180, 355], vineyard: [990, 110], street: [1130, 165], river: [1310, 115] },
     sky: ["#1f2b62", "#111843", "#070a22", "#0d1336"],
     draw: drawBeyond,
   },
@@ -298,7 +299,7 @@ function drawStorm() {
 }
 
 // map 4, beyond the walls: the last streets, the city wall and its gate, the open country in the snow, the
-// observatory's hill, the Citadel among its fields, and the road on into the Vienna Woods, where the next levels wait
+// observatory's hill, the Citadel among its fields, and the road on into the Vienna Woods, levels 51 to 60
 function drawBeyond() {
   // the open country: rolling ground under the stars, dusted with snow toward the wall
   let s = `<path d="M460 -60C540 120 520 300 560 700H1600V-60Z" fill="#141d48" opacity=".9"/>` + stars(41, 120, [540, -40, 900, 300], 0.9) + `<circle cx="640" cy="66" r="26" fill="#fff2c0" opacity=".9"/><circle cx="640" cy="66" r="54" fill="#fff2c0" opacity=".08"/>`;
@@ -312,10 +313,11 @@ function drawBeyond() {
   // the observatory's hill
   s += hill(700, 462, 140, 92, "#1b3a4a") + observatory(700, 452) + sparkle(620, 360, 5) + sparkle(792, 380, 5);
   // the Citadel on its crag among the fields and scarecrows
-  s += fields(880, 250, 320, 190, 4, 9) + hill(884, 252, 120, 92, "#2a2a40") + starFort(884, 248, 96, -6) + scarecrow(760, 170) + scarecrow(1010, 150) + scarecrow(780, 330) + scarecrow(1000, 340);
-  // the Vienna Woods, where the road goes on
+  s += fields(880, 250, 320, 190, 4, 9) + hill(884, 252, 120, 92, "#2a2a40") + starFort(884, 248, 96, -6) + scarecrow(760, 170) + scarecrow(1032, 244) + scarecrow(780, 330) + scarecrow(1000, 340);
+  // the Vienna Woods, where the road goes on: clear round each of its stops
+  const WOODS = ["fair", "workshop", "alley", "cemetery", "kaffeehaus", "vineyard", "street", "river"].map((id) => MAPS[3].at[id]);
   const r = rngOf(73); let woods = "";
-  for (let i = 0; i < 120; i++) { const x = 960 + r() * 520, y = -20 + r() * 680; if ([[1030, 452], [1128, 552], [1240, 500], [1204, 382], [1094, 302], [1104, 172], [1214, 112], [1322, 178], [1332, 310], [1352, 448]].some(([a, b]) => Math.hypot(a - x, b - y) < 52)) continue; woods += tree(x, y, 13 + r() * 10, i % 3 ? "#12302c" : "#0f2824", "#1b443b"); }
+  for (let i = 0; i < 120; i++) { const x = 960 + r() * 520, y = -20 + r() * 680; if (WOODS.some(([a, b]) => Math.hypot(a - x, b - y) < 52)) continue; woods += tree(x, y, 13 + r() * 10, i % 3 ? "#12302c" : "#0f2824", "#1b443b"); }
   s += woods + `<path d="M1180 640C1240 560 1330 600 1460 520V700H1160Z" fill="#0e2422" opacity=".8"/>`;
   return s;
 }
@@ -415,7 +417,7 @@ export function createStreetMaps(X, U) {
     for (const g of scroll.querySelectorAll(".pl.open, .lv.open, .bs.open")) { const n = +g.dataset.n; g.addEventListener("click", () => { if (n === U.mapSel) U.okMap(); else { U.mapSel = n; sfx.tick(); U.paintMap(); } }); g.addEventListener("navpick", () => { if (n !== U.mapSel) { U.mapSel = n; U.paintMap(); } }); g.addEventListener("navpress", () => { U.mapSel = n; U.okMap(); }); }
     for (const b of tabs.querySelectorAll(".mp-tab:not([disabled])")) b.onclick = () => turnTo(+b.dataset.page);
     // on a phone, the map is wider than the screen: it stays where he left it, or comes to the stop he is on
-    if (samePage) scroll.scrollLeft = keep; else centre(scroll);
+    if (samePage) { scroll.scrollLeft = keep; toHat(scroll); } else centre(scroll);
     // a new map reached: the page turns to it
     const seen = seenOf(r);
     if (p > seen) { r.mapPage = p; X.saveRun(); turn(p - 1, p, r); } else if (r.mapPage !== Math.max(seen, p)) r.mapPage = Math.max(seen, p);
@@ -435,6 +437,16 @@ export function createStreetMaps(X, U) {
     if (!hat || !svg) return;
     const k = svg.getBoundingClientRect().width / 1440, x = hat.transform.baseVal.consolidate()?.matrix.e ?? 720;
     scroll.scrollLeft = Math.max(0, x * k - scroll.clientWidth / 2);
+  }
+  // the hat in view as well as the stop picked: a lamp on a place's rim (a place played again) has its hat over the place,
+  // so coming to the lamp from the far side the hat would be past the edge of the screen
+  function toHat(scroll) {
+    if (scroll.scrollWidth <= scroll.clientWidth + 2) return;
+    const hat = scroll.querySelector("[id='map-hat']"), svg = scroll.querySelector("svg");
+    if (!hat || !svg) return;
+    const k = svg.getBoundingClientRect().width / 1440, x = (hat.transform.baseVal.consolidate()?.matrix.e ?? 720) * k, pad = 90 * k;
+    if (x - pad < scroll.scrollLeft) scroll.scrollLeft = Math.max(0, x - pad);
+    else if (x + pad > scroll.scrollLeft + scroll.clientWidth) scroll.scrollLeft = x + pad - scroll.clientWidth;
   }
   // the page turning: the old map lifts away like a leaf of a book, and the new one's name comes up, a new chapter
   function turn(from, to, r) {

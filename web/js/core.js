@@ -120,8 +120,12 @@ export function setDifficulty(g, key) {
 }
 
 export function spawnOne(g, f, k = 0, ahead = 0, lucky = false) {
-    const K = g.cfg.enemies[f.kind], G = g.cfg.golden, D = g.diff || { hp: 1, damage: 1 };
+    const G = g.cfg.golden, D = g.diff || { hp: 1, damage: 1 };
+    let K = g.cfg.enemies[f.kind];
     if (!K) throw new Error(`no enemy called ${f.kind}`);
+    // a boss who is this level's own (bosses/numbers.js, levels): its health and its worth at this level
+    const own = K.boss && g.cfg.boss[f.kind]?.levels?.[g.L.n];
+    if (own) K = { ...K, hp: own.hp ?? K.hp, exp: own.exp ?? K.exp, coins: own.coins ?? K.coins };
     // lanes: spread out, never twice the same in a row
     const z = clamp([0.5, 0.16, 0.82, 0.34, 0.66, 0.08, 0.92][k % 7], g.edge[0], g.edge[1]);
     const hp = (K.boss ? K.hp : Math.max(1, Math.round(K.hp * g.more.hp)) * (lucky ? G.hp : 1)) * (D.hp || 1), hit = Math.round(K.hit * g.more.hit * (lucky ? G.hit : 1) * D.damage * 10) / 10;

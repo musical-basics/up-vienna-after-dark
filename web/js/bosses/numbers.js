@@ -50,7 +50,9 @@ export const NUMBERS = {
       roll: { windup: 1.15, speed: 520, past: 300, depth: 0.15, hit: 16, back: 1.0 } },
   ] },
   // the Fog Ferryman: lamp, he hangs his lamp out over your line, and long after (windup) poles his boat along it past
-  // you (speed, past); lamps: two lines, one after the other. wisps: so many lights, slow and swaying
+  // you (speed, past); lamps: two lines, one after the other. wisps: so many lights, slow and swaying.
+  // These are his boss stop's numbers (as strong as level 16). levels: where he is a numbered level's own boss, his
+  // health, what beating him is worth and his phases there, in place of the stop's (boss.js, core.js)
   ferryman: { phases: [
     { keep: 480, speed: 40, act: ["lamp", "wisps", "lamp", "rest"], pause: 0.8, rest: 1.3,
       lamp: { windup: 2.0, speed: 620, past: 320, depth: 0.15, hit: 18, lines: 1, back: 1.1 },
@@ -58,7 +60,18 @@ export const NUMBERS = {
     { keep: 460, speed: 48, act: ["lamp", "wisps", "lamp", "wisps", "rest"], pause: 0.6, rest: 1.0,
       lamp: { windup: 1.7, speed: 680, past: 320, depth: 0.15, hit: 18, lines: 2, back: 1.0 },
       wisps: { windup: 0.8, n: 3, wisp: { speed: 175, hit: 14, depth: 0.12, life: 1400, sway: 0.14 } } },
-  ] },
+  ], levels: {
+    // level 60, the river bridge in fog: more than the Great Snow Mummy of level 50 to wear down, three
+    // wisps from the start, his lamps out sooner and his boat quicker; in his second phase two lamps, and a third pass
+    60: { hp: 1800, exp: 600, coins: [42, 42], phases: [
+      { keep: 470, speed: 46, act: ["lamp", "wisps", "lamp", "wisps", "rest"], pause: 0.65, rest: 1.1,
+        lamp: { windup: 1.75, speed: 680, past: 330, depth: 0.15, hit: 18, lines: 1, back: 1.0 },
+        wisps: { windup: 0.85, n: 3, wisp: { speed: 165, hit: 14, depth: 0.12, life: 1400, sway: 0.13 } } },
+      { keep: 450, speed: 54, act: ["lamp", "wisps", "lamp", "wisps", "lamp", "rest"], pause: 0.5, rest: 0.9,
+        lamp: { windup: 1.5, speed: 740, past: 340, depth: 0.15, hit: 18, lines: 2, back: 0.9 },
+        wisps: { windup: 0.75, n: 3, wisp: { speed: 190, hit: 14, depth: 0.12, life: 1400, sway: 0.15 } } },
+    ] },
+  } },
   // the Phantom Waiter: serve, he lifts the cloche and cups slide out along so many lines; tip, he holds out his tray
   // for `time` and is open: tipped `want` or more, he bows and rests (thanks); else he throws the tray along your
   // line, out `out` and back (trays: so many). cups: seconds between two coffee cups of his own (0: none)

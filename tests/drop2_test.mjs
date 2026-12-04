@@ -53,15 +53,15 @@ async function startServer(port) {
   throw new Error("Static server failed to start");
 }
 
-test("50 levels load, recruit on every 5th up to 50, bosses on 10/20/30/40/50, handSwitchAt on 5 levels", () => {
-  assert.equal(CONFIG.levels.length, 50);
-  assert.equal(CONFIG.gold.par.length, 50);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50]);
+test("60 levels load, recruit on every 5th up to 60, bosses on 10/20/30/40/50/60, handSwitchAt on 8 levels", () => {
+  assert.equal(CONFIG.levels.length, 60);
+  assert.equal(CONFIG.gold.par.length, 60);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50, 60]);
   const sw = CONFIG.levels.filter((l) => l.handSwitchAt > 0);
-  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49]);
+  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59]);
   for (const l of sw) {
-    assert.equal(l.switchHand, "l");
+    assert.equal(l.switchHand, l.hand === "r" ? "l" : "r"); // to the other hand (55 begins left and goes right)
     assert.ok(Object.keys(l.switchSet).length >= 6);
   }
 });
@@ -208,7 +208,7 @@ test("Enemy ranged projectiles hit allied units standing in their path", () => {
   assert.ok(evs.some((e) => e.type === "allyhurt" && e.ally === ally.id));
 });
 
-test("E2E Playwright: the maps of 50 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
+test("E2E Playwright: the maps of 60 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -224,7 +224,7 @@ test("E2E Playwright: the maps of 50 levels, hand switch modal, Treasure Chest, 
     await page.goto(url);
     await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
 
-    // 1. Verify the street maps show all 50 levels when unlocked: map 4 holds 46 to 50 (51 to 60 coming), map 3 holds 31
+    // 1. Verify the street maps show the levels when unlocked: map 4 holds 46 to 60 (53 and 58 on the rims of the gate and the fair), map 3 holds 31
     await page.evaluate(() => {
       __vad.run.reached = 50;
       __vad.run.won = Array.from({ length: 49 }, (_, i) => i + 1);
@@ -240,9 +240,9 @@ test("E2E Playwright: the maps of 50 levels, hand switch modal, Treasure Chest, 
       has50: !!document.querySelector('#map-sheet [data-n="50"]'),
       laneSpan: __vad.G.view.lane(1) - __vad.G.view.lane(0),
     }));
-    assert.equal(mapInfo.plCount, 15);
-    assert.equal(mapInfo.comingCount, 10); // levels 51 to 60, still to come
-    assert.equal(mapInfo.lvCount, 0); // no place repeats within one map
+    assert.equal(mapInfo.plCount, 13);
+    assert.equal(mapInfo.comingCount, 0); // no level still to come
+    assert.equal(mapInfo.lvCount, 2); // 53 is the city gate again and 58 the fair: lamps on their rims
     assert.equal(mapInfo.has46, true);
     assert.equal(mapInfo.has50, true);
     assert.ok(mapInfo.laneSpan >= 165, `Tilted laneDepth expected >=165, got ${mapInfo.laneSpan}`);

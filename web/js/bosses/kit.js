@@ -16,7 +16,7 @@ export const noted = (g) => g.spells.filter((s) => s.note != null).length;
 export const room = (g, n) => noted(g) + n <= g.cfg.boss.most;
 export const prey = (g) => [g.wizard, ...g.allies.filter((a) => a.hp > 0)];
 export const sideOf = (g, e) => (e.x >= g.wizard.x ? 1 : -1);  // he is to the right of the wizard (1) or left
-export const phaseOf = (g, e) => g.cfg.boss[e.kind].phases[e.boss.phase - 1];
+export const phaseOf = (g, e) => { const C = g.cfg.boss[e.kind]; return (C.levels?.[g.L.n]?.phases || C.phases)[e.boss.phase - 1]; };
 export const pick = (g, list) => list[Math.floor(g.rng() * list.length) % list.length];
 // a line near his, but on the street
 export const laneNear = (g, z, d) => { const v = z + d; return clamp(v < g.edge[0] + 0.04 || v > g.edge[1] - 0.04 ? z - d : v, g.edge[0], g.edge[1]); };

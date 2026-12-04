@@ -53,8 +53,8 @@ function stepSecs(g, secs) {
   for (let i = 0; i < frames; i++) core.step(g, 1 / 60);
 }
 
-test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-50", () => {
-  assert.equal(CONFIG.levels.length, 50);
+test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-60", () => {
+  assert.equal(CONFIG.levels.length, 60);
   const first30 = CONFIG.levels.filter((l) => l.n <= 30).map((l) => l.place);
   assert.equal(first30.length, 30);
   assert.equal(new Set(first30).size, 30, "Expected 30 distinct unique places across levels 1-30");
@@ -179,8 +179,10 @@ test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, m
         }
         return { plCount: pls.length, lvCount: document.querySelectorAll("#map-sheet .lv").length, minDist };
       });
-      assert.equal(mapStats.plCount, 15, `The map holding level ${sel} must draw its 15 stops`);
-      assert.equal(mapStats.lvCount, 0, "No place repeats within one map");
+      // a place played again on its map is a lamp on its stop's rim: on map 4, 53 at the city gate and 58 at the fair
+      const again = sel === 50 ? 2 : 0;
+      assert.equal(mapStats.plCount + mapStats.lvCount, 15, `The map holding level ${sel} must draw its 15 stops`);
+      assert.equal(mapStats.lvCount, again, `${again} places played again on the map holding level ${sel}`);
       assert.ok(await page.evaluate((n) => !!document.querySelector(`#map-sheet .pl[data-n="${n}"]`), first), `The map holding level ${sel} starts at level ${first}`);
       assert.ok(mapStats.minDist >= 100, `Expected non-overlapping nodes (minDist=${mapStats.minDist})`);
     }

@@ -6,8 +6,9 @@ import { BOSSES, flyOwn } from "./bosses/index.js";
 export { flyOwn };
 
 export const bossOf = (g) => g.enemies.find((e) => e.K.boss) || null;
-const phasesOf = (cfg, kind) => (cfg.boss[kind] ? cfg.boss[kind].phases : cfg.boss.phases);
-const phaseOf = (g, e) => phasesOf(g.cfg, e.kind)[e.boss.phase - 1];
+// a boss who is a numbered level's own boss as well as a boss stop has that level's phases (bosses/numbers.js, levels)
+const phasesOf = (cfg, kind, n) => { const C = cfg.boss[kind]; return C ? (C.levels?.[n]?.phases || C.phases) : cfg.boss.phases; };
+const phaseOf = (g, e) => phasesOf(g.cfg, e.kind, g.L.n)[e.boss.phase - 1];
 const noted = (g) => g.spells.filter((s) => s.note != null).length;
 
 export function enterBoss(g, e) {
