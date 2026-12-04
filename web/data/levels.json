@@ -1773,7 +1773,7 @@
     },
     {
       "n": 8,
-      "name": "The toymaker's workshop",
+      "name": "Toymaker's workshop",
       "setting": "workshop",
       "hand": "l",
       "idea": "The bass clef: C3 to G3",
@@ -4874,7 +4874,7 @@
     },
     {
       "n": 17,
-      "name": "Schonbrunn Gloriette",
+      "name": "The Gloriette",
       "setting": "gloriette",
       "hand": "l",
       "idea": "Left hand: F and G, octaves",
@@ -10837,7 +10837,7 @@
     },
     {
       "n": 33,
-      "name": "The dark Naschmarkt",
+      "name": "Dark Naschmarkt",
       "setting": "naschmarkt",
       "hand": "r",
       "weather": "dark",
@@ -11293,7 +11293,7 @@
     },
     {
       "n": 34,
-      "name": "Snow around the clock tower",
+      "name": "Clock tower in snow",
       "setting": "clocktower",
       "hand": "l",
       "weather": "snow",
@@ -12538,7 +12538,7 @@
     },
     {
       "n": 37,
-      "name": "The Danube Pier, lights out",
+      "name": "Danube Pier, dark",
       "setting": "harbor",
       "hand": "r",
       "weather": "dark",
@@ -13405,7 +13405,7 @@
     },
     {
       "n": 39,
-      "name": "The Frozen Canal, deep frost",
+      "name": "Canal in deep frost",
       "setting": "canal",
       "hand": "l",
       "weather": "snow",
@@ -13800,7 +13800,7 @@
     },
     {
       "n": 40,
-      "name": "The toymaker's workshop at midnight",
+      "name": "Midnight workshop",
       "setting": "workshop",
       "hand": "l",
       "weather": "dark",
