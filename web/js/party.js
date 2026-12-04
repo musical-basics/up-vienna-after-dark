@@ -11,7 +11,7 @@ export function makeAllies(g, list) {
     const K = C.kinds[a.kind];
     const hp = Math.round(K.hp * C.health * a.power * up.hp);
     const at = placeOf(g, !!K.dart, (list || []).slice(0, i).filter((b) => !!C.kinds[b.kind].dart === !!K.dart).length);       // he begins in his place by the wizard
-    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + i * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
+    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + (i % 12) * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
   });
 }
 // his place in the escort: the n-th of those who shoot (behind the wizard) or of those who fight hand to hand (before
@@ -79,6 +79,10 @@ export function hurtAlly(g, a, n, data) {
 // his side. (blows fall in the fight alone)
 export function moveAllies(g, h) {
   const C = g.cfg.allies, w = g.wizard, fight = g.phase === "fight", rank = { true: 0, false: 0 };
+  // how many soldiers are after each enemy now, kept up to date as they choose (counting them again for every soldier and
+  // every enemy was the one thing that grew with the square of the army)
+  const hunters = new Map();
+  for (const b of g.allies) if (b.hp > 0 && b.prey) hunters.set(b.prey, (hunters.get(b.prey) || 0) + 1);
   g.allies.forEach((a, k) => {
     if (a.hp <= 0) { a.vx = 0; return; }
     const K = a.K, n = rank[!!K.dart]++;
@@ -88,19 +92,21 @@ export function moveAllies(g, h) {
     let foe = null, at = Infinity;
     if (fight) for (const e of g.enemies) {
       if (!alive(e) || e.safe || !onScreen(g, e) || !(K.dart || inStreet(e))) continue;
-      const d = Math.abs(e.x - a.x) + (a.prey && a.prey !== e.id ? 40 : 0) + (K.dart ? 0 : g.allies.filter((b) => b !== a && b.hp > 0 && b.prey === e.id).length * 90);
+      const d = Math.abs(e.x - a.x) + (a.prey && a.prey !== e.id ? 40 : 0) + (K.dart ? 0 : ((hunters.get(e.id) || 0) - (a.prey === e.id ? 1 : 0)) * 90);
       if (d < at) { at = d; foe = e; }
     }
+    const was = a.prey;
     a.prey = foe ? foe.id : 0;
+    if (was !== a.prey) { if (was) hunters.set(was, (hunters.get(was) || 1) - 1); if (a.prey) hunters.set(a.prey, (hunters.get(a.prey) || 0) + 1); }
     let tx = a.x, tz = a.z, still = 3;
     if (foe && K.dart) {
       const side = a.x <= foe.x ? -1 : 1, d = Math.abs(foe.x - a.x);
       tx = d > K.reach * 0.9 ? foe.x + side * K.reach * 0.8 : a.x;      // near enough; he does not run away
-      tz = clamp(0.5 + [0.3, -0.3, 0.16, -0.16, 0.4, -0.4][k % 6], g.edge[0], g.edge[1]);
+      tz = clamp(0.5 + [0.3, -0.3, 0.16, -0.16, 0.4, -0.4][n % 6], g.edge[0], g.edge[1]);
     } else if (foe) {
       const side = a.x <= foe.x ? -1 : 1;
-      tx = foe.x + side * (K.charge ? (a.cd > 0 ? 190 : K.reach * 0.75) : K.reach * (0.55 + 0.4 * ((k * 2) % 3) / 2) + (foe.K.body || 0) * 0.6);
-      tz = clamp(Math.max(0, foe.z) + (K.charge ? 0 : [0.06, -0.06, 0.13, -0.13, 0.18, -0.18][k % 6]), g.edge[0], g.edge[1]);
+      tx = foe.x + side * (K.charge ? (a.cd > 0 ? 190 : K.reach * 0.75) : K.reach * (0.55 + 0.4 * ((n * 2) % 3) / 2) + (foe.K.body || 0) * 0.6);
+      tz = clamp(Math.max(0, foe.z) + (K.charge ? 0 : [0.06, -0.06, 0.13, -0.13, 0.18, -0.18][n % 6]), g.edge[0], g.edge[1]);
     } else {
       const p = placeOf(g, !!K.dart, n);
       tx = p.x; tz = p.z; still = C.escort.loose;

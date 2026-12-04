@@ -155,7 +155,7 @@ export function createForestMap(X) {
     $("mp-hand").textContent = `Level ${L.n}, ${both ? "both hands" : Hd.name.toLowerCase()}, ${S.name.toLowerCase()}`;
     $("mp-name").textContent = L.name;
     $("mp-notes").innerHTML = `${esc(L.idea || "")}${L.names && L.names.length ? `<br><small>${esc(L.names.slice(0, 4).join(" · "))}</small>` : ""}${best ? `<br><small>Best: ${Math.round(best.acc * 100)}% right</small>` : ""}`;
-    $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
+    $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.length > CONFIG.allies.chips ? `${r.allies.length} soldiers` : r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
     $("mp-cards").innerHTML = U.kitRow(r.cards) || `<em>No cards yet: three to choose from after every level</em>`;
     goNote($("mp-note"));
     X.layFor(L);

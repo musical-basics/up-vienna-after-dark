@@ -35,6 +35,29 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## An army above twelve (2026-12-04)
+
+Lionel: "I should be able to have an army that's above 12. Why is there a limit on the army size?"
+
+- **Why twelve:** no reason was written down. `recruit.party: 12` has been in `config.js` since the first public release
+  (b2a959a), and so were exactly twelve soldier names (`campaign.js` `NAMES`) and the joke in the shop ("Twelve is a crowd.
+  A thirteenth would be a riot."). The soldiers' escort has fourteen places (7 + 7), the corner list of names fitted twelve.
+  It looks like a size picked for a small army, not a measured limit.
+- **Now 36** (`config.js` `recruit.party`, a ceiling for safety). Measured in Chrome on `?level=41&seed=7&chest=0&party=...`
+  at 390x844 (isMobile, x2), frames running free of vsync, median of three runs, against 12 soldiers on the old code: p95
+  frame time 24 soldiers 1.2x, 36 soldiers 1.1x, 48 soldiers 1.35x; CPU per frame 1.2x, 1.3x, 1.5x. At 60 fps (vsync) all
+  four sizes hold 16.7 ms on this Mac at both screen sizes, with no errors. The cost is the renderer, about 0.06 ms a frame
+  for every soldier (draw calls); 36 is the largest that stays within about 1.3x on both. Re-measure before raising it.
+- **What had to follow:** names for all of them (36, none shared by two who walk with him: `nameFor`); the corner list of
+  chips (`allies.chips: 12`) becomes a small bar each over twelve; the map line says "N soldiers" over twelve; the
+  recruitment scene shows the first twelve; rows of the escort 70 apart (at 60 the 15th of a side stood on the 8th);
+  the lanes of a fight by rank among their own kind; the first blows 0.2 s apart for twelve, not for all of them; Mozart's
+  heal chimes once, not once for each; the shopkeeper's refusal has no number in it.
+- A bigger army is not much stronger: each soldier strikes `(3 / how many) ^ 0.75` as hard (`allies.crowd`), so 36 hit
+  about 1.3 times as hard as 12 together, but they carry three times the health. Green notes heal one soldier every 5 s
+  and show two cards at most whatever the size of the army.
+- Test: `tests/army_size_test.mjs`.
+
 ## Soldiers walk with him; the ghosts rest and can be bought up (2026-12-03, brief #3799)
 
 - **Soldiers** (`web/js/party.js` `moveAllies`, numbers in `config.js` `allies.escort`): each keeps a place in a loose escort

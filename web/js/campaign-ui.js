@@ -89,7 +89,7 @@ export function createCampaignUI(X) {
     $("mp-hand").textContent = L.stop ? `Boss stop, ${H.name.toLowerCase()}, ${beaten(r, L.n) ? "beaten" : `as strong as level ${L.strength}`}` : `Level ${L.n}, ${H.name.toLowerCase()}${L.boss ? ", with a boss" : ""}`;
     $("mp-name").textContent = L.name;
     $("mp-notes").innerHTML = `${esc(((L.names && L.names.length ? L.names : L.idea ? [L.idea] : [])).slice(0, 4).join(" · "))}${best ? `<br><small>Best: ${Math.round(best.acc * 100)}% right</small>` : ""}`;
-    $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
+    $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.length > CONFIG.allies.chips ? `${r.allies.length} soldiers` : r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
     $("mp-cards").innerHTML = kitRow(r.cards) || `<em>No cards yet: three to choose from after every level</em>`;
     noteInto($("mp-note"), goNote(L.hand), L.hand, 54);
     X.layFor(L);
@@ -263,7 +263,7 @@ export function createCampaignUI(X) {
   }
 
   /* -------------------------------------------------------------------- the shop -- */
-  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["Twelve is a crowd. A thirteenth would be a riot."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."] };
+  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."] };
   const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
   U.openShop = (then) => { U.shopThen = then || (() => U.openMap()); U.shopAt = null; X.leavePlay(); show("shop"); X.startGalop(); $("sh-says").textContent = pickOf(SAYS.hello); paintShop(); X.nav().refresh($("sh-out")); };
   function paintShop(keep) {

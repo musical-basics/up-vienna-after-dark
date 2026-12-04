@@ -3,7 +3,11 @@
 import { rngOf } from "./core.js";
 import { levelOfCard, mostOf } from "./powers.js";
 
-export const NAMES = ["Anton", "Ferdl", "Poldi", "Schani", "Xaver", "Gustl", "Franzl", "Pepi", "Wenzel", "Toni", "Vinzenz", "Alois"];
+// the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
+// large (CONFIG.recruit.party), so that no two who walk with him share one (seven letters at most: they have to fit on a chip)
+export const NAMES = ["Anton", "Ferdl", "Poldi", "Schani", "Xaver", "Gustl", "Franzl", "Pepi", "Wenzel", "Toni", "Vinzenz", "Alois",
+  "Sepp", "Hansi", "Fritzl", "Lois", "Rudi", "Girgl", "Karli", "Nandl", "Burli", "Mitzi", "Liesl", "Gretl",
+  "Vroni", "Wastl", "Hias", "Jackl", "Luggi", "Seppl", "Ferry", "Heini", "Ossi", "Erni", "Bertl", "Edi"];
 
 export function newRun(seed = 1) {
   return { v: 1, seed, wizard: 1, reached: 1, won: [], cards: {}, offers: {}, picked: [], staff: 0, allies: [], nextAlly: 1, fallen: 0, recruited: {}, gold: 0, spent: 0, shop: {}, bag: { mana: 0, health: 0, grenade: 0, revive: 0 }, bought: {}, ghosts: {}, xp: { level: 1, have: 0 }, best: {}, falls: 0, todo: [] };
@@ -89,11 +93,21 @@ export function places(cfg, run, level) {
 }
 // who comes after this level: the pair it names, in turn
 export const callers = (cfg, level, n) => { const who = cfg.levels.find((l) => l.n === level).recruit.who; return Array.from({ length: n }, (_, i) => who[i % who.length]); };
-const soldier = (cfg, run, kind, o = {}) => ({ id: "a" + run.nextAlly, kind, name: NAMES[(run.nextAlly++ - 1) % NAMES.length], power: cfg.recruit.power, ...o });
+// the next name in turn that nobody who walks with him has (when every name is taken, the one in turn)
+export function nameFor(run) {
+  const used = new Set(run.allies.map((a) => a.name));
+  for (let i = 0; i < NAMES.length; i++) { const n = NAMES[(run.nextAlly - 1 + i) % NAMES.length]; if (!used.has(n)) return n; }
+  return NAMES[(run.nextAlly - 1) % NAMES.length];
+}
+function soldier(cfg, run, kind, o = {}) {
+  const s = { id: "a" + run.nextAlly, kind, name: nameFor(run), power: cfg.recruit.power, ...o };
+  run.nextAlly++;
+  return s;
+}
 // after recruitment: those who were converted
 export function enlist(cfg, run, level, kinds) {
-  const came = kinds.slice(0, places(cfg, run, level)).map((kind) => soldier(cfg, run, kind));
-  run.allies.push(...came);
+  const came = [];
+  for (const kind of kinds.slice(0, places(cfg, run, level))) { const s = soldier(cfg, run, kind); run.allies.push(s); came.push(s); }
   run.recruited[level] = Math.max(run.recruited[level] || 0, kinds.length);
   run.todo = run.todo.filter((t) => t !== "recruit:" + level);
   return came;

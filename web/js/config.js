@@ -304,7 +304,7 @@ export const CONFIG = {
   recruit: {
     everyLevels: 5,       // recruitment runs after every 5th level (5, 10, 15, 20, 25, 30, ...)
     soldiers: 2,          // so many to begin with; every bigger barracks is one more
-    party: 12,            // no more than this many walk with him
+    party: 36,            // no more than this many walk with him (was 12). Measured on a phone-sized screen: 36 soldiers cost about 1.3 times the frame time of 12, 48 about 1.5. One name each: keep campaign.js NAMES at least this long
     start: 1.6,           // seconds before the first
     anyKeyAfterBegin: 600, anyKeyAfterEnd: 900,          // ms: from then on any key goes on from the box before and after the round
     first: 0.05, every: 4.75, quicker: 0.9, least: 1.1,   // seconds to the first unit, then between two, each time that much quicker
@@ -334,6 +334,7 @@ export const CONFIG = {
     healEvery: 5,         // seconds after a heal in which nobody carries any
     below: 0.5,           // and only who has less than this share of his health does
     cards: 2,             // so many show their notes at once, the worst hurt
+    chips: 12,            // up to so many soldiers each have a chip with his name in the corner; a bigger army, a small bar each
     ahead: 250,           // the cat and the bird go this far ahead of him
     near: 720,            // the bird goes for whoever is this near to him
     // soldiers walk with him (Lionel, #3799): each has his own place in a loose escort around him, [how far along the
@@ -343,7 +344,7 @@ export const CONFIG = {
     escort: {
       before: [[125, 0.2], [125, -0.2], [175, 0.04], [190, 0.32], [190, -0.3], [235, -0.13], [240, 0.18]],
       behind: [[-110, 0.22], [-110, -0.22], [-160, 0.05], [-175, 0.33], [-175, -0.3], [-220, -0.13], [-225, 0.18]],
-      row: 60,            // a row further out is this much further along
+      row: 70,            // a row further out is this much further along (at 60 the 15th of a side stood on the 8th: from fifteen on they stood in one another)
       loose: 30,          // this near his place a soldier stands still: they keep with him, not in step with every footstep
     },
     catchUp: 1.7,         // a soldier this far (220) from where he wants to be runs this much quicker; walking with him, never slower than he walks

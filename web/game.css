@@ -318,6 +318,11 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 .fr u { display: block; height: 100%; background: #46e08a; text-decoration: none; transition: width .25s; }
 .fr.weak { border-color: #ff8a5a; } .fr.weak u { background: #ff9a5a; }
 .fr.gone { opacity: .4; border-color: #5a6a94; background: #14162ecc; } .fr.gone em { text-decoration: line-through; color: #c9d2e4; }
+/* a bigger army than the chips: a small bar each (its health standing in it), as many as fit along the corner */
+#friends.many { display: flex; flex-wrap: wrap; gap: 4px; max-width: 356px; }
+.fr.pip { display: block; position: relative; overflow: hidden; width: 14px; height: 26px; padding: 0; border-radius: 6px; border-width: 2px; }
+.fr.pip u { position: absolute; left: 0; right: 0; bottom: 0; width: auto; transition: height .25s; }
+.fr.pip.gone { background: #14162ecc; }
 #boss { position: absolute; left: 50%; top: 92px; width: min(760px, 52vw); transform: translate(-50%, -14px); transition: opacity .4s, transform .4s; z-index: 4; text-align: center; }
 #boss.show { opacity: 1; transform: translate(-50%, 0); }
 #boss b { display: block; font: 700 27px/1 Cinzel, serif; color: #ffe6b0; text-shadow: 0 2px 0 #14060c, 0 0 16px #14060c, 0 0 6px #14060c; margin-bottom: 6px; }

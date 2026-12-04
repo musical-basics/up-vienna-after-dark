@@ -739,6 +739,7 @@ function banner(small, big, secs, cls = "") { const b = $("banner"); b.innerHTML
 
 function handle() {
   const g = G.game, S = G.stage;
+  let ghostHealed = false;
   for (const ev of core.drain(g)) {
     const a = ev.enemy ? S.actors.get(ev.enemy) : null;
     S.event(g, ev);
@@ -787,7 +788,7 @@ function handle() {
       case "pounce": sfx.pounce(pan); break;
       case "lob": sfx.lob(); break;
       case "boom": sfx.boom(); break;
-      case "heal": sfx.heal(); break;
+      case "heal": if (!ev.ghost || !ghostHealed) { ghostHealed ||= !!ev.ghost; sfx.heal(); } break;      // a ghost heals the whole army at once: one chime, not one for each
       case "allyhit": sfx.clank(pan); break;
       case "allyhurt": sfx.clank(pan); break;
       case "allydown": sfx.allydown(pan); toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
@@ -897,7 +898,13 @@ function hud(all) {
   const kit = Object.keys(run.cards).map((id) => id + g.P.cards[id]).join() + "|" + JSON.stringify(g.bag) + "|" + g.P.staff + "|" + Math.ceil(g.buffs.splash);
   set("kit", "kit", kit, (el) => { el.innerHTML = UI.kitRow(run.cards) + (g.P.staff ? `<span class="k d">${DROP.staff}<b>${g.P.staff}</b></span>` : "") + ["health", "mana", "revive"].filter((k) => g.bag[k] > 0).map((k) => `<span class="k d">${SHOPI[k]}<b>${g.bag[k]}</b></span>`).join("") + (g.buffs.splash > 0 ? `<span class="k d on">${DROP.splash}<b>${Math.ceil(g.buffs.splash)}</b></span>` : ""); });
   set("keys", "gren", `${g.grenades}/${g.bag.health}/${g.bag.mana}`, () => dressKeys());
-  set("friends", "friends", g.allies.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join(), (el) => { el.innerHTML = g.allies.map((a) => `<span class="fr ${a.hp <= 0 ? "gone" : a.hp < a.maxHp * 0.5 ? "weak" : ""}"><em>${a.name}</em><i><u style="width:${Math.round(clamp(a.hp / a.maxHp) * 100)}%"></u></i></span>`).join(""); });
+  set("friends", "friends", g.allies.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join(), (el) => {
+    const state = (a) => (a.hp <= 0 ? "gone" : a.hp < a.maxHp * 0.5 ? "weak" : ""), pct = (a) => Math.round(clamp(a.hp / a.maxHp) * 100);
+    // up to CONFIG.allies.chips each has a chip with his name; a bigger army is a bar apiece, so that it stays in its corner
+    const small = g.allies.length > CONFIG.allies.chips;
+    el.classList.toggle("many", small);
+    el.innerHTML = g.allies.map((a) => (small ? `<span class="fr pip ${state(a)}" title="${a.name}"><u style="height:${pct(a)}%"></u></span>` : `<span class="fr ${state(a)}"><em>${a.name}</em><i><u style="width:${pct(a)}%"></u></i></span>`)).join("");
+  });
   const gh = core.ghosts(g), A = g.attack;
   set("ghosts", "ghosts", gh.map((o) => o.who + (o.used ? "u" : A && A.phrase === o.phrase ? "a" + A.i : o.ready ? "r" : "w")).join(), (el) => paintGhosts(el, g, gh));
   const bo = g.enemies.find((e) => e.K.boss && e.boss && e.hp > 0);
@@ -1162,7 +1169,7 @@ function recruitScene(L, R, F) {
   G.attract = { t: 0, recruit: true, ko: 0 };
   G.art.setWizard?.(PRIEST);
   Object.assign(G.stage.wiz, { x: TITLE_X + CONFIG.recruit.at, z: 0.5, face: 1, turn: 1, vx: 0, vz: 0 });
-  R.allies.forEach((a, i) => person(a.id, a.kind, TITLE_X + 130 - (i % 3) * 62, [0.2, 0.8, 0.5, 0.05, 0.95, 0.35][i % 6], 1));
+  R.allies.slice(0, CONFIG.allies.chips).forEach((a, i) => person(a.id, a.kind, TITLE_X + 130 - (i % 3) * 62, [0.2, 0.8, 0.5, 0.05, 0.95, 0.35][i % 6], 1));
   G.place = L.place; G.weather = L.weather;
   diag("info", "recruitScene", { level: L.n, place: L.place, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
