@@ -219,14 +219,21 @@ test("the countdown on both ghosts: seconds, then ready, in piano and mouse mode
       assert.deepEqual(errors, []);
       await page.close();
     }
-    // the shop: the steps of the ghosts he has, and no others
+    // the shop: the steps of the ghost he has; the one he has not won yet stands dimmed at his shoulder and says why
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.addInitScript(() => localStorage.setItem("vad-analytics", "off"));
     await page.goto(`http://127.0.0.1:${port}/?seed=5&level=25&ghosts=beethoven&coins=500`);
     await page.waitForFunction(() => window.__vad && __vad.G.game, null, { timeout: 30000 });
-    const ids = await page.evaluate(async () => { __vad.toTitle(); __vad.UI.openShop(); await new Promise((r) => setTimeout(r, 200)); return [...document.querySelectorAll("#sh-shelves .ware")].map((b) => b.dataset.id); });
-    assert.ok(ids.includes("beethoven") && !ids.includes("mozart"), ids.join());
-    const text = await page.evaluate(async () => { document.querySelector('#sh-shelves [data-id="beethoven"]').click(); await new Promise((r) => setTimeout(r, 100)); return { p: document.querySelector('#sh-shelves [data-id="beethoven"] p').textContent, steps: __vad.run.shop.beethoven, gold: __vad.run.gold }; });
-    assert.deepEqual(text, { p: "Knocks 3.8 → 4.4, back in 80 → 70 s", steps: 1, gold: 410 });
+    const shown = await page.evaluate(async () => { __vad.toTitle(); __vad.UI.openShop(); await new Promise((r) => setTimeout(r, 200)); const w = (id) => document.querySelector(`#sh-shelves [data-id="${id}"]`); return { beethoven: w("beethoven").className, mozart: w("mozart").className, why: w("mozart").textContent }; });
+    assert.doesNotMatch(shown.beethoven, /is-locked/);
+    assert.match(shown.mozart, /is-locked/);
+    assert.match(shown.why, /Not won yet/);
+    const text = await page.evaluate(async () => {
+      document.querySelector('#sh-shelves [data-id="mozart"]').click(); await new Promise((r) => setTimeout(r, 100));
+      document.querySelector('#sh-shelves [data-id="beethoven"]').click(); await new Promise((r) => setTimeout(r, 100));
+      return { nx: document.querySelector('#sh-shelves [data-id="beethoven"] .nx').textContent.trim(), steps: { ...__vad.run.shop }, gold: __vad.run.gold };
+    });
+    assert.deepEqual(text, { nx: "Knocks 3.8 → 4.4 back in 80 s → 70 s", steps: { beethoven: 1 }, gold: 410 });
     await page.close();
   } finally {
     await browser.close();

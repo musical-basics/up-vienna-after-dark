@@ -263,24 +263,168 @@ export function createCampaignUI(X) {
   }
 
   /* -------------------------------------------------------------------- the shop -- */
-  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."] };
+  // THE WIZARD'S KIT (Lionel's pick of six designs, Dec 4 2026): everything sits where it goes on him. The staff, sword
+  // and shield in his hands, the charms about him, the ghosts at his shoulders (one not won yet on show, dimmed), the
+  // potions in his bag, his army behind him. In the middle a mirror shows him as he is now, drawn by the game's own art
+  // (its snap), and what is bought flies into it. Upright on a phone: the mirror first, then the bag, then the rest in one
+  // column. What things cost, their steps and limits, and why one cannot be bought are campaign.js's; this is their face
+  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."], ghost: ["He is not mine to sell. Win him first, then come back."] };
   const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
-  U.openShop = (then) => { U.shopThen = then || (() => U.openMap()); U.shopAt = null; X.leavePlay(); show("shop"); X.startGalop(); $("sh-says").textContent = pickOf(SAYS.hello); paintShop(); X.nav().refresh($("sh-out")); };
-  function paintShop(keep) {
-    const r = run(), S = CONFIG.shop, names = { items: "To take along", upgrades: "For good", barracks: "The barracks" };
-    $("sh-coins").textContent = r.gold;
-    const on = (k) => Object.entries(S[k]).filter(([, t]) => !t.ghost || r.ghosts[t.ghost]);      // a ghost's steps once he has that ghost
-    $("sh-shelves").innerHTML = camp.SHELVES.map((k) => `<div class="shelf"><h3>${names[k]}</h3><div class="row" style="--n:${Math.max(k === "items" ? 4 : 6, on(k).length)}">${on(k).map(([id, t]) => { const no = camp.refused(CONFIG, r, id), n = camp.owned(CONFIG, r, id), end = no === "all" || no === "full", pips = t.unit ? `<em>${n ? `${n} with you` : ""}</em>` : !Number.isFinite(t.most) ? `<em>${n ? `${n} in bag` : "no limit"}</em>` : Array.from({ length: t.most }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join(""); return `<button type="button" class="ware ${no || ""}" data-id="${id}"><span class="ico">${SHOP[id] || GHOST[t.ghost]}</span><b>${t.name}</b><p>${esc(camp.saysOf(CONFIG, r, id))}</p><span class="own">${pips}</span><span class="price">${end ? (k === "items" ? "full" : "all yours") : `<u></u>${camp.priceOf(CONFIG, r, id)}`}</span></button>`; }).join("")}</div></div>`).join("");
-    for (const b of document.querySelectorAll("#sh-shelves .ware")) b.onclick = () => U.buy(b.dataset.id);
-    $("sh-party").innerHTML = `<span class="lab">With you</span>${Object.keys(CONFIG.allies.kinds).map((k) => [k, r.allies.filter((a) => a.kind === k).length]).filter(([, n]) => n).map(([k, n]) => `<span class="ros on">${SHOP[k]}<b>${n}</b></span>`).join("") || `<span class="lab dim">nobody</span>`}<span class="lab">${r.allies.length} of ${CONFIG.recruit.party}</span>`;
-    if (keep) X.nav().refresh(document.querySelector(`#sh-shelves [data-id="${keep}"]`));
+  // the groups, as they read; a ware config.js adds later goes where its shelf says (kit)
+  const KIT = { hands: ["staff", "sword", "shield"], charms: ["purse", "chant", "heal"], ghosts: ["beethoven", "mozart"], bag: ["health", "mana", "grenade", "revive"], army: ["budget", "swordsman", "archer", "knight", "mage", "cannon"] };
+  function kit() {
+    const out = {}, known = new Set(Object.values(KIT).flat());
+    for (const [g, l] of Object.entries(KIT)) out[g] = l.filter((id) => camp.thing(CONFIG, id));
+    for (const k of camp.SHELVES) for (const [id, t] of Object.entries(CONFIG.shop[k])) if (!known.has(id)) out[k === "items" ? "bag" : k === "barracks" ? "army" : t.ghost ? "ghosts" : "charms"].push(id);
+    return out;
   }
-  U.buy = (id) => {
-    const no = camp.refused(CONFIG, run(), id);
-    if (no) { sfx.refuse(); X.shopMood("no"); $("sh-says").textContent = pickOf(SAYS[no] || SAYS.coins); }
-    else { camp.buy(CONFIG, run(), id); X.saveRun(); sfx.buy(); X.shopMood("buy"); $("sh-says").textContent = pickOf(camp.thing(CONFIG, id).unit ? SAYS.unit : SAYS.buy); }
-    paintShop(id);
+  const HEAD = { hands: (h) => `In ${h.his} hands`, charms: (h) => `Charms about ${h.him}`, ghosts: (h) => `Ghosts at ${h.his} shoulders`, bag: (h) => `In ${h.his} bag`, army: (h) => `Behind ${h.him}, ${h.his} army` };
+  const SUB = { hands: "kept for good", charms: "kept for good", ghosts: "won from bosses", bag: "used up in a fight" };
+  const sub = (k, ids) => { const m = [...new Set(ids.map((id) => camp.thing(CONFIG, id).most))]; return SUB[k] + (k !== "bag" && k !== "ghosts" && m.length === 1 && Number.isFinite(m[0]) ? `, ${m[0]} steps each` : ""); };
+  // what he has now and what the next step makes of it: its words, and its worth after n steps
+  const NOW = {
+    staff: ["Bolts hit", (n, t) => `+${n * t.gives}`], sword: ["Sword cuts", (n, t) => `+${n * t.gives}`], shield: ["Shield takes", (n, t) => `${Math.round(n * t.gives * 100)}%`],
+    purse: ["Coin reach", (n, t) => `+${n * t.gives}`], chant: ["Recruits slower", (n, t) => `${Math.round(n * t.gives * 100)}%`], heal: ["Green notes heal", (n, t) => `+${n * t.gives}`],
+    budget: ["Each recruitment", (n, t) => `${CONFIG.recruit.soldiers + n * t.gives}`],
   };
+  const num = (v) => String(Math.round(v * 10) / 10);
+  function parts(id) {
+    const r = run(), t = camp.thing(CONFIG, id), n = Math.min(t.most, camp.owned(CONFIG, r, id)), end = n >= t.most;
+    if (t.unit) return [["With you", `${n}`, null]];
+    if (t.shelf === "items") return [["In your bag", Number.isFinite(t.most) ? `${n} of ${t.most}` : `${n}`, null]];
+    if (t.ghost) {
+      const K = CONFIG.ghosts[t.ghost], at = (key, i) => (i ? t[key][i - 1] : K[key]), lab = t.says.split("{damage}")[0].trim() || "Blows";
+      return [[lab, num(at("damage", n)), end ? null : num(at("damage", n + 1))], ["back in", `${at("again", n)} s`, end ? null : `${at("again", n + 1)} s`]];
+    }
+    const N = NOW[id];
+    return N ? [[N[0], N[1](n, t), end ? null : N[1](n + 1, t)]] : [];
+  }
+  // why not, in a few words on the thing itself, and in a line under its words
+  function why(id, no) {
+    const r = run(), t = camp.thing(CONFIG, id);
+    return { coins: `${camp.priceOf(CONFIG, r, id) - r.gold} coins short`, all: `All ${t.most} steps`, full: t.most === 1 ? "In your bag" : "Your bag is full", party: "Your army is full",
+      level: `Comes after level ${t.level}`, ghost: t.ghost && `Win ${CONFIG.ghosts[t.ghost].short}'s ghost first` }[no] || "";
+  }
+  const whyLine = (id, no) => { const t = camp.thing(CONFIG, id), K = t.ghost && CONFIG.ghosts[t.ghost]; return no === "ghost" ? `${why(id, no)}: he comes with level ${K.level}` : no === "party" ? `${run().allies.length} of ${CONFIG.recruit.party} walk with you` : why(id, no); };
+  const LOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>`;
+  const pips = (id) => { const t = camp.thing(CONFIG, id), n = camp.owned(CONFIG, run(), id); return !t.unit && t.shelf !== "items" && Number.isFinite(t.most) && t.most <= 5 ? `<span class="pp">${Array.from({ length: t.most }, (_, i) => `<i class="${i < n ? "on" : ""}${U.fresh === id && i === n - 1 ? " new" : ""}"></i>`).join("")}</span>` : ""; };
+  function plate(id, no, key) {
+    const t = camp.thing(CONFIG, id);
+    if (no === "all" || no === "full") return `<span class="plate done"><i>✓</i>${esc(why(id, no))}</span>`;
+    if (no === "party") return `<span class="plate done">${esc(why(id, no))}</span>`;
+    if (no === "level" || no === "ghost") return `<span class="plate lock">${LOCK}<span>${no === "ghost" ? "Not won yet" : `After level ${t.level}`}</span></span>`;
+    return `<span class="plate${no === "coins" ? " short" : ""}"><span class="pr"><u></u>${camp.priceOf(CONFIG, run(), id)}</span>${key ? `<kbd class="p-badge">${nameOf(key)}</kbd>` : ""}${no === "coins" ? `<small class="why">${esc(why(id, no))}</small>` : ""}</span>`;
+  }
+  function ware(id, look, keys) {
+    const r = run(), t = camp.thing(CONFIG, id), no = camp.refused(CONFIG, r, id), key = keys[id], locked = no === "level" || no === "ghost";
+    const cls = no === "coins" ? "is-short" : no === "all" || no === "full" || no === "party" ? "is-done" : locked ? "is-locked" : "";
+    const says = t.ghost ? CONFIG.ghosts[t.ghost].says : camp.saysOf(CONFIG, r, id);
+    const line = locked ? `<span class="nx why">${esc(whyLine(id, no))}</span>` : `<span class="nx">${parts(id).map(([lab, now, next]) => `<span class="nn"><span class="lab">${esc(lab)}</span> <em>${esc(now)}</em>${next ? ` <i>→</i> <strong>${esc(next)}</strong>` : ""}</span>`).join(" ")}${no === "party" ? ` <span class="nn why">${esc(whyLine(id, no))}</span>` : ""}${pips(id)}</span>`;
+    return `<button type="button" class="ware ${look} ${cls}" data-id="${id}"${key ? ` data-note="${key}"` : ""}><span class="ico">${SHOP[id] || GHOST[t.ghost] || ""}</span><b class="nm">${esc(t.name)}</b><span class="says">${esc(says)}</span>${line}${plate(id, no, key)}</button>`;
+  }
+  // the mirror: him (the art draws him into #sh-fig), his ghosts at his shoulders, a few of his soldiers behind him and
+  // how many more, and his bag at his feet
+  const MEN = 8;
+  function mirror() {
+    const r = run(), Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1], g = kit(), fresh = U.fresh, F = fresh && camp.thing(CONFIG, fresh);
+    const by = Object.keys(CONFIG.allies.kinds).map((k) => r.allies.filter((a) => a.kind === k && !a.convert).length), men = [];
+    for (let left = by.reduce((a, b) => a + b, 0), i = 0; left > 0 && men.length < MEN; i++) { const k = i % by.length; if (by[k] > 0) { by[k]--; left--; men.push(Object.keys(CONFIG.allies.kinds)[k]); } }
+    const all = r.allies.filter((a) => !a.convert).length, newAt = F?.unit ? men.lastIndexOf(F.unit) : -1;
+    const man = (k, i) => `<i class="${i === newAt ? "new" : ""}" data-kind="${k}">${SHOP[k] || ""}</i>`;
+    const L = men.map((k, i) => [k, i]).filter(([, i]) => i % 2 === 0), R = men.map((k, i) => [k, i]).filter(([, i]) => i % 2 === 1);
+    const sg = (who, i) => `<span class="sg ${i % 2 ? "r" : "l"} ${r.ghosts[who] ? "won" : "not"}${F?.ghost === who ? " new" : ""}" data-ghost="${who}">${GHOST[who] || ""}<small>${r.ghosts[who] ? esc(CONFIG.ghosts[who].short) : "not won"}</small></span>`;
+    $("sh-on").innerHTML = `<div class="men l">${L.map(([k, i]) => man(k, i)).join("")}</div><div class="men r">${R.map(([k, i]) => man(k, i)).join("")}</div>${all > men.length ? `<b class="more">+${all - men.length}</b>` : ""}`
+      + g.ghosts.map((id) => camp.thing(CONFIG, id).ghost).filter((who, i, l) => who && l.indexOf(who) === i).map(sg).join("")
+      + `<div class="belt">${g.bag.map((id) => { const n = camp.owned(CONFIG, r, id); return `<span class="${n ? "" : "zero"}${fresh === id ? " new" : ""}" data-bag="${id}" title="${esc(camp.thing(CONFIG, id).name)}">${SHOP[id] || ""}${n}</span>`; }).join("")}</div>`;
+    $("sh-name").textContent = `${Z.name}, as ${Z.she ? "she" : "he"} is now`;
+    $("sh-alt").innerHTML = SPELL[Z.spell] || "";
+    // him, drawn again when it is somebody else
+    const cv = $("sh-fig"), m = $("sh-mirror"), n = r.wizard;
+    m.dataset.wizard = n;
+    if (U.figOf === n) return;
+    U.figOf = n; m.classList.remove("drawn");
+    // (if the art could not draw him, the spell stands in, and the next painting asks again)
+    X.snap?.(cv, { kind: "wizard", n, done: (ok) => { if (U.figOf !== n) return; if (ok) m.classList.add("drawn"); else U.figOf = null; } });
+  }
+  function army() {
+    const r = run(), own = r.allies.filter((a) => !a.convert), kinds = Object.keys(CONFIG.allies.kinds).map((k) => [k, own.filter((a) => a.kind === k).length]).filter(([, n]) => n);
+    $("sh-party").innerHTML = `<span class="lab">With you</span>${kinds.map(([k, n]) => `<span class="ros on" title="${esc(CONFIG.allies.kinds[k].name)}">${SHOP[k] || ""}<b>${n}</b></span>`).join("") || `<span class="lab dim">nobody yet</span>`}<span class="cap" id="sh-cap"><b>${own.length}</b> of ${CONFIG.recruit.party}</span><span class="rec">Each recruitment brings <b>${camp.soldiersOf(CONFIG, r)}</b> soldiers</span>`;
+  }
+  function paintShop(keep) {
+    const r = run(), g = kit(), keys = camp.shopKeys(CONFIG, X.hand?.() || "r"), Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1], h = Z.she ? { his: "her", him: "her" } : { his: "his", him: "him" };
+    $("sh-coins").textContent = r.gold;
+    for (const k of Object.keys(HEAD)) { const head = $("sh-h-" + k); head.innerHTML = `${HEAD[k](h)} <small>${k === "army" ? "" : sub(k, g[k])}</small>`; head.hidden = !g[k].length; }
+    $("sh-hands").innerHTML = g.hands.map((id) => ware(id, "w-row c-blue", keys)).join("");
+    $("sh-charms").innerHTML = g.charms.map((id) => ware(id, "w-row c-blue", keys)).join("");
+    $("sh-ghosts").innerHTML = g.ghosts.map((id) => ware(id, "w-row c-blue w-ghost", keys)).join("");
+    $("sh-bag").innerHTML = g.bag.map((id) => ware(id, "w-tile c-brown", keys)).join("");
+    $("sh-troops").innerHTML = g.army.map((id) => ware(id, "w-row c-green", keys)).join("");
+    army();
+    mirror();
+    // middle C presses the highlight, as everywhere: Go on wears its badge while the highlight is on it
+    $("sh-out").querySelector("kbd").textContent = nameOf(camp.PRESS_NOTE);
+    for (const b of document.querySelectorAll("#shop .ware")) b.onclick = () => U.buy(b.dataset.id);
+    if (keep) X.nav().refresh(document.querySelector(`#shop .ware[data-id="${keep}"]`));
+  }
+  U.openShop = (then) => {
+    U.shopThen = then || (() => U.openMap()); U.shopAt = null; U.fresh = null;
+    X.leavePlay(); show("shop"); X.startGalop();
+    $("sh-shelves").scrollTop = 0;
+    say("hello");
+    paintShop();
+    // Kasimir's face, once: the art draws it from his shop
+    if (!U.kas) X.snap?.($("sh-kas"), { kind: "keeper", done: (ok) => { if (ok) { U.kas = true; $("sh-kas-w").classList.add("drawn"); } } });
+    X.nav().refresh($("sh-out"));
+  };
+  function say(kind) { const el = $("sh-says"); el.textContent = pickOf(SAYS[kind] || SAYS.coins); again(el, "pop"); }
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const again = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  U.buy = (id) => {
+    const r = run(), no = camp.refused(CONFIG, r, id), el = () => document.querySelector(`#shop .ware[data-id="${id}"]`);
+    if (no) {
+      sfx.refuse(); X.shopMood("no"); say(no);
+      again(el(), "no");
+      X.nav().refresh(el());
+      return;
+    }
+    const before = r.gold;
+    camp.buy(CONFIG, r, id); X.saveRun(); sfx.buy(); X.shopMood("buy");
+    say(camp.thing(CONFIG, id).unit ? "unit" : "buy");
+    U.fresh = id; paintShop(id); U.fresh = null;
+    bought(id, el(), before, r.gold);
+  };
+  // the bought moment: the coins leave the purse for it, the purse counts down, and the thing flies into the mirror,
+  // to where it goes on him. Held still for those who ask for less motion: then only the numbers change
+  function bought(id, el, from, to) {
+    const coins = $("sh-coins"), t = camp.thing(CONFIG, id);
+    again(el, "bought"); again($("sh-kas-w"), "hop");
+    if (still() || !el) { coins.textContent = to; return; }
+    fly($("sh-purse"), el.querySelector(".plate") || el, { n: 5 });
+    countTo(coins, from, to);
+    const at = t.unit ? $("sh-on").querySelector(".men i.new") || $("sh-on").querySelector(".more") : t.shelf === "items" ? $("sh-on").querySelector(`.belt [data-bag="${id}"]`) : t.ghost ? $("sh-on").querySelector(`.sg[data-ghost="${t.ghost}"]`) : $("sh-fig");
+    setTimeout(() => { fly(el.querySelector(".ico") || el, at || $("sh-mirror"), { n: 1, icon: SHOP[id] || GHOST[t.ghost] || "", lift: 60, ms: 650 }); setTimeout(() => again($("sh-mirror"), "flash"), 600); }, 220);
+  }
+  const mid = (el) => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+  function fly(a, b, { n = 5, icon = "", lift = 90, ms = 560 } = {}) {
+    if (!a || !b || !a.animate) return;
+    const [x0, y0] = mid(a), [x1, y1] = mid(b), host = $("shop");
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement("i");
+      d.className = icon ? "sh-fly ic" : "sh-fly"; if (icon) d.innerHTML = icon; host.append(d);
+      const mx = (x0 + x1) / 2 + (i - n / 2) * 18, my = Math.min(y0, y1) - lift - (i % 3) * 16;
+      const go = d.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.5)`, opacity: 0 },
+        { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 1, offset: 0.12 },
+        { transform: `translate(${mx}px, ${my}px) scale(1.1)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${x1}px, ${y1}px) scale(.55)`, opacity: 0.9 },
+      ], { duration: ms + i * 40, delay: i * 45, easing: "cubic-bezier(.35,.1,.35,1)", fill: "forwards" });
+      go.onfinish = go.oncancel = () => d.remove();
+    }
+  }
+  function countTo(el, from, to, ms = 480) {
+    const me = (U.counting = {}), t0 = performance.now(), step = (t) => { if (U.counting !== me) return; const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1 && $("shop").classList.contains("show")) requestAnimationFrame(step); else el.textContent = run().gold; };
+    requestAnimationFrame(step);
+  }
   U.leaveShop = () => { const t = U.shopThen; U.shopThen = null; (t || (() => U.openMap()))(); };
   U.clearShop = () => { U.shopThen = null; };
   return U;

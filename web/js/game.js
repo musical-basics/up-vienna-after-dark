@@ -1410,6 +1410,8 @@ const UI = createCampaignUI({
   wizards: () => WIZARDS, setWizard: (n) => { if (!WIZARD) G.art.setWizard?.(n); }, settings: () => G.settings, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))),
   notesOn, engraved: (p) => G.engraved.get(p.sheet), showGhost: (who) => G.art?.event({ type: "ghost", who, stay: CONFIG.ghosts[who]?.stay }, G.fr, null),
   recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
+  // the shop: the hand the keys are laid for (its key badges go with it), and its two small pictures from the art (Kasimir, the mirror)
+  hand: () => laid || "r", snap: (cv, o) => { if (!G.art?.snap) return false; G.art.snap(cv, o); return true; },
   controlMode: () => opt.control, clearShopDue: () => { G.shopDue = false; }, nextThing: () => nextThing(),
   playNextLoose: (lvl) => { const next = nextOf(lvl); if (next) play(next.n); else toTitle(); },
   campaignId: () => CAMPAIGN,

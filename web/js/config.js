@@ -56,13 +56,14 @@ export const CONFIG = {
   // the seven wizards (the toys of wizards.html), each against Edward: 1 is as he is.
   // attack: how quickly bolts leave and fly; pickup: how far coins jump from
   wizards: {
+    // she: the shop says "her" (her hands, her bag, as she is now in the mirror)
     1: { id: "edward",    name: "Edward",            spell: "fire",      hp: 1,    damage: 1,    attack: 1,    walk: 1,    pickup: 1,   exp: 1 },
-    2: { id: "holunder",  name: "Madame Holunder",   spell: "lightning", hp: 0.8,  damage: 1.2,  attack: 1,    walk: 1,    pickup: 1,   exp: 1.2 },
+    2: { id: "holunder",  name: "Madame Holunder",   spell: "lightning", hp: 0.8,  damage: 1.2,  attack: 1,    walk: 1,    pickup: 1,   exp: 1.2, she: true },
     3: { id: "docht",     name: "Bartl Docht",       spell: "ember",     hp: 1.03, damage: 1,    attack: 1,    walk: 0.84, pickup: 1.4, exp: 1 },
-    4: { id: "knopf",     name: "Mimi Knopf",        spell: "frost",     hp: 0.85, damage: 1,    attack: 1,    walk: 1.22, pickup: 2.4, exp: 1 },
+    4: { id: "knopf",     name: "Mimi Knopf",        spell: "frost",     hp: 0.85, damage: 1,    attack: 1,    walk: 1.22, pickup: 2.4, exp: 1, she: true },
     5: { id: "metronome", name: "Father Metronome",  spell: "lightning", hp: 1.03, damage: 1,    attack: 1.3,   walk: 0.84, pickup: 1,   exp: 1 },
     6: { id: "nachtfalter", name: "Count Nachtfalter", spell: "frost",   hp: 1,    damage: 0.9,  attack: 1.25, walk: 1.16, pickup: 1,   exp: 1 },
-    7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.76, walk: 1,    pickup: 1.6, exp: 1.3 },
+    7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.76, walk: 1,    pickup: 1.6, exp: 1.3, she: true },
     // the priest (Lionel, Vienna's priest class): his notes turn creatures to his side instead of burning them. Its
     // numbers are in `priest` below; damage here is how much each note turns
     8: { id: "priest",    name: "Brother Anselm",    spell: "hymn",      hp: 1.05, damage: 1,    attack: 0.95, walk: 0.95, pickup: 1,   exp: 1, priest: true },

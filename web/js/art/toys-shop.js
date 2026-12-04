@@ -1,13 +1,17 @@
 // LAMPLIT TOYS, the toy shop: shelves to the ceiling, a counter, a lamp, and Kasimir
-// Kreisel, who spins when somebody buys something.
+// Kreisel, who spins when somebody buys something. It also draws two small pictures for the
+// shop's page (snap): Kasimir's face, by his words, and the wizard in the mirror, as he is now.
 import { T, Solid, weld, mould, assemble, toon, outline } from "./toys-kit.js";
-import { KEEPER } from "./toys-figures3.js";
+import { KEEPER, SHELF } from "./toys-figures3.js";
+import { poseWizard, REST } from "./toys-wizards.js";
+import { groundTexture } from "./toys-world.js";
 import { maker, smooth, clamp, PI, TAU } from "./kit.js";
 import { bell } from "./toys-figures2.js";
 
 const GOLD = "#f2bd3f", TOYS = ["#ff8fb1", "#ffa245", "#6fb0ff", "#a4dd55", "#ffd24a", "#c98bff", "#ff6f61", "#7be3ff"];
 export function createShop({ R, glowM, dotTex, view }) {
-  let made = null, mood = { buy: 9, no: 9 };
+  let made = null, mood = { buy: 9, no: 9 }, asks = [], glass = null;
+  const kits = new Map(), buf = new T.Vector2(), css = new T.Vector2(), P = new T.Vector3(), Q = new T.Vector3();
   function make() {
     const s = new T.Scene(), cam = new T.PerspectiveCamera(26, 1.6, 1, 60), q = maker(17);
     s.background = new T.Color("#1c1020"); s.fog = new T.Fog("#1c1020", 14, 30);
@@ -32,8 +36,70 @@ export function createShop({ R, glowM, dotTex, view }) {
     const g = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffd86a", transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); g.position.set(0, 2.4, 1.6); g.scale.setScalar(4); s.add(g);
     made = { s, cam, t, g };
   }
+  /* ------------------------------------------------- two small pictures for the page -- */
+  // Kasimir's face: the shop's own camera turned to him, close up, as he stands at his counter
+  function keeperView(aspect) {
+    const { s, t } = made, cam = made.face || (made.face = new T.PerspectiveCamera(24, 1, 0.5, 40));
+    t.root.updateMatrixWorld(true);
+    t.J.head.getWorldPosition(P); P.y += 0.36;                                    // between his moustache and the top of his hat
+    Q.set(1, 0, 0.35).applyQuaternion(t.root.quaternion).setY(0).normalize();     // the way he looks
+    cam.aspect = aspect; cam.position.copy(P).addScaledVector(Q, 2.9); cam.position.y += 0.12; cam.lookAt(P); cam.updateProjectionMatrix();
+    return [s, cam];
+  }
+  // the mirror: a wizard under a lamp in the street at night, as wizards.html shows him (wizards-page.js), turned a little
+  // to the room. One figure each, made the first time he is asked for
+  function glassView(n, aspect) {
+    if (!glass) {
+      const s = new T.Scene(), cam = new T.PerspectiveCamera(21, 1, 1, 60);
+      s.background = new T.Color("#181c50"); s.fog = new T.Fog("#181c50", 13, 26);
+      s.add(new T.HemisphereLight("#8f9cff", "#33244a", 1.25));
+      const m = new T.DirectionalLight("#d3dcff", 1.7); m.position.set(-3, 6, 6); m.castShadow = true; m.shadow.mapSize.set(1024, 1024); Object.assign(m.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2 }); m.shadow.bias = -0.0015; m.shadow.normalBias = 0.03; s.add(m);
+      const l = new T.PointLight("#ffbe6a", 16, 9, 1.7); l.position.set(-1.1, 3.1, 0.3); s.add(l);
+      const g = groundTexture("street"); g.repeat.set(5, 5); const floor = new T.Mesh(new T.PlaneGeometry(24, 24), new T.MeshToonMaterial({ map: g, color: "#8688b4" })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
+      const b = new Solid(); for (let x = -5; x < 5; x += 1.5) { b.box(["#2b2f66", "#33306c", "#2a3a66"][Math.abs(Math.round(x)) % 3], x, 2.4, -3.6, 1.46, 4.8, 0.6); for (let y = 1.1; y < 4.4; y += 1.15) b.box((x + y * 1.7) % 2 < 0.6 ? "#ffcb72" : "#12142e", x, y, -3.28, 0.5, 0.7, 0.05); }
+      const p = new Solid(); p.cyl("#2c3468", [0, 0, -0.9], [0, 2.5, -0.9], 0.07, 0.05); p.lathe("#2c3468", [[0.001, 0], [0.24, 0], [0.18, 0.16], [0.08, 0.42], [0.001, 0.42]], { p: [0, 0, -0.9] }); p.box("#2c3468", 0, 2.5, -0.9, 0.5, 0.05, 0.5); p.add(new T.CylinderGeometry(0.3, 0.19, 0.5, 4, 1), "#fff0b8", { p: [0, 2.77, -0.9], r: [0, PI / 4, 0], glow: true }); p.add(new T.ConeGeometry(0.4, 0.3, 4), "#2c3468", { p: [0, 3.17, -0.9], r: [0, PI / 4, 0] });
+      const lamp = new T.Group(); s.add(lamp);
+      for (const o of [b, p]) { const to = o === p ? lamp : s, geo = weld(o.l), a = new T.Mesh(geo, toon({ color: o === b ? "#8a8cc0" : "#ffffff" })); a.castShadow = o === p; a.receiveShadow = true; to.add(a, new T.Mesh(geo, outline("#05061a", 0.02))); if (o.glow.length) to.add(new T.Mesh(weld(o.glow), glowM)); }
+      const halo = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffc873", transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false, fog: false })); halo.position.set(0, 2.76, -0.7); halo.scale.setScalar(3.4); s.add(halo);
+      const pool = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffc873", transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false })); pool.position.set(0.5, 0.1, 0.2); pool.scale.set(7, 2, 1); s.add(pool);
+      glass = { s, cam, l, lamp, halo };
+    }
+    const D = SHELF[n] || SHELF[1], { s, cam, l, lamp, halo } = glass;
+    let k = kits.get(D.n);
+    if (!k) {
+      const t = assemble(mould("wizard-" + D.n, D.plan), { rim: "#9fd0ff", rimW: 0.04, inkW: 0.02, glow: glowM }), at = new T.Group();
+      t.root.rotation.y = -0.68; poseWizard(t, D, { ...REST, walk: 0.4 }, 1.1, { look: 0.12 }); t.J.shield.removeFromParent(); t.J.sword.removeFromParent(); t.root.updateMatrixWorld(true);
+      const star = new T.Vector3(); t.J.star.getWorldPosition(star);
+      const sg = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffe08a", transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false })); sg.position.copy(star).add(new T.Vector3(0, 0, 0.15)); sg.scale.setScalar(1.1);
+      at.add(t.root, sg); s.add(at);
+      const box = new T.Box3().setFromObject(t.root);
+      k = { at, box }; kits.set(D.n, k);
+    }
+    for (const [m, o] of kits) o.at.visible = m === D.n;
+    // the camera takes in the whole of him, hat and staff; the lamp stands behind his shoulder
+    const { box } = k, c = box.getCenter(new T.Vector3()), h = box.max.y, tan = Math.tan((cam.fov * PI) / 360), wide = box.max.x - box.min.x, tall = Math.max(2.3, h);
+    const dist = Math.max((tall * 1.18) / (2 * tan), (wide * 1.04) / (2 * tan * aspect) + box.max.z), mid = h * 0.5 + tall * 0.04;
+    cam.aspect = aspect; cam.position.set(c.x, mid + 0.75, dist); cam.lookAt(c.x, mid, 0); cam.updateProjectionMatrix();
+    lamp.position.x = halo.position.x = c.x - 0.9; l.position.x = lamp.position.x + 0.3;
+    return [s, cam];
+  }
+  // drawn in the corner of the frame before the shop is, and copied out at once; the shop then covers that corner, as
+  // it covers everything every frame, so nothing of it is ever shown there
+  function shoot(a) {
+    const W = a.cv.width, H = a.cv.height, x = a.cv.getContext("2d"), pr = R.getPixelRatio();
+    R.getDrawingBufferSize(buf); R.getSize(css);
+    const vw = Math.floor(Math.min(W, buf.x) / pr), vh = Math.floor(Math.min(H, buf.y) / pr), w = Math.floor(vw * pr), h = Math.floor(vh * pr);
+    if (!x || w < 8 || h < 8) return false;
+    const [s, cam] = a.kind === "keeper" ? keeperView(w / h) : glassView(a.n, w / h);
+    R.setScissorTest(true); R.setViewport(0, 0, vw, vh); R.setScissor(0, 0, vw, vh);
+    try { R.render(s, cam); x.clearRect(0, 0, W, H); x.drawImage(R.domElement, 0, buf.y - h, w, h, 0, 0, W, H); }
+    finally { R.setScissorTest(false); R.setViewport(0, 0, css.x, css.y); }
+    return true;
+  }
   return {
     mood(k) { mood[k] = 0; },
+    // cv: a canvas of the page; { kind: "keeper" } or { kind: "wizard", n }; done(ok) once it is drawn
+    snap(cv, o) { asks = asks.filter((a) => a.cv !== cv); asks.push({ cv, ...o }); },
     draw(c, f) {
       if (!made) make();
       const v = view(), { cam, t, g } = made, J = t.J, tt = f.t;
@@ -44,8 +110,9 @@ export function createShop({ R, glowM, dotTex, view }) {
       J.top.rotation.y = tt * 0.8 + (mood.buy < 1.1 ? mood.buy * 16 : 0); t.root.rotation.set(Math.sin(tt * 1.3) * 0.02, -1.05 + (mood.buy < 1.1 ? smooth(mood.buy / 1.1) * TAU : 0), Math.sin(tt * 1.7) * 0.035 + no * 0.04); t.root.position.y = 1.2 + spin * 0.16;
       J.head.rotation.set(0, Math.sin(tt * 0.7) * 0.16 + no * 0.5, 0.06); J.train.rotation.y = tt * 1.1 + (mood.buy < 1.1 ? mood.buy * 8 : 0); J.armF.rotation.z = Math.sin(tt * 1.6) * 0.08 + spin * 1.3; J.armB.rotation.z = Math.sin(tt * 1.4 + 1) * 0.08 + spin * 1.3; J.body.rotation.y = Math.sin(tt * 0.9) * 0.06;
       g.material.opacity = 0.7 * spin;
+      // (his face waits while he spins)
+      if (asks.length) asks = asks.filter((a) => { if (a.kind === "keeper" && mood.buy < 1.1) return true; let ok = false; try { ok = shoot(a); } catch { ok = false; } a.done?.(ok); return false; });
       R.render(made.s, cam);
-      const w = c.createLinearGradient(v.w * 0.3, 0, v.w * 0.52, 0); w.addColorStop(0, "rgba(20,8,16,0)"); w.addColorStop(1, "rgba(20,8,16,.72)"); c.fillStyle = w; c.fillRect(0, 0, v.w, v.h);
     },
   };
 }

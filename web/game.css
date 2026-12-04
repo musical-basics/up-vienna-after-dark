@@ -440,33 +440,12 @@ button.navon { filter: brightness(1.16); }
 .pk { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border: 2px solid #d9a44199; border-radius: 12px; background: #2a0d18d9; font-size: 15px; font-weight: 600; min-height: 40px; } .pk svg { width: 26px; height: 26px; } .pk.on { background: linear-gradient(#f3d183, #c08a2c); color: #2a1208; }
 #party { top: 128px; }
 
-#shop { padding: 0; }
-.sh-top { position: absolute; left: 40px; top: 34px; max-width: 36vw; } .sh-top h2 { text-shadow: 0 2px 0 #14060c, 0 0 18px #14060c, 0 0 8px #14060c; }
-.sh-top p { font: 600 21px/1.35 Barlow, sans-serif; color: #2a1208; background: #fff6e0; border-radius: 18px; padding: 12px 20px 13px; margin-top: 12px; position: relative; max-width: 420px; box-shadow: 0 6px 16px #0008; }
-.sh-top p::after { content: ""; position: absolute; left: 90px; bottom: -15px; border: 8px solid transparent; border-top: 9px solid #fff6e0; border-left-width: 14px; }
-.sh-purse { position: absolute; left: 40px; bottom: 34px; display: flex; align-items: baseline; gap: 10px; padding: 8px 24px 10px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#5a2230, #35121f); box-shadow: 0 0 0 2px #14060c; }
-.sh-purse b { font: 700 44px/1 Cinzel, serif; color: #ffd46a; } .sh-purse span { font-size: 19px; }
-.sh-shelves { position: absolute; right: 26px; top: 22px; width: min(58vw, 860px); display: grid; gap: 10px; }
-.shelf h3 { font: 700 23px/1.1 Cinzel, serif; color: #ffe1a0; margin: 0 0 5px 4px; }
-.shelf .row { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-.shelf:nth-child(2) .row { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 7px; } .shelf:nth-child(3) .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ware { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 8px 6px 8px; border-radius: 15px; border: 3px solid #d9a441; background: linear-gradient(#6a3a2a, #341510); box-shadow: 0 0 0 2px #14060c, inset 0 2px 0 #ffffff26; text-align: center; min-height: 168px; }
-.shelf:nth-child(2) .ware { background: linear-gradient(#2c3f86, #101638); } .shelf:nth-child(3) .ware { background: linear-gradient(#1f5a3a, #0a2016); min-height: 132px; }
-.ware:hover { filter: brightness(1.14); }
-.ware .ico { width: 46px; height: 46px; } .ware .ico svg { width: 100%; height: 100%; display: block; }
-.ware b { font: 700 16px/1.12 Barlow, sans-serif; color: #ffe6a8; } .ware p { font-size: 14px; line-height: 1.2; color: #fff3d8; min-height: 2.4em; }
-.own { display: flex; gap: 4px; } .own i { width: 10px; height: 10px; border-radius: 50%; background: #0007; box-shadow: 0 0 0 1.5px #d9a44199; } .own i.on { background: #ffd46a; }
-.price { font: 700 19px/1 Barlow, sans-serif; color: #ffe08a; display: flex; align-items: center; gap: 6px; } .price u { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2c0, #f2b632 50%, #a86a14); }
-.ware.coins .price { color: #ff9d86; } .ware.all, .ware.full { opacity: .6; } .ware.after, .ware.level { opacity: .5; }
-.sh-foot { position: absolute; right: 26px; bottom: 22px; width: min(58vw, 860px); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-#sh-roster { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .ros { display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 6px; border: 2px solid #5a6a94; border-radius: 12px; background: #14162ecc; min-height: 48px; text-align: left; } .ros svg { width: 34px; height: 34px; filter: grayscale(.8); opacity: .6; } .ros.on { border-color: #46e08a; background: #0d3a22e6; } .ros.on svg { filter: none; opacity: 1; } .ros span { font: 600 16px/1.1 Barlow, sans-serif; } .ros small { display: block; font-size: 13px; opacity: .8; } .ros:disabled { opacity: .4; }
 #recruit .rc-bar s { left: 50%; top: 50%; transform: translate(-50%, -50%); width: auto; height: auto; margin: 0; border: 0; background: none; font: 700 17px/1 Barlow, sans-serif; color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; border-radius: 0; }
 .rc-who em { font: 700 18px/1 Barlow, sans-serif; color: #ffe08a; font-style: normal; text-shadow: 0 2px 4px #000; }
 #rc-came { display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap; } #rc-came span { display: grid; justify-items: center; width: 84px; } #rc-came svg { width: 64px; height: 64px; } #rc-came em { font: 600 16px/1 Barlow, sans-serif; color: #c9ffe0; font-style: normal; }
 .rc-who { flex-wrap: wrap; gap: 8px; } .rc-who span { width: 48px; height: 48px; }
-@media (max-width: 1150px) { .sh-shelves, .sh-foot { width: min(66vw, 800px); right: 14px; } .ware p { display: none; } .ware { min-height: 104px !important; } .sh-top { left: 20px; max-width: 30vw; } .sh-top h2 { font-size: 26px; } .sh-top p { font-size: 16px; } .ware .ico { width: 34px; height: 34px; } .ware b { font-size: 14px; } }
-@media (max-height: 800px) { .ware p { display: none; } .ware { min-height: 100px !important; } .sh-shelves { gap: 6px; top: 12px; } .opts { gap: 4px; margin-top: 8px; } #pause .panel { padding-block: 14px; } }
+@media (max-height: 800px) { .opts { gap: 4px; margin-top: 8px; } #pause .panel { padding-block: 14px; } }
 [data-art="3"] #banner b { font-size: 50px; } #banner { left: 38%; }
 
 /* stage 2d: the ghosts' portraits, the map's second round */
@@ -509,9 +488,6 @@ body[data-campaign="elise"] #map { background: #071a10; }
 /* stage 2e: potions on keys, soldiers in the shop */
 #keys .gren.k-health { background: linear-gradient(#6a2230, #a83a4a) !important; } #keys .gren.k-mana { background: linear-gradient(#1c3a78, #3568b8) !important; }
 #keys .bk.menuk { background: linear-gradient(#3a2a44, #5a4468 80%, #20142a) !important; }
-#sh-party { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 48px; } #sh-party .ros b { font: 700 20px/1 Barlow, sans-serif; color: #c9ffe0; } #sh-party .lab.dim { opacity: .7; }
-.own em { font: 600 14px/1 Barlow, sans-serif; color: #c9ffe0; font-style: normal; min-height: 14px; } .ware.party { opacity: .6; }
-.shelf:nth-child(3) .row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .rc-who span:not(.on) { opacity: .38; filter: grayscale(.9); }
 
 /* release: return to Ultimate Pianist and credits */
@@ -668,18 +644,6 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #treasure .tr-visual { margin-top: 8px; gap: 10px; }
   #treasure .tr-meter { margin-top: 10px; gap: 6px; }
   #treasure .tr-count { font-size: 30px; }
-  /* the shop upright: Kasimir's words on top, the shelves the width of the screen under them, four to a row with
-     their words, scrolling between his words and the purse (eight "for good" no longer fit one row of a phone) */
-  .sh-top { left: 12px; right: 12px; top: 10px; max-width: none; } .sh-top h2 { font-size: 22px; }
-  .sh-top p { font-size: 14px; line-height: 1.3; padding: 7px 12px 8px; margin-top: 6px; max-width: none; } .sh-top p::after { left: 40px; }
-  .sh-shelves { left: 10px; right: 10px; width: auto; top: 122px; bottom: 128px; overflow-y: auto; overscroll-behavior: contain; align-content: start; gap: 8px; }
-  .shelf h3 { font-size: 17px; margin-bottom: 4px; }
-  .shelf .row, .shelf:nth-child(2) .row, .shelf:nth-child(3) .row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  .ware { min-height: 0 !important; padding: 6px 3px 7px; border-radius: 12px; } .ware b { font-size: 13px; } .ware .ico { width: 30px; height: 30px; }
-  .ware p { display: block; font-size: 11.5px; min-height: 0; } .price { font-size: 16px; }
-  .sh-foot { left: 10px; right: 10px; width: auto; bottom: 66px; gap: 8px; } #sh-out { padding: 8px 16px; }
-  .sh-purse { left: 10px; bottom: 10px; padding: 4px 14px 6px; } .sh-purse b { font-size: 28px; } .sh-purse span { font-size: 15px; }
-  .ros { min-height: 36px; padding: 2px 8px 2px 4px; } .ros svg { width: 26px; height: 26px; }
   /* the two ghosts side by side, their clocks and notes whole on the screen; the action bar's slots, all of them */
   body:not([data-control="mouse"]) #ghosts { left: 8px; gap: 8px; transform: scale(.8); transform-origin: left bottom; }
   #action-bar { gap: 4px; padding: 5px 6px; } .act-slot { gap: 4px; padding: 5px 6px; } .act-slot kbd { display: none; }
@@ -755,4 +719,146 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #map.streets .mp-mapname { flex-direction: row; align-items: baseline; gap: 6px; margin-right: 4px; font-size: 16px; white-space: nowrap; }
   #map.streets .mp-mapname small { font-size: 11px; }
   #map.streets .mp-tab { padding: 3px 8px; min-height: 30px; font-size: 13px; white-space: nowrap; }
+}
+
+/* ============================================ the shop: The Wizard's Kit (Lionel's pick of six designs, Dec 4 2026) */
+/* everything where it goes on him: his hands and the charms about him at the left; the ghosts at his shoulders, the
+   mirror and his bag in the middle; his army at the right, and Go on under it. Narrower than a desk, or a phone on its
+   side: one column that scrolls, the mirror first, then the bag, then the rest, with Go on held at the bottom */
+#shop { padding: 0; background: linear-gradient(#14060cc4, #14060cdc); }
+#shop .sh-app { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1fr); grid-template-rows: auto minmax(min-content, 1fr); grid-template-areas: "top say purse" "left mid right"; column-gap: 22px; row-gap: 10px; padding: 14px max(28px, calc((100vw - 1560px) / 2)) 16px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 12px 0; }
+#shop .sh-top { display: contents; }
+#shop .sh-top h2 { grid-area: top; align-self: center; margin: 0; font: 700 30px/1.05 Cinzel, serif; color: #ffe1a0; text-shadow: 0 2px 0 #14060c, 0 0 14px #14060c; }
+#shop .sh-purse { grid-area: purse; justify-self: end; align-self: center; display: inline-flex; align-items: baseline; gap: 9px; padding: 4px 18px 6px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#5a2230, #35121f); box-shadow: 0 0 0 2px #14060c; }
+#shop .sh-purse b { font: 700 34px/1 Cinzel, serif; color: #ffd46a; font-variant-numeric: tabular-nums; } #shop .sh-purse span { font-size: 18px; color: #f4e3c4; }
+#shop .sh-say { grid-area: say; display: flex; align-items: center; gap: 12px; min-width: 0; }
+#shop .sh-kas-w { position: relative; flex: none; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #d9a441; box-shadow: 0 0 0 2px #14060c; overflow: hidden; background: radial-gradient(circle at 50% 40%, #5a2f4a, #2a1428); }
+#shop .sh-kas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .3s; } #shop .sh-kas-w.drawn .sh-kas { opacity: 1; }
+#shop .sh-kas-w.hop { animation: sh-hop .5s ease-out; }
+#shop .sh-bubble { position: relative; margin: 0; padding: 8px 14px 9px; border-radius: 14px; background: #fff6e0; color: #2a1208; font: 600 16px/1.28 Barlow, sans-serif; box-shadow: 0 6px 16px #0008; }
+#shop .sh-bubble::after { content: ""; position: absolute; left: -12px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right: 12px solid #fff6e0; border-left: 0; }
+#shop .sh-bubble.pop { animation: sh-pop .32s ease-out; }
+#shop .sh-col { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+#shop .sh-left { grid-area: left; } #shop .sh-mid { grid-area: mid; } #shop .sh-right { grid-area: right; }
+#shop .sh-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 2px 0 0; font: 700 18px/1.1 Cinzel, serif; color: #ffe1a0; text-shadow: 0 2px 0 #14060c; }
+#shop .sh-h small { font: 600 13px/1 Barlow, sans-serif; color: #f0cf94; text-shadow: none; letter-spacing: .02em; }
+#shop .sh-h[hidden] { display: none; }
+#shop .sh-list { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(min-content, 1fr); gap: 8px; }
+#shop .sh-ghosts { flex: none; }
+#shop .sh-left .sh-h + .sh-list + .sh-h { margin-top: 6px; }
+
+/* a thing, where it goes on him: its picture, name and words, what he has and what the next step gives, and a plate
+   with its price and the key that buys it, or why it cannot be bought */
+#shop .ware { position: relative; display: grid; min-height: 0; border-radius: 14px; border: 2.5px solid #d9a441; box-shadow: 0 0 0 2px #14060c, inset 0 2px 0 #ffffff22; color: #fff3d8; text-align: left; transition: filter .15s, transform .1s; }
+#shop .ware:hover { filter: brightness(1.12); } #shop .ware:active { transform: translateY(2px); }
+#shop .ware.c-blue { background: linear-gradient(#34488f, #152050); } #shop .ware.c-brown { background: linear-gradient(#7a4432, #3a1812); } #shop .ware.c-green { background: linear-gradient(#25704a, #0c2a18); }
+#shop .ware .ico svg { display: block; width: 100%; height: 100%; }
+#shop .ware .nm { font: 700 17px/1.1 Barlow, sans-serif; color: #ffe6a8; }
+#shop .ware .says { font: 500 14px/1.22 Barlow, sans-serif; color: #fff3d8; }
+#shop .ware .nx { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 10px; font: 600 13.5px/1.2 Barlow, sans-serif; }
+#shop .ware .nn .lab { color: #d8ddf5; font-size: inherit; font-weight: 500; opacity: 1; } #shop .ware:is(.c-brown, .c-green) .nn .lab { color: #f0dcc0; }
+#shop .ware .nn em { font-style: normal; font-weight: 700; color: #fff; } #shop .ware .nn i { font-style: normal; color: #ffe08a; } #shop .ware .nn strong { color: #8ff0b4; }
+#shop .ware .nx.why, #shop .ware .nn.why { color: #fff; font-weight: 600; }
+#shop .pp { display: inline-flex; gap: 4px; } #shop .pp i { width: 11px; height: 11px; border-radius: 50%; background: #0007; box-shadow: 0 0 0 1.5px #d9a441aa; }
+#shop .pp i.on { background: #ffd46a; box-shadow: 0 0 0 1.5px #ffe9b0, 0 0 6px #ffd46a99; } #shop .pp i.new { animation: sh-fill .5s; }
+#shop .ware.w-row { grid-template-columns: 50px minmax(0, 1fr) auto; grid-template-areas: "ico nm plate" "ico says plate" "ico nx plate"; align-content: center; column-gap: 12px; row-gap: 2px; padding: 8px 12px 8px 10px; }
+#shop .ware.w-row .ico { grid-area: ico; width: 50px; height: 50px; align-self: center; }
+#shop .ware.w-row .nm { grid-area: nm; } #shop .ware.w-row .says { grid-area: says; } #shop .ware.w-row .nx { grid-area: nx; margin-top: 1px; }
+#shop .plate { grid-area: plate; align-self: center; display: grid; justify-items: center; gap: 4px; min-width: 72px; padding: 6px 8px; border-radius: 12px; background: #14060ccc; border: 2px solid #d9a441; }
+#shop .plate .pr { display: inline-flex; align-items: center; gap: 5px; font: 700 20px/1 Barlow, sans-serif; color: #ffe08a; font-variant-numeric: tabular-nums; }
+#shop .plate .pr u { width: .82em; height: .82em; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff2c0, #f2b632 50%, #a86a14); box-shadow: 0 0 0 1px #5a320a66; }
+#shop .plate small { font: 700 11.5px/1.1 Barlow, sans-serif; color: #ff9d86; text-align: center; white-space: nowrap; }
+#shop .plate.short { border-color: #ff9d86aa; } #shop .plate.short .pr { color: #ff9d86; }
+#shop .ware:hover .plate { border-color: #ffe08a; background: #2a0d18; }
+#shop .plate.done { border-color: #8ff0b499; color: #8ff0b4; font: 700 13.5px/1.15 Barlow, sans-serif; text-align: center; max-width: 92px; } #shop .plate.done i { display: block; font-style: normal; font-size: 16px; }
+#shop .plate.lock { border-color: #a8a0b0; color: #e8e0f0; font: 700 12.5px/1.15 Barlow, sans-serif; text-align: center; max-width: 104px; } #shop .plate.lock svg { width: 18px; height: 18px; }
+#shop .ware.is-done { filter: saturate(.6); opacity: .82; }
+#shop .ware.is-locked { filter: grayscale(.75) brightness(.72); } #shop .ware.is-locked .ico { opacity: .55; }
+#shop .ware.bought { animation: sh-glow 1s ease-out; }
+#shop .ware.no { animation: sh-shake .36s; } #shop .ware.no :is(.plate, .why) { animation: sh-why .9s ease-out; }
+/* the bag: four small things in a row */
+#shop .sh-bag { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#shop .ware.w-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 7px; text-align: center; }
+#shop .ware.w-tile .ico { width: 42px; height: 42px; } #shop .ware.w-tile .nm { font-size: 15.5px; } #shop .ware.w-tile .says { flex: 1; font-size: 12.5px; line-height: 1.18; }
+#shop .ware.w-tile .nx { justify-content: center; font-size: 12.5px; }
+#shop .ware.w-tile .plate { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-width: 0; margin-top: 2px; padding: 4px 5px 4px 6px; } #shop .ware.w-tile .plate .pr { gap: 3px; font-size: 17px; } #shop .ware.w-tile .plate .p-badge { padding: 0 5px; min-width: 0; font-size: 11.5px; }
+
+/* the mirror: him as he is now, his ghosts at his shoulders, his soldiers behind him, his bag at his feet */
+#shop .sh-mirror { position: relative; flex: 1 1 auto; min-height: 220px; overflow: hidden; border-radius: 150px 150px 20px 20px / 110px 110px 20px 20px; border: 5px solid #d9a441; background: radial-gradient(ellipse at 50% 40%, #3a3f86, #191a4a 70%); box-shadow: 0 0 0 3px #14060c, inset 0 0 0 3px #14060c, inset 0 0 40px #000a, 0 0 30px #ffd46a22; }
+#shop .sh-fig { position: absolute; left: 50%; bottom: 26px; z-index: 2; height: 92%; width: auto; aspect-ratio: 420 / 520; transform: translateX(-50%); opacity: 0; transition: opacity .3s; -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 70%, transparent 100%); }
+#shop .sh-mirror.drawn .sh-fig { opacity: 1; }
+#shop .sh-alt { position: absolute; left: 50%; top: 22%; z-index: 2; width: 34%; max-width: 150px; aspect-ratio: 1; transform: translateX(-50%); opacity: 0; animation: sh-alt .3s 1.2s forwards; } #shop .sh-alt svg { display: block; width: 100%; height: 100%; }
+#shop .sh-mirror.drawn .sh-alt { display: none; }
+#shop .sh-mirror.flash { animation: sh-flash .8s ease-out; } #shop .sh-mirror.flash .sh-fig { animation: sh-bounce .5s ease-out; }
+#shop .sh-on .men { position: absolute; bottom: 30px; z-index: 1; display: flex; align-items: flex-end; }
+#shop .sh-on .men.l { right: calc(50% + 62px); flex-direction: row-reverse; } #shop .sh-on .men.r { left: calc(50% + 62px); }
+#shop .sh-on .men i { width: 50px; height: 50px; margin: 0 -9px; filter: drop-shadow(0 3px 3px #0009); } #shop .sh-on .men i svg { display: block; width: 100%; height: 100%; }
+#shop .sh-on .men i:nth-child(2n) { transform: translateY(-14px) scale(.9); } #shop .sh-on .men i.new { animation: sh-pop .5s; }
+#shop .sh-on .more { position: absolute; right: 18px; bottom: 8px; z-index: 4; padding: 2px 8px 3px; border-radius: 10px; background: #08190fe6; border: 1.5px solid #46e08a88; font: 700 15px/1 Barlow, sans-serif; color: #c9ffe0; }
+#shop .sh-on .sg { position: absolute; top: 22%; z-index: 3; width: 58px; height: 58px; } #shop .sh-on .sg svg { display: block; width: 100%; height: 100%; }
+#shop .sh-on .sg.l { right: calc(50% + 82px); } #shop .sh-on .sg.r { left: calc(50% + 82px); }
+#shop .sh-on .sg.won { filter: drop-shadow(0 0 12px #c9e8ff); animation: sh-float 3s ease-in-out infinite; } #shop .sh-on .sg.not { opacity: .3; filter: grayscale(1) brightness(.6); }
+#shop .sh-on .sg.new { animation: sh-pop .5s, sh-float 3s .5s ease-in-out infinite; }
+#shop .sh-on .sg small { position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); white-space: nowrap; font: 700 11.5px/1 Barlow, sans-serif; color: #dfe6ff; } #shop .sh-on .sg.not small { color: #fff; }
+#shop .sh-on .belt { position: absolute; left: 50%; bottom: 6px; z-index: 4; display: flex; gap: 6px; padding: 3px 8px; transform: translateX(-50%); border-radius: 12px; background: #14060cd0; border: 1.5px solid #d9a44199; }
+#shop .sh-on .belt span { display: inline-flex; align-items: center; gap: 2px; font: 700 13px/1 Barlow, sans-serif; color: #fff; } #shop .sh-on .belt svg { width: 22px; height: 22px; }
+#shop .sh-on .belt .zero { opacity: .45; } #shop .sh-on .belt .new { animation: sh-pop .5s; }
+#shop .sh-name { position: absolute; left: 50%; top: 10px; z-index: 4; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; transform: translateX(-50%); white-space: nowrap; padding: 3px 14px 4px; border-radius: 9px; border: 2px solid #14060c; background: linear-gradient(#f3d183, #c08a2c); color: #2a1208; font: 700 13px/1.1 Cinzel, serif; box-shadow: 0 3px 8px #0008; }
+
+/* the army: who walks with him, how many of how many, and the soldiers to buy */
+#shop .sh-army { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 14px; background: #08190fe6; border: 2px solid #46e08a88; }
+#shop .sh-army .lab { opacity: 1; font: 700 12.5px/1 Barlow, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #ffe08a; } #shop .sh-army .lab.dim { color: #c9ffe0aa; text-transform: none; letter-spacing: 0; font-size: 14px; }
+#shop .sh-army .ros { min-height: 0; gap: 5px; padding: 2px 10px 2px 4px; border: 2px solid #46e08a; border-radius: 11px; background: #0d3a22e6; } #shop .sh-army .ros svg { width: 30px; height: 30px; filter: none; opacity: 1; } #shop .sh-army .ros b { font: 700 18px/1 Barlow, sans-serif; color: #c9ffe0; }
+#shop .sh-army .cap { margin-left: auto; font: 600 15px/1 Barlow, sans-serif; color: #c9ffe0; white-space: nowrap; } #shop .sh-army .cap b { font: 700 20px/1 Cinzel, serif; color: #fff; }
+#shop .sh-army .rec { flex-basis: 100%; font: 600 13px/1.2 Barlow, sans-serif; color: #c9ffe0cc; } #shop .sh-army .rec b { color: #fff; }
+#shop .sh-go { position: sticky; bottom: 8px; z-index: 6; flex: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 12px; margin-top: 4px; padding: 11px 22px 12px 14px; font: 700 25px/1 Cinzel, serif; }
+#shop .sh-go span { font-size: 25px; line-height: 1; } #shop .sh-go:not(.navon) .p-badge { visibility: hidden; }
+.sh-fly { position: fixed; left: 0; top: 0; z-index: 60; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #fff2c0, #f2b632 50%, #a86a14); box-shadow: 0 0 10px #ffd46a; }
+.sh-fly.ic { width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 12px #ffd46a); } .sh-fly.ic svg { display: block; width: 100%; height: 100%; }
+@keyframes sh-pop { 0% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes sh-hop { 40% { transform: translateY(-6px) rotate(-6deg); } }
+@keyframes sh-shake { 0%, 100% { translate: 0; } 20% { translate: -10px; } 45% { translate: 8px; } 70% { translate: -4px; } }
+@keyframes sh-why { 0%, 40% { box-shadow: 0 0 0 3px #ff9d86, 0 0 14px #ff9d86aa; } }
+@keyframes sh-glow { 0% { box-shadow: 0 0 0 3px #ffe08a, 0 0 40px #ffd46a; } 100% { box-shadow: 0 0 0 2px #14060c; } }
+@keyframes sh-fill { 0% { transform: scale(.2); background: #fff; } 100% { transform: scale(1); } }
+@keyframes sh-flash { 0% { box-shadow: 0 0 0 3px #14060c, inset 0 0 0 3px #14060c, inset 0 0 80px #ffd46a, 0 0 40px #ffd46a; } }
+@keyframes sh-bounce { 40% { translate: 0 -8px; } }
+@keyframes sh-float { 50% { translate: 0 -6px; } }
+@keyframes sh-alt { to { opacity: .8; } }
+
+/* a narrower screen, or a phone on its side: one column that scrolls; the purse and his words stay on top, Go on at the bottom */
+@media (max-width: 1099px), (orientation: landscape) and (max-height: 560px) {
+  #shop .sh-app { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 88px; scroll-padding: 64px 0 84px; }
+  #shop .sh-top { position: sticky; top: -10px; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -12px 0; padding: max(10px, env(safe-area-inset-top)) 12px 8px; background: linear-gradient(#1a0a10, #1a0a10f0 80%, #1a0a1000); }
+  #shop .sh-top h2 { font-size: 24px; } #shop .sh-purse { flex: none; }
+  #shop .sh-col { display: contents; }
+  #shop .sh-say { order: 1; } #shop .sh-mirror { order: 2; } #shop .h-bag { order: 3; } #shop .sh-bag { order: 4; } #shop .h-hands { order: 5; } #shop #sh-hands { order: 6; } #shop .h-charms { order: 7; } #shop #sh-charms { order: 8; }
+  #shop .h-ghosts { order: 9; } #shop .sh-ghosts { order: 10; } #shop .h-army { order: 11; } #shop .sh-army { order: 12; } #shop .sh-troops { order: 13; }
+  #shop .sh-h { margin-top: 6px; }
+  #shop .sh-list { flex: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); grid-auto-rows: auto; }
+  #shop .sh-mirror { flex: none; width: 100%; max-width: 560px; height: 250px; min-height: 0; align-self: center; }
+  #shop .sh-go { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 9; max-width: 560px; margin: 0 auto; padding: 10px 12px; font-size: 22px; }
+  #shop .sh-go span { font-size: 22px; }
+}
+/* a phone held upright */
+@media (max-width: 600px) {
+  #shop .sh-top h2 { font-size: 19px; line-height: 1.1; }
+  #shop .sh-purse { gap: 6px; padding: 3px 12px 5px; border-width: 2px; } #shop .sh-purse b { font-size: 26px; } #shop .sh-purse span { font-size: 14px; }
+  #shop .sh-kas-w { width: 48px; height: 48px; border-width: 2.5px; } #shop .sh-bubble { font-size: 14px; padding: 7px 12px 8px; }
+  #shop .sh-h { font-size: 16px; } #shop .sh-h small { font-size: 12px; }
+  #shop .sh-mirror { height: 230px; border-width: 4px; border-radius: 120px 120px 16px 16px / 80px 80px 16px 16px; }
+  #shop .sh-on .men.l { right: calc(50% + 44px); } #shop .sh-on .men.r { left: calc(50% + 44px); } #shop .sh-on .men i { width: 40px; height: 40px; margin: 0 -8px; }
+  #shop .sh-on .sg { top: 26%; width: 44px; height: 44px; } #shop .sh-on .sg.l { right: calc(50% + 62px); } #shop .sh-on .sg.r { left: calc(50% + 62px); } #shop .sh-on .sg small { font-size: 10.5px; }
+  #shop .sh-name { top: 6px; padding: 2px 10px 3px; border-width: 1.5px; font-size: 10.5px; }
+  #shop .sh-on .belt svg { width: 19px; height: 19px; } #shop .sh-on .belt span { font-size: 12px; }
+  #shop .ware { border-width: 2px; border-radius: 12px; }
+  #shop .ware.w-row { grid-template-columns: 42px minmax(0, 1fr) auto; column-gap: 10px; padding: 8px 9px 8px 8px; } #shop .ware.w-row .ico { width: 42px; height: 42px; align-self: start; margin-top: 2px; }
+  #shop .ware .nm { font-size: 15.5px; } #shop .ware .says { font-size: 13px; } #shop .ware .nx { gap: 1px 8px; font-size: 12.5px; }
+  #shop .plate { min-width: 62px; gap: 3px; padding: 5px 6px; border-radius: 10px; } #shop .plate .pr { font-size: 17px; } #shop .plate .p-badge { padding: 0 5px; min-width: 0; font-size: 11.5px; } #shop .plate.lock { max-width: 86px; font-size: 11.5px; }
+  #shop .sh-bag { grid-template-columns: repeat(2, minmax(0, 1fr)); } #shop .ware.w-tile .says { flex: none; }
+  #shop .sh-army { gap: 6px; padding: 6px 8px; } #shop .sh-army .ros svg { width: 26px; height: 26px; } #shop .sh-army .ros b { font-size: 16px; } #shop .sh-army .rec { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shop *, #shop *::after, .sh-fly { animation: none !important; transition: none !important; }
+  #shop .sh-alt { opacity: .8; }
 }

@@ -191,7 +191,7 @@ async function open(url, { phone = false, run: stored = null } = {}) {
   await page.waitForFunction(() => window.__vad?.ready, null, { timeout: 60000 });
   return { page, errors, context };
 }
-const party = (page) => page.evaluate(() => document.querySelector("#sh-party .lab:last-child").textContent.trim());
+const party = (page) => page.evaluate(() => document.querySelector("#sh-cap").textContent.trim());
 const shopOpen = (page) => page.evaluate(async () => { __vad.toTitle(); __vad.UI.openShop(() => __vad.toTitle()); await new Promise((r) => setTimeout(r, 250)); });
 
 test("the shop shows 'N of M' for an army above twelve, sells up to M, and a reload keeps them all", async () => {

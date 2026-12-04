@@ -168,11 +168,25 @@
     <div class="rc-box show" id="rc-box"><h2 id="rc-head"></h2><p class="lead" id="rc-lead"></p><div id="rc-came"></div><div class="go"><button type="button" id="rc-go" class="big small"></button><button type="button" id="rc-end" class="link">End the round</button></div></div>
   </section>
 
+  <!-- the shop, The Wizard's Kit: everything where it goes on him, and a mirror in the middle (campaign-ui.js paints it) -->
   <section id="shop" class="screen">
-    <div class="sh-top"><h2>Kasimir Kreisel's toys</h2><p id="sh-says"></p></div>
-    <div class="sh-purse"><b id="sh-coins">0</b><span>coins</span></div>
-    <div class="sh-shelves" id="sh-shelves"></div>
-    <div class="sh-foot"><div id="sh-party"></div><button type="button" id="sh-out" class="big small" data-first>Go on</button></div>
+    <div class="sh-app" id="sh-shelves">
+      <header class="sh-top"><h2>Kasimir Kreisel's toys</h2><div class="sh-purse" id="sh-purse"><b id="sh-coins">0</b><span>coins</span></div></header>
+      <div class="sh-say"><span class="sh-kas-w" id="sh-kas-w"><canvas class="sh-kas" id="sh-kas" width="144" height="144" aria-hidden="true"></canvas></span><p class="sh-bubble" id="sh-says" aria-live="polite"></p></div>
+      <section class="sh-col sh-left">
+        <h3 class="sh-h h-hands" id="sh-h-hands"></h3><div class="sh-list" id="sh-hands"></div>
+        <h3 class="sh-h h-charms" id="sh-h-charms"></h3><div class="sh-list" id="sh-charms"></div>
+      </section>
+      <section class="sh-col sh-mid">
+        <h3 class="sh-h h-ghosts" id="sh-h-ghosts"></h3><div class="sh-list sh-ghosts" id="sh-ghosts"></div>
+        <div class="sh-mirror" id="sh-mirror"><canvas class="sh-fig" id="sh-fig" width="420" height="520" aria-hidden="true"></canvas><span class="sh-alt" id="sh-alt" aria-hidden="true"></span><div class="sh-on" id="sh-on"></div><span class="sh-name" id="sh-name"></span></div>
+        <h3 class="sh-h h-bag" id="sh-h-bag"></h3><div class="sh-bag" id="sh-bag"></div>
+      </section>
+      <section class="sh-col sh-right">
+        <h3 class="sh-h h-army" id="sh-h-army"></h3><div class="sh-army" id="sh-party"></div><div class="sh-list sh-troops" id="sh-troops"></div>
+        <button type="button" id="sh-out" class="big small sh-go" data-first><kbd class="p-badge">C4</kbd><span>Go on</span></button>
+      </section>
+    </div>
   </section>
 
   <section id="hand-switch" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="hs-head">

@@ -150,6 +150,22 @@ export function saysOf(cfg, run, id) {
   const at = (key, i) => (i ? t[key][i - 1] : K[key]), num = (v) => String(Math.round(v * 10) / 10);
   return t.says.replace(/\{(damage|again)\}/g, (m, key) => (n < t.most ? `${num(at(key, n))} → ${num(at(key, n + 1))}` : num(at(key, n))));
 }
+// the note that buys each thing on the shelf (its badge), for the hand the keys are laid for. The bag is on the keys that
+// use it in a fight (config hands: health, mana, a grenade) and the spring on the G beside them; the ghosts, his hands and
+// the bigger barracks keep their keys in either hand; the charms and the soldiers go with the hand, the charms swapping
+// octaves with the bag. None is a key that moves the highlight (either hand's, with B or with C down), opens the menu, or
+// is middle C, which presses the highlight as in every menu (PRESS_NOTE; the highlight starts on Go on, so at first it
+// goes on). A thing with no key here is bought with the highlight, as before
+export const PRESS_NOTE = 60;
+const SHOP_KEYS = {
+  both: { beethoven: 57, mozart: 59, staff: 62, sword: 64, shield: 65, budget: 67 },
+  r: { revive: 55, purse: 76, chant: 77, heal: 79, swordsman: 81, archer: 83, knight: 84, mage: 86, cannon: 88 },
+  l: { revive: 79, purse: 52, chant: 53, heal: 55, swordsman: 36, archer: 38, knight: 40, mage: 41, cannon: 43 },
+};
+export function shopKeys(cfg, hand = "r") {
+  const h = hand === "l" ? "l" : "r", H = cfg.hands[h];
+  return { ...SHOP_KEYS.both, ...SHOP_KEYS[h], health: H.health, mana: H.mana, grenade: H.grenade };
+}
 // what everything there is would cost (once each item, every upgrade to its end; soldiers apart)
 export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : t.most); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }
 export const nextTodo = (run) => { const t = run.todo[0]; if (!t) return null; const [what, n] = t.split(":"); return what === "ghost" ? { what, who: n } : { what, level: +n }; };
