@@ -4,6 +4,7 @@
 // first, then the boss. Winning one pays as a boss does and marks it beaten on the map; it never changes which
 // numbered level comes next. They are numbered 901 to 905 inside the game only, so a stop is never taken for a level.
 // Pure: the page and the tests hand in what they have read. The bosses themselves: bosses/.
+import { keepSide } from "./campaign.js";
 
 export const OPENS = 15;                                   // the level whose win opens them
 export const STRENGTH = 16;                                // and how strong they are: as level 16
@@ -82,6 +83,7 @@ export function afterStop(cfg, run, n, s, offer) {
     run.fallen += run.allies.filter((a) => !lived.has(a.id)).length;
     run.allies = run.allies.filter((a) => lived.has(a.id));
   }
+  keepSide(cfg, run, s);                                     // his side as it leaves the stop, won or lost (campaign.js)
   if (!s.won) { run.falls++; return; }
   const first = !beaten(run, n);
   run.staff = s.staff;

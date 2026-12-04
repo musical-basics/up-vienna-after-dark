@@ -4,16 +4,23 @@
 import { say, alive, onScreen, spoken, harm, find, dist, clamp, inStreet, gainNotes, inRange, spawnOne, widthOf } from "./core.js";
 
 /* ------------------------------------------------------------------ allies -- */
+// each soldier begins with the share of his health he ended the last level with (a.hp, kept in the run: campaign.js
+// keepSide); none kept, full. Nothing refills it between levels (Lionel, 2026-12-04)
 export function makeAllies(g, list) {
   const C = g.cfg.allies, many = (list || []).length, share = many > C.crowd ? Math.pow(C.crowd / many, C.crowding) : 1;
   const up = g.late;                                         // past level 10 they keep pace with the enemies
   return (list || []).map((a, i) => {
     const K = C.kinds[a.kind];
-    const hp = Math.round(K.hp * C.health * a.power * up.hp);
+    const full = Math.round(K.hp * C.health * a.power * up.hp), hp = partOf(full, a.hp);
     const at = placeOf(g, !!K.dart, (list || []).slice(0, i).filter((b) => !!C.kinds[b.kind].dart === !!K.dart).length);       // he begins in his place by the wizard
-    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: hp, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + (i % 12) * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
+    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: full, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + (i % 12) * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
   });
 }
+// so much of a full health: a share kept in the run (0 to 1; none, or anything else, is full). Never nothing: one who
+// was kept was alive
+export const partOf = (full, part) => (typeof part === "number" && part > 0 && part < 1 ? Math.min(full, Math.max(0.1, Math.round(full * part * 10) / 10)) : full);
+// what is kept of one of his: the share of his health he has now, to three places (a sliver is still a sliver)
+export const shareOf = (a) => Math.max(0.001, Math.min(1, Math.round((a.hp / a.maxHp) * 1000) / 1000));
 // his place in the escort: the n-th of those who shoot (behind the wizard) or of those who fight hand to hand (before
 // him, the way the enemies come). Against the edge of the street he stands on the wizard's other side
 function placeOf(g, shoots, n) {
@@ -31,7 +38,7 @@ export const isFriend = (id) => isHeal(id) || isCall(id);
 export const patients = (g, id) => g.allies.filter((a) => a.hp > 0 && a.phrase === id).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
 
 // green notes over the hurt: never a note an enemy's music (or a bell) begins with
-// (a priest's converts carry no green notes: their own card heals them a little, callNotes)
+// (a priest's converts carry no green notes: nothing heals a convert. Their own card only sets them on, callNotes)
 export function greenNotes(g, h = 0) {
   const half = (a) => a.hp < a.maxHp * g.cfg.allies.below, mine = g.allies.filter((a) => !a.convert);
   g.healT = Math.max(0, g.healT - h);
@@ -57,7 +64,7 @@ export function greenNotes(g, h = 0) {
   }
 }
 export function healAlly(g, id) {
-  const a = patients(g, id)[0];
+  const a = patients(g, id).find((o) => !o.convert);
   if (!a) return null;
   const n = Math.min(a.maxHp - a.hp, Math.round(g.P.heal * g.late.hp));
   a.hp += n;
@@ -67,14 +74,17 @@ export function healAlly(g, id) {
   say(g, "heal", { ally: a.id, n, hp: a.hp, wait: g.healT });
   return a;
 }
+// every blow on his side comes here, whoever and whatever it is from: a convert takes `priest.hurt` (two) times what a
+// soldier would (Lionel, 2026-12-04: "converted creatures take two times the damage that everyone else takes")
 export function hurtAlly(g, a, n, data) {
   if (a.hp <= 0) return;
+  if (a.convert) n *= g.cfg.priest.hurt;
   a.hp = Math.max(0, a.hp - n);
   a.hurt = 0.25;
   if (a.hp > 0) { say(g, "allyhurt", { ally: a.id, n, hp: a.hp, ...data }); return; }
   a.phrase = null;
   a.run = a.leap = a.dive = null;
-  if (a.convert) g.stats.convertsDown++; else g.stats.allyDown++;      // (a convert was only his for the evening)
+  if (a.convert) g.stats.convertsDown++; else g.stats.allyDown++;      // (a convert that falls is gone for good, as a soldier is)
   say(g, "allydown", { ally: a.id, name: a.name, x: a.x, z: a.z, convert: !!a.convert });
 }
 // soldiers walk with him (Lionel, #3799, after a while in which they charged on to the next enemy from the start):
@@ -169,14 +179,25 @@ export function convertKind(cfg, K) {
   if (K.fly) return { ...base, reach: 80, fly: { height: K.fly.height, bob: Math.min(12, K.fly.bob), dive: K.fly.dive, rise: K.fly.rise }, way: "dive" };
   return { ...base, way: "strike" };
 }
-// a creature that was his enemy fights for him from now on, for this level: its health and its blows grow as the
-// enemies' do, so it lasts as many blows and gives as many at level 30 as at level 1
-export function makeConvert(g, e) {
-  const P = g.cfg.priest, K = convertKind(g.cfg, e.K), gold = e.golden ? 1.5 : 1, hp = Math.round((P.hp.base + e.K.hp * P.hp.per) * g.more.hit * gold);
-  const a = { id: e.id, ally: true, convert: true, kind: e.kind, name: e.K.name, power: 1, K, i: g.allies.length, hp, maxHp: hp, damage: Math.round(K.damage * g.more.hp * gold * 10) / 10, by: "convert", golden: !!e.golden,
+// a creature that was his enemy fights for him from now on, in this level and the ones after it, until it falls: its
+// health and its blows grow as the enemies' do, so it lasts as many blows and gives as many at level 30 as at level 1.
+// part: the share of its health it has (as it was when it turned: core.js convert; kept between levels: carryConverts)
+export function makeConvert(g, e, part = 1) {
+  const P = g.cfg.priest, K = convertKind(g.cfg, e.K), gold = e.golden ? 1.5 : 1, full = Math.round((P.hp.base + e.K.hp * P.hp.per) * g.more.hit * gold), hp = partOf(full, part);
+  const a = { id: e.id, ally: true, convert: true, kind: e.kind, name: e.K.name, power: 1, K, i: g.allies.length, hp, maxHp: full, damage: Math.round(K.damage * g.more.hp * gold * 10) / 10, by: "convert", golden: !!e.golden,
     x: e.x, z: e.z, y: e.y || 0, up: 0, face: e.x >= g.wizard.x ? 1 : -1, vx: 0, vz: 0, cd: 0.8, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0, run: null, leap: null, dive: null, callCd: P.call.every * 0.4 };
   g.allies.push(a);
   return a;
+}
+// those he turned in the levels before (kept in his run, campaign.js keepSide: { kind, hp: the share of its health,
+// golden }), in his escort as the level begins, each with the health it had when the last level ended
+export function carryConverts(g, list) {
+  for (const c of Array.isArray(list) ? list : []) {
+    const K = c && g.cfg.enemies[c.kind];
+    if (!K || K.boss || g.allies.filter((a) => a.convert).length >= g.cfg.priest.most) continue;
+    const dart = !!convertKind(g.cfg, K).dart, at = placeOf(g, dart, g.allies.filter((a) => !!a.K.dart === dart).length);
+    makeConvert(g, { id: g.nextId++, kind: c.kind, K, golden: !!c.golden, x: at.x, z: at.z, y: K.fly ? K.fly.height : 0 }, c.hp);
+  }
 }
 // one more than he may have is thanked, and walks off home the way he came
 function moveLeaving(g, h) {
@@ -258,18 +279,17 @@ export function callNotes(g, h) {
     say(g, "callcard", { ally: a.id, phrase: id });
   }
 }
-// its card is played: it does what it does best, at once and harder, and is a little mended
+// its card is played: it does what it does best, at once and harder. It heals nothing (Lionel, 2026-12-04: "you cannot
+// heal the converted creatures")
 export function callAlly(g, id) {
   const a = patients(g, id)[0];
   if (!a) return null;
-  const C = g.cfg.priest.call, n = Math.min(a.maxHp - a.hp, Math.round(a.maxHp * C.heal));
+  const C = g.cfg.priest.call;
   a.phrase = null;
   a.callCd = C.every;
-  a.hp += n;
-  g.stats.healed += n;
   const e = foeFor(g, a);
   if (e && !a.run && !a.leap && !a.dive) signature(g, a, e, C.power);
-  say(g, "call", { ally: a.id, kind: a.kind, n, hp: a.hp, enemy: e ? e.id : 0 });
+  say(g, "call", { ally: a.id, kind: a.kind, n: 0, hp: a.hp, enemy: e ? e.id : 0 });
   return a;
 }
 // a boss fight, and his side is thin: one of the street's own wanders in, to be turned

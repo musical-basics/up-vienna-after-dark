@@ -181,7 +181,7 @@ export function createStage() {
       case "converted": if (al) { al.ally = true; al.convert = true; al.turned = 1; al.calm = 0; al.hurt = 0; al.lit = al.litTo = 0; S.float(ev.home ? "Converted! Off home" : "Converted!", al.x, al.z, (ev.y || 0) + al.tall * 1.1, { kind: "level", life: 1.9, col: "#8ff0b8" }); } w.cast = 1; w.up = Math.max(w.up, 0.35); S.shake = Math.max(S.shake, 0.2); break;
       case "unconvertible": if (a) S.float("Cannot be converted", a.x, a.z, (ev.y || 0) + a.tall * 0.62, { kind: "level", life: 2.6, col: "#ffd0d0" }); break;
       case "mend": if (ev.n >= 0.5) S.float("+" + num(ev.n), w.x, w.z, w.tall * 1.1, { kind: "heal", life: 1.5 }); w.up = Math.max(w.up, 0.25); break;
-      case "call": if (al) { al.strike = 1; al.heal = 1; al.turned = Math.max(al.turned || 0, 0.6); if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.3 }); } w.cast = 1; break;
+      case "call": if (al) { al.strike = 1; al.turned = Math.max(al.turned || 0, 0.6); } w.cast = 1; break;      // (set on; it heals nothing)
       case "allyleap": case "dive": if (al) al.strike = 1; break;
       case "gonehome": S.actors.delete(ev.ally); break;
       case "heal": if (al) { al.heal = 1; if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.5 }); } break;

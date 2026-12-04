@@ -2,6 +2,7 @@
 // out (it is stored as JSON); no page, no clock and no chance of its own.
 import { rngOf } from "./core.js";
 import { levelOfCard } from "./powers.js";
+import { shareOf } from "./party.js";
 
 // the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
 // large (CONFIG.recruit.party), so that no two who walk with him share one (seven letters at most: they have to fit on a chip)
@@ -39,6 +40,10 @@ export function revive(data, cfg) {
   for (const n of r.won) { const next = cfg.levels.find((l) => l.n > n); if (next) r.reached = Math.max(r.reached, next.n); }
   if (!cfg.wizards[r.wizard]) r.wizard = 1;
   r.allies = r.allies.filter((a) => a && cfg.allies.kinds[a.kind]);
+  for (const a of r.allies) if (!(typeof a.hp === "number" && a.hp > 0 && a.hp < 1)) delete a.hp;      // (a save from before: full)
+  r.converts = Array.isArray(r.converts) ? r.converts.filter((c) => c && cfg.enemies[c.kind] && !cfg.enemies[c.kind].boss).slice(0, cfg.priest.most) : [];
+  for (const c of r.converts) if (!(typeof c.hp === "number" && c.hp > 0 && c.hp <= 1)) c.hp = 1;
+  if (!r.converts.length) delete r.converts;
   return r;
 }
 
@@ -69,6 +74,24 @@ export function pick(cfg, run, level, id) {
 }
 
 /* ------------------------------------------------------------ after a level -- */
+// his side as a level leaves it, won or lost, is how the next one finds it (Lionel, 2026-12-04: "make the soldiers also
+// not regenerate their health between rounds"; "The creatures should stay converted with you through the levels").
+// Each soldier who lived keeps the share of his health he has (hp, to three places; full: none kept, as a save from
+// before has it), and the priest's converts who lived are kept as they are: { kind, hp: the share of its health,
+// golden }. A level left half way writes nothing: the next try begins as that level did. Plain data: the score's
+// (core.js score) allies and converts
+export function keepSide(cfg, run, s) {
+  const left = new Map((s.allies || []).map((a) => [a.id, a]));
+  for (const a of run.allies) {
+    const o = left.get(a.id);
+    if (!o || !(o.maxHp > 0)) continue;
+    const k = shareOf(o);
+    if (k < 1) a.hp = k; else delete a.hp;
+  }
+  if (!Array.isArray(s.converts)) return;
+  run.converts = s.converts.slice(0, cfg.priest.most).map((c) => ({ ...c }));
+  if (!run.converts.length) delete run.converts;
+}
 export function afterLevel(cfg, run, level, s) {
   const L = cfg.levels.find((l) => l.n === level), next = cfg.levels.find((l) => l.n > level);
   run.xp = { ...s.xp };
@@ -78,6 +101,7 @@ export function afterLevel(cfg, run, level, s) {
     run.fallen += run.allies.filter((a) => !lived.has(a.id)).length;
     run.allies = run.allies.filter((a) => lived.has(a.id));
   }
+  keepSide(cfg, run, s);                                     // won or lost
   if (!s.won) { run.falls++; return; }
   const first = !run.won.includes(level);
   run.staff = s.staff;

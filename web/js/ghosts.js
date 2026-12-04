@@ -72,7 +72,7 @@ export function haunt(g, h) {
         w.hp += n;
         w.mana += mana;
         let all = n;
-        for (const a of g.allies) if (a.hp > 0) { const m = Math.min(a.maxHp - a.hp, a.maxHp * K.party); a.hp += m; all += m; if (a.hp >= a.maxHp) a.phrase = null; say(g, "heal", { ally: a.id, n: m, hp: a.hp, ghost: true }); }
+        for (const a of g.allies) if (a.hp > 0 && !a.convert) { const m = Math.min(a.maxHp - a.hp, a.maxHp * K.party); a.hp += m; all += m; if (a.hp >= a.maxHp) a.phrase = null; say(g, "heal", { ally: a.id, n: m, hp: a.hp, ghost: true }); }      // (his soldiers; nothing heals a convert)
         g.stats.healed += all;
         say(g, "ghostheal", { n, mana, all });
       }

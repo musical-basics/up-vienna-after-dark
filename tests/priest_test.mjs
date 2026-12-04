@@ -117,7 +117,7 @@ test("each convert fights in its own way: a thrower throws, a charger charges, a
   for (const k of ["mouse", "scarecrow", "mummy", "cup", "soldier", "frog", "snowman", "operaghost"]) assert.equal(convertKind(cfg, E[k]).way, "strike", k);
 });
 
-test("a convert fights for him, and its card makes it do its own attack at once, and mends it a little", () => {
+test("a convert fights for him, and its card makes it do its own attack at once (and heals nothing)", () => {
   const g = lab(1), e = ready(g);
   playOn(g, e);
   const a = g.allies.find((o) => o.id === e.id && o.convert);
@@ -142,7 +142,7 @@ test("a convert fights for him, and its card makes it do its own attack at once,
   const evs = drained(g);
   const call = evs.find((v) => v.type === "call" && v.ally === a.id);
   assert.ok(call, "called");
-  assert.ok(a.hp > was, "mended a little");
+  assert.equal(a.hp, was, "not healed: nothing heals a convert (Lionel, 2026-12-04)");
   assert.ok(call.enemy ? (a.run || a.leap || a.dive || g.bolts.some((b) => b.from === a.id)) : true, "and at them at once");
   assert.equal(a.phrase, null, "its card waits a while before it is back");
   run(g, 6);
@@ -150,7 +150,7 @@ test("a convert fights for him, and its card makes it do its own attack at once,
   assert.ok(hit > 0 || g.stats.by.convert > 0, "it hurt somebody");
 });
 
-test("converts stay for the level only: never in the army he keeps, never counted toward its limit; more than he may have go home", () => {
+test("converts are never in the army he keeps, never counted toward its limit; more than he may have go home (they are kept apart: converts_stay_test)", () => {
   const g = lab(3), most = cfg.priest.most;
   assert.ok(most >= 8, "at least eight at once");
   // turn a crowd of them, quickly
@@ -177,6 +177,7 @@ test("converts stay for the level only: never in the army he keeps, never counte
   g2.phase = "won";
   afterLevel(cfg, r, 3, core.score(g2));
   assert.deepEqual(r.allies.map((a) => a.id), ["a1"], "the army is as it was");
+  assert.equal(r.converts.length, g2.allies.filter((a) => a.convert && a.hp > 0).length, "the converts are kept beside it, not in it");
   // a full army (recruit.party): he still converts, and the army is still full, not over
   const full = newRun(4); full.wizard = PRIEST;
   const kinds = Object.keys(cfg.allies.kinds);
@@ -189,6 +190,7 @@ test("converts stay for the level only: never in the army he keeps, never counte
   g3.phase = "won";
   afterLevel(cfg, full, 3, core.score(g3));
   assert.equal(full.allies.length, cfg.recruit.party, "the army is full, not over");
+  assert.equal(full.converts.length, 4, "and the four converts are kept beside it");
 });
 
 /* --------------------------------------------------------------------------------- a boss fight -- */

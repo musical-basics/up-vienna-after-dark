@@ -614,7 +614,7 @@ function beginLevel(level, opts = {}) {
   layLevelKeys();
   saveRun();
   const hasChest = L.stop ? false : opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
-  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
+  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, converts: run.converts, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
   G.stage.reset(G.game);
@@ -773,10 +773,10 @@ function handle() {
       case "begin": S.lastTarget = ev.enemy; break;
       case "fire": if (ev.spell === "hymn") sfx.chant(g.stats.right % 3, pan * 0.5); else if (ev.spell === "balm") sfx.twinkle(0); else if (ev.spell === "frost") sfx.frost(pan * 0.5); else if (ev.spell === "lightning") sfx.spark(pan * 0.5); else sfx.fire(ev.left, pan * 0.5); break;
       // the priest's: a creature turned (and one too many goes home), a boss that cannot be, his side healed, a convert called
-      case "converted": sfx.chant(2, pan); sfx.converted(); G.kills++; if (ev.home) { if (!opt.told.home) { opt.told.home = true; save(); toast(`${CONFIG.priest.most} fight for you already: <span>this one goes home</span>`, "soft", 3); } } else if (!opt.told.converted) { opt.told.converted = true; save(); toast("<span>Converted</span>: it fights for you, until the end of this level", "soft", 3.4); } break;
+      case "converted": sfx.chant(2, pan); sfx.converted(); G.kills++; if (ev.home) { if (!opt.told.home) { opt.told.home = true; save(); toast(`${CONFIG.priest.most} fight for you already: <span>this one goes home</span>`, "soft", 3); } } else if (!opt.told.converted) { opt.told.converted = true; save(); toast("<span>Converted</span>: it fights for you from level to level, until it falls. Nothing heals it", "soft", 3.8); } break;
       case "unconvertible": sfx.refuse(); toast("A boss <span>cannot be converted</span>: every note on its music heals your side", "soft", 4.2); break;
-      case "callcard": if (!opt.told.call) { opt.told.call = true; save(); toast("Play a convert's <span>green card</span>: it attacks at once, and is mended a little", "soft", 3.6); } break;
-      case "call": sfx.chant(1, pan); sfx.heal(); break;
+      case "callcard": if (!opt.told.call) { opt.told.call = true; save(); toast("Play a convert's <span>green card</span>: it attacks at once", "soft", 3.2); } break;
+      case "call": sfx.chant(1, pan); break;
       case "mend": if (ev.n > 0) sfx.heal(); break;
       case "allyleap": sfx.hop(pan); break;
       case "heap": sfx.poof(pan); if (!opt.told.heap) { opt.told.heap = true; save(); toast("It rolls itself together again, <span>once</span>", "soft", 3); } break;
@@ -920,14 +920,15 @@ function hud(all) {
   const kit = Object.keys(run.cards).map((id) => id + g.P.cards[id]).join() + "|" + JSON.stringify(g.bag) + "|" + g.P.staff + "|" + Math.ceil(g.buffs.splash);
   set("kit", "kit", kit, (el) => { el.innerHTML = UI.kitRow(run.cards) + (g.P.staff ? `<span class="k d">${DROP.staff}<b>${g.P.staff}</b></span>` : "") + ["health", "mana", "revive"].filter((k) => g.bag[k] > 0).map((k) => `<span class="k d">${SHOPI[k]}<b>${g.bag[k]}</b></span>`).join("") + (g.buffs.splash > 0 ? `<span class="k d on">${DROP.splash}<b>${Math.ceil(g.buffs.splash)}</b></span>` : ""); });
   set("keys", "gren", `${g.grenades}/${g.bag.health}/${g.bag.mana}`, () => dressKeys());
-  // (the priest's converts are one line: how many, and how they are, all together; they are not his army)
-  const own = g.allies.filter((a) => !a.convert), turned = g.allies.filter((a) => a.convert && a.hp > 0), cv = turned.length ? turned.reduce((n, a) => n + a.hp / a.maxHp, 0) / turned.length : 0;
-  set("friends", "friends", own.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join() + "|" + turned.length + ":" + Math.round(cv * 20), (el) => {
+  // (the priest's converts are one line, not his army: how many, and a small bar for each with its own health, which
+  // it keeps from level to level and nothing heals)
+  const own = g.allies.filter((a) => !a.convert), turned = g.allies.filter((a) => a.convert && a.hp > 0);
+  set("friends", "friends", own.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join() + "|" + turned.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join(), (el) => {
     const state = (a) => (a.hp <= 0 ? "gone" : a.hp < a.maxHp * 0.5 ? "weak" : ""), pct = (a) => Math.round(clamp(a.hp / a.maxHp) * 100);
     // up to CONFIG.allies.chips each has a chip with his name; a bigger army is a bar apiece, so that it stays in its corner
     const small = own.length > CONFIG.allies.chips;
     el.classList.toggle("many", small);
-    const converts = turned.length ? `<span class="fr cv ${cv < 0.5 ? "weak" : ""}"><em>${turned.length} converted</em><i><u style="width:${Math.round(clamp(cv) * 100)}%"></u></i></span>${small ? '<b class="br"></b>' : ""}` : "";
+    const converts = turned.length ? `<span class="fr cv"><em>${turned.length} converted</em><span class="cvs">${turned.map((a) => `<b class="cvp ${state(a)}" title="${a.name}"><u style="height:${pct(a)}%"></u></b>`).join("")}</span></span>${small ? '<b class="br"></b>' : ""}` : "";
     el.innerHTML = own.map((a) => (small ? `<span class="fr pip ${state(a)}" title="${a.name}"><u style="height:${pct(a)}%"></u></span>` : `<span class="fr ${state(a)}"><em>${a.name}</em><i><u style="width:${pct(a)}%"></u></i></span>`)).join("") + converts;
   });
   const gh = core.ghosts(g), A = g.attack;
@@ -1572,7 +1573,7 @@ $("res-next").onclick = () => {
   const r = G.last_score, next = nextOf(G.level);
   if (!r.won) { if (!mayPlay("level")) return; beginLevel(G.level); show("play"); }
   else if (!G.loose) proceed();
-  else { Object.assign(run, { xp: r.xp, staff: r.staff, allies: run.allies.filter((a) => r.allies.some((b) => b.id === a.id)) }); if (next) play(next.n); else toTitle(); }
+  else { Object.assign(run, { xp: r.xp, staff: r.staff, allies: run.allies.filter((a) => r.allies.some((b) => b.id === a.id)) }); camp.keepSide(CONFIG, run, r); if (next) play(next.n); else toTitle(); }
 };
 wireSeg("opt-fire", (v) => { opt.fire = v; if (G.game) G.game.fire = v; });
 wireSeg("opt-letters", (v) => { opt.letters = v; });

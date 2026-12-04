@@ -75,16 +75,20 @@ export const CONFIG = {
     ember:     { name: "Ember ball", many: "ember balls", says: "Burns on for a little", burn: 1, time: 1.05 },
     frost:     { name: "Frost bolt", many: "frost bolts", says: "Slows what it hits for a moment", slow: 0.24, time: 1.3 },
     lightning: { name: "Lightning", many: "lightning bolts", says: "Jumps on to the next nearest", jump: 0.15, near: 210 },
-    hymn:      { name: "Hymn", many: "hymns", says: "Each note turns a creature a little more; turned, it fights for you. A boss cannot be turned: there your notes heal your side" },
+    hymn:      { name: "Hymn", many: "hymns", says: "Each note turns a creature a little more; turned, it fights for you from level to level until it falls, with the health it had, and nothing heals it. A boss cannot be turned: there your notes heal your side" },
   },
   // the priest (wizard 8). A note of his is worth what a fireball would do, as faith: when a creature's faith reaches
-  // its health it changes sides, for this level only (it never joins the army he keeps, nor counts toward its limit).
+  // its health it changes sides, and walks with him from level to level until it falls (Lionel, 2026-12-04: "The
+  // creatures should stay converted with you through the levels"). It is kept in his run (campaign.js keepSide), never
+  // in the army he keeps, nor counted toward its limit.
   //   most      so many converts fight for him at once; one more than that is thanked and goes home (counted, and paid)
-  //   hp        a convert's health: base, and so much of its health as an enemy, grown as the enemies grow
+  //   hp        a convert's health at its fullest: base, and so much of its health as an enemy, grown as the enemies
+  //             grow. It joins with the share of its health it had as an enemy, and nothing ever heals it
+  //   hurt      a convert takes this many times what a soldier takes from the same blow, whatever the blow
   //   hit       its blows: what they did to him, times this, grown as his soldiers grow
   //   speed     how quickly it keeps up with him
   //   call      its card: one note, `cards` at once, back `every` seconds after it was played; playing it makes it do
-  //             its own attack at once, `power` times as hard, and heals `heal` of its health
+  //             its own attack at once, `power` times as hard (it heals nothing)
   //   boss      a boss cannot be turned; a note on its music heals his side instead: `heal` times a green note (the
   //             worst hurt first, and him when nobody is). helped: what his side does to a boss (others' is
   //             boss.helped). followers: while fewer than `want` converts fight for him, one of the street's creatures
@@ -93,9 +97,10 @@ export const CONFIG = {
   priest: {
     most: 10,
     hp: { base: 30, per: 1.5 },
+    hurt: 2,
     hit: 0.3,
     speed: 175,
-    call: { every: 7, cards: 2, heal: 0.15, power: 2 },
+    call: { every: 7, cards: 2, power: 2 },
     boss: { heal: 0.5, helped: 0.8, followers: { every: 6, want: 5, most: 2, near: 300, kinds: ["mouse", "hedgehog", "bluerat", "scarecrow", "frog", "soldier"] } },
   },
   shoes: { step: 0.12, most: 5 }, // each pair of shoes (0 to 5) walks this much faster: an upgrade card, later; ?shoes=1..5 now
@@ -355,6 +360,9 @@ export const CONFIG = {
   },
   allies: {
     health: 0.6,          // every soldier's health is this much of what its line says: the one number to change
+    // a soldier keeps the share of his health he ended a level with, won or lost, into the next one: nothing refills it
+    // between levels (Lionel, 2026-12-04). In a level green notes heal him, and so do the priest's boss notes and Mozart.
+    // Kept in the run as `hp` on the soldier, a share of his health (none: full); one recruited or bought comes full
     kinds: {
       swordsman: { name: "Swordsman", hp: 90, damage: 1.8, every: 1.6, windup: 0.25, reach: 62, speed: 165, depth: 0.5 },
       archer:    { name: "Flute archer", hp: 40, damage: 1.5, every: 2.3, windup: 0.4, reach: 380, speed: 160, depth: 0.5, dart: 620 },

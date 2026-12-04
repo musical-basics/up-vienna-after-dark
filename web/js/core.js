@@ -12,7 +12,7 @@
 // Helpers (allies, pets, drops) are in party.js, the bosses in boss.js, the two ghosts in ghosts.js.
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
-import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, isCall, isFriend, friends, landings, around, maybeDrop, moveDrops, callNotes, callAlly, makeConvert, followers, wander } from "./party.js";
+import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, isCall, isFriend, friends, landings, around, maybeDrop, moveDrops, callNotes, callAlly, makeConvert, carryConverts, shareOf, followers, wander } from "./party.js";
 import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, flyOwn } from "./boss.js";
 import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
 export { firsts, wants };
@@ -54,11 +54,12 @@ function ledgeNear(g, x, h) {
 
 /* ------------------------------------------------------------------ a game -- */
 // xp: what the wizard brings with him, { level, have }; shoes: 0 to 5; cards: { id:
-// level }; staff: 0 to 3; allies: [{ id, kind, name, power }]; wizard: 1 to 7; shop:
-// what was bought for good; bag: { mana, health, grenade, revive }; ghosts:
+// level }; staff: 0 to 3; allies: [{ id, kind, name, power, hp }] (hp: the share of his health he has, none: full);
+// wizard: 1 to 7; shop: what was bought for good; bag: { mana, health, grenade, revive }; ghosts:
 // { beethoven: true } those he has won; view: how much of the street is in view. Wizard 8 is the priest: his notes
-// turn creatures to his side (bless, convert) and, against a boss, heal his side (mend)
-export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano", chest = false } = {}) {
+// turn creatures to his side (bless, convert) and, against a boss, heal his side (mend). converts: those he turned
+// in the levels before, [{ kind, hp, golden }] (hp: the share of its health it has), who walk with him into this one
+export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], converts = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano", chest = false } = {}) {
   const L = cfg.levels.find((l) => l.n === level) || (cfg.stops || []).find((l) => l.n === level);     // or a boss stop (boss-stops.js)
   if (!L) throw new Error(`no level ${level}`);
   const W = cfg.wizard, startX = cfg.screen.width * cfg.screen.wizardAt, lv = Math.max(1, (xp && xp.level) | 0), E = cfg.exp;
@@ -88,6 +89,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   };
   g.ghosts = makeGhosts(g, ghosts);
   g.allies = makeAllies(g, allies);
+  carryConverts(g, converts);
   spawnWave(g, 0);
   return g;
 }
@@ -1246,16 +1248,17 @@ function bless(g, e, n) {
   if (e.faith >= e.hp - 1e-6) return convert(g, e);
   say(g, "faith", { enemy: e.id, n, faith: e.faith, hp: e.hp });
 }
-// it changes sides: for him what beating it would be (coins, experience, what it leaves), and it fights for him for
-// the rest of the level; more than he may have go home
+// it changes sides: for him what beating it would be (coins, experience, what it leaves), and it fights for him from
+// now on, level after level, until it falls; more than he may have go home. It keeps the share of its health it had
+// (Lionel: "Let's say it was at 50% health when it was converted. It should stay at 50% health")
 function convert(g, e) {
-  const P = g.cfg.priest;
+  const P = g.cfg.priest, part = e.maxHp > 0 ? clamp(e.hp / e.maxHp, 0, 1) : 1;
   e.hp = 0; e.turned = true; e.phrase = null; e.owed = 0; e.wind = -1;
   if (g.attack && g.attack.target === e.id) g.attack.target = 0;
   if (!e.adds) g.stats.killed++;
   g.stats.converted++;
   const home = g.allies.filter((a) => a.convert && a.hp > 0).length >= P.most;
-  if (home) g.leaving.push({ id: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y || 0, face: -1, vx: 0, t: 0 }); else makeConvert(g, e);
+  if (home) g.leaving.push({ id: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y || 0, face: -1, vx: 0, t: 0 }); else makeConvert(g, e, part);
   say(g, "converted", { enemy: e.id, ally: e.id, kind: e.kind, name: e.K.name, x: e.x, z: e.z, y: e.y || 0, home, golden: e.golden, n: g.stats.converted });
   if (e.golden) g.stats.golden++;
   dropCoins(g, e);
@@ -1268,12 +1271,12 @@ function unturned(g, e) {
   g.told.boss = true;
   say(g, "unconvertible", { enemy: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y || 0 });
 }
-// a note on a boss's music heals his side instead: the worst hurt of his (a light flies to him), or him. Nobody hurt,
-// and it costs nothing. (paid: the mana went already, an aimed note)
+// a note on a boss's music heals his side instead: the worst hurt of his soldiers (a light flies to him), or him. Nobody
+// hurt, and it costs nothing. (paid: the mana went already, an aimed note.) Never a convert: nothing heals a convert
 function mend(g, from, paid = false) {
   const B = g.cfg.priest.boss, w = g.wizard, C = g.cfg.fireball;
   const n = Math.round(Math.max(1, g.P.heal * B.heal + (g.P.damage - C.damage * g.P.body.damage)) * g.more.hit * 10) / 10;
-  const who = g.allies.filter((a) => a.hp > 0 && a.hp < a.maxHp - 0.01).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || (w.hp < w.maxHp - 0.01 ? w : null);
+  const who = g.allies.filter((a) => a.hp > 0 && !a.convert && a.hp < a.maxHp - 0.01).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || (w.hp < w.maxHp - 0.01 ? w : null);
   if (!who) { if (paid) say(g, "mend", { n: 0, none: true }); return null; }
   if (!paid) {
     const cost = C.mana * (g.L.mana ?? 1);
@@ -1290,7 +1293,7 @@ function mend(g, from, paid = false) {
   return b;
 }
 function mended(g, b) {
-  const w = g.wizard, a = b.target ? g.allies.find((o) => o.id === b.target && o.hp > 0) : null;
+  const w = g.wizard, a = b.target ? g.allies.find((o) => o.id === b.target && o.hp > 0 && !o.convert) : null;
   if (!b.target) { const n = Math.min(w.maxHp - w.hp, b.dmg); w.hp += n; g.stats.mended += n; say(g, "mend", { n, wizard: true, hp: w.hp }); return; }
   if (!a) return;
   const n = Math.min(a.maxHp - a.hp, b.dmg);
@@ -1425,5 +1428,5 @@ export function score(g) {
   const s = g.stats, G = g.cfg.gold, acc = accuracyOf(g), hp = g.wizard.hp / g.wizard.maxHp, won = g.phase === "won";
   const gold = { coins: s.coins, accuracy: Math.round(G.accuracy * acc), health: Math.round(G.health * hp) };
   gold.total = won ? gold.coins + gold.accuracy + gold.health : 0;
-  return { level: g.level, won, killed: s.killed, total: s.total, accuracy: acc, right: s.right, wrong: s.wrong, health: hp, hp: g.wizard.hp, time: s.time, clean: s.clean, phrases: s.phrases, exp: s.exp, dropped: s.dropped, lostCoins: s.lostCoins, xp: { level: g.wizard.level, have: g.wizard.xp }, gold, staff: g.P.staff, allies: g.allies.filter((a) => a.hp > 0 && !a.convert).map((a) => ({ id: a.id, hp: a.hp, maxHp: a.maxHp })), converted: s.converted, wizard: g.P.wizard, bag: { ...g.bag, grenade: g.grenades }, allyDown: s.allyDown, healed: s.healed, dodged: s.dodged, countered: s.countered };
+  return { level: g.level, won, killed: s.killed, total: s.total, accuracy: acc, right: s.right, wrong: s.wrong, health: hp, hp: g.wizard.hp, time: s.time, clean: s.clean, phrases: s.phrases, exp: s.exp, dropped: s.dropped, lostCoins: s.lostCoins, xp: { level: g.wizard.level, have: g.wizard.xp }, gold, staff: g.P.staff, allies: g.allies.filter((a) => a.hp > 0 && !a.convert).map((a) => ({ id: a.id, hp: a.hp, maxHp: a.maxHp })), converts: g.allies.filter((a) => a.hp > 0 && a.convert).map((a) => ({ kind: a.kind, hp: shareOf(a), ...(a.golden ? { golden: true } : {}) })), converted: s.converted, wizard: g.P.wizard, bag: { ...g.bag, grenade: g.grenades }, allyDown: s.allyDown, healed: s.healed, dodged: s.dodged, countered: s.countered };
 }

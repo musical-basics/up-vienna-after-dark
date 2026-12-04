@@ -56,6 +56,29 @@ it's green."
   hedges) change least: their outline and the side they walk on tell them apart.
 - Tests: `tests/priest_test.mjs` (the paint, the hymn whatever the card, and in the page on desk and phone).
 
+## Converts stay; soldiers keep their wounds (2026-12-04, brief #3965)
+
+Lionel: "The creatures should stay converted with you through the levels. However, converted creatures take two times
+the damage ... you cannot heal the converted creatures ... when the creature is converted, it maintains whatever health
+it had ... make the soldiers also not regenerate their health between rounds. However, you can heal your soldiers via the
+healing spells."
+
+- **Converts stay** (`campaign.js` `keepSide`, `party.js` `carryConverts`): the priest's living converts are kept in his
+  run as `converts: [{ kind, hp, golden }]` (hp: the share of its health) and walk into the next level, boss levels and
+  stops too, in his escort. The cap is still `priest.most` (10) at once; they are never in the army nor count toward it.
+  One that falls is gone.
+- **Twice the damage** (`config.js` `priest.hurt: 2`, in `party.js` `hurtAlly`, where every blow on his side lands).
+- **Nothing heals a convert**: its own card only sets it on (`priest.call.heal` is gone), his boss notes (`mend`), green
+  notes and Mozart pass converts by.
+- **Health at conversion is kept**: a convert joins with the creature's hp / max hp at the moment it turned.
+- **Soldiers keep their health** between levels: `hp` on each soldier in the run, a share of his health (none: full,
+  as every save from before has it). New soldiers come full. In a level green notes, the priest's boss notes and
+  Mozart still heal them.
+- **When it is written**: at the end of a level, won or lost (`afterLevel`, `afterStop`). A level left half way writes
+  nothing, so the next try begins as that level did.
+- **The corner list**: the converts' line has a small bar for each convert with its own health.
+- Test: `tests/converts_stay_test.mjs`.
+
 ## Every character is his own, like an alt (2026-12-04)
 
 Lionel: "you're not supposed to be able to change your level 60 wizard into a level 60 priest just like that ... when you
