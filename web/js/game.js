@@ -1029,7 +1029,9 @@ addEventListener("touchend", () => { pinch = null; });
 
 function frame(now) {
   requestAnimationFrame(frame);
-  const raw = Math.min(0.1, (now - G.last) / 1000 || 0.016);
+  // (a frame's stamp is when the frame began: the first one after a long load can be from before the
+  // clock was set, and a frame that went back in time shook the screen hard for a second)
+  const raw = Math.min(0.1, Math.max(0, (now - G.last) / 1000) || 0.016);
   G.last = now;
   watchSpeed(raw);
   tickAudio(raw);
