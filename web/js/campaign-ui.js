@@ -281,9 +281,10 @@ export function createCampaignUI(X) {
   const HEAD = { hands: (h) => `In ${h.his} hands`, charms: (h) => `Charms about ${h.him}`, ghosts: (h) => `Ghosts at ${h.his} shoulders`, bag: (h) => `In ${h.his} bag`, army: (h) => `Behind ${h.him}, ${h.his} army` };
   const SUB = { hands: "kept for good", charms: "kept for good", ghosts: "won from bosses", bag: "used up in a fight" };
   const sub = (k, ids) => { const m = [...new Set(ids.map((id) => camp.thing(CONFIG, id).most))]; return SUB[k] + (k !== "bag" && k !== "ghosts" && m.length === 1 && Number.isFinite(m[0]) ? `, ${m[0]} steps each` : ""); };
-  // what he has now and what the next step makes of it: its words, and its worth after n steps
+  // what he has now and what the next step makes of it: its words (in his spell's own, when it has some: the priest's
+  // notes turn), and its worth after n steps
   const NOW = {
-    staff: ["Bolts hit", (n, t) => `+${n * t.gives}`], sword: ["Sword cuts", (n, t) => `+${n * t.gives}`], shield: ["Shield takes", (n, t) => `${Math.round(n * t.gives * 100)}%`],
+    staff: [{ says: "Bolts hit", hymn: "Notes turn" }, (n, t) => `+${n * t.gives}`], sword: ["Sword cuts", (n, t) => `+${n * t.gives}`], shield: ["Shield takes", (n, t) => `${Math.round(n * t.gives * 100)}%`],
     purse: ["Coin reach", (n, t) => `+${n * t.gives}`], chant: ["Recruits slower", (n, t) => `${Math.round(n * t.gives * 100)}%`], heal: ["Green notes heal", (n, t) => `+${n * t.gives}`],
     budget: ["Each recruitment", (n, t) => `${CONFIG.recruit.soldiers + n * t.gives}`],
   };
@@ -296,8 +297,8 @@ export function createCampaignUI(X) {
       const K = CONFIG.ghosts[t.ghost], at = (key, i) => (i ? t[key][i - 1] : K[key]), lab = t.says.split("{damage}")[0].trim() || "Blows";
       return [[lab, num(at("damage", n)), end ? null : num(at("damage", n + 1))], ["back in", `${at("again", n)} s`, end ? null : `${at("again", n + 1)} s`]];
     }
-    const N = NOW[id];
-    return N ? [[N[0], N[1](n, t), end ? null : N[1](n + 1, t)]] : [];
+    const N = NOW[id], Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1], lab = N && (typeof N[0] === "string" ? N[0] : N[0][Z.spell] || N[0].says);
+    return N ? [[lab, N[1](n, t), end ? null : N[1](n + 1, t)]] : [];
   }
   // why not, in a few words on the thing itself, and in a line under its words
   function why(id, no) {

@@ -76,9 +76,10 @@ export function createShop({ R, glowM, dotTex, view }) {
       k = { at, box }; kits.set(D.n, k);
     }
     for (const [m, o] of kits) o.at.visible = m === D.n;
-    // the camera takes in the whole of him, hat and staff; the lamp stands behind his shoulder
+    // the camera takes in the whole of him, hat and staff, clear of the mirror's name at the top and his bag at his feet;
+    // the lamp stands behind his shoulder
     const { box } = k, c = box.getCenter(new T.Vector3()), h = box.max.y, tan = Math.tan((cam.fov * PI) / 360), wide = box.max.x - box.min.x, tall = Math.max(2.3, h);
-    const dist = Math.max((tall * 1.18) / (2 * tan), (wide * 1.04) / (2 * tan * aspect) + box.max.z), mid = h * 0.5 + tall * 0.04;
+    const dist = Math.max((tall * 1.3) / (2 * tan), (wide * 1.1) / (2 * tan * aspect) + box.max.z), mid = h * 0.5 - tall * 0.01;
     cam.aspect = aspect; cam.position.set(c.x, mid + 0.75, dist); cam.lookAt(c.x, mid, 0); cam.updateProjectionMatrix();
     lamp.position.x = halo.position.x = c.x - 0.9; l.position.x = lamp.position.x + 0.3;
     return [s, cam];

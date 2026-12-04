@@ -11,7 +11,9 @@
 //   - Beethoven's ghost, not won yet, is dimmed with a lock and "Not won yet", in the list and at his shoulder;
 //   - the army's "N of M" comes from the config (recruit.party), never a number of its own, and the mirror draws a few
 //     soldiers and how many more;
-//   - the mirror shows the wizard he picked, drawn by the game's own art (Edward and Brother Anselm), and her when it is her;
+//   - the mirror shows the wizard he picked, drawn by the game's own art and shown as solid as it draws him (Edward and
+//     Brother Anselm), and her when it is her; the priest's shelves are in his own words (his notes turn), not a fire
+//     wizard's;
 //   - the piano and the keyboard (a ware's badge note buys it, the left hand's badges move with the hand; the arrows or
 //     the moving keys move the highlight, and Enter or middle C presses it, Go on to begin with);
 //   - a phone (390x844 and 375x667): nothing wider than the screen, the mirror first and the bag after it, every ware
@@ -21,6 +23,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import net from "node:net";
 import { spawn } from "node:child_process";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { CONFIG } from "../web/js/config.js";
 import * as camp from "../web/js/campaign.js";
@@ -28,6 +31,25 @@ import * as camp from "../web/js/campaign.js";
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const WEB = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "web");
 const WARES = camp.SHELVES.flatMap((k) => Object.keys(CONFIG.shop[k]));
+// a screenshot's pixels (8-bit RGB or RGBA, as Chrome writes them)
+function png(buf) {
+  let p = 8, w = 0, h = 0, bpp = 3;
+  const idat = [];
+  while (p < buf.length) {
+    const len = buf.readUInt32BE(p), type = buf.toString("ascii", p + 4, p + 8), d = buf.subarray(p + 8, p + 8 + len);
+    if (type === "IHDR") { w = d.readUInt32BE(0); h = d.readUInt32BE(4); bpp = d[9] === 6 ? 4 : 3; } else if (type === "IDAT") idat.push(d); else if (type === "IEND") break;
+    p += 12 + len;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat)), row = w * bpp, out = Buffer.alloc(row * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (row + 1)], src = y * (row + 1) + 1;
+    for (let i = 0; i < row; i++) {
+      const a = i >= bpp ? out[y * row + i - bpp] : 0, b = y ? out[(y - 1) * row + i] : 0, c = y && i >= bpp ? out[(y - 1) * row + i - bpp] : 0, pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      out[y * row + i] = (raw[src + i] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+  }
+  return { w, h, at: (x, y) => { const i = (y * w + x) * bpp; return [out[i], out[i + 1], out[i + 2]]; } };
+}
 
 /* --------------------------------------------------------------------- the keys -- */
 test("every thing on the shelf has a key of its own in either hand, clear of the moving keys, the menu keys and middle C", () => {
@@ -187,19 +209,39 @@ test("the army's 'N of M' is the config's, and the mirror draws a few soldiers a
   } finally { await context.close(); }
 });
 
-test("the mirror shows the wizard he picked, drawn by the game's own art: Edward, then Brother Anselm, then her", async () => {
+test("the mirror shows the wizard he picked, drawn by the game's own art and as solid as it draws him: Edward, Brother Anselm, her", async () => {
   const { page, errors, context } = await open(RUN());
   try {
     const look = async (n) => {
       await page.evaluate((n) => { __vad.run.wizard = n; }, n);
       await shop(page);
       await page.waitForSelector(`#sh-mirror.drawn[data-wizard="${n}"]`, { timeout: 15000 });
-      return page.evaluate(() => {
-        const cv = document.getElementById("sh-fig"), d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, grid = new Array(64).fill(0);
+      await page.waitForTimeout(100);
+      const seen = await page.evaluate(() => {
+        const cv = document.getElementById("sh-fig"), x = cv.getContext("2d"), d = x.getImageData(0, 0, cv.width, cv.height).data, grid = new Array(64).fill(0);
         let lit = 0;
-        for (let y = 0; y < cv.height; y += 2) for (let x = 0; x < cv.width; x += 2) { const i = (y * cv.width + x) * 4; if (d[i + 3] > 0) lit++; grid[Math.floor((y / cv.height) * 8) * 8 + Math.floor((x / cv.width) * 8)] += d[i] + d[i + 1] + d[i + 2]; }
-        return { lit, grid, name: document.getElementById("sh-name").textContent, hands: document.getElementById("sh-h-hands").textContent };
+        for (let y = 0; y < cv.height; y += 2) for (let i = 0; i < cv.width; i += 2) { const k = (y * cv.width + i) * 4; if (d[k + 3] > 0) lit++; grid[Math.floor((y / cv.height) * 8) * 8 + Math.floor((i / cv.width) * 8)] += d[k] + d[k + 1] + d[k + 2]; }
+        // where he stands (the middle half of the picture, top to bottom), but not where something is drawn over him
+        // (his name, the ghosts, the soldiers, the bag at his feet): what the art drew there
+        const m = document.getElementById("sh-mirror").getBoundingClientRect(), b = cv.getBoundingClientRect();
+        const over = [...document.querySelectorAll("#sh-name, #sh-on .sg, #sh-on .men i, #sh-on .belt, #sh-on .more")].map((el) => el.getBoundingClientRect());
+        const at = [];
+        for (let i = 0; i <= 10; i++) for (let j = 0; j <= 14; j++) {
+          const px = Math.round(b.left + b.width * (0.25 + 0.05 * i)), py = Math.round(m.top + 8 + (m.height - 16) * (j / 14));
+          if (over.some((o) => px > o.left - 4 && px < o.right + 4 && py > o.top - 4 && py < o.bottom + 4)) continue;
+          const cx = Math.round(((px - b.left) / b.width) * cv.width), cy = Math.round(((py - b.top) / b.height) * cv.height), q = x.getImageData(cx - 2, cy - 2, 5, 5).data, rgb = [0, 0, 0];
+          for (let k = 0; k < q.length; k += 4) for (let c = 0; c < 3; c++) rgb[c] += q[k + c] / 25;
+          at.push({ x: px, y: py, rgb });
+        }
+        const w = (id) => document.querySelector(`#shop .ware[data-id="${id}"]`);
+        return { lit, grid, at, opacity: getComputedStyle(cv).opacity, name: document.getElementById("sh-name").textContent, hands: document.getElementById("sh-h-hands").textContent,
+          staff: { says: w("staff").querySelector(".says").textContent, nx: w("staff").querySelector(".nx").textContent.trim() }, mozart: w("mozart").querySelector(".says").textContent,
+          words: [...document.querySelectorAll("#shop .ware:not(.w-ghost)")].map((b) => `${b.dataset.id}: ${b.querySelector(".says").textContent} ${b.querySelector(".nx").textContent}`) };
       });
+      // ... and what the page shows there: the same colours (not faded, not see-through)
+      const shot = png(await page.screenshot());
+      seen.shown = seen.at.map(({ x, y, rgb }) => { const got = [0, 0, 0]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const p = shot.at(x + dx, y + dy); for (let c = 0; c < 3; c++) got[c] += p[c] / 9; } return Math.max(...got.map((v, c) => Math.abs(v - rgb[c]))); });
+      return seen;
     };
     const edward = await look(1), anselm = await look(8);
     assert.equal(edward.name, `${CONFIG.wizards[1].name}, as he is now`);
@@ -207,6 +249,20 @@ test("the mirror shows the wizard he picked, drawn by the game's own art: Edward
     assert.ok(edward.lit > 1000 && anselm.lit > 1000, "something is drawn");
     const diff = edward.grid.reduce((s, v, i) => s + Math.abs(v - anselm.grid[i]), 0) / edward.grid.reduce((s, v) => s + v, 1);
     assert.ok(diff > 0.05, `a different wizard in the mirror (${diff.toFixed(3)})`);
+    for (const [who, w] of [["Edward", edward], ["Anselm", anselm]]) {
+      assert.equal(w.opacity, "1", `${who} is not faded`);
+      const off = w.shown.filter((d) => d > 30).length;
+      assert.ok(w.shown.length > 60 && off <= w.shown.length * 0.05, `${who} on the page is what the art drew, as solid: ${off} of ${w.shown.length} places differ`);
+    }
+    // his words: the priest's notes turn (the config's hymn words, where it has some); Mozart's golden bolts are Mozart's
+    const S = CONFIG.shop.upgrades.staff;
+    assert.equal(edward.staff.says, S.says.replace("{gives}", S.gives));
+    assert.match(edward.staff.nx, /^Bolts hit /);
+    assert.equal(anselm.staff.says, S.hymn.replace("{gives}", S.gives));
+    assert.match(anselm.staff.nx, /^Notes turn \+1 → \+2/);
+    for (const id of WARES) { const t = camp.thing(CONFIG, id); if (t.hymn) assert.equal(camp.saysOf(CONFIG, RUN({ wizard: 8 }), id), t.hymn.replace("{gives}", t.gives), `${id} in the priest's words`); }
+    assert.deepEqual(anselm.words.filter((l) => /bolt|fire|burn/i.test(l)), [], "nothing on his shelves is a fire wizard's");
+    assert.match(anselm.mozart, /golden bolts/);
     const n = Object.keys(CONFIG.wizards).map(Number).find((k) => CONFIG.wizards[k].she);
     const her = await look(n);
     assert.equal(her.name, `${CONFIG.wizards[n].name}, as she is now`);

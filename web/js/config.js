@@ -394,7 +394,8 @@ export const CONFIG = {
       revive:  { name: "Spare spring", price: 140, more: 1.6, most: 1, says: "When he falls it winds him up again, once", share: 0.5, safe: 2 },
     },
     upgrades: {
-      staff:  { name: "A better staff", price: 85, more: 1.55, most: 3, gives: 1, says: "Every bolt hits {gives} harder" },
+      // a wizard whose spell has words of its own says them (the priest: hymn), as the cards do
+      staff:  { name: "A better staff", price: 85, more: 1.55, most: 3, gives: 1, says: "Every bolt hits {gives} harder", hymn: "Every note turns {gives} more, and heals more in a boss fight" },
       sword:  { name: "Longer sword", price: 60, more: 1.5, most: 3, gives: 2, says: "The sword cuts {gives} deeper" },
       shield: { name: "Bigger shield", price: 65, more: 1.5, most: 3, gives: 0.06, says: "Takes 6% more of every blow" },
       purse:  { name: "Purse magnet", price: 50, more: 1.5, most: 3, gives: 70, says: "Coins come from farther off" },

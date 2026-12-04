@@ -785,13 +785,15 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 
 /* the mirror: him as he is now, his ghosts at his shoulders, his soldiers behind him, his bag at his feet */
 #shop .sh-mirror { position: relative; flex: 1 1 auto; min-height: 220px; overflow: hidden; border-radius: 150px 150px 20px 20px / 110px 110px 20px 20px; border: 5px solid #d9a441; background: radial-gradient(ellipse at 50% 40%, #3a3f86, #191a4a 70%); box-shadow: 0 0 0 3px #14060c, inset 0 0 0 3px #14060c, inset 0 0 40px #000a, 0 0 30px #ffd46a22; }
-#shop .sh-fig { position: absolute; left: 50%; bottom: 26px; z-index: 2; height: 92%; width: auto; aspect-ratio: 420 / 520; transform: translateX(-50%); opacity: 0; transition: opacity .3s; -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 70%, transparent 100%); }
+/* (the picture is a little taller than the mirror, its top and bottom hidden by the frame even as he hops; only its two
+   sides fade into the glass, well clear of him, so every wizard is as solid as the art draws him) */
+#shop .sh-fig { position: absolute; left: 50%; top: -2px; z-index: 2; height: calc(100% + 12px); width: auto; aspect-ratio: 600 / 520; transform: translateX(-50%); opacity: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
 #shop .sh-mirror.drawn .sh-fig { opacity: 1; }
 #shop .sh-alt { position: absolute; left: 50%; top: 22%; z-index: 2; width: 34%; max-width: 150px; aspect-ratio: 1; transform: translateX(-50%); opacity: 0; animation: sh-alt .3s 1.2s forwards; } #shop .sh-alt svg { display: block; width: 100%; height: 100%; }
 #shop .sh-mirror.drawn .sh-alt { display: none; }
 #shop .sh-mirror.flash { animation: sh-flash .8s ease-out; } #shop .sh-mirror.flash .sh-fig { animation: sh-bounce .5s ease-out; }
-#shop .sh-on .men { position: absolute; bottom: 30px; z-index: 1; display: flex; align-items: flex-end; }
-#shop .sh-on .men.l { right: calc(50% + 62px); flex-direction: row-reverse; } #shop .sh-on .men.r { left: calc(50% + 62px); }
+#shop .sh-on .men { position: absolute; bottom: 30px; z-index: 3; display: flex; align-items: flex-end; }
+#shop .sh-on .men.l { right: calc(50% + 66px); flex-direction: row-reverse; } #shop .sh-on .men.r { left: calc(50% + 66px); }
 #shop .sh-on .men i { width: 50px; height: 50px; margin: 0 -9px; filter: drop-shadow(0 3px 3px #0009); } #shop .sh-on .men i svg { display: block; width: 100%; height: 100%; }
 #shop .sh-on .men i:nth-child(2n) { transform: translateY(-14px) scale(.9); } #shop .sh-on .men i.new { animation: sh-pop .5s; }
 #shop .sh-on .more { position: absolute; right: 18px; bottom: 8px; z-index: 4; padding: 2px 8px 3px; border-radius: 10px; background: #08190fe6; border: 1.5px solid #46e08a88; font: 700 15px/1 Barlow, sans-serif; color: #c9ffe0; }
@@ -799,7 +801,7 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 #shop .sh-on .sg.l { right: calc(50% + 82px); } #shop .sh-on .sg.r { left: calc(50% + 82px); }
 #shop .sh-on .sg.won { filter: drop-shadow(0 0 12px #c9e8ff); animation: sh-float 3s ease-in-out infinite; } #shop .sh-on .sg.not { opacity: .3; filter: grayscale(1) brightness(.6); }
 #shop .sh-on .sg.new { animation: sh-pop .5s, sh-float 3s .5s ease-in-out infinite; }
-#shop .sh-on .sg small { position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); white-space: nowrap; font: 700 11.5px/1 Barlow, sans-serif; color: #dfe6ff; } #shop .sh-on .sg.not small { color: #fff; }
+#shop .sh-on .sg small { position: absolute; left: 50%; top: 100%; margin-top: 2px; transform: translateX(-50%); white-space: nowrap; font: 700 11.5px/1 Barlow, sans-serif; color: #dfe6ff; text-shadow: 0 1px 2px #000, 0 0 6px #000c; } #shop .sh-on .sg.not small { color: #fff; }
 #shop .sh-on .belt { position: absolute; left: 50%; bottom: 6px; z-index: 4; display: flex; gap: 6px; padding: 3px 8px; transform: translateX(-50%); border-radius: 12px; background: #14060cd0; border: 1.5px solid #d9a44199; }
 #shop .sh-on .belt span { display: inline-flex; align-items: center; gap: 2px; font: 700 13px/1 Barlow, sans-serif; color: #fff; } #shop .sh-on .belt svg { width: 22px; height: 22px; }
 #shop .sh-on .belt .zero { opacity: .45; } #shop .sh-on .belt .new { animation: sh-pop .5s; }

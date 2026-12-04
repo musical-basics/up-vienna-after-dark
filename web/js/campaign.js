@@ -141,11 +141,12 @@ export function buy(cfg, run, id) {
   if (t.unit) run.allies.push(soldier(cfg, run, t.unit, { paid: true })); else if (t.shelf === "items") run.bag[id]++; else run.shop[id] = (run.shop[id] | 0) + 1;
   return true;
 }
-// what it says on the shelf. A ghost's steps say what he has now and what the next step makes of it ("3.2 → 3.8"),
-// and once they are all his, what he has
+// what it says on the shelf: in the words of his spell when it has some (the priest's notes turn instead of hitting).
+// A ghost's steps say what he has now and what the next step makes of it ("3.2 → 3.8"), and once they are all his, what
+// he has
 export function saysOf(cfg, run, id) {
-  const t = thing(cfg, id);
-  if (!t.ghost) return t.says.replace("{gives}", t.gives);
+  const t = thing(cfg, id), Z = cfg.wizards[run.wizard] || cfg.wizards[1];
+  if (!t.ghost) return ((Z.spell && t[Z.spell]) || t.says).replace("{gives}", t.gives);
   const n = Math.min(t.most, (run.shop && run.shop[id]) | 0), K = cfg.ghosts[t.ghost];
   const at = (key, i) => (i ? t[key][i - 1] : K[key]), num = (v) => String(Math.round(v * 10) / 10);
   return t.says.replace(/\{(damage|again)\}/g, (m, key) => (n < t.most ? `${num(at(key, n))} → ${num(at(key, n + 1))}` : num(at(key, n))));
