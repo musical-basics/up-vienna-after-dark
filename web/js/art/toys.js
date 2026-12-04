@@ -72,7 +72,11 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     else { const back = new T.Mesh(new T.PlaneGeometry(160, 40), new T.MeshToonMaterial({ color: "#1c1f44" })); back.rotation.x = -PI / 2; back.position.set(0, -0.03, -24); g.add(back); ground.userData.back = back; }
     const sky = skyTexture(p);
     scene.add(g);
-    const o = { g, tiles, ground, tex, sky, groundC: gm.color.clone(), fog: { street: "#1d1c50", gate: "#2a2260", vineyard: "#25306c", alley: "#15153a" }[p] || (PLACES[p] && PLACES[p].fog) || "#1d1c50", live: PLACES[p] && PLACES[p].live ? PLACES[p].live(g) : null, inside: !!(PLACES[p] && PLACES[p].inside) };
+    // (#3973: what a tile of the street takes up, to leave out one the camera cannot see: its box, not the round
+    // three.js would test, which is far bigger than a long low street and takes in a tile wholly off the screen)
+    const tileBox = new T.Box3();
+    for (const m of tiles[0].children) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); tileBox.union(m.geometry.boundingBox); }
+    const o = { g, tiles, tileBox, ground, tex, sky, groundC: gm.color.clone(), fog: { street: "#1d1c50", gate: "#2a2260", vineyard: "#25306c", alley: "#15153a" }[p] || (PLACES[p] && PLACES[p].fog) || "#1d1c50", live: PLACES[p] && PLACES[p].live ? PLACES[p].live(g) : null, inside: !!(PLACES[p] && PLACES[p].inside) };
     places.set(p, o);
     return o;
   }
@@ -335,6 +339,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     weather.resize(v.S * 100 * D * v.dpr);
   }
   let diagFrames = 0;
+  const seen3 = new T.Frustum(), seenM = new T.Matrix4(), seenB = new T.Box3();
   function draw(c, f) {
     if (!f || !f.view || !(f.view.W > 0) || !(f.view.H > 0) || !(f.view.S > 0)) return;
     view = f.view;
@@ -343,7 +348,8 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (place !== wantPlace || !made || sky !== (f.weather || null)) { place = wantPlace; sky = f.weather || null; use(place); }
     aimCamera(f);
     const cx = cam.position.x, t = f.t, L = LEN;
-    made.tiles.forEach((tile, i) => { tile.position.x = (Math.floor(cx / L) + i - 1) * L; });
+    seen3.setFromProjectionMatrix(seenM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    made.tiles.forEach((tile, i) => { tile.position.x = (Math.floor(cx / L) + i - 1) * L; tile.visible = seen3.intersectsBox(seenB.copy(made.tileBox).translate(tile.position).applyMatrix4(made.g.matrixWorld)); });
     made.ground.position.x = Math.round(cx / 4) * 4; made.tex.offset.x = 0; if (made.ground.userData.back) made.ground.userData.back.position.x = cx;
     if (made.live) guard("live:" + place, () => made.live(f, cx, LEN));
     moon.visible = !made.inside;

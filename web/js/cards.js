@@ -21,7 +21,7 @@ export function createCards(cfg) {
   const LABEL_FONT = "700 SIZEpx 'Barlow Condensed', Barlow, sans-serif";
   const labelFont = (px) => LABEL_FONT.replace("SIZE", px.toFixed(2));
   const widths = new Map();
-  let meter = null;
+  let meter = null, measured = 0;
   function textW(text, px) {
     const k = `${px.toFixed(2)}|${text}`;
     let w = widths.get(k);
@@ -29,7 +29,7 @@ export function createCards(cfg) {
       if (!meter) meter = document.createElement("canvas").getContext("2d");
       meter.font = labelFont(px);
       w = meter.measureText(text).width;
-      if (widths.size > 4000) widths.clear();
+      if (widths.size > 4000) { widths.clear(); measured++; }
       widths.set(k, w);
     }
     return w;
@@ -39,7 +39,18 @@ export function createCards(cfg) {
   // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
   // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
   // With a label (forms of it, longest first), a line of words over the staff.
+  // (#3973: worked out once for each card's music, and again only when something it depends on changes)
+  const sized = new WeakMap();
   function sizeOf(e, letters, role, maxW = Infinity, label = null, S = 1) {
+    let m = sized.get(e);
+    if (!m) sized.set(e, (m = []));
+    for (const o of m) if (o.letters === letters && o.role === role && o.maxW === maxW && o.label === label && o.S === S && o.sp === sp && o.z === z && o.measured === measured) return o.out;
+    const out = sizeOf_(e, letters, role, maxW, label, S);
+    if (m.length >= 8) m.shift();
+    m.push({ letters, role, maxW, label, S, sp, z, measured, out });
+    return out;
+  }
+  function sizeOf_(e, letters, role, maxW, label, S) {
     const rawSp = sp;
     const padLeftSp = e.padLeft || 0;
     const padRightSp = e.padRight || 0;
@@ -369,7 +380,7 @@ export function createCards(cfg) {
       if (n.t < m.b + M && n.b > m.t - M && b.t < q.b + M && b.b > q.t - M) return (b.x - q.x) * (n.x - m.x) < 0;
       return n.l < m.r + M && n.r > m.l - M && b.l < q.r + M && b.r > q.l - M && (b.y - q.y) * (n.y - m.y) < 0;
     };
-    const cover = (b) => { let s = 0; for (const h of heads) { const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t); if (ow > 0 && oh > 0) s += ow * oh * h.w; } return s; };
+    const cover = (b, hs = heads) => { let s = 0; for (const h of hs) { const ow = Math.min(b.r, h.r) - Math.max(b.l, h.l), oh = Math.min(b.b, h.b) - Math.max(b.t, h.t); if (ow > 0 && oh > 0) s += ow * oh * h.w; } return s; };
 
     for (const c of cards) {
       c.lo = c.w / 2 + 8; c.hi = Math.max(c.lo, V.w - c.w / 2 - 8);
@@ -431,13 +442,46 @@ export function createCards(cfg) {
     // one it would reach only by passing through another card, unless there is no other (loose). With skip, a card
     // that is going too: where it is now does not count; m: how near the others as they are now it may be, and mt
     // how near their places
+    // (#3973, the same place found sooner: a place is weighed first by what it costs before the heads it covers, which
+    // it costs at least, and one no cheaper than the best so far is not looked at further; and down each way aside,
+    // the heights surely not free are worked out once from the others (inside what one covers or must stay clear of,
+    // by more than a hair), and not tried. Every other height is tried as before, in the same order)
+    const E = 1e-6;
+    function notFree(c, x, taken, coming, skip, m, mt) {
+      const l = x - c.w / 2, r = x + c.w / 2, h = c.h, no = [];
+      const near = (q, mm, o) => {
+        if (l < q.r + mm && r > q.l - mm) no.push(q.t - mm + E, q.b + mm + h - E);
+        if (l < q.r && r > q.l) { if (behind(c, o)) no.push(q.t - M + 0.5 + E, Infinity); else if (behind(o, c)) no.push(-Infinity, q.y + h + M - 0.5 - E); }
+      };
+      for (const k of f.block || []) if (l < k.r && r > k.l) no.push(k.t + E, k.b + h - E);
+      for (const o of taken) if (o.c !== c) near(o.b, mt, o.c);
+      if (coming) {
+        for (const a of arriving) if (a.c !== c) near(a.b, m, a.c);
+        for (const o of cards) if (o !== c && o !== skip && o.now) near(o.now, m, o);
+      }
+      // (in order, and those that overlap made one)
+      const n = no.length >> 1, at = Array.from({ length: n }, (_, i) => i).sort((i, j) => no[2 * i] - no[2 * j]), out = [];
+      for (const i of at) { const a = no[2 * i], b = no[2 * i + 1], k = out.length; if (k && a < out[k - 1]) { if (b > out[k - 1]) out[k - 1] = b; } else out.push(a, b); }
+      return out;
+    }
+    const inside = (no, y) => {
+      let lo = 0, hi = (no.length >> 1) - 1, i = -1;
+      while (lo <= hi) { const mid = (lo + hi) >> 1; if (no[2 * mid] < y) { i = mid; lo = mid + 1; } else hi = mid - 1; }
+      return i >= 0 && y < no[2 * i + 1];
+    };
     function find(c, taken, coming, travel, loose = false, skip = null, m = M, mt = M) {
-      let best = null;
+      let best = null, colX = NaN, no = null, flipped = false;
       const tryAt = (x0, y) => {
         const x = clamp(x0, c.bl, c.br);
         if (y > c.maxY + 0.5 || y < c.minY - 0.5) return;
+        let k0 = Math.abs(x - c.home.x) + (y <= c.base ? (c.base - y) * 0.75 : (y - c.base) * 4 + 160);
+        if (c.now) k0 += travel * (Math.abs(x - c.now.x) + Math.abs(y - c.now.y));
+        if (best && k0 >= best.cost) return;
+        if (x !== colX) { colX = x; no = notFree(c, x, taken, coming, skip, m, mt); }
+        if (inside(no, y)) return;
         const b = box(c, x, y);
-        if (covered(b) || taken.some((o) => o.c !== c && (hits(b, o.b, mt) || wrong(c, b, o.c, o.b) || (!loose && flip(c, b, o.c, o.b))))) return;
+        if (covered(b) || taken.some((o) => o.c !== c && (hits(b, o.b, mt) || wrong(c, b, o.c, o.b)))) return;
+        if (!loose && taken.some((o) => o.c !== c && flip(c, b, o.c, o.b))) { flipped = true; return; }
         if (coming && (meetsArriving(c, b, m) || cards.some((o) => o !== c && o !== skip && o.now && (hits(b, o.now, m) || wrong(c, b, o, o.now))))) return;
         let k = costOf(c, b, travel);
         if (best && k >= best.cost) return;
@@ -452,7 +496,8 @@ export function createCards(cfg) {
         for (const y of ys) tryAt(x, y);
       }
       if (!best) for (let x = c.bl; x <= c.br + 0.5; x += 12) for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) tryAt(x, y);       // anywhere free over it
-      if (!best && !loose && c.now) return find(c, taken, coming, travel, true, skip, m, mt);
+      // (loosely only if a place was turned down for that alone: else it would find none again)
+      if (!best && !loose && c.now && flipped) return find(c, taken, coming, travel, true, skip, m, mt);
       return best;
     }
 
@@ -709,18 +754,23 @@ export function createCards(cfg) {
       // those heights is tried (should that miss by a hair, the grid)
       const best1 = (c, list) => {
         const n = c.now, hw = c.w / 2, H = c.h;
+        const add = (xs, x0) => { const x = clamp(x0, c.lo, c.hi), ax = Math.max(0, Math.abs(x - c.home.x) - (hw - 20)); xs.push([Math.hypot(ax, Math.max(0, c.home.y - c.base + 3)) + (n ? 0.07 * Math.abs(x - n.x) : 0), x]); };
+        // (#3973: right over its home and the steps aside from it are the same all through the plan, and worked out
+        // once; then those beside each of the others, and the two put in one order, as one sort of them all would)
+        let own = c.own;
+        if (!own) { own = c.own = []; add(own, c.home.x); for (const d of DX) add(own, c.home.x + d); own.sort((a, b) => a[0] - b[0]); }
+        const more = [];
+        for (const o of list) { add(more, o.b.r + M + hw); add(more, o.b.l - M - hw); }
+        more.sort((a, b) => a[0] - b[0]);
         const xs = [];
-        const add = (x0) => { const x = clamp(x0, c.lo, c.hi), ax = Math.max(0, Math.abs(x - c.home.x) - (hw - 20)); xs.push([Math.hypot(ax, Math.max(0, c.home.y - c.base + 3)) + (n ? 0.07 * Math.abs(x - n.x) : 0), x]); };
-        add(c.home.x); for (const d of DX) add(c.home.x + d);
-        for (const o of list) { add(o.b.r + M + hw); add(o.b.l - M - hw); }
-        xs.sort((a, b) => a[0] - b[0]);
+        for (let i = 0, j = 0; i < own.length || j < more.length; ) xs.push(j >= more.length || (i < own.length && own[i][0] <= more[j][0]) ? own[i++] : more[j++]);
         let best = null, last = NaN;
         const F = [];
         for (const [lx, x] of xs) {
           if (best && lx >= best.k) break;
           if (x === last) continue;
           last = x;
-          const l = x - hw, r = x + hw;
+          const l = x - hw, r = x + hw, hs = heads.filter((hd) => l < hd.r && r > hd.l);      // (the heads it could cover)
           F.length = 0;
           for (const o of list) {
             const q = o.b, s = o.s;
@@ -750,11 +800,11 @@ export function createCards(cfg) {
           for (const [a, b] of segs) {
             const ys = [clamp(c.base, a, b), a, b];
             if (n) ys.push(clamp(n.y, a, b), clamp(c.b.y, a, b));
-            for (const hd of heads) if (l < hd.r && r > hd.l) for (const y of [hd.t, hd.b, hd.t + H, hd.b + H]) if (y > a && y < b) ys.push(y);
+            for (const hd of hs) { if (hd.t > a && hd.t < b) ys.push(hd.t); if (hd.b > a && hd.b < b) ys.push(hd.b); const t2 = hd.t + H, b2 = hd.b + H; if (t2 > a && t2 < b) ys.push(t2); if (b2 > a && b2 < b) ys.push(b2); }
             for (const y of ys) {
               const k0 = lb(c, x, y);
               if (best && k0 >= best.k) continue;
-              const bx = box(c, x, y), k = k0 + cover(bx);
+              const bx = box(c, x, y), k = k0 + cover(bx, hs);
               if (!best || k < best.k) best = { k, b: bx };
             }
           }
@@ -1046,17 +1096,57 @@ export function createCards(cfg) {
   }
 
   function drawCard(x, c, f, art) {
-    const cs = c.sp || sp;
     const pop = c.born < 0.28 ? 0.6 + 0.4 * (1 - (1 - c.born / 0.28) ** 3) + Math.sin(Math.min(1, c.born / 0.28) * Math.PI) * 0.08 : 1;
     const alpha = Math.min(1, c.born / 0.12) * (1 - c.done) * (c.gone ? Math.max(0, 1 - c.gone / 0.2) : 1);
     if (c.done > 0.6 && !c.gone && c.queued) art.chip(x, c, f);
     if (alpha <= 0.02) return;
+    if (still(c) && fromPicture(x, c, f, art)) return;
     const shake = c.wrong > 0 ? Math.sin(f.t * 62) * 9 * c.wrong : 0;
     x.save();
     x.globalAlpha = alpha;
     x.translate(c.x + shake, c.y);
     const s = pop * (1 + c.lit * (c.target ? 0.03 : 0.0)) * (1 - c.done * 0.25);
     x.scale(s, s);
+    face(x, c, f, art, alpha);
+    if (c.target) flame(x, 0, -c.h - 1, f.t);
+    x.restore();
+  }
+
+  // (#3973) A card that only waits (not played, not lit, no wrong note and no flash, wholly come and at its own size)
+  // looks the same from one frame to the next. It is painted once into a picture of its own, at the glass's own
+  // pixels, and the picture is put on the glass each frame, to the pixel; whatever it shows that changes paints it again
+  const pictures = new WeakMap();
+  let fontsNow = 0;
+  if (typeof document !== "undefined") document.fonts?.addEventListener?.("loadingdone", () => fontsNow++);
+  const still = (c) => !c.active && !c.target && !(c.lit > 0.02) && !(c.wrong > 0) && !c.golden && !c.flashes.length && c.born >= 0.28 && c.done === 0 && !c.gone;
+  function fromPicture(x, c, f, art) {
+    const T = x.getTransform(), k = T.a;
+    if (!(k > 0) || T.b !== 0 || T.c !== 0 || T.d !== k) return false;
+    const pad = 6 + 30 / k, ox = (pad + c.w / 2) * k, oy = (pad + c.h) * k;        // (room round it for its shadow)
+    const pw = Math.ceil((c.w + pad * 2) * k), ph = Math.ceil((c.h + pad * 2) * k);
+    if (!(pw > 0 && ph > 0) || pw * ph > 4e6) return false;
+    const key = [k, z, sp, fontsNow, c.w, c.h, c.strip, c.k, c.sp, c.top, c.low, c.staffOffX, c.clipX, c.clipTop, c.letters, c.label, c.labelPx, c.labelY, c.kind, c.role, c.met, c.far, c.queued, c.boss, c.hpTo, c.maxHp, c.unit, Math.round(c.hp * 1000)].join("|");
+    let p = pictures.get(c);
+    if (!p || p.key !== key || p.eng !== c.eng || p.art !== art) {
+      if (!p) { p = { cv: document.createElement("canvas") }; pictures.set(c, p); }
+      if (p.cv.width !== pw || p.cv.height !== ph) { p.cv.width = pw; p.cv.height = ph; }
+      const o = p.cv.getContext("2d");
+      o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, pw, ph);
+      o.setTransform(k, 0, 0, k, ox, oy);
+      face(o, c, f, art, 1);
+      Object.assign(p, { key, eng: c.eng, art });
+    }
+    x.save();
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalAlpha = 1;
+    x.drawImage(p.cv, Math.round(T.a * c.x + T.e - ox), Math.round(T.d * c.y + T.f - oy));
+    x.restore();
+    return true;
+  }
+
+  // the card itself, round (0, 0) at the middle of its bottom edge: the plate, the music in the window, and the strip
+  function face(x, c, f, art, alpha) {
+    const cs = c.sp || sp;
     art.plate(x, c, f);
     const I = art.ink, left = c.staffOffX, topY = -c.h + c.top;
 
@@ -1110,8 +1200,6 @@ export function createCards(cfg) {
     x.restore();
 
     art.strip(x, c, f);
-    if (c.target) flame(x, 0, -c.h - 1, f.t);
-    x.restore();
   }
 
   // whoever takes the attack wears a flame
