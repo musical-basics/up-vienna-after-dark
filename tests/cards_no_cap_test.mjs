@@ -14,6 +14,8 @@
 //     copy and revive;
 //   - a fight with one card taken 30 times, and every card at 30 at once, by the real rules: nothing breaks, the
 //     shield still lets something through, no more than 8 stars at once;
+//   - from level 51 on every creature has more health again (config grow.deep, since a deck now goes on growing):
+//     levels 1 to 50 and the boss stops as they were, the bosses of 60 and 70 their numbers times the same;
 //   - the cards screen (desk 1440x900, phone 390x844) shows a card's level as a word and a number ("Level 12"), inside
 //     the card; a level-12 card can be taken; the kit shows 12; a deal of none, one or two cards never leaves him stuck.
 import test from "node:test";
@@ -276,6 +278,26 @@ function fight(n, cards, allies = []) {
   }
   return { ...out, t, P: g.P };
 }
+test("from level 51 on every creature has more health again; 1 to 50 and the boss stops are as they were", () => {
+  const D = CONFIG.grow.deep, hpOf = (cfg, n, kind) => { const g = core.createGame({ cfg, level: n, seed: 3 }); return core.spawnOne(g, { kind, at: 0, notes: [] }).maxHp; };
+  const none = { ...CFG, grow: { ...CFG.grow, deep: null } };
+  assert.ok(D && D.from === 51 && D.hp > 0 && D.hp <= 0.5, `the knob (${JSON.stringify(D)})`);
+  for (const n of [1, 20, 50, 901, 902, 903, 904, 905]) {
+    const L = CFG.levels.find((l) => l.n === n) || CFG.stops.find((l) => l.n === n);
+    assert.equal(core.deepOf(CFG, L), 1, `level ${n}: as it was`);
+    assert.equal(hpOf(CFG, n, "skeleton"), hpOf(none, n, "skeleton"), `level ${n}: a skeleton as he was`);
+  }
+  for (const n of [51, 60, 61, 70, 75]) {
+    const L = CFG.levels.find((l) => l.n === n);
+    assert.equal(core.deepOf(CFG, L), 1 + D.hp, `level ${n}`);
+    assert.equal(hpOf(CFG, n, "skeleton"), Math.round(CONFIG.enemies.skeleton.hp * core.createGame({ cfg: CFG, level: n, seed: 3 }).more.hp * (1 + D.hp)), `level ${n}: a skeleton has ${D.hp * 100}% more`);
+  }
+  assert.equal(hpOf(CFG, 60, "ferryman"), Math.round(CFG.boss.ferryman.levels[60].hp * (1 + D.hp)), "the Ferryman of 60");
+  assert.equal(hpOf(CFG, 70, "waiter"), Math.round(CFG.boss.waiter.levels[70].hp * (1 + D.hp)), "the Waiter of 70");
+  assert.equal(hpOf(CFG, 902, "ferryman"), CONFIG.enemies.ferryman.hp, "the Ferryman at his stop");
+  assert.equal(hpOf(CFG, 50, "snowmummy"), hpOf(none, 50, "snowmummy"), "the Snow Mummy of 50 as he was");
+});
+
 test("a card taken 30 times (each card, then every card at once), in a real fight: nothing breaks", () => {
   const army = [{ id: "a1", kind: "swordsman", name: "Anton", power: 1.3 }, { id: "a2", kind: "archer", name: "Ferdl", power: 1.3 }];
   for (const [n, cards] of [...IDS.map((id) => [20, { [id]: 30 }]), [60, Object.fromEntries(IDS.map((id) => [id, 30]))], [60, { shield: 30, health: 30 }]]) {

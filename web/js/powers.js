@@ -28,8 +28,8 @@ function toward(last, limit, step, k) {
 //     unless `grow` says another.
 // A card's `grow` (config.js) names the keys the rule would get wrong: a number is the ceiling (or floor) to go toward;
 // "stay" keeps the last number (it is everything already); { most } goes on as an amount but no further than most (a
-// count of things on the screen at once); { step } goes on by that step. A key that is no list (a radius, a time) is
-// the same at every level.
+// count of things on the screen at once); { step } goes on by that step, a share too (a boost with no natural ceiling,
+// as "hit {share%} harder"). A key that is no list (a radius, a time) is the same at every level.
 export function valueAt(cfg, id, key, level) {
   const K = cfg.cards.list[id], v = K && K[key];
   if (!Array.isArray(v) || !v.length) return v;
@@ -39,7 +39,7 @@ export function valueAt(cfg, id, key, level) {
   if (hint === "stay" || len < 2) return last;
   const step = (hint && hint.step) || last - v[len - 2] || (last - v[0]) / (len - 1);
   if (!step) return last;
-  const limit = typeof hint === "number" ? hint : hint && hint.most != null ? null : step < 0 ? last / 2 : shareKey(K, key) && last < 1 ? (1 + last) / 2 : null;
+  const limit = typeof hint === "number" ? hint : hint && typeof hint === "object" ? null : step < 0 ? last / 2 : shareKey(K, key) && last < 1 ? (1 + last) / 2 : null;
   if (limit != null) return toward(last, limit, step, k);
   let x = last + step * k;
   if (hint && hint.most != null) x = step > 0 ? Math.min(hint.most, x) : Math.max(hint.most, x);

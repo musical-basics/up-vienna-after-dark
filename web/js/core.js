@@ -70,7 +70,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   const ctrlKey = cfg.controls?.[control] ? control : "piano";
   const g = {
     cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4,
-    handSwitched: false, handSwitches: 0, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
+    handSwitched: false, handSwitches: 0, chest: chest ? { x: startX + 340, z: 0.5, open: false, done: false } : null, more: { hp: 1 + R.hp * grow + R.late.hp * late, hit: 1 + R.hit * grow + R.late.hit * late, spell: 1 + R.late.hit * late, deep: deepOf(cfg, L) }, late: { hp: (1 + R.hit * grow + R.late.hit * late) / (1 + R.hit * (grow - late)), hit: (1 + R.hp * grow + R.late.hp * late) / (1 + R.hp * (grow - late)) }, hand: L.hand || "r", H: cfg.hands[L.hand || "r"], place: L.place,
     sets: L.sets || { [L.hand || "r"]: L.set || phrases },
     extras: L.extras || { [L.hand || "r"]: L.extra || {} },
     phrases: { ...(L.set || phrases), ...(L.extra || {}) }, own: Object.keys(L.set || phrases),
@@ -119,6 +119,9 @@ export function setDifficulty(g, key) {
   for (const s of g.spells) s.hit = Math.round(s.hit * ratio * 10) / 10;
 }
 
+// from level 51 on, every creature has more health again (config grow.deep: no card has a last level, so a deck goes
+// on growing past 50); a boss stop is as strong as its strength (16), so it is as it was
+export const deepOf = (cfg, L) => { const D = cfg.grow.deep; return D && (L.strength ?? L.n) >= D.from ? 1 + D.hp : 1; };
 export function spawnOne(g, f, k = 0, ahead = 0, lucky = false) {
     const G = g.cfg.golden, D = g.diff || { hp: 1, damage: 1 };
     let K = g.cfg.enemies[f.kind];
@@ -128,7 +131,7 @@ export function spawnOne(g, f, k = 0, ahead = 0, lucky = false) {
     if (own) K = { ...K, hp: own.hp ?? K.hp, exp: own.exp ?? K.exp, coins: own.coins ?? K.coins };
     // lanes: spread out, never twice the same in a row
     const z = clamp([0.5, 0.16, 0.82, 0.34, 0.66, 0.08, 0.92][k % 7], g.edge[0], g.edge[1]);
-    const hp = (K.boss ? K.hp : Math.max(1, Math.round(K.hp * g.more.hp)) * (lucky ? G.hp : 1)) * (D.hp || 1), hit = Math.round(K.hit * g.more.hit * (lucky ? G.hit : 1) * D.damage * 10) / 10;
+    const hp = (K.boss ? Math.round(K.hp * g.more.deep) : Math.max(1, Math.round(K.hp * g.more.hp * g.more.deep)) * (lucky ? G.hp : 1)) * (D.hp || 1), hit = Math.round(K.hit * g.more.hit * (lucky ? G.hit : 1) * D.damage * 10) / 10;
     let x = g.wizard.x + ahead + f.at, on = null;
     if (f.up) { on = ledgeNear(g, x, f.up); if (on) { x = on.x; while (g.enemies.some((o) => o.up === f.up && Math.abs(o.x - x) < g.cfg.crowd.apart * 0.9) && x < on.l.x1 - g.cfg.ledges.margin) x += g.cfg.crowd.apart * 0.5; } }
     const e = {

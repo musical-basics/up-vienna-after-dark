@@ -186,7 +186,12 @@ export const CONFIG = {
 
   // stronger every level: so much of the first level's health and blow is added for each.
   // after level `from` there is more of it: by then he has cards, a shield and a shop
-  grow: { hp: 0.04, hit: 0.02, from: 10, late: { hp: 0.02, hit: 0.09 } },
+  // deep: from level `from` on, every creature has `hp` more health again, on top of the above (a level's own boss
+  // too: his numbers in bosses/numbers.js times the same; the boss stops are as strong as level 16 and stay as they
+  // were). No card has a last level (2026-12-04), so a deck goes on growing past level 50, where it used to stop when
+  // the cards ran out. 0.2: the most the slow test player (tests/levels_61_75_test.mjs) still wins every one of 61 to
+  // 75 with, on every seed; 0.25 and more, he falls on level 73
+  grow: { hp: 0.04, hit: 0.02, from: 10, late: { hp: 0.02, hit: 0.09 }, deep: { from: 51, hp: 0.2 } },
 
   /* ----------------------------------------------------------- the Bellringer */
   // one entry a phase. keep: how near he comes; ring: seconds between two pulls of
