@@ -881,3 +881,10 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #shop *, #shop *::after, .sh-fly { animation: none !important; transition: none !important; }
   #shop .sh-alt { opacity: .8; }
 }
+
+/* the frame rate (#3975): frames a second, just under the coins and the pause button, in green, amber or red */
+.tally { position: relative; }
+#fps { position: absolute; top: calc(100% + 6px); right: 0; padding: 3px 7px; border-radius: 7px; background: #04050dd9; border: 1px solid #ffffff26; font: 700 13px/1 Barlow, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; color: #5fe08a; pointer-events: none; }
+#fps[data-k="mid"] { color: #ffc24a; }
+#fps[data-k="low"] { color: #ff6b6b; }
+#fps[hidden], body:not([data-screen="play"]) #fps { display: none; }

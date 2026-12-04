@@ -46,7 +46,7 @@ window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledreje
 /* ------------------------------------------------------------ what is kept -- */
 const KEY = "vienna-after-dark-cc";
 const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
+const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", fps: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
 if (opt.fireSet !== 2) { opt.fire = CONFIG.fire; opt.fireSet = 2; }      // the default changed to each note (#2062): a charge kept from before it goes with it, once
 if (Q.get("fire") === "each" || Q.get("fire") === "charge") opt.fire = Q.get("fire");
 if (LOCAL && CONFIG.difficulty?.[Q.get("difficulty")]) opt.difficulty = Q.get("difficulty");
@@ -683,7 +683,7 @@ function exitGame() {
 function paintPause() {
   if ($("opt-control")) seg($("opt-control"), opt.control);
   if ($("opt-difficulty")) seg($("opt-difficulty"), opt.difficulty);
-  seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys);
+  seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys); seg($("opt-fps"), opt.fps === "off" ? "off" : "on");
   $("vol-piano").value = opt.piano; $("vol-sfx").value = opt.sfx; $("vol-music").value = opt.music;
   paintMoves($("opt-moves"), (levelOf(G.level) || CONFIG.levels[0]).hand);
   $("opt-zoom").value = Math.round(opt.zoom * 100); $("zoom-n").textContent = opt.zoom > 1 ? `${opt.zoom.toFixed(2).replace(/0$/, "")} times out` : "near";
@@ -1104,6 +1104,7 @@ function frame(now) {
     else if (g.phase === "lost" && !G.endShown && G.stage.lost > 1.6) { G.endShown = true; result(); }
     guardFrame("hints", () => { steps(g); hints(g); });
   }
+  countFrame(now);              // (last: its words are written after the frame has read the screen, see blocked)
 }
 let stepAt = 0;
 function steps() { const w = G.stage.wiz; const n = Math.floor(w.walk / Math.PI); if (n !== stepAt && Math.hypot(w.vx, w.vz * 200) > 10) sfx.step(-0.3); stepAt = n; }
@@ -1365,6 +1366,29 @@ function watchSpeed(dt) {
   if (G.slow > 90 && G.quality > 0.55) { G.quality = Math.max(0.55, G.quality - 0.15); G.slow = 0; size(); }
 }
 
+// The frame rate in the top right corner while he plays (#3975): the frames of the last half second over the time
+// they took, put up four times a second, green at 55 and over, amber from 30, red under that. Only the words and
+// their colour are written, and only when they change. Off in the pause menu (Frame rate), or with ?fps=0
+const fpsTag = $("fps"), FPS_URL = Q.get("fps");
+const fpsNow = { t0: 0, n: 0, lastN: 0, lastT: 0, seen: 0, text: "", k: "" };
+function countFrame(now) {
+  const on = G.screen === "play" && (FPS_URL === "0" ? false : FPS_URL === "1" || opt.fps !== "off");
+  if (fpsTag.hidden === (on && !!fpsNow.text)) fpsTag.hidden = !(on && fpsNow.text);       // (from its first count on)
+  const gap = now - fpsNow.seen;
+  fpsNow.seen = now;
+  // (counted afresh after a pause, another screen or a hidden tab)
+  if (!on || document.hidden || gap > 500) { fpsNow.t0 = 0; fpsNow.lastN = fpsNow.lastT = 0; if (!on || document.hidden) return; }
+  if (!fpsNow.t0) { fpsNow.t0 = now; fpsNow.n = 0; return; }
+  fpsNow.n++;
+  const t = now - fpsNow.t0;
+  if (t < 250) return;
+  const rate = Math.round(((fpsNow.n + fpsNow.lastN) * 1000) / (t + fpsNow.lastT));
+  fpsNow.lastN = fpsNow.n; fpsNow.lastT = t; fpsNow.n = 0; fpsNow.t0 = now;
+  const text = `${rate} fps`, k = rate >= 55 ? "ok" : rate >= 30 ? "mid" : "low";
+  if (text !== fpsNow.text) fpsTag.textContent = fpsNow.text = text;
+  if (k !== fpsNow.k) fpsTag.dataset.k = fpsNow.k = k;
+}
+
 /* ------------------------------------------------------------------ the art -- */
 async function setArt(n) {
   let a = G.arts.get(n);
@@ -1587,6 +1611,7 @@ $("teach-moves").addEventListener("click", (e) => {
   paintTeach();
 });
 wireSeg("opt-keys", (v) => { opt.keys = v; paintKeysVisible(); size(); });
+wireSeg("opt-fps", (v) => { opt.fps = v; });
 function setControl(v) {
   opt.control = CONFIG.controls?.[v] ? v : "piano";
   body.dataset.control = opt.control;

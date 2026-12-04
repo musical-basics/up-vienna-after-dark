@@ -28,6 +28,7 @@
       <div><b id="hud-foes">0</b><span>to go</span></div>
       <div><b id="hud-acc">100%</b><span>right</span></div>
       <button type="button" id="btn-pause" aria-label="Pause (Esc)" title="Pause (Esc)"><svg viewBox="0 0 16 16"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <small id="fps" aria-hidden="true" hidden></small>
     </div>
   </div>
   <div id="party" class="play-only"><div id="kit"></div><div id="friends"></div></div>
@@ -85,6 +86,7 @@
         <div class="opt"><span class="lab">Firing</span><span class="seg" id="opt-fire"><button type="button" data-v="charge">Charge<small>all at the last note</small></button><button type="button" data-v="each">Each note<small>one by one</small></button></span></div>
         <div class="opt"><span class="lab">Letter names</span><span class="seg" id="opt-letters"><button type="button" data-v="auto">In level 1</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
         <div class="opt"><span class="lab">On-screen keys</span><span class="seg" id="opt-keys"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
+        <div class="opt"><span class="lab">Frame rate</span><span class="seg" id="opt-fps"><button type="button" data-v="on">On<small>top right</small></button><button type="button" data-v="off">Off</button></span></div>
         <div class="opt"><span class="lab">Piano</span><input type="range" id="vol-piano" min="0" max="100"></div>
         <div class="opt"><span class="lab">Music</span><input type="range" id="vol-music" min="0" max="100"></div>
         <div class="opt"><span class="lab">Effects</span><input type="range" id="vol-sfx" min="0" max="100"></div>
