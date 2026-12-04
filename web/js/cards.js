@@ -9,8 +9,10 @@ export function createCards(cfg) {
   const C = new Map();
   let sp = cfg.look.staffSpace, z = 1; // staff space and camera card zoom factor
   let planner = null, planT = 0;       // the layout being worked out for the cards (see place), and the time since one was begun
-  const api = { list: [] };
-  api.reset = () => { C.clear(); api.list = []; planner = null; };
+  let clock = 0;                       // the game's time, to tell how long ago a creature struck at him (see choose)
+  const had = new Set(), struck = new Map();
+  const api = { list: [], cap: 0 };
+  api.reset = () => { C.clear(); api.list = []; planner = null; had.clear(); struck.clear(); };
 
   // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
   // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
@@ -71,13 +73,17 @@ export function createCards(cfg) {
         if (d < at) { at = d; nearestActive = e.id; }
       }
     }
+    clock = g.t ?? clock + (dt || 0);
+    api.cap = capOf(g, V, engraved, letters);
+    const show = choose(g, stage, engraved, nearestActive);
 
     for (const e of g.enemies) {
-      if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
+      if (!alive(e) || !e.phrase || !onScreen(g, e) || !show.has(e.id)) continue;
       const a = stage.actors.get(e.id), eng = engraved.get(g.phrases[e.phrase].sheet);
       if (!a || !eng) continue;
       let c = C.get(e.id);
       if (!c) { c = { id: e.id, born: 0, x: 0, y: 0, done: 0, wrong: 0, flashes: [], hp: e.hp }; C.set(e.id, c); }
+      if (c.gone) c.born = 0;                                  // (back from among those with none: it comes as any card does)
       c.keep = true; c.gone = 0;
       c.born += dt;
       c.eng = eng;
@@ -152,6 +158,66 @@ export function createCards(cfg) {
       .filter((c) => c.eng)
       .sort((a, b) => (b.spoken || b.gone ? 1 : 0) - (a.spoken || a.gone ? 1 : 0) || (a.lit > 0.05 ? 1 : 0) - (b.lit > 0.05 ? 1 : 0) || (a.depth ?? 0) - (b.depth ?? 0) || b.gap - a.gap);
   };
+
+  /* ------------------------------------------------------------------ how many --
+     No more creatures have their music up than cards stand side by side in one row over the street
+     where they would sit (api.cap of them: from a card's width behind him, where the camera keeps him,
+     to the right edge of the screen, over the width of this level's cards at this size), so that none
+     need stand on another. The creatures nearest him have theirs; those further back (to the right, as
+     they come) have none, and no thread, till one before them falls or they come nearer: then theirs
+     comes as any card comes. Whoever he is playing keeps its card, and so does whoever is striking at
+     him or could now (winding up a blow, a throw or a charge, diving or charging, or at arm's length),
+     for HOLD seconds after: he is never hit by something he cannot play against. Should more than
+     api.cap of them be able to, they all have theirs. One further back takes the card of one nearer only
+     when it is clearly the nearer (by SWAP), so no card comes and goes as two creatures pass each other.
+     A boss's card, a friend's and a bell's are not counted: they are there as always. */
+  const HOLD = 0.5, SWAP = 110;
+  const away = (g, e) => Math.hypot(Math.abs(e.x - g.wizard.x), e.y || 0);     // (one up on a ledge is farther)
+  function capOf(g, V, engraved, letters) {
+    const ws = [];
+    for (const [id, p] of Object.entries(g.phrases || {})) {
+      const eng = !id.includes(":") && engraved.get(p.sheet);          // (an enemy's music: not a friend's, a bell's or a ghost's)
+      if (eng) ws.push(sizeOf(eng, letters, null, V.w * 0.9).w);
+    }
+    ws.sort((a, b) => a - b);
+    const w = ws.length ? ws[ws.length >> 1] : 200 * z, M = 10 * z, row = V.w * (1 - g.cfg.screen.wizardAt) + w - 8;
+    return Math.max(2, Math.floor((row + M) / (w + M)));
+  }
+  // striking at him, or able to now (see moveEnemy, flying, charging and throwing in core.js)
+  function threat(g, e) {
+    const K = e.K || {}, w = g.wizard;
+    if (e.cast >= 0 || e.mode === "charge" || e.mode === "dive" || (e.wind >= 0 && !e.prey)) return true;
+    if (e.up || e.drop || !(K.reach > 0)) return false;
+    const gap = Math.abs(e.x - w.x), more = g.cfg.crowd.grace;
+    if (K.fly) return gap <= K.reach + 92 + more;                    // (hovering beside him, each at a distance of its own)
+    return gap <= K.reach + more && Math.abs(e.z - w.z) <= g.cfg.street.hitDepth + 0.04;
+  }
+  function choose(g, stage, engraved, target) {
+    const show = new Set(), must = [], spare = [], A = g.attack;
+    for (const e of g.enemies) {
+      if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
+      if (e.K.boss) { show.add(e.id); continue; }
+      if (!stage.actors.get(e.id) || !engraved.get(g.phrases[e.phrase]?.sheet)) continue;
+      if (threat(g, e)) struck.set(e.id, clock);
+      const was = had.has(e.id);
+      if (spoken(g, e)) { if (was) show.add(e.id); continue; }                         // its end in the air: as it was
+      const played = e.id === target || (A && A.target === e.id) || (A && A.phrase === e.phrase && was);
+      (played || clock - (struck.get(e.id) ?? -Infinity) <= HOLD ? must : spare).push(e);
+    }
+    const near = (a, b) => away(g, a) - away(g, b);
+    spare.sort(near);
+    const slots = Math.max(0, api.cap - must.length);
+    const keep = spare.filter((e) => had.has(e.id)).slice(0, slots), rest = spare.filter((e) => !keep.includes(e));
+    while (keep.length < slots && rest.length) keep.push(rest.shift());
+    keep.sort(near);
+    while (rest.length && keep.length && away(g, rest[0]) < away(g, keep[keep.length - 1]) - SWAP) {
+      rest.push(keep.pop()); keep.push(rest.shift()); keep.sort(near); rest.sort(near);
+    }
+    for (const e of [...must, ...keep]) show.add(e.id);
+    had.clear(); for (const id of show) had.add(id);
+    for (const id of [...struck.keys()]) if (clock - struck.get(id) > HOLD) struck.delete(id);
+    return show;
+  }
 
   /* ------------------------------------------------------------------ the places --
      Where each card goes, so that every creature's music is over it and no card ever covers another.

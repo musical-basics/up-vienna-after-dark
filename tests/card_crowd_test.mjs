@@ -1,6 +1,7 @@
-// The music over a crowd (briefs #3782 and #3788): every creature that can be fought has its card,
-// no card covers another, none shakes or jumps, and a card goes with its creature as it walks and as
-// the camera pans. Level 41 changes hands half way (its right hand's music was never engraved before
+// The music over a crowd (briefs #3782 and #3788, and #3816 round 4): no more cards than stand side by
+// side in a row over the street, for the creatures nearest him; whoever he plays, or can be hurt by,
+// always has its card; no card covers another, none shakes or jumps, and a card goes with its creature
+// as it walks and as the camera pans. Level 41 changes hands half way (its right hand's music was never engraved before
 // #3782); level 40 does not. And the cards are layered like the street (#2347): of two cards one over
 // the other, the nearer creature's is the lower, in Vienna and in Für Elise's forest, on a desk and on
 // a phone. Level 45 crowds the street so full that two cards the wrong way round (a creature came
@@ -42,7 +43,7 @@ const runs = {};
 // street crowds round him (kept alive), and every frame the cards are written down. With `elise`, a
 // Für Elise level, and the next two waves called in at once so that the forest crowds too (with
 // creatures up at the back).
-async function crowd(level, secs, elise = false, phone = false) {
+async function crowd(level, secs, elise = false, phone = false, play = 0) {
   const context = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   const errors = [];
@@ -58,6 +59,16 @@ async function crowd(level, secs, elise = false, phone = false) {
   await page.waitForTimeout(800);
   await page.evaluate(() => {
     const { G, core } = __vad;
+    // who can hurt him now, read from the game's own rules (core.js: moveEnemy, flying, charging,
+    // throwing): winding up a blow at him, a throw or a charge, diving or charging, or at arm's length
+    // (hovering beside him, for one that flies)
+    const hurts = (g, e) => {
+      const K = e.K, w = g.wizard, gap = Math.abs(e.x - w.x);
+      if (e.cast >= 0 || e.mode === "charge" || e.mode === "dive" || (e.wind >= 0 && !e.prey)) return true;
+      if (e.up || e.drop) return false;
+      if (K.fly) return gap <= K.reach + 92 + g.cfg.crowd.grace;
+      return gap <= K.reach + g.cfg.crowd.grace && Math.abs(e.z - w.z) <= g.cfg.street.hitDepth + 0.04;
+    };
     G.game.phase = "fight";
     window.__keep = setInterval(() => { const g = G.game; if (!g) return; g.wizard.hp = g.wizard.maxHp; if (g.phase === "lost") g.phase = "fight"; }, 50);
     window.__rec = [];
@@ -72,18 +83,32 @@ async function crowd(level, secs, elise = false, phone = false) {
       for (const id of [...seen.keys()]) if (!fight.some((e) => e.id === id)) seen.delete(id);
       const list = G.cards.list;
       __rec.push({
-        t: g.t, dt: a[5], w: f.view.w,
-        fight: fight.map((e) => ({ id: e.id, on: seen.get(e.id) })),
+        t: g.t, dt: a[5], w: f.view.w, cap: G.cards.cap, played: g.attack ? g.attack.target : 0,
+        // (how far from him: one up on a ledge is farther, as the game has it)
+        fight: fight.map((e) => ({ id: e.id, on: seen.get(e.id), d: Math.hypot(Math.abs(e.x - g.wizard.x), e.y || 0), boss: !!e.K.boss, hurts: hurts(g, e) })),
         cards: list.map((c, i) => ({ id: c.id, i, x: c.x, y: c.y, w: c.w, h: c.h, done: c.done, born: c.born, gone: !!c.gone, spoken: !!c.spoken, role: c.role || null, lit: c.lit || 0, aside: !!c.aside, depth: c.depth, homeX: c.home ? c.home.x : c.hx, hx: c.hx, hy: c.hy })),
       });
     };
   });
   await page.keyboard.down("ArrowRight"); await page.waitForTimeout(3000); await page.keyboard.up("ArrowRight");
   if (elise) await page.evaluate(() => { const { G, core } = __vad, g = G.game; for (const i of [1, 2]) g.L.waves[i]?.foes.forEach((f, k) => core.spawnOne(g, f, k + 3 * i, 150 + 120 * i)); });
-  await page.waitForTimeout(secs * 1000);
+  let played = null;
+  if (play) {
+    // he plays the first note of a creature's music from further back, one that has no card: it begins
+    // that music (its own first note, and nobody else carries it), and its card comes
+    await page.waitForTimeout(play * 1000);
+    played = await page.evaluate(() => {
+      const { G, core } = __vad, g = G.game;
+      const have = new Set(G.cards.list.filter((c) => !c.gone && c.done < 0.5).map((c) => c.id)), open = core.openPhrases(g);
+      const far = g.enemies.filter((e) => core.alive(e) && e.phrase && !e.K.boss && core.onScreen(g, e) && !core.spoken(g, e) && core.inRange(g, e) && !have.has(e.id)).sort((a, b) => core.dist(g, b) - core.dist(g, a));
+      for (const e of far) { const p = g.phrases[e.phrase], n = p.notes[p.chords[0][0]]; if (open.get(n) === e.phrase && core.carriers(g, e.phrase).length === 1) { core.keyDown(g, n); core.keyUp(g, n); return e.id; } }
+      return null;
+    });
+  }
+  await page.waitForTimeout((secs - play) * 1000);
   const rec = await page.evaluate(() => { clearInterval(__keep); return __rec; });
   await context.close();
-  return { rec, errors };
+  return { rec, errors, played };
 }
 
 const shown = (c) => !c.gone && !c.spoken && c.done < 0.5 && c.born > 0.12;
@@ -92,37 +117,65 @@ const meet = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 - 0.5 && a.x + a.w / 2 > b.
 before(async () => {
   server = await startServer();
   browser = await chromium.launch({ channel: "chrome", headless: true });
-  runs[41] = await crowd(41, 20);
+  runs[41] = await crowd(41, 20, false, false, 8);
   runs[40] = await crowd(40, 10);
   runs.elise = await crowd(1, 20, true);
   runs[45] = await crowd(45, 20);
-  for (const [key, level, elise] of [["41 phone", 41, false], ["45 phone", 45, false], ["elise phone", 1, true]]) runs[key] = await crowd(level, 20, elise, true);
+  for (const [key, level, elise, play] of [["41 phone", 41, false, 0], ["45 phone", 45, false, 8], ["elise phone", 1, true, 0]]) runs[key] = await crowd(level, 20, elise, true, play);
 });
 after(async () => { await browser?.close(); server?.child.kill(); });
 
-test("crowd: every fightable creature on the screen has its card, in level 41 (hands change) and level 40", () => {
-  for (const level of [41, 40]) {
-    const { rec, errors } = runs[level];
-    let most = 0;
-    const missing = [], away = new Map();
+// (as cards.js has them: one that could hurt him keeps its card HOLD seconds after, and one further back
+// takes the card of one nearer only when it is nearer by SWAP)
+const HOLD = 0.5, SWAP = 110;
+
+test("crowd: no more cards than fit in a row, for the creatures nearest him, and always for whoever he plays or can be hurt by", (t) => {
+  for (const key of Object.keys(runs)) {
+    const { rec, errors, played } = runs[key], phone = key.includes("phone");
+    let most = 0, cut = 0, playedFrames = 0;
+    const caps = new Set(), hurtAt = new Map(), owed = new Map(), over = [], missing = [];
     for (const fr of rec) {
-      const have = new Set(fr.cards.filter((c) => shown(c) && c.x + c.w / 2 > 0 && c.x - c.w / 2 < fr.w).map((c) => c.id));
-      most = Math.max(most, fr.fight.length);
-      for (const e of fr.fight) {
-        if (have.has(e.id)) { away.delete(e.id); continue; }
-        // (a creature that has only just come on is given a moment for its card to come; and one whose
-        // card goes aside, to be the right way round with another, a moment for it to come back)
-        const a = away.get(e.id) || { t: fr.t, aside: false };
-        if (fr.cards.some((c) => c.id === e.id && c.aside)) a.aside = true;
-        away.set(e.id, a);
-        if (e.on > 0.5 && !(a.aside && fr.t - a.t <= 0.5)) missing.push({ t: +fr.t.toFixed(2), id: e.id });
+      caps.add(fr.cap);
+      const fight = fr.fight.filter((e) => !e.boss), bosses = new Set(fr.fight.filter((e) => e.boss).map((e) => e.id));
+      most = Math.max(most, fight.length);
+      const have = new Set(fr.cards.filter((c) => shown(c) && !c.role && !bosses.has(c.id) && c.x + c.w / 2 > 0 && c.x - c.w / 2 < fr.w).map((c) => c.id));
+      for (const e of fight) if (e.hurts) hurtAt.set(e.id, fr.t);
+      const must = (e) => e.id === fr.played || fr.t - (hurtAt.get(e.id) ?? -Infinity) <= HOLD;
+      if (fr.played && fight.some((e) => e.id === fr.played)) playedFrames++;
+      // never more than fit in a row, unless more than that many can hurt him at once
+      const mustHave = fight.filter((e) => must(e) && have.has(e.id)).length;
+      if (have.size > Math.max(fr.cap, mustHave)) over.push({ t: +fr.t.toFixed(2), cards: have.size, cap: fr.cap, must: mustHave });
+      if (fight.length > fr.cap) cut++;
+      const free = fight.filter((e) => have.has(e.id) && !must(e));
+      for (const e of fight) {
+        if (have.has(e.id)) { owed.delete(e.id); continue; }
+        // owed a card: it can hurt him or is being played; or there is room for it; or a card is up for one
+        // clearly further back that cannot
+        const why = must(e) ? (e.id === fr.played ? "played" : "can hurt him") : have.size < fr.cap ? "room" : free.some((s) => s.d > e.d + SWAP) ? "nearer" : null;
+        if (!why) { owed.delete(e.id); continue; }
+        // (given a moment for its card to come, as before: half a second from when it was owed one, and from
+        // when it came on; this also covers a card gone aside to be the right way round with another)
+        if (!owed.has(e.id)) owed.set(e.id, fr.t);
+        if (e.on > 0.5 && fr.t - owed.get(e.id) > 0.5) missing.push({ t: +fr.t.toFixed(2), id: e.id, why });
       }
-      for (const id of [...away.keys()]) if (!fr.fight.some((e) => e.id === id)) away.delete(id);
+      for (const id of [...owed.keys()]) if (!fight.some((e) => e.id === id)) owed.delete(id);
     }
-    assert.ok(most >= 6, `level ${level}: expected a crowd (6 or more creatures on the screen at once), got ${most}`);
-    assert.equal(missing.length, 0, `level ${level}: ${missing.length} times a creature on the screen had no card, first ${JSON.stringify(missing.slice(0, 5))}`);
-    assert.deepEqual(errors, [], `level ${level}: browser errors`);
+    t.diagnostic(`${key}: ${[...caps].join(" or ")} cards in a row; up to ${most} creatures on the screen, more than fit in ${cut} of ${rec.length} frames`);
+    // a row is four to seven cards on a desk (Für Elise's cards are wider than Vienna's), three or four on a phone held upright
+    for (const k of caps) assert.ok(phone ? k >= 3 && k <= 4 : k >= 4 && k <= 7, `${key}: ${k} cards in a row is not what fits`);
+    if (!key.startsWith("elise")) {
+      assert.ok(most >= 6, `${key}: expected a crowd (6 or more creatures on the screen at once), got ${most}`);
+      assert.ok(cut > 100, `${key}: expected more creatures than cards for a while, got ${cut} frames`);
+    }
+    if (played !== undefined && played !== null) assert.ok(playedFrames > 300, `${key}: expected him to be playing a creature from further back for a while, got ${playedFrames} frames`);
+    assert.equal(over.length, 0, `${key}: more cards than fit in a row ${over.length} times, first ${JSON.stringify(over.slice(0, 3))}`);
+    assert.equal(missing.length, 0, `${key}: ${missing.length} times a creature owed its card had none, first ${JSON.stringify(missing.slice(0, 5))}`);
+    assert.deepEqual(errors, [], `${key}: browser errors`);
   }
+});
+
+test("crowd: he plays a creature from further back, and its card comes", () => {
+  for (const key of [41, "45 phone"]) assert.ok(runs[key].played, `${key}: found no creature without a card whose music he could begin`);
 });
 
 test("overlap: in a crowd no card ever covers another, and a nearer creature's card is painted in front", () => {
@@ -196,7 +249,7 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
       g.enemies = list.map(([x, z], i) => ({ id: i + 1, kind: kinds[i % kinds.length], hp: 10, maxHp: 10, x, z, y: 0, phrase: ids[i % ids.length], golden: false, K: CONFIG.enemies[kinds[i % kinds.length]] }));
       const actors = new Map(g.enemies.map((e) => [e.id, { id: e.id, kind: e.kind, x: e.x, z: e.z, y: 0, tall: 82, dead: -1, seen: true, K: { wide: 68 } }]));
       const f = { view: { w: 1440, card: 1, base: 720 }, cardTop: 72, block: [], project: (x, z, y) => ({ x: x - cam, y: 500 + (z - 0.5) * 160 - y }) };
-      const at = new Map();
+      const at = new Map(), off_ = new Set(), seen = new Set();
       let worst = 0;
       for (let fr = 0; fr < secs * 60; fr++) {
         const t = fr * dt, going = t >= settle;
@@ -205,13 +258,18 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
         g.cam = cam;
         cards.step(g, { wiz: { tall: 112 }, actors }, f, engraved, true, dt);
         for (const e of g.enemies) {
-          const c = cards.get(e.id), off = [c.x - (e.x - cam), c.y];
+          // (only those with a card the whole while: those further back than a row of cards have none)
+          const c = cards.get(e.id);
+          if (!c || c.gone) { at.delete(e.id); off_.add(e.id); continue; }
+          const off = [c.x - (e.x - cam), c.y];
           if (t < settle) { at.set(e.id, off); continue; }
           const a = at.get(e.id);
+          if (!a || off_.has(e.id)) continue;
           worst = Math.max(worst, Math.abs(off[0] - a[0]), Math.abs(off[1] - a[1]));
+          seen.add(e.id);
         }
       }
-      return +worst.toFixed(1);
+      return [+worst.toFixed(1), seen.size];
     }
     const crowd = [[620, 0.2], [700, 0.8], [760, 0.5], [840, 0.35], [900, 0.65], [980, 0.1]];
     return {
@@ -222,24 +280,28 @@ test("lag: a card stays over its creature as it walks and as the camera pans, al
     };
   });
   await context.close();
-  assert.ok(out.walk <= 6, `the card of a walking creature lags it by ${out.walk} px (at most 6)`);
-  assert.ok(out.pan <= 2, `a card lags its creature in a camera pan by ${out.pan} px (at most 2)`);
-  assert.ok(out.crowdWalk <= 6, `in a crowd walking together a card strays ${out.crowdWalk} px from its creature (at most 6)`);
-  assert.ok(out.crowdPan <= 2, `in a camera pan over a crowd a card strays ${out.crowdPan} px from its creature (at most 2)`);
+  // (each: the most a card strayed, and how many cards were measured; in a crowd of six, the nearest have cards)
+  for (const [k, n] of [["walk", 1], ["pan", 1], ["crowdWalk", 3], ["crowdPan", 3]]) assert.ok(out[k][1] >= n, `${k}: only ${out[k][1]} cards to measure`);
+  assert.ok(out.walk[0] <= 6, `the card of a walking creature lags it by ${out.walk[0]} px (at most 6)`);
+  assert.ok(out.pan[0] <= 2, `a card lags its creature in a camera pan by ${out.pan[0]} px (at most 2)`);
+  assert.ok(out.crowdWalk[0] <= 6, `in a crowd walking together a card strays ${out.crowdWalk[0]} px from its creature (at most 6)`);
+  assert.ok(out.crowdPan[0] <= 2, `in a camera pan over a crowd a card strays ${out.crowdPan[0]} px from its creature (at most 2)`);
 });
 
 test("depth: of two cards one over the other the nearer creature's is the lower, in Vienna 41 and 45 and Für Elise 1, on a desk and on a phone", () => {
   for (const key of [41, 45, "elise", "41 phone", "45 phone", "elise phone"]) {
     const { rec, errors } = runs[key];
     const unclear = new Map();               // near>far: the last time the street did not clearly have them so
-    const came = new Map();                  // when each card was first shown
+    const came = new Map(), born = new Map();     // when each card was first shown
     let stacked = 0, deepest = 0;
     const bad = [];
     for (const fr of rec) {
       const all = fr.cards.filter((c) => !c.gone);
       for (const a of all) for (const b of all) if (a !== b && !(a.depth - b.depth > 0.05)) unclear.set(a.id + ">" + b.id, fr.t);
       const cs = fr.cards.filter(shown);
-      for (const c of cs) if (!came.has(c.id)) came.set(c.id, fr.t);
+      // (a card that comes back, after its creature was one too many for a row, has just come too)
+      for (const c of cs) if (!came.has(c.id) || c.born < (born.get(c.id) ?? Infinity)) came.set(c.id, fr.t);
+      for (const c of fr.cards) born.set(c.id, c.born);
       for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
         const a = cs[i], b = cs[j];
         if (Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2) <= 0 || Math.abs(a.depth - b.depth) <= 0.05) continue;
