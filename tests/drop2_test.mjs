@@ -53,13 +53,13 @@ async function startServer(port) {
   throw new Error("Static server failed to start");
 }
 
-test("60 levels load, recruit on every 5th up to 60, bosses on 10/20/30/40/50/60, handSwitchAt on 8 levels", () => {
-  assert.equal(CONFIG.levels.length, 60);
-  assert.equal(CONFIG.gold.par.length, 60);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50, 60]);
+test("75 levels load, recruit on every 5th up to 75, bosses on 10/20/30/40/50/60/70, handSwitchAt on 12 levels", () => {
+  assert.equal(CONFIG.levels.length, 75);
+  assert.equal(CONFIG.gold.par.length, 75);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75]);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50, 60, 70]);
   const sw = CONFIG.levels.filter((l) => l.handSwitchAt > 0);
-  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59]);
+  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59, 63, 67, 71, 74]);
   for (const l of sw) {
     assert.equal(l.switchHand, l.hand === "r" ? "l" : "r"); // to the other hand (55 begins left and goes right)
     assert.ok(Object.keys(l.switchSet).length >= 6);
@@ -208,7 +208,7 @@ test("Enemy ranged projectiles hit allied units standing in their path", () => {
   assert.ok(evs.some((e) => e.type === "allyhurt" && e.ally === ally.id));
 });
 
-test("E2E Playwright: the maps of 60 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
+test("E2E Playwright: the maps of 75 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });

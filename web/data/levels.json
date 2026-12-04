@@ -23477,6 +23477,8052 @@
           "knight"
         ]
       }
+    },
+    {
+      "n": 61,
+      "name": "Vineyard at midnight",
+      "setting": "vineyard",
+      "hand": "r",
+      "weather": "dark",
+      "idea": "Fast scales in E, A, D and Bb, up and over the top",
+      "pace": 1.5,
+      "names": [
+        "E major scale (fast)",
+        "A major scale (fast)",
+        "D major scale (fast)",
+        "Bb major scale (fast)"
+      ],
+      "phrases": {
+        "E-run": {
+          "from": "scale-E-16",
+          "start": 0,
+          "count": 5
+        },
+        "E-up": {
+          "from": "scale-E-16",
+          "start": 0,
+          "count": 8
+        },
+        "E-dn": {
+          "from": "scale-E-16",
+          "start": 7,
+          "count": 8
+        },
+        "E-top": {
+          "from": "scale-E-16",
+          "start": 4,
+          "count": 8
+        },
+        "A-run": {
+          "from": "scale-A-16",
+          "start": 0,
+          "count": 5
+        },
+        "A-up": {
+          "from": "scale-A-16",
+          "start": 0,
+          "count": 8
+        },
+        "A-dn": {
+          "from": "scale-A-16",
+          "start": 7,
+          "count": 8
+        },
+        "A-top": {
+          "from": "scale-A-16",
+          "start": 4,
+          "count": 8
+        },
+        "D-run": {
+          "from": "scale-D-16",
+          "start": 0,
+          "count": 5
+        },
+        "D-up": {
+          "from": "scale-D-16",
+          "start": 0,
+          "count": 8
+        },
+        "D-dn": {
+          "from": "scale-D-16",
+          "start": 7,
+          "count": 8
+        },
+        "D-top": {
+          "from": "scale-D-16",
+          "start": 4,
+          "count": 8
+        },
+        "Bb-run": {
+          "from": "scale-Bb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Bb-up": {
+          "from": "scale-Bb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Bb-dn": {
+          "from": "scale-Bb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Bb-top": {
+          "from": "scale-Bb-16",
+          "start": 4,
+          "count": 8
+        }
+      },
+      "waves": [
+        {
+          "name": "Midnight among the vines",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 867,
+              "notes": [
+                "E-run",
+                "A-run",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 794,
+              "up": 1,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1044,
+              "notes": [
+                "D-up",
+                "E-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1233,
+              "notes": [
+                "Bb-dn",
+                "A-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1403,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1554,
+              "notes": [
+                "A-up",
+                "E-run",
+                "D-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1736,
+              "notes": [
+                "A-run",
+                "D-run",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 920,
+              "up": 2,
+              "notes": [
+                "Bb-run",
+                "E-run",
+                "Bb-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1899,
+              "notes": [
+                "Bb-up",
+                "A-top",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2074,
+              "notes": [
+                "D-top",
+                "A-run",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2230,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2417,
+              "notes": [
+                "Bb-top",
+                "A-dn",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "E-run",
+                "A-run",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1260,
+              "notes": [
+                "Bb-dn",
+                "D-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1400,
+              "notes": [
+                "E-top",
+                "Bb-run",
+                "A-dn"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Something in the barrels",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 1052,
+              "up": 1,
+              "notes": [
+                "E-run",
+                "A-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 880,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1045,
+              "notes": [
+                "Bb-up",
+                "E-run",
+                "D-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1191,
+              "notes": [
+                "A-run",
+                "D-run",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1368,
+              "notes": [
+                "D-top",
+                "Bb-run",
+                "Bb-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1526,
+              "notes": [
+                "E-run",
+                "A-run",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1715,
+              "notes": [
+                "A-top",
+                "A-dn",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 949,
+              "up": 2,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1885,
+              "notes": [
+                "E-run",
+                "A-run",
+                "Bb-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2067,
+              "notes": [
+                "Bb-top",
+                "E-top",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2230,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 2374,
+              "notes": [
+                "E-run",
+                "A-run",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2549,
+              "notes": [
+                "Bb-up",
+                "D-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "A-dn",
+                "A-top",
+                "D-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1260,
+              "notes": [
+                "D-top",
+                "Bb-run",
+                "Bb-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "A-top",
+                "E-up",
+                "E-dn"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The press is turning",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 853,
+              "notes": [
+                "E-run",
+                "A-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 852,
+              "up": 1,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 994,
+              "notes": [
+                "Bb-dn",
+                "E-run",
+                "Bb-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1147,
+              "notes": [
+                "A-run",
+                "D-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1331,
+              "notes": [
+                "A-up",
+                "Bb-run",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1496,
+              "notes": [
+                "E-top",
+                "D-dn",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1642,
+              "notes": [
+                "E-run",
+                "A-run",
+                "Bb-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1819,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1049,
+              "up": 2,
+              "notes": [
+                "E-run",
+                "A-run",
+                "D-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1977,
+              "notes": [
+                "D-top",
+                "E-up",
+                "Bb-up"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2147,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2298,
+              "notes": [
+                "D-up",
+                "E-run",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2480,
+              "notes": [
+                "E-dn",
+                "Bb-dn",
+                "Bb-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2643,
+              "notes": [
+                "E-top",
+                "A-run",
+                "D-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 2787,
+              "notes": [
+                "D-run",
+                "Bb-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "E-top",
+                "D-dn",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "D-top",
+                "Bb-up",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "A-top",
+                "E-up",
+                "E-dn"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 62,
+      "name": "Street lamps in fog",
+      "setting": "street",
+      "hand": "l",
+      "weather": "fog",
+      "idea": "Left hand: the scales of Eb, Ab, Db, Gb and F, down as the right hand goes up",
+      "pace": 1.66,
+      "names": [
+        "Eb major, contrary motion",
+        "Ab major, contrary motion",
+        "Db major, contrary motion",
+        "Gb major, contrary motion",
+        "F major, contrary motion"
+      ],
+      "phrases": {
+        "Eb": "scale-Eb-contrary",
+        "Ab-lo": {
+          "from": "scale-Ab-contrary",
+          "start": 3,
+          "count": 5
+        },
+        "Ab": "scale-Ab-contrary",
+        "Db-lo": {
+          "from": "scale-Db-contrary",
+          "start": 3,
+          "count": 5
+        },
+        "Db": "scale-Db-contrary",
+        "Gb-dn": {
+          "from": "scale-Gb-contrary",
+          "start": 0,
+          "count": 5
+        },
+        "Gb": "scale-Gb-contrary",
+        "F-dn": {
+          "from": "scale-F-contrary",
+          "start": 0,
+          "count": 5
+        },
+        "F": "scale-F-contrary"
+      },
+      "waves": [
+        {
+          "name": "Lamps out in the fog",
+          "foes": [
+            {
+              "kind": "jack",
+              "at": 864,
+              "notes": [
+                "Eb",
+                "Ab",
+                "Db"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 847,
+              "up": 1,
+              "notes": [
+                "Ab-lo",
+                "Db",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1008,
+              "notes": [
+                "Gb",
+                "F-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1164,
+              "notes": [
+                "Gb",
+                "Eb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1351,
+              "notes": [
+                "Eb",
+                "F",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1519,
+              "notes": [
+                "Ab",
+                "Db-lo",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1668,
+              "notes": [
+                "Ab",
+                "F",
+                "Db"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 973,
+              "up": 2,
+              "notes": [
+                "Gb-dn",
+                "Eb",
+                "Db"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1848,
+              "notes": [
+                "Ab-lo",
+                "Db",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1990,
+              "notes": [
+                "Ab",
+                "F",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2163,
+              "notes": [
+                "Eb",
+                "Gb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2317,
+              "notes": [
+                "F",
+                "Ab",
+                "Db"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2502,
+              "notes": [
+                "F-dn",
+                "Eb",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2668,
+              "notes": [
+                "Gb",
+                "Ab",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "Gb",
+                "F",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1260,
+              "notes": [
+                "Db-lo",
+                "F",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1400,
+              "notes": [
+                "Ab",
+                "Gb-dn",
+                "F"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Top hats, no faces",
+          "foes": [
+            {
+              "kind": "jack",
+              "at": 805,
+              "up": 1,
+              "notes": [
+                "Db",
+                "Eb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 877,
+              "notes": [
+                "Ab-lo",
+                "Db",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1059,
+              "notes": [
+                "F",
+                "Gb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1222,
+              "notes": [
+                "Gb",
+                "Eb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1366,
+              "notes": [
+                "F-dn",
+                "Eb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1541,
+              "notes": [
+                "Db",
+                "Ab",
+                "F"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1697,
+              "notes": [
+                "Db-lo",
+                "F",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1002,
+              "up": 2,
+              "notes": [
+                "Gb-dn",
+                "Eb",
+                "F"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1884,
+              "notes": [
+                "Eb",
+                "Ab-lo",
+                "Db"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2033,
+              "notes": [
+                "Ab",
+                "Eb",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2213,
+              "notes": [
+                "Eb",
+                "Db",
+                "F"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2374,
+              "notes": [
+                "Db",
+                "Gb",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2516,
+              "notes": [
+                "F",
+                "F-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2689,
+              "notes": [
+                "Eb",
+                "Ab",
+                "Db"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2843,
+              "notes": [
+                "Ab",
+                "Eb",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "Eb",
+                "Db",
+                "F"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1260,
+              "notes": [
+                "Gb",
+                "Db-lo",
+                "Db"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1400,
+              "notes": [
+                "F",
+                "Gb-dn",
+                "Eb"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Every lamp goes out",
+          "foes": [
+            {
+              "kind": "jack",
+              "at": 850,
+              "notes": [
+                "Eb",
+                "Ab",
+                "Db"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 905,
+              "up": 1,
+              "notes": [
+                "Ab-lo",
+                "Db",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1008,
+              "notes": [
+                "Gb",
+                "F-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1178,
+              "notes": [
+                "Gb",
+                "Eb",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1329,
+              "notes": [
+                "Eb",
+                "F",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1511,
+              "notes": [
+                "Ab",
+                "Db-lo",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1674,
+              "notes": [
+                "Ab",
+                "F",
+                "Db"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1818,
+              "notes": [
+                "Gb-dn",
+                "Eb",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 802,
+              "up": 2,
+              "notes": [
+                "Gb",
+                "Ab-lo",
+                "Ab"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1993,
+              "notes": [
+                "Gb",
+                "F",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2180,
+              "notes": [
+                "F",
+                "Eb",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2348,
+              "notes": [
+                "Ab",
+                "Db",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2497,
+              "notes": [
+                "Gb",
+                "F-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2677,
+              "notes": [
+                "Eb",
+                "Ab",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2838,
+              "notes": [
+                "Gb",
+                "F",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2980,
+              "notes": [
+                "Eb",
+                "Db-lo",
+                "F"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "Db",
+                "Ab",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1260,
+              "notes": [
+                "F",
+                "Gb-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Gb",
+                "Eb",
+                "Ab"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 63,
+      "name": "Big wheel at night",
+      "setting": "fair",
+      "hand": "r",
+      "weather": "dark",
+      "idea": "Arpeggios: C over two octaves, C hands together, C minor, G minor, Eb; then the left hand takes them",
+      "pace": 1.52,
+      "handSwitchAt": 0.5,
+      "names": [
+        "C major arpeggio (2 oct.)",
+        "C major arpeggio (both)",
+        "C minor arpeggio",
+        "G minor arpeggio",
+        "Eb major arpeggio"
+      ],
+      "phrases": {
+        "C2-up": {
+          "from": "arp-C-2oct",
+          "start": 0,
+          "count": 7
+        },
+        "C2-dn": {
+          "from": "arp-C-2oct",
+          "start": 6,
+          "count": 7
+        },
+        "C2-top": {
+          "from": "arp-C-2oct",
+          "start": 3,
+          "count": 7
+        },
+        "C2": "arp-C-2oct",
+        "Cb-up": {
+          "from": "arp-C-both",
+          "start": 0,
+          "count": 4
+        },
+        "Cb": "arp-C-both",
+        "Cm-up": {
+          "from": "arp-Cm",
+          "start": 0,
+          "count": 4
+        },
+        "Cm-dn": {
+          "from": "arp-Cm",
+          "start": 3,
+          "count": 4
+        },
+        "Cm": "arp-Cm",
+        "Gm-up": {
+          "from": "arp-Gm",
+          "start": 0,
+          "count": 4
+        },
+        "Gm-dn": {
+          "from": "arp-Gm",
+          "start": 3,
+          "count": 4
+        },
+        "Gm": "arp-Gm",
+        "Eb-up": {
+          "from": "arp-Eb",
+          "start": 0,
+          "count": 4
+        },
+        "Eb-dn": {
+          "from": "arp-Eb",
+          "start": 3,
+          "count": 4
+        },
+        "Eb": "arp-Eb"
+      },
+      "waves": [
+        {
+          "name": "The wheel turns in the dark",
+          "foes": [
+            {
+              "kind": "horse",
+              "at": 861,
+              "notes": [
+                "Cm",
+                "Cb-up",
+                "C2"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 900,
+              "up": 1,
+              "notes": [
+                "Cm-dn",
+                "Gm-up",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1022,
+              "notes": [
+                "Gm",
+                "Eb-dn",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1195,
+              "notes": [
+                "Cm-up",
+                "Gm-dn",
+                "Cb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1349,
+              "notes": [
+                "Eb",
+                "Eb-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1534,
+              "notes": [
+                "C2-up",
+                "C2-dn",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1700,
+              "notes": [
+                "Cm",
+                "Cb-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1026,
+              "up": 2,
+              "notes": [
+                "Cm-dn",
+                "Gm-up",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1847,
+              "notes": [
+                "Eb-dn",
+                "Cm-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2006,
+              "notes": [
+                "Cb",
+                "Gm-dn",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2146,
+              "notes": [
+                "C2",
+                "Eb",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2317,
+              "notes": [
+                "Eb-up",
+                "Cb-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1120,
+              "notes": [
+                "Cm",
+                "Cm-dn",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "C2-up",
+                "Cm",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "Gm",
+                "Gm-up",
+                "C2-dn"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Every gondola rocking",
+          "foes": [
+            {
+              "kind": "jack",
+              "at": 858,
+              "up": 1,
+              "notes": [
+                "Cb",
+                "Eb-dn",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 874,
+              "notes": [
+                "Eb",
+                "Cm-up",
+                "C2"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1023,
+              "notes": [
+                "Gm-dn",
+                "Eb-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1203,
+              "notes": [
+                "C2-top",
+                "Cm",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1364,
+              "notes": [
+                "C2-up",
+                "Cb-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1506,
+              "notes": [
+                "Gm",
+                "Cm-dn",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1679,
+              "notes": [
+                "Gm-up",
+                "Eb-dn",
+                "Cb"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1055,
+              "up": 2,
+              "notes": [
+                "Cm-up",
+                "Gm-dn",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1833,
+              "notes": [
+                "C2-dn",
+                "Eb-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1999,
+              "notes": [
+                "Gm",
+                "Cm",
+                "C2"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2146,
+              "notes": [
+                "C2-up",
+                "Cb-up",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2324,
+              "notes": [
+                "Cm-dn",
+                "Gm-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2483,
+              "notes": [
+                "Cm",
+                "Cb",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1120,
+              "notes": [
+                "Eb",
+                "Eb-dn",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1260,
+              "notes": [
+                "C2-dn",
+                "Cm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "Gm",
+                "Cm",
+                "C2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The left hand at the top",
+          "foes": [
+            {
+              "kind": "horse",
+              "at": 887,
+              "notes": [
+                "C2-up",
+                "Gm-dn",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 958,
+              "up": 1,
+              "notes": [
+                "Eb-up",
+                "Cb-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1062,
+              "notes": [
+                "Cb",
+                "Cm-dn",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1249,
+              "notes": [
+                "C2-up",
+                "Eb",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1417,
+              "notes": [
+                "C2-dn",
+                "Gm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1566,
+              "notes": [
+                "Eb-dn",
+                "Cm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1746,
+              "notes": [
+                "C2-up",
+                "Gm-dn",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1907,
+              "notes": [
+                "Eb-up",
+                "Cb-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 855,
+              "up": 2,
+              "notes": [
+                "Cm-dn",
+                "Gm-up",
+                "Cb"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2049,
+              "notes": [
+                "C2",
+                "Eb",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2203,
+              "notes": [
+                "C2-dn",
+                "Eb-dn",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2388,
+              "notes": [
+                "C2-up",
+                "Cm",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2554,
+              "notes": [
+                "C2-up",
+                "Cm-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2701,
+              "notes": [
+                "Gm-dn",
+                "Eb-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2879,
+              "notes": [
+                "Cb",
+                "Cb-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "C2",
+                "Eb",
+                "C2-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "Cm",
+                "C2-dn",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "Cm",
+                "Cm-dn",
+                "Eb"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 64,
+      "name": "Gala night at the opera",
+      "setting": "opera",
+      "hand": "r",
+      "weather": "fireworks",
+      "idea": "Whole chords of C and G, four notes at once, the scale of C in octaves, a fast Eb scale",
+      "pace": 1.6,
+      "names": [
+        "Full C major chord",
+        "G major (4 notes)",
+        "C major (4 notes)",
+        "C major in octaves",
+        "Eb major scale (fast)"
+      ],
+      "phrases": {
+        "Cfull": "chord-full-C",
+        "G4": {
+          "from": "chord-4-G",
+          "start": 0,
+          "count": 1
+        },
+        "G4x2": "chord-4-G",
+        "C4": {
+          "from": "chord-4-C",
+          "start": 0,
+          "count": 1
+        },
+        "C4x2": "chord-4-C",
+        "oct-up": {
+          "from": "octave-scale-C",
+          "start": 0,
+          "count": 4
+        },
+        "oct-top": {
+          "from": "octave-scale-C",
+          "start": 4,
+          "count": 4
+        },
+        "oct": "octave-scale-C",
+        "Eb-run": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Eb-up": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Eb-dn": {
+          "from": "scale-Eb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Eb": "scale-Eb-16"
+      },
+      "waves": [
+        {
+          "name": "The boxes fill",
+          "foes": [
+            {
+              "kind": "operaghost",
+              "at": 858,
+              "notes": [
+                "Eb-up",
+                "Eb-run",
+                "oct"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 953,
+              "up": 1,
+              "notes": [
+                "Cfull",
+                "oct-up",
+                "G4x2"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1036,
+              "notes": [
+                "oct-up",
+                "oct-top",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1176,
+              "notes": [
+                "Eb-dn",
+                "C4x2",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1347,
+              "notes": [
+                "G4",
+                "Eb-run",
+                "oct-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1499,
+              "notes": [
+                "oct-top",
+                "G4x2",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1682,
+              "notes": [
+                "oct",
+                "G4x2",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1079,
+              "up": 2,
+              "notes": [
+                "C4x2",
+                "oct-top",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1846,
+              "notes": [
+                "Eb-up",
+                "C4x2",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 2022,
+              "notes": [
+                "oct-up",
+                "Eb-run",
+                "oct"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2179,
+              "notes": [
+                "Eb-up",
+                "Eb-dn",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2367,
+              "notes": [
+                "oct-top",
+                "oct-up",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1120,
+              "notes": [
+                "G4x2",
+                "Eb-up",
+                "oct"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1260,
+              "notes": [
+                "C4",
+                "oct-top",
+                "C4x2"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "Eb-up",
+                "C4x2",
+                "Eb"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Overture and fireworks",
+          "foes": [
+            {
+              "kind": "operaghost",
+              "at": 911,
+              "up": 1,
+              "notes": [
+                "Eb-up",
+                "Eb-run",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 871,
+              "notes": [
+                "oct-up",
+                "Eb-up",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1037,
+              "notes": [
+                "Eb-dn",
+                "G4x2",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1184,
+              "notes": [
+                "Cfull",
+                "oct-top",
+                "C4x2"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1362,
+              "notes": [
+                "Eb",
+                "oct-top",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1521,
+              "notes": [
+                "G4x2",
+                "Eb-run",
+                "oct"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1661,
+              "notes": [
+                "G4",
+                "oct-up",
+                "G4x2"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 808,
+              "up": 2,
+              "notes": [
+                "C4",
+                "oct-top",
+                "C4x2"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1832,
+              "notes": [
+                "C4x2",
+                "Eb-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2015,
+              "notes": [
+                "Eb",
+                "Eb-up",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2179,
+              "notes": [
+                "oct-up",
+                "Eb-up",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 2324,
+              "notes": [
+                "Eb-dn",
+                "G4x2",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2500,
+              "notes": [
+                "oct-top",
+                "Eb-up",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "Eb-dn",
+                "G4x2",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1260,
+              "notes": [
+                "C4x2",
+                "Eb-up",
+                "oct-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Eb",
+                "Eb-up",
+                "Eb-dn"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The whole company sings",
+          "foes": [
+            {
+              "kind": "operaghost",
+              "at": 884,
+              "notes": [
+                "oct-up",
+                "Eb-run",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1011,
+              "up": 1,
+              "notes": [
+                "Eb-dn",
+                "oct-up",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1026,
+              "notes": [
+                "oct-top",
+                "G4x2",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1180,
+              "notes": [
+                "Eb-dn",
+                "G4x2",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1365,
+              "notes": [
+                "C4x2",
+                "oct-top",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1531,
+              "notes": [
+                "Eb-up",
+                "C4x2",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1678,
+              "notes": [
+                "Cfull",
+                "Eb-run",
+                "oct-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1856,
+              "notes": [
+                "oct-up",
+                "G4x2",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 908,
+              "up": 2,
+              "notes": [
+                "G4",
+                "oct-top",
+                "C4x2"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2015,
+              "notes": [
+                "oct",
+                "Eb-dn",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 2186,
+              "notes": [
+                "oct-top",
+                "Eb-run",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2338,
+              "notes": [
+                "G4x2",
+                "oct-up",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2521,
+              "notes": [
+                "oct",
+                "C4x2",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 2685,
+              "notes": [
+                "Eb-up",
+                "G4x2",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2830,
+              "notes": [
+                "Eb-dn",
+                "oct-up",
+                "oct"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "C4",
+                "oct-top",
+                "C4x2"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1260,
+              "notes": [
+                "Eb-dn",
+                "Eb-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Eb",
+                "oct-top",
+                "Eb-dn"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 65,
+      "name": "Fog over the vineyard",
+      "setting": "vineyard",
+      "hand": "r",
+      "weather": "fog",
+      "idea": "Fast scales in Ab, Eb, E and A",
+      "pace": 1.48,
+      "names": [
+        "Ab major scale (fast)",
+        "Eb major scale (fast)",
+        "E major scale (fast)",
+        "A major scale (fast)"
+      ],
+      "phrases": {
+        "Ab-run": {
+          "from": "scale-Ab-16",
+          "start": 0,
+          "count": 5
+        },
+        "Ab-up": {
+          "from": "scale-Ab-16",
+          "start": 0,
+          "count": 8
+        },
+        "Ab-top": {
+          "from": "scale-Ab-16",
+          "start": 4,
+          "count": 8
+        },
+        "Ab-4": {
+          "from": "scale-Ab-16",
+          "start": 0,
+          "count": 4
+        },
+        "Eb-run": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Eb-up": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Eb-dn": {
+          "from": "scale-Eb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Eb-top": {
+          "from": "scale-Eb-16",
+          "start": 4,
+          "count": 8
+        },
+        "Eb-4": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 4
+        },
+        "E-run": {
+          "from": "scale-E-16",
+          "start": 0,
+          "count": 5
+        },
+        "E-up": {
+          "from": "scale-E-16",
+          "start": 0,
+          "count": 8
+        },
+        "E-dn": {
+          "from": "scale-E-16",
+          "start": 7,
+          "count": 8
+        },
+        "E-top": {
+          "from": "scale-E-16",
+          "start": 4,
+          "count": 8
+        },
+        "E-4": {
+          "from": "scale-E-16",
+          "start": 0,
+          "count": 4
+        },
+        "A-run": {
+          "from": "scale-A-16",
+          "start": 0,
+          "count": 5
+        },
+        "A-up": {
+          "from": "scale-A-16",
+          "start": 0,
+          "count": 8
+        },
+        "A-dn": {
+          "from": "scale-A-16",
+          "start": 7,
+          "count": 8
+        },
+        "A-top": {
+          "from": "scale-A-16",
+          "start": 4,
+          "count": 8
+        },
+        "A-4": {
+          "from": "scale-A-16",
+          "start": 0,
+          "count": 4
+        }
+      },
+      "waves": [
+        {
+          "name": "Fog in the rows",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 855,
+              "notes": [
+                "Ab-4",
+                "Eb-run",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1006,
+              "up": 1,
+              "notes": [
+                "E-4",
+                "A-run",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1000,
+              "notes": [
+                "E-up",
+                "Ab-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1157,
+              "notes": [
+                "A-dn",
+                "Eb-4",
+                "Eb-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1345,
+              "notes": [
+                "E-run",
+                "A-4",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1514,
+              "notes": [
+                "Eb-up",
+                "Ab-4",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1664,
+              "notes": [
+                "Eb-run",
+                "E-4",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 832,
+              "up": 2,
+              "notes": [
+                "A-run",
+                "Ab-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1845,
+              "notes": [
+                "A-top",
+                "Ab-up",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1988,
+              "notes": [
+                "Eb-dn",
+                "Eb-4",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2162,
+              "notes": [
+                "E-run",
+                "A-4",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2317,
+              "notes": [
+                "A-dn",
+                "Ab-up",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1120,
+              "notes": [
+                "Ab-4",
+                "Eb-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1260,
+              "notes": [
+                "E-4",
+                "A-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "Ab-top",
+                "E-dn",
+                "Eb-top"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Crows on every post",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 964,
+              "up": 1,
+              "notes": [
+                "Ab-run",
+                "Eb-4",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 868,
+              "notes": [
+                "Ab-up",
+                "E-run",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1051,
+              "notes": [
+                "A-4",
+                "Ab-4",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1215,
+              "notes": [
+                "E-up",
+                "Eb-run",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1360,
+              "notes": [
+                "E-4",
+                "A-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1536,
+              "notes": [
+                "Eb-dn",
+                "Ab-top",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1693,
+              "notes": [
+                "Ab-run",
+                "Eb-4",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 861,
+              "up": 2,
+              "notes": [
+                "E-run",
+                "A-4",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1881,
+              "notes": [
+                "A-up",
+                "Ab-4",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2031,
+              "notes": [
+                "E-top",
+                "Ab-up",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2212,
+              "notes": [
+                "Eb-run",
+                "E-4",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2374,
+              "notes": [
+                "A-run",
+                "Ab-run",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2517,
+              "notes": [
+                "A-dn",
+                "Eb-4",
+                "Eb-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "E-run",
+                "A-4",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "E-dn",
+                "Eb-up",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Eb-dn",
+                "E-dn",
+                "Ab-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The grapes are in",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 881,
+              "notes": [
+                "Ab-4",
+                "Eb-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1064,
+              "up": 1,
+              "notes": [
+                "E-4",
+                "A-run",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1040,
+              "notes": [
+                "Eb-dn",
+                "Ab-run",
+                "A-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1211,
+              "notes": [
+                "E-top",
+                "E-up",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1363,
+              "notes": [
+                "A-dn",
+                "Eb-4",
+                "Eb-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1546,
+              "notes": [
+                "E-run",
+                "A-4",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1710,
+              "notes": [
+                "Ab-4",
+                "Eb-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1855,
+              "notes": [
+                "E-dn",
+                "E-4",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 961,
+              "up": 2,
+              "notes": [
+                "A-run",
+                "Ab-run",
+                "A-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2031,
+              "notes": [
+                "A-top",
+                "Ab-up",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2219,
+              "notes": [
+                "Eb-4",
+                "E-run",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2388,
+              "notes": [
+                "A-4",
+                "Ab-4",
+                "E-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2538,
+              "notes": [
+                "Ab-up",
+                "A-dn",
+                "Eb-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2719,
+              "notes": [
+                "Ab-top",
+                "Eb-run",
+                "E-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2881,
+              "notes": [
+                "Ab-top",
+                "Eb-up",
+                "Eb-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "E-4",
+                "A-run",
+                "E-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "E-dn",
+                "A-up",
+                "A-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Eb-dn",
+                "Ab-up",
+                "E-up"
+              ]
+            }
+          ]
+        }
+      ],
+      "recruit": {
+        "phrasesOf": 65,
+        "who": [
+          "cannon",
+          "archer"
+        ]
+      }
+    },
+    {
+      "n": 66,
+      "name": "Rooftops in snow",
+      "setting": "rooftops",
+      "hand": "l",
+      "weather": "snow",
+      "idea": "Left hand: C in octaves, the G7 to C cadence, the full chord, the C arpeggio, D major down the keys",
+      "pace": 1.6,
+      "names": [
+        "C major in octaves (LH)",
+        "G7 to C, both hands",
+        "Full C major chord",
+        "C major arpeggio (both)",
+        "D major, contrary motion"
+      ],
+      "phrases": {
+        "oct": "octave-scale-C-lh",
+        "cad": "final-cadence-C",
+        "Cfull": "chord-full-C",
+        "arp-up": {
+          "from": "arp-C-both",
+          "start": 0,
+          "count": 4
+        },
+        "arp-dn": {
+          "from": "arp-C-both",
+          "start": 3,
+          "count": 4
+        },
+        "arp": "arp-C-both",
+        "D-hi": {
+          "from": "scale-D-contrary",
+          "start": 0,
+          "count": 4
+        },
+        "D-dn": {
+          "from": "scale-D-contrary",
+          "start": 0,
+          "count": 5
+        },
+        "D": "scale-D-contrary"
+      },
+      "waves": [
+        {
+          "name": "Snow on the chimneys",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 852,
+              "notes": [
+                "arp-up",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1059,
+              "up": 1,
+              "notes": [
+                "Cfull",
+                "arp-dn",
+                "oct"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1014,
+              "notes": [
+                "D",
+                "D-hi",
+                "oct"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1188,
+              "notes": [
+                "oct",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1343,
+              "notes": [
+                "arp-up",
+                "D",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1529,
+              "notes": [
+                "arp",
+                "arp-dn",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1696,
+              "notes": [
+                "arp",
+                "oct",
+                "D"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 885,
+              "up": 2,
+              "notes": [
+                "cad",
+                "D-hi",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1844,
+              "notes": [
+                "arp-up",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2004,
+              "notes": [
+                "arp-dn",
+                "oct",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2145,
+              "notes": [
+                "D",
+                "D-dn",
+                "oct"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2317,
+              "notes": [
+                "arp",
+                "D-hi",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1120,
+              "notes": [
+                "arp",
+                "D",
+                "oct"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1260,
+              "notes": [
+                "arp-up",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "oct",
+                "arp",
+                "D"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Wound up in the cold",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 1017,
+              "up": 1,
+              "notes": [
+                "arp-dn",
+                "oct",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 865,
+              "notes": [
+                "arp",
+                "D-hi",
+                "oct"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1015,
+              "notes": [
+                "arp",
+                "D",
+                "oct"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1196,
+              "notes": [
+                "Cfull",
+                "arp-up",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1358,
+              "notes": [
+                "D",
+                "arp-dn",
+                "arp"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1501,
+              "notes": [
+                "oct",
+                "D-hi",
+                "arp"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1675,
+              "notes": [
+                "D-dn",
+                "arp",
+                "oct"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 914,
+              "up": 2,
+              "notes": [
+                "cad",
+                "arp-up",
+                "D"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1830,
+              "notes": [
+                "arp-dn",
+                "oct",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1997,
+              "notes": [
+                "D",
+                "arp",
+                "oct"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2145,
+              "notes": [
+                "D",
+                "D-hi",
+                "arp"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2324,
+              "notes": [
+                "oct",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2484,
+              "notes": [
+                "arp-up",
+                "D",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "oct",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1260,
+              "notes": [
+                "arp",
+                "arp-dn",
+                "oct"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1400,
+              "notes": [
+                "D",
+                "oct",
+                "arp"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Over the ridge in step",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 878,
+              "notes": [
+                "D-hi",
+                "arp",
+                "oct"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 817,
+              "up": 1,
+              "notes": [
+                "Cfull",
+                "arp-up",
+                "D"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1054,
+              "notes": [
+                "D-dn",
+                "arp-dn",
+                "arp"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1242,
+              "notes": [
+                "arp",
+                "oct",
+                "D"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1411,
+              "notes": [
+                "D-hi",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1561,
+              "notes": [
+                "D",
+                "arp-up",
+                "arp"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1742,
+              "notes": [
+                "oct",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1904,
+              "notes": [
+                "arp-dn",
+                "oct",
+                "D-dn"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1014,
+              "up": 2,
+              "notes": [
+                "D-hi",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2047,
+              "notes": [
+                "D",
+                "arp",
+                "oct"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2202,
+              "notes": [
+                "D",
+                "arp-up",
+                "oct"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2388,
+              "notes": [
+                "oct",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2555,
+              "notes": [
+                "oct",
+                "D-dn",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2703,
+              "notes": [
+                "arp",
+                "arp-dn",
+                "D"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2882,
+              "notes": [
+                "oct",
+                "D-hi",
+                "arp"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "oct",
+                "D",
+                "arp"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1260,
+              "notes": [
+                "oct",
+                "arp",
+                "D"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "D-dn",
+                "arp-up",
+                "D"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 67,
+      "name": "The fair in the rain",
+      "setting": "fair",
+      "hand": "r",
+      "weather": "rain",
+      "idea": "The B minor arpeggio, Burgmüller's Arabesque, C over two octaves, C minor and G minor; then the left hand",
+      "pace": 1.48,
+      "handSwitchAt": 0.5,
+      "names": [
+        "B minor arpeggio",
+        "Arabesque (Burgmüller)",
+        "C major arpeggio (2 oct.)",
+        "C minor arpeggio",
+        "G minor arpeggio"
+      ],
+      "phrases": {
+        "Bm-up": {
+          "from": "arp-Bm",
+          "start": 0,
+          "count": 4
+        },
+        "Bm-dn": {
+          "from": "arp-Bm",
+          "start": 3,
+          "count": 4
+        },
+        "Bm": "arp-Bm",
+        "ara5": {
+          "from": "tune-arabesque",
+          "start": 0,
+          "count": 5
+        },
+        "ara-up": {
+          "from": "tune-arabesque",
+          "start": 5,
+          "count": 5
+        },
+        "ara10": {
+          "from": "tune-arabesque",
+          "start": 0,
+          "count": 10
+        },
+        "C2-up": {
+          "from": "arp-C-2oct",
+          "start": 0,
+          "count": 7
+        },
+        "C2-dn": {
+          "from": "arp-C-2oct",
+          "start": 6,
+          "count": 7
+        },
+        "C2": "arp-C-2oct",
+        "Cm-up": {
+          "from": "arp-Cm",
+          "start": 0,
+          "count": 4
+        },
+        "Cm": "arp-Cm",
+        "Gm-dn": {
+          "from": "arp-Gm",
+          "start": 3,
+          "count": 4
+        },
+        "Gm": "arp-Gm"
+      },
+      "waves": [
+        {
+          "name": "Rain on the carousel",
+          "foes": [
+            {
+              "kind": "horse",
+              "at": 889,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 812,
+              "up": 1,
+              "notes": [
+                "Cm-up",
+                "Gm-dn",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1068,
+              "notes": [
+                "ara-up",
+                "Bm-dn",
+                "C2"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1209,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1381,
+              "notes": [
+                "Gm",
+                "Cm-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1534,
+              "notes": [
+                "Bm",
+                "C2-up",
+                "ara5"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1718,
+              "notes": [
+                "ara5",
+                "Gm-dn",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 938,
+              "up": 2,
+              "notes": [
+                "Bm-dn",
+                "ara5",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1883,
+              "notes": [
+                "Bm-up",
+                "Cm-up",
+                "ara-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2060,
+              "notes": [
+                "Cm",
+                "Gm-dn",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2218,
+              "notes": [
+                "C2",
+                "Gm",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2407,
+              "notes": [
+                "Bm-dn",
+                "ara5",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1120,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "C2-up",
+                "Bm",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "ara-up",
+                "Cm-up",
+                "ara10"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The horses will not stop",
+          "foes": [
+            {
+              "kind": "jack",
+              "at": 1070,
+              "up": 1,
+              "notes": [
+                "Cm",
+                "Gm-dn",
+                "C2"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 862,
+              "notes": [
+                "Gm",
+                "Bm-dn",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1029,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1177,
+              "notes": [
+                "Bm",
+                "ara5",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1356,
+              "notes": [
+                "Bm",
+                "Cm-up",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1516,
+              "notes": [
+                "ara-up",
+                "Gm-dn",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1657,
+              "notes": [
+                "Bm-dn",
+                "ara5",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 967,
+              "up": 2,
+              "notes": [
+                "Bm-up",
+                "Cm-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1829,
+              "notes": [
+                "C2-up",
+                "Gm-dn",
+                "C2"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2013,
+              "notes": [
+                "C2-dn",
+                "ara5",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2178,
+              "notes": [
+                "Bm",
+                "Bm-dn",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2324,
+              "notes": [
+                "ara-up",
+                "ara5",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2501,
+              "notes": [
+                "ara10",
+                "Cm",
+                "C2"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1120,
+              "notes": [
+                "Bm-up",
+                "Cm-up",
+                "Gm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1260,
+              "notes": [
+                "C2-up",
+                "Gm-dn",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "ara5",
+                "Bm-dn",
+                "Bm"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Puddles under the wheel",
+          "foes": [
+            {
+              "kind": "horse",
+              "at": 875,
+              "notes": [
+                "Bm",
+                "ara5",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 870,
+              "up": 1,
+              "notes": [
+                "Bm-up",
+                "Cm-up",
+                "ara-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1018,
+              "notes": [
+                "Cm",
+                "Gm-dn",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1173,
+              "notes": [
+                "ara10",
+                "Gm",
+                "C2"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1359,
+              "notes": [
+                "C2-up",
+                "Bm-dn",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1526,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1674,
+              "notes": [
+                "Bm",
+                "Cm-up",
+                "ara5"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1853,
+              "notes": [
+                "Gm-dn",
+                "Bm-dn",
+                "ara-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1067,
+              "up": 2,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2013,
+              "notes": [
+                "C2-up",
+                "Gm",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2185,
+              "notes": [
+                "C2-up",
+                "Cm-up",
+                "ara10"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2338,
+              "notes": [
+                "C2",
+                "ara5",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2522,
+              "notes": [
+                "Bm",
+                "Gm-dn",
+                "ara5"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2687,
+              "notes": [
+                "ara-up",
+                "Bm-dn",
+                "C2-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2833,
+              "notes": [
+                "ara5",
+                "Bm-up",
+                "Cm"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "ara10",
+                "Gm",
+                "ara5"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "C2",
+                "C2-up",
+                "C2-dn"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "ara5",
+                "Cm-up",
+                "Bm"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 68,
+      "name": "Frost on the vines",
+      "setting": "vineyard",
+      "hand": "r",
+      "weather": "snow",
+      "idea": "Fast scales in Db, Gb, B, Ab and Eb",
+      "pace": 1.5,
+      "names": [
+        "Db major scale (fast)",
+        "Gb major scale (fast)",
+        "B major scale (fast)",
+        "Ab major scale (fast)",
+        "Eb major scale (fast)"
+      ],
+      "phrases": {
+        "Db-run": {
+          "from": "scale-Db-16",
+          "start": 0,
+          "count": 5
+        },
+        "Db-up": {
+          "from": "scale-Db-16",
+          "start": 0,
+          "count": 8
+        },
+        "Db-dn": {
+          "from": "scale-Db-16",
+          "start": 7,
+          "count": 8
+        },
+        "Db-top": {
+          "from": "scale-Db-16",
+          "start": 4,
+          "count": 8
+        },
+        "Gb-run": {
+          "from": "scale-Gb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Gb-up": {
+          "from": "scale-Gb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Gb-dn": {
+          "from": "scale-Gb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Gb-top": {
+          "from": "scale-Gb-16",
+          "start": 4,
+          "count": 8
+        },
+        "B-run": {
+          "from": "scale-B-16",
+          "start": 0,
+          "count": 5
+        },
+        "B-up": {
+          "from": "scale-B-16",
+          "start": 0,
+          "count": 8
+        },
+        "B-dn": {
+          "from": "scale-B-16",
+          "start": 7,
+          "count": 8
+        },
+        "B-top": {
+          "from": "scale-B-16",
+          "start": 4,
+          "count": 8
+        },
+        "Ab-run": {
+          "from": "scale-Ab-16",
+          "start": 0,
+          "count": 5
+        },
+        "Ab-up": {
+          "from": "scale-Ab-16",
+          "start": 0,
+          "count": 8
+        },
+        "Ab-dn": {
+          "from": "scale-Ab-16",
+          "start": 7,
+          "count": 8
+        },
+        "Ab-top": {
+          "from": "scale-Ab-16",
+          "start": 4,
+          "count": 8
+        },
+        "Eb-run": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Eb-up": {
+          "from": "scale-Eb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Eb-dn": {
+          "from": "scale-Eb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Eb-top": {
+          "from": "scale-Eb-16",
+          "start": 4,
+          "count": 8
+        },
+        "Eb": "scale-Eb-16"
+      },
+      "waves": [
+        {
+          "name": "Frost on the leaves",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 886,
+              "notes": [
+                "Db-run",
+                "Gb-run",
+                "Db-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 865,
+              "up": 1,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Gb-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1032,
+              "notes": [
+                "B-up",
+                "Eb-run",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 1190,
+              "notes": [
+                "Ab-dn",
+                "Db-run",
+                "Gb-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1379,
+              "notes": [
+                "Gb-run",
+                "B-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1549,
+              "notes": [
+                "Db-top",
+                "Ab-run",
+                "B-top"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1700,
+              "notes": [
+                "Eb-run",
+                "Db-run",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 991,
+              "up": 2,
+              "notes": [
+                "Gb-run",
+                "B-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1882,
+              "notes": [
+                "Ab-up",
+                "Ab-top",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2026,
+              "notes": [
+                "Eb-dn",
+                "Ab-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2201,
+              "notes": [
+                "Eb-run",
+                "Db-run",
+                "Db-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2357,
+              "notes": [
+                "Gb-top",
+                "Gb-dn",
+                "Db-dn"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2544,
+              "notes": [
+                "B-up",
+                "Gb-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Ab-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1260,
+              "notes": [
+                "Eb-run",
+                "Db-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "Eb-top",
+                "Db-top",
+                "Db-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Ice in the barrels",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 823,
+              "up": 1,
+              "notes": [
+                "Gb-run",
+                "B-run",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 859,
+              "notes": [
+                "Ab-run",
+                "Eb-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1043,
+              "notes": [
+                "Ab-top",
+                "Db-run",
+                "Gb-dn"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 1208,
+              "notes": [
+                "Eb-dn",
+                "Gb-run",
+                "B-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1354,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Db-up"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1531,
+              "notes": [
+                "Gb-dn",
+                "Eb-run",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1689,
+              "notes": [
+                "Eb",
+                "B-up",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1020,
+              "up": 2,
+              "notes": [
+                "Db-run",
+                "Gb-run",
+                "Ab-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1878,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Eb-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2029,
+              "notes": [
+                "Gb-top",
+                "Db-top",
+                "Db-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2211,
+              "notes": [
+                "Eb-run",
+                "Db-run",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2374,
+              "notes": [
+                "B-dn",
+                "Gb-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 2518,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1120,
+              "notes": [
+                "Eb-dn",
+                "Eb-run",
+                "Eb-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "Db-top",
+                "Db-up",
+                "Gb-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "B-top",
+                "Gb-dn",
+                "Ab-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The last of the harvest",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 872,
+              "notes": [
+                "Db-run",
+                "Gb-run",
+                "B-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 923,
+              "up": 1,
+              "notes": [
+                "B-run",
+                "Ab-run",
+                "Ab-dn"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1032,
+              "notes": [
+                "Eb-up",
+                "Eb-run",
+                "Eb"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 1204,
+              "notes": [
+                "Db-top",
+                "Db-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1357,
+              "notes": [
+                "Gb-top",
+                "Gb-up",
+                "Db-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1541,
+              "notes": [
+                "Gb-run",
+                "B-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1706,
+              "notes": [
+                "Ab-run",
+                "Eb-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1852,
+              "notes": [
+                "Eb-dn",
+                "Db-run",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 820,
+              "up": 2,
+              "notes": [
+                "Gb-run",
+                "B-run",
+                "Db-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2029,
+              "notes": [
+                "Eb-top",
+                "Gb-dn",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2218,
+              "notes": [
+                "Ab-run",
+                "Eb-run",
+                "B-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2388,
+              "notes": [
+                "Db-run",
+                "Gb-run",
+                "Ab-dn"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2539,
+              "notes": [
+                "Eb-up",
+                "B-run",
+                "Gb-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2721,
+              "notes": [
+                "B-top",
+                "Db-top",
+                "Ab-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2884,
+              "notes": [
+                "Eb",
+                "Gb-up",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 3028,
+              "notes": [
+                "Ab-run",
+                "Eb-run",
+                "B-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1120,
+              "notes": [
+                "Ab-top",
+                "Db-run",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "Db-dn",
+                "Eb-dn",
+                "Ab-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Eb-top",
+                "Db-up",
+                "Db-top"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 69,
+      "name": "The workshop in fog",
+      "setting": "workshop",
+      "hand": "l",
+      "weather": "fog",
+      "idea": "Left hand: Kuhlau's Sonatina, Alberti bass in sixteenths, C over two octaves, the Arabesque, G7 to C",
+      "pace": 1.6,
+      "names": [
+        "Sonatina in C (Kuhlau)",
+        "Alberti bass, sixteenths",
+        "C major scale (2 oct., LH)",
+        "Arabesque (Burgmüller)",
+        "G7 to C, both hands"
+      ],
+      "phrases": {
+        "kuh4": {
+          "from": "tune-kuhlau",
+          "start": 0,
+          "count": 4
+        },
+        "kuh8": {
+          "from": "tune-kuhlau",
+          "start": 0,
+          "count": 8
+        },
+        "alb4": {
+          "from": "alberti-16-C",
+          "start": 0,
+          "count": 4
+        },
+        "alb8": {
+          "from": "alberti-16-C",
+          "start": 0,
+          "count": 8
+        },
+        "alb": "alberti-16-C",
+        "sc4": {
+          "from": "scale-C-2oct-lh",
+          "start": 0,
+          "count": 4
+        },
+        "sc-up": {
+          "from": "scale-C-2oct-lh",
+          "start": 0,
+          "count": 8
+        },
+        "sc-hi": {
+          "from": "scale-C-2oct-lh",
+          "start": 7,
+          "count": 8
+        },
+        "sc-dn": {
+          "from": "scale-C-2oct-lh",
+          "start": 14,
+          "count": 8
+        },
+        "sc-run": {
+          "from": "scale-C-2oct-lh",
+          "start": 0,
+          "count": 15
+        },
+        "ara2": {
+          "from": "tune-arabesque",
+          "start": 0,
+          "count": 2
+        },
+        "ara": "tune-arabesque",
+        "cad": "final-cadence-C"
+      },
+      "waves": [
+        {
+          "name": "Fog through the shutters",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 883,
+              "notes": [
+                "kuh4",
+                "alb8",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 918,
+              "up": 1,
+              "notes": [
+                "ara2",
+                "sc4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1046,
+              "notes": [
+                "alb8",
+                "alb4",
+                "alb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1221,
+              "notes": [
+                "sc-up",
+                "kuh8",
+                "sc-run"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1377,
+              "notes": [
+                "kuh4",
+                "alb8",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1564,
+              "notes": [
+                "kuh8",
+                "sc-dn",
+                "ara"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1732,
+              "notes": [
+                "ara",
+                "sc4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1044,
+              "up": 2,
+              "notes": [
+                "kuh8",
+                "alb4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1881,
+              "notes": [
+                "cad",
+                "sc-up",
+                "kuh4"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2042,
+              "notes": [
+                "alb8",
+                "sc4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2184,
+              "notes": [
+                "alb8",
+                "sc-up",
+                "alb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2357,
+              "notes": [
+                "sc-hi",
+                "kuh8",
+                "sc-run"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1120,
+              "notes": [
+                "sc-dn",
+                "alb4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1260,
+              "notes": [
+                "sc-up",
+                "kuh4",
+                "ara"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "ara",
+                "kuh8",
+                "sc-hi"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The music boxes all play",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 876,
+              "up": 1,
+              "notes": [
+                "alb8",
+                "sc4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 856,
+              "notes": [
+                "sc-up",
+                "kuh8",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1007,
+              "notes": [
+                "sc-hi",
+                "alb4",
+                "alb"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1189,
+              "notes": [
+                "ara2",
+                "sc-up",
+                "kuh4"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1352,
+              "notes": [
+                "sc-dn",
+                "alb8",
+                "sc-run"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1496,
+              "notes": [
+                "sc4",
+                "kuh8",
+                "ara"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1671,
+              "notes": [
+                "kuh8",
+                "alb8",
+                "ara"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1073,
+              "up": 2,
+              "notes": [
+                "cad",
+                "alb4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1827,
+              "notes": [
+                "alb8",
+                "kuh4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1995,
+              "notes": [
+                "alb8",
+                "sc-up",
+                "alb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2144,
+              "notes": [
+                "sc-hi",
+                "alb8",
+                "sc-run"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2324,
+              "notes": [
+                "sc4",
+                "kuh8",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2485,
+              "notes": [
+                "ara",
+                "alb4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "ara",
+                "kuh8",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1260,
+              "notes": [
+                "sc-up",
+                "kuh4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1400,
+              "notes": [
+                "alb8",
+                "sc4",
+                "sc-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The shelf comes down",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 869,
+              "notes": [
+                "kuh8",
+                "alb4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 976,
+              "up": 1,
+              "notes": [
+                "ara2",
+                "sc-up",
+                "kuh4"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1046,
+              "notes": [
+                "sc-dn",
+                "alb8",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1235,
+              "notes": [
+                "ara",
+                "sc4",
+                "alb"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1405,
+              "notes": [
+                "kuh8",
+                "alb4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1556,
+              "notes": [
+                "sc-run",
+                "alb8",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1738,
+              "notes": [
+                "sc-up",
+                "kuh8",
+                "ara"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1901,
+              "notes": [
+                "kuh4",
+                "alb8",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 873,
+              "up": 2,
+              "notes": [
+                "sc4",
+                "kuh8",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2045,
+              "notes": [
+                "sc-hi",
+                "ara",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2201,
+              "notes": [
+                "kuh8",
+                "alb4",
+                "alb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2388,
+              "notes": [
+                "alb8",
+                "sc-up",
+                "sc-run"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2556,
+              "notes": [
+                "kuh8",
+                "sc-up",
+                "ara"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2705,
+              "notes": [
+                "sc-hi",
+                "kuh4",
+                "kuh8"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2885,
+              "notes": [
+                "alb8",
+                "sc4",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1120,
+              "notes": [
+                "alb8",
+                "ara",
+                "alb"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1260,
+              "notes": [
+                "cad",
+                "kuh8",
+                "alb4"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1400,
+              "notes": [
+                "kuh8",
+                "sc-up",
+                "sc-run"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 70,
+      "name": "Last orders, please",
+      "setting": "kaffeehaus",
+      "hand": "l",
+      "weather": "dark",
+      "idea": "The Phantom Waiter: a waltz bass in G, I vi IV V in C, I IV V I in F, C over two octaves and in octaves",
+      "pace": 1.4,
+      "boss": "The Phantom Waiter",
+      "names": [
+        "Waltz bass (G major)",
+        "I vi IV V in C major",
+        "I IV V I in F major",
+        "C major scale (2 oct., both)",
+        "C major in octaves (LH)"
+      ],
+      "phrases": {
+        "waltz3": {
+          "from": "waltz-bass-G",
+          "start": 0,
+          "count": 3
+        },
+        "waltz": "waltz-bass-G",
+        "prog": "progression-C",
+        "cadF": "cadence-F",
+        "sc-up": {
+          "from": "scale-C-2oct-both",
+          "start": 0,
+          "count": 8
+        },
+        "sc-hi": {
+          "from": "scale-C-2oct-both",
+          "start": 7,
+          "count": 8
+        },
+        "sc-dn": {
+          "from": "scale-C-2oct-both",
+          "start": 14,
+          "count": 8
+        },
+        "sc-lo": {
+          "from": "scale-C-2oct-both",
+          "start": 21,
+          "count": 8
+        },
+        "oct-up": {
+          "from": "octave-scale-C-lh",
+          "start": 0,
+          "count": 4
+        },
+        "oct-top": {
+          "from": "octave-scale-C-lh",
+          "start": 4,
+          "count": 4
+        },
+        "oct": "octave-scale-C-lh"
+      },
+      "waves": [
+        {
+          "name": "Chairs on the tables",
+          "foes": [
+            {
+              "kind": "cup",
+              "at": 880,
+              "notes": [
+                "waltz3",
+                "prog",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 971,
+              "up": 1,
+              "notes": [
+                "oct-up",
+                "cadF",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1060,
+              "notes": [
+                "waltz",
+                "waltz3",
+                "oct"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1202,
+              "notes": [
+                "waltz3",
+                "oct-top",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1375,
+              "notes": [
+                "oct-up",
+                "prog",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1529,
+              "notes": [
+                "sc-dn",
+                "oct-up",
+                "waltz"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1714,
+              "notes": [
+                "cadF",
+                "sc-up",
+                "prog"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 797,
+              "up": 2,
+              "notes": [
+                "waltz3",
+                "sc-up",
+                "waltz"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1880,
+              "notes": [
+                "oct-top",
+                "cadF",
+                "prog"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "sc-lo",
+                "waltz",
+                "oct-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1260,
+              "notes": [
+                "sc-dn",
+                "sc-hi",
+                "oct"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1400,
+              "notes": [
+                "waltz3",
+                "oct-up",
+                "sc-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Who ordered this",
+          "foes": [
+            {
+              "kind": "cup",
+              "at": 929,
+              "up": 1,
+              "notes": [
+                "cadF",
+                "sc-up",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 853,
+              "notes": [
+                "prog",
+                "waltz3",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1021,
+              "notes": [
+                "waltz3",
+                "oct-top",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1170,
+              "notes": [
+                "waltz",
+                "prog",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1350,
+              "notes": [
+                "sc-lo",
+                "sc-hi",
+                "oct-top"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1511,
+              "notes": [
+                "cadF",
+                "oct-up",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1653,
+              "notes": [
+                "sc-dn",
+                "cadF",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 826,
+              "up": 2,
+              "notes": [
+                "waltz3",
+                "sc-up",
+                "oct-top"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1826,
+              "notes": [
+                "cadF",
+                "prog",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2011,
+              "notes": [
+                "oct",
+                "sc-up",
+                "waltz"
+              ]
+            },
+            {
+              "kind": "cup",
+              "at": 1120,
+              "notes": [
+                "waltz3",
+                "oct-up",
+                "waltz"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "waltz",
+                "sc-hi",
+                "sc-lo"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1400,
+              "notes": [
+                "oct-up",
+                "cadF",
+                "oct-top"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The Phantom Waiter",
+          "foes": [
+            {
+              "kind": "waiter",
+              "at": 1300,
+              "notes": [
+                "waltz",
+                "prog",
+                "cadF",
+                "sc-up",
+                "sc-hi",
+                "oct",
+                "waltz3",
+                "oct-top",
+                "sc-dn"
+              ],
+              "plain": true
+            }
+          ]
+        }
+      ],
+      "recruit": {
+        "phrasesOf": 69,
+        "who": [
+          "knight",
+          "mage"
+        ]
+      }
+    },
+    {
+      "n": 71,
+      "name": "Cemetery in the rain",
+      "setting": "cemetery",
+      "hand": "r",
+      "weather": "rain",
+      "idea": "Chopin's E minor Prelude, G over two octaves, Bach's Prelude, C over two octaves, Kuhlau; then the left hand",
+      "pace": 1.52,
+      "handSwitchAt": 0.5,
+      "names": [
+        "Prelude in E minor (Chopin)",
+        "G major scale (2 oct.)",
+        "Prelude in C, hands together",
+        "C major scale (2 oct., both)",
+        "Sonatina in C (Kuhlau)"
+      ],
+      "phrases": {
+        "emin2": {
+          "from": "tune-prelude-e-minor",
+          "start": 0,
+          "count": 2
+        },
+        "emin": {
+          "from": "tune-prelude-e-minor",
+          "start": 0,
+          "count": 4
+        },
+        "G-up": {
+          "from": "scale-G-2oct",
+          "start": 0,
+          "count": 8
+        },
+        "G-hi": {
+          "from": "scale-G-2oct",
+          "start": 7,
+          "count": 8
+        },
+        "G-dn": {
+          "from": "scale-G-2oct",
+          "start": 14,
+          "count": 8
+        },
+        "G-lo": {
+          "from": "scale-G-2oct",
+          "start": 21,
+          "count": 8
+        },
+        "bach3": {
+          "from": "tune-prelude-c-both",
+          "start": 0,
+          "count": 3
+        },
+        "bach": {
+          "from": "tune-prelude-c-both",
+          "start": 0,
+          "count": 6
+        },
+        "C-up": {
+          "from": "scale-C-2oct-both",
+          "start": 0,
+          "count": 8
+        },
+        "C-hi": {
+          "from": "scale-C-2oct-both",
+          "start": 7,
+          "count": 8
+        },
+        "C-dn": {
+          "from": "scale-C-2oct-both",
+          "start": 14,
+          "count": 8
+        },
+        "kuh3": {
+          "from": "tune-kuhlau",
+          "start": 0,
+          "count": 3
+        },
+        "kuh": {
+          "from": "tune-kuhlau",
+          "start": 0,
+          "count": 6
+        }
+      },
+      "waves": [
+        {
+          "name": "Rain on the angels",
+          "foes": [
+            {
+              "kind": "skeleton",
+              "at": 877,
+              "notes": [
+                "bach",
+                "emin2",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1024,
+              "up": 1,
+              "notes": [
+                "kuh",
+                "bach3",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1024,
+              "notes": [
+                "kuh3",
+                "emin",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1183,
+              "notes": [
+                "C-hi",
+                "bach3",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1323,
+              "notes": [
+                "kuh3",
+                "emin2",
+                "emin"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1494,
+              "notes": [
+                "C-dn",
+                "G-lo",
+                "bach"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1646,
+              "notes": [
+                "bach",
+                "bach3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 850,
+              "up": 2,
+              "notes": [
+                "kuh3",
+                "emin",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1829,
+              "notes": [
+                "G-up",
+                "bach3",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1974,
+              "notes": [
+                "C-hi",
+                "kuh3",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2150,
+              "notes": [
+                "C-up",
+                "emin",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 2307,
+              "notes": [
+                "emin2",
+                "bach3",
+                "G-lo"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "C-dn",
+                "bach",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1260,
+              "notes": [
+                "kuh",
+                "kuh3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1400,
+              "notes": [
+                "G-up",
+                "emin",
+                "C-hi"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "A fiddle in every grave",
+          "foes": [
+            {
+              "kind": "skeleton",
+              "at": 982,
+              "up": 1,
+              "notes": [
+                "C-hi",
+                "bach3",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 850,
+              "notes": [
+                "kuh3",
+                "emin2",
+                "emin"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1035,
+              "notes": [
+                "G-lo",
+                "bach3",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1201,
+              "notes": [
+                "G-dn",
+                "bach",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1348,
+              "notes": [
+                "kuh",
+                "kuh3",
+                "bach"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1526,
+              "notes": [
+                "emin",
+                "bach3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1685,
+              "notes": [
+                "C-hi",
+                "kuh3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 879,
+              "up": 2,
+              "notes": [
+                "emin",
+                "emin2",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1825,
+              "notes": [
+                "G-lo",
+                "bach3",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1977,
+              "notes": [
+                "C-up",
+                "bach",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 2160,
+              "notes": [
+                "kuh3",
+                "emin",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2324,
+              "notes": [
+                "G-up",
+                "bach3",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2469,
+              "notes": [
+                "bach",
+                "C-hi",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1120,
+              "notes": [
+                "emin",
+                "kuh3",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1260,
+              "notes": [
+                "G-lo",
+                "emin2",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "C-up",
+                "bach",
+                "G-dn"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The left hand rings the bell",
+          "foes": [
+            {
+              "kind": "skeleton",
+              "at": 863,
+              "notes": [
+                "kuh",
+                "bach3",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1082,
+              "up": 1,
+              "notes": [
+                "G-up",
+                "kuh3",
+                "bach"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1024,
+              "notes": [
+                "C-hi",
+                "emin",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1197,
+              "notes": [
+                "C-hi",
+                "emin",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1351,
+              "notes": [
+                "bach3",
+                "kuh3",
+                "G-lo"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1536,
+              "notes": [
+                "bach",
+                "emin2",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1702,
+              "notes": [
+                "kuh",
+                "bach3",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1849,
+              "notes": [
+                "kuh3",
+                "emin",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 979,
+              "up": 2,
+              "notes": [
+                "C-hi",
+                "bach3",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2027,
+              "notes": [
+                "bach",
+                "emin",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2167,
+              "notes": [
+                "G-lo",
+                "kuh3",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2338,
+              "notes": [
+                "G-hi",
+                "bach",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 2490,
+              "notes": [
+                "emin2",
+                "bach3",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 2673,
+              "notes": [
+                "G-up",
+                "kuh3",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2837,
+              "notes": [
+                "C-dn",
+                "C-hi",
+                "bach"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1120,
+              "notes": [
+                "emin",
+                "bach",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "C-hi",
+                "G-lo",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1400,
+              "notes": [
+                "bach",
+                "bach3",
+                "C-up"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 72,
+      "name": "Fireworks at the market",
+      "setting": "market",
+      "hand": "r",
+      "weather": "fireworks",
+      "idea": "The Entertainer, Hanon No. 1, Chopin's E minor Prelude, G over two octaves, the B minor arpeggio",
+      "pace": 1.56,
+      "names": [
+        "The Entertainer",
+        "Hanon No. 1",
+        "Prelude in E minor (Chopin)",
+        "G major scale (2 oct.)",
+        "B minor arpeggio"
+      ],
+      "phrases": {
+        "ent3": {
+          "from": "tune-entertainer",
+          "start": 0,
+          "count": 3
+        },
+        "ent": "tune-entertainer",
+        "han4": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 4
+        },
+        "han8": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 8
+        },
+        "han-b": {
+          "from": "hanon-1",
+          "start": 8,
+          "count": 8
+        },
+        "han": "hanon-1",
+        "emin": "tune-prelude-e-minor",
+        "G-up": {
+          "from": "scale-G-2oct",
+          "start": 0,
+          "count": 8
+        },
+        "G-hi": {
+          "from": "scale-G-2oct",
+          "start": 7,
+          "count": 8
+        },
+        "G-dn": {
+          "from": "scale-G-2oct",
+          "start": 14,
+          "count": 8
+        },
+        "G-run": {
+          "from": "scale-G-2oct",
+          "start": 0,
+          "count": 15
+        },
+        "Bm-up": {
+          "from": "arp-Bm",
+          "start": 0,
+          "count": 4
+        },
+        "Bm-dn": {
+          "from": "arp-Bm",
+          "start": 3,
+          "count": 4
+        },
+        "Bm": "arp-Bm"
+      },
+      "waves": [
+        {
+          "name": "Sparks over the stalls",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 874,
+              "notes": [
+                "ent3",
+                "han4",
+                "ent"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1077,
+              "up": 1,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "han8"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1038,
+              "notes": [
+                "Bm",
+                "Bm-dn",
+                "han"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1214,
+              "notes": [
+                "ent3",
+                "ent",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1371,
+              "notes": [
+                "han-b",
+                "han4",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1559,
+              "notes": [
+                "G-run",
+                "G-dn",
+                "han8"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1728,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "ent"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 903,
+              "up": 2,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "han8"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1878,
+              "notes": [
+                "ent3",
+                "han4",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2040,
+              "notes": [
+                "G-up",
+                "Bm-up",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2183,
+              "notes": [
+                "han-b",
+                "ent",
+                "han"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2357,
+              "notes": [
+                "emin",
+                "Bm-dn",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1120,
+              "notes": [
+                "ent",
+                "ent3",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "G-run",
+                "han8",
+                "ent"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1400,
+              "notes": [
+                "ent3",
+                "han4",
+                "Bm"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rockets in the apples",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 1035,
+              "up": 1,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 887,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1039,
+              "notes": [
+                "G-dn",
+                "ent3",
+                "ent"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1222,
+              "notes": [
+                "han4",
+                "Bm-up",
+                "ent"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1386,
+              "notes": [
+                "han8",
+                "emin",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1531,
+              "notes": [
+                "han",
+                "Bm",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1707,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 932,
+              "up": 2,
+              "notes": [
+                "ent3",
+                "han4",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1864,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2033,
+              "notes": [
+                "G-run",
+                "ent",
+                "han8"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2183,
+              "notes": [
+                "han8",
+                "Bm-dn",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2364,
+              "notes": [
+                "ent3",
+                "ent",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2526,
+              "notes": [
+                "G-up",
+                "han4",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "han",
+                "han-b",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1260,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "G-run",
+                "ent",
+                "han8"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Everything off the carts",
+          "foes": [
+            {
+              "kind": "hedgehog",
+              "at": 860,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 835,
+              "up": 1,
+              "notes": [
+                "ent3",
+                "han4",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1038,
+              "notes": [
+                "G-up",
+                "Bm-up",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1178,
+              "notes": [
+                "han-b",
+                "ent",
+                "han"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1349,
+              "notes": [
+                "emin",
+                "Bm-dn",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1501,
+              "notes": [
+                "ent",
+                "ent3",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1684,
+              "notes": [
+                "ent3",
+                "han4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1848,
+              "notes": [
+                "Bm-up",
+                "emin",
+                "Bm"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1032,
+              "up": 2,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1993,
+              "notes": [
+                "G-run",
+                "han-b",
+                "han8"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2150,
+              "notes": [
+                "ent3",
+                "han4",
+                "G-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2338,
+              "notes": [
+                "G-dn",
+                "ent",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2507,
+              "notes": [
+                "han8",
+                "Bm-up",
+                "han"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2657,
+              "notes": [
+                "Bm",
+                "emin",
+                "G-hi"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 2838,
+              "notes": [
+                "Bm-dn",
+                "ent3",
+                "G-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 3000,
+              "notes": [
+                "G-run",
+                "han-b",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "G-dn",
+                "ent",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1260,
+              "notes": [
+                "ent3",
+                "han4",
+                "ent"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "han",
+                "han8",
+                "G-hi"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 73,
+      "name": "The workshop, lamps out",
+      "setting": "workshop",
+      "hand": "r",
+      "weather": "dark",
+      "idea": "Hanon No. 1, Kuhlau's Sonatina, The Entertainer, the fast scales of Db and Gb",
+      "pace": 1.52,
+      "names": [
+        "Hanon No. 1",
+        "Sonatina in C (Kuhlau)",
+        "The Entertainer",
+        "Db major scale (fast)",
+        "Gb major scale (fast)"
+      ],
+      "phrases": {
+        "han4": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 4
+        },
+        "han8": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 8
+        },
+        "han-b": {
+          "from": "hanon-1",
+          "start": 8,
+          "count": 8
+        },
+        "han": "hanon-1",
+        "kuh3": {
+          "from": "tune-kuhlau",
+          "start": 0,
+          "count": 3
+        },
+        "kuh": "tune-kuhlau",
+        "ent3": {
+          "from": "tune-entertainer",
+          "start": 0,
+          "count": 3
+        },
+        "ent": "tune-entertainer",
+        "Db-run": {
+          "from": "scale-Db-16",
+          "start": 0,
+          "count": 5
+        },
+        "Db-up": {
+          "from": "scale-Db-16",
+          "start": 0,
+          "count": 8
+        },
+        "Db-dn": {
+          "from": "scale-Db-16",
+          "start": 7,
+          "count": 8
+        },
+        "Db-top": {
+          "from": "scale-Db-16",
+          "start": 4,
+          "count": 8
+        },
+        "Db": "scale-Db-16",
+        "Gb-run": {
+          "from": "scale-Gb-16",
+          "start": 0,
+          "count": 5
+        },
+        "Gb-up": {
+          "from": "scale-Gb-16",
+          "start": 0,
+          "count": 8
+        },
+        "Gb-dn": {
+          "from": "scale-Gb-16",
+          "start": 7,
+          "count": 8
+        },
+        "Gb-top": {
+          "from": "scale-Gb-16",
+          "start": 4,
+          "count": 8
+        },
+        "Gb": "scale-Gb-16"
+      },
+      "waves": [
+        {
+          "name": "Lamps out on the bench",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 871,
+              "notes": [
+                "han4",
+                "kuh",
+                "han"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 830,
+              "up": 1,
+              "notes": [
+                "kuh3",
+                "ent3",
+                "ent"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1052,
+              "notes": [
+                "han8",
+                "Db-run",
+                "Db"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1195,
+              "notes": [
+                "Gb-run",
+                "Db-up",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1369,
+              "notes": [
+                "Gb-dn",
+                "han4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1524,
+              "notes": [
+                "Gb",
+                "han-b",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1710,
+              "notes": [
+                "kuh3",
+                "Db-dn",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 956,
+              "up": 2,
+              "notes": [
+                "ent3",
+                "Db-run",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1877,
+              "notes": [
+                "Gb-run",
+                "han4",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2056,
+              "notes": [
+                "kuh3",
+                "ent",
+                "han"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2216,
+              "notes": [
+                "Db",
+                "han8",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2357,
+              "notes": [
+                "Db-up",
+                "ent3",
+                "han8"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2529,
+              "notes": [
+                "Gb-dn",
+                "Db-run",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1120,
+              "notes": [
+                "Gb-run",
+                "han-b",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "han-b",
+                "Db-dn",
+                "han"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1400,
+              "notes": [
+                "Gb-up",
+                "han4",
+                "Db"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Something winds itself up",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 1088,
+              "up": 1,
+              "notes": [
+                "kuh3",
+                "kuh",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 884,
+              "notes": [
+                "ent",
+                "ent3",
+                "han8"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1053,
+              "notes": [
+                "Db-run",
+                "han8",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1203,
+              "notes": [
+                "Gb-run",
+                "han4",
+                "Db-up"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1384,
+              "notes": [
+                "Gb-dn",
+                "kuh3",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1546,
+              "notes": [
+                "ent3",
+                "han-b",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1689,
+              "notes": [
+                "han",
+                "Db-dn",
+                "Db"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 985,
+              "up": 2,
+              "notes": [
+                "Db-run",
+                "Gb-run",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1863,
+              "notes": [
+                "han4",
+                "kuh",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2049,
+              "notes": [
+                "han8",
+                "ent",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2216,
+              "notes": [
+                "han8",
+                "kuh3",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2364,
+              "notes": [
+                "ent3",
+                "Db-up",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2543,
+              "notes": [
+                "Gb-dn",
+                "Db-run",
+                "han"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2703,
+              "notes": [
+                "Db",
+                "han-b",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1120,
+              "notes": [
+                "Gb-run",
+                "Db-dn",
+                "han8"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1260,
+              "notes": [
+                "han4",
+                "kuh3",
+                "Gb-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1400,
+              "notes": [
+                "kuh",
+                "ent3",
+                "Gb"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Every toy at once",
+          "foes": [
+            {
+              "kind": "soldier",
+              "at": 857,
+              "notes": [
+                "Db-run",
+                "ent",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 888,
+              "up": 1,
+              "notes": [
+                "Gb-run",
+                "han4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1002,
+              "notes": [
+                "Db-up",
+                "kuh3",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 1159,
+              "notes": [
+                "Gb-dn",
+                "ent3",
+                "han"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1347,
+              "notes": [
+                "Db-run",
+                "han-b",
+                "Db"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1516,
+              "notes": [
+                "Gb-top",
+                "Db-dn",
+                "han8"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1666,
+              "notes": [
+                "Gb-run",
+                "Gb-up",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1847,
+              "notes": [
+                "han4",
+                "kuh3",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1085,
+              "up": 2,
+              "notes": [
+                "ent3",
+                "ent",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2009,
+              "notes": [
+                "han-b",
+                "han8",
+                "han"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2183,
+              "notes": [
+                "Db-up",
+                "Db-run",
+                "Db"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2338,
+              "notes": [
+                "Gb-run",
+                "Gb-dn",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2524,
+              "notes": [
+                "han8",
+                "han-b",
+                "Gb"
+              ]
+            },
+            {
+              "kind": "horse",
+              "at": 2691,
+              "notes": [
+                "Db-dn",
+                "han4",
+                "Db-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 2839,
+              "notes": [
+                "kuh3",
+                "Gb-up",
+                "han-b"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 3018,
+              "notes": [
+                "han",
+                "kuh",
+                "Db"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1120,
+              "notes": [
+                "ent",
+                "ent3",
+                "Gb-top"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1260,
+              "notes": [
+                "Db-run",
+                "han8",
+                "kuh"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "Gb",
+                "Db-up",
+                "Db-top"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 74,
+      "name": "The bridge in rain",
+      "setting": "river",
+      "hand": "l",
+      "weather": "rain",
+      "idea": "Left hand: Bach's Prelude, Clementi's Sonatina, Alberti bass, C over two octaves, Hanon No. 1; then the right hand",
+      "pace": 1.46,
+      "handSwitchAt": 0.5,
+      "names": [
+        "Prelude in C, hands together",
+        "Sonatina in C, the first phrase",
+        "Alberti bass, sixteenths",
+        "C major scale (2 oct., LH)",
+        "Hanon No. 1"
+      ],
+      "phrases": {
+        "bach2": {
+          "from": "tune-prelude-c-both",
+          "start": 0,
+          "count": 2
+        },
+        "bach4": {
+          "from": "tune-prelude-c-both",
+          "start": 0,
+          "count": 4
+        },
+        "clem5": {
+          "from": "tune-clementi-both",
+          "start": 0,
+          "count": 5
+        },
+        "clem-run": {
+          "from": "tune-clementi-both",
+          "start": 5,
+          "count": 4
+        },
+        "clem9": {
+          "from": "tune-clementi-both",
+          "start": 0,
+          "count": 9
+        },
+        "alb4": {
+          "from": "alberti-16-C",
+          "start": 0,
+          "count": 4
+        },
+        "alb8": {
+          "from": "alberti-16-C",
+          "start": 0,
+          "count": 8
+        },
+        "sc-up": {
+          "from": "scale-C-2oct-lh",
+          "start": 0,
+          "count": 8
+        },
+        "sc-hi": {
+          "from": "scale-C-2oct-lh",
+          "start": 7,
+          "count": 8
+        },
+        "sc-dn": {
+          "from": "scale-C-2oct-lh",
+          "start": 14,
+          "count": 8
+        },
+        "han4": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 4
+        },
+        "han8": {
+          "from": "hanon-1",
+          "start": 0,
+          "count": 8
+        }
+      },
+      "waves": [
+        {
+          "name": "Rain on the water",
+          "foes": [
+            {
+              "kind": "frog",
+              "at": 868,
+              "notes": [
+                "clem5",
+                "bach2",
+                "clem9"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 883,
+              "up": 1,
+              "notes": [
+                "alb4",
+                "han4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1016,
+              "notes": [
+                "alb8",
+                "han8",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1176,
+              "notes": [
+                "clem-run",
+                "bach4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1317,
+              "notes": [
+                "sc-dn",
+                "bach2",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1489,
+              "notes": [
+                "alb4",
+                "han4",
+                "bach4"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 1642,
+              "notes": [
+                "clem5",
+                "clem-run",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1009,
+              "up": 2,
+              "notes": [
+                "bach4",
+                "bach2",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1826,
+              "notes": [
+                "sc-up",
+                "han8",
+                "clem9"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 1972,
+              "notes": [
+                "sc-up",
+                "alb4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2149,
+              "notes": [
+                "han8",
+                "sc-dn",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2307,
+              "notes": [
+                "bach4",
+                "han4",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1120,
+              "notes": [
+                "clem-run",
+                "bach4",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 1260,
+              "notes": [
+                "alb8",
+                "bach2",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "clem9",
+                "han8",
+                "alb8"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The lanterns hop",
+          "foes": [
+            {
+              "kind": "frog",
+              "at": 841,
+              "up": 1,
+              "notes": [
+                "sc-up",
+                "alb4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 881,
+              "notes": [
+                "han4",
+                "clem-run",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1067,
+              "notes": [
+                "sc-hi",
+                "bach4",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1234,
+              "notes": [
+                "clem5",
+                "bach4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1382,
+              "notes": [
+                "bach2",
+                "alb4",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 1561,
+              "notes": [
+                "han8",
+                "han4",
+                "clem9"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1721,
+              "notes": [
+                "clem-run",
+                "bach4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1038,
+              "up": 2,
+              "notes": [
+                "bach2",
+                "alb4",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1862,
+              "notes": [
+                "alb8",
+                "bach4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2015,
+              "notes": [
+                "sc-hi",
+                "clem5",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 2199,
+              "notes": [
+                "alb8",
+                "han4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 2364,
+              "notes": [
+                "han8",
+                "clem-run",
+                "clem9"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2510,
+              "notes": [
+                "alb8",
+                "sc-up",
+                "han8"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1120,
+              "notes": [
+                "sc-dn",
+                "bach4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1260,
+              "notes": [
+                "bach2",
+                "alb4",
+                "bach4"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "clem5",
+                "alb8",
+                "sc-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "The right hand takes the oars",
+          "foes": [
+            {
+              "kind": "frog",
+              "at": 854,
+              "notes": [
+                "alb8",
+                "han4",
+                "clem9"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 941,
+              "up": 1,
+              "notes": [
+                "clem-run",
+                "bach4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1016,
+              "notes": [
+                "alb8",
+                "sc-up",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1190,
+              "notes": [
+                "bach2",
+                "alb4",
+                "sc-dn"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1345,
+              "notes": [
+                "han4",
+                "clem-run",
+                "bach4"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 1531,
+              "notes": [
+                "clem5",
+                "bach4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 1698,
+              "notes": [
+                "alb8",
+                "bach2",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1846,
+              "notes": [
+                "alb4",
+                "han4",
+                "han8"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 838,
+              "up": 2,
+              "notes": [
+                "sc-up",
+                "clem-run",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2025,
+              "notes": [
+                "clem9",
+                "sc-dn",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2166,
+              "notes": [
+                "han8",
+                "bach4",
+                "sc-hi"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 2338,
+              "notes": [
+                "bach4",
+                "bach2",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "crow",
+              "at": 2491,
+              "notes": [
+                "alb8",
+                "alb4",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2675,
+              "notes": [
+                "han8",
+                "han4",
+                "sc-up"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2840,
+              "notes": [
+                "clem9",
+                "sc-up",
+                "alb8"
+              ]
+            },
+            {
+              "kind": "frog",
+              "at": 1120,
+              "notes": [
+                "sc-dn",
+                "clem-run",
+                "han8"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1260,
+              "notes": [
+                "sc-hi",
+                "bach4",
+                "clem5"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1400,
+              "notes": [
+                "bach4",
+                "bach2",
+                "clem5"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 75,
+      "name": "The maze in snow",
+      "setting": "maze",
+      "hand": "r",
+      "weather": "snow",
+      "idea": "Mozart's Sonata in C, C over two octaves, the G arpeggio over two octaves, Clementi's Sonatina, The Entertainer",
+      "pace": 1.5,
+      "names": [
+        "Sonata in C (K. 545)",
+        "C major scale (2 oct., both)",
+        "G major arpeggio (2 oct.)",
+        "Sonatina in C, the first phrase",
+        "The Entertainer"
+      ],
+      "phrases": {
+        "k3": {
+          "from": "tune-k545-opening",
+          "start": 0,
+          "count": 3
+        },
+        "k4": {
+          "from": "tune-k545-opening",
+          "start": 3,
+          "count": 4
+        },
+        "k545": "tune-k545-opening",
+        "C-up": {
+          "from": "scale-C-2oct-both",
+          "start": 0,
+          "count": 8
+        },
+        "C-hi": {
+          "from": "scale-C-2oct-both",
+          "start": 7,
+          "count": 8
+        },
+        "C-dn": {
+          "from": "scale-C-2oct-both",
+          "start": 14,
+          "count": 8
+        },
+        "G2-up": {
+          "from": "arp-G-2oct",
+          "start": 0,
+          "count": 7
+        },
+        "G2-dn": {
+          "from": "arp-G-2oct",
+          "start": 6,
+          "count": 7
+        },
+        "clem4": {
+          "from": "tune-clementi-both",
+          "start": 0,
+          "count": 4
+        },
+        "clem-run": {
+          "from": "tune-clementi-both",
+          "start": 9,
+          "count": 6
+        },
+        "clem": {
+          "from": "tune-clementi-both",
+          "start": 0,
+          "count": 9
+        },
+        "ent3": {
+          "from": "tune-entertainer",
+          "start": 0,
+          "count": 3
+        },
+        "ent": "tune-entertainer"
+      },
+      "waves": [
+        {
+          "name": "Snow on the hedges",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 865,
+              "notes": [
+                "k3",
+                "clem4",
+                "k545"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 936,
+              "up": 1,
+              "notes": [
+                "ent3",
+                "k4",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1030,
+              "notes": [
+                "ent",
+                "k3",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1207,
+              "notes": [
+                "clem4",
+                "k3",
+                "clem-run"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1365,
+              "notes": [
+                "G2-up",
+                "C-up",
+                "clem"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 1554,
+              "notes": [
+                "G2-dn",
+                "clem4",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1724,
+              "notes": [
+                "clem",
+                "ent3",
+                "k545"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1062,
+              "up": 2,
+              "notes": [
+                "k4",
+                "k3",
+                "k545"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1875,
+              "notes": [
+                "clem4",
+                "k3",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2038,
+              "notes": [
+                "ent",
+                "clem4",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2182,
+              "notes": [
+                "G2-dn",
+                "clem-run",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2357,
+              "notes": [
+                "C-up",
+                "ent3",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2513,
+              "notes": [
+                "clem",
+                "G2-dn",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1120,
+              "notes": [
+                "clem",
+                "k4",
+                "k545"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1260,
+              "notes": [
+                "k545",
+                "k3",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1400,
+              "notes": [
+                "clem4",
+                "k3",
+                "G2-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Every way is white",
+          "foes": [
+            {
+              "kind": "mouse",
+              "at": 894,
+              "up": 1,
+              "notes": [
+                "clem4",
+                "ent3",
+                "ent"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 878,
+              "notes": [
+                "clem-run",
+                "k4",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1031,
+              "notes": [
+                "C-up",
+                "k3",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1215,
+              "notes": [
+                "G2-dn",
+                "clem4",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1380,
+              "notes": [
+                "clem",
+                "k545",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1526,
+              "notes": [
+                "k3",
+                "clem4",
+                "k545"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1703,
+              "notes": [
+                "ent3",
+                "k4",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 791,
+              "up": 2,
+              "notes": [
+                "k3",
+                "clem4",
+                "ent"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1861,
+              "notes": [
+                "clem-run",
+                "k3",
+                "k545"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2031,
+              "notes": [
+                "C-dn",
+                "C-up",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2182,
+              "notes": [
+                "clem4",
+                "ent3",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2364,
+              "notes": [
+                "clem",
+                "k4",
+                "C-hi"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2527,
+              "notes": [
+                "G2-up",
+                "k545",
+                "clem"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2671,
+              "notes": [
+                "G2-up",
+                "k3",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1120,
+              "notes": [
+                "ent",
+                "clem4",
+                "k545"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1260,
+              "notes": [
+                "C-dn",
+                "clem-run",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1400,
+              "notes": [
+                "C-hi",
+                "C-up",
+                "G2-up"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "At the heart of the maze",
+          "foes": [
+            {
+              "kind": "snowman",
+              "at": 851,
+              "notes": [
+                "G2-dn",
+                "k3",
+                "clem"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 994,
+              "up": 1,
+              "notes": [
+                "clem4",
+                "ent3",
+                "clem"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1030,
+              "notes": [
+                "k545",
+                "k4",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1171,
+              "notes": [
+                "k545",
+                "G2-up",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 1343,
+              "notes": [
+                "ent",
+                "k3",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 1496,
+              "notes": [
+                "clem4",
+                "k3",
+                "clem-run"
+              ]
+            },
+            {
+              "kind": "hedgehog",
+              "at": 1680,
+              "notes": [
+                "clem4",
+                "ent3",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1845,
+              "notes": [
+                "k4",
+                "k3",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 891,
+              "up": 2,
+              "notes": [
+                "clem4",
+                "k3",
+                "clem"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1991,
+              "notes": [
+                "C-hi",
+                "k545",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 2149,
+              "notes": [
+                "G2-up",
+                "clem4",
+                "clem"
+              ]
+            },
+            {
+              "kind": "snowman",
+              "at": 2338,
+              "notes": [
+                "ent",
+                "ent3",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2508,
+              "notes": [
+                "k545",
+                "clem-run",
+                "C-dn"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2659,
+              "notes": [
+                "C-up",
+                "k4",
+                "G2-dn"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2841,
+              "notes": [
+                "C-hi",
+                "G2-dn",
+                "G2-up"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 3004,
+              "notes": [
+                "k3",
+                "clem4",
+                "clem"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 1120,
+              "notes": [
+                "clem",
+                "k545",
+                "C-up"
+              ]
+            },
+            {
+              "kind": "scarecrow",
+              "at": 1260,
+              "notes": [
+                "G2-up",
+                "k3",
+                "k545"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1400,
+              "notes": [
+                "C-dn",
+                "ent",
+                "G2-dn"
+              ]
+            }
+          ]
+        }
+      ],
+      "recruit": {
+        "phrasesOf": 75,
+        "who": [
+          "mage",
+          "cannon"
+        ]
+      }
     }
   ]
 }

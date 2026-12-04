@@ -5,8 +5,11 @@
 //   Map 3, levels 31 to 45: the storm, the road round the Ring and in to the heart of the city.
 //   Map 4, levels 46 to 60: beyond the walls, out of the city's gate past the Citadel, through the outer wall to the
 //   village, over the hills of the Vienna Woods and down to the river, drawn whole for its fifteen levels.
+//   Map 5, levels 61 to 75: midnight in the city, down from the vineyards and round to the maze at its heart, drawn
+//   whole for its fifteen levels.
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
-// the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58), as a later map would.
+// the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58; map 5: the vineyards at 65 and
+// 68, the fair at 67, the workshop at 73), as a later map would.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
 import { isStop, stopAt, stopMarks } from "./boss-stops.js";
@@ -23,7 +26,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const f = (v) => Math.round(v * 10) / 10;
 const rngOf = (seed) => { let q = seed; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
 
-/* ------------------------------------------------------------------------------------- the four maps -- */
+/* ------------------------------------------------------------------------------------- the five maps -- */
 export const MAPS = [
   {
     name: "Vienna by night", short: "Through the city",
@@ -59,6 +62,22 @@ export const MAPS = [
     back: { 53: [690, 345], 58: [1272, 150] },
     sky: ["#1f2b62", "#111843", "#070a22", "#0d1336"],
     draw: drawBeyond,
+  },
+  {
+    name: "Midnight in the city", short: "Down from the vineyards",
+    // one road over the whole map, round the city the way the clock goes and in to its heart, three stops to every fifth
+    // of its width: along the top from the vineyard on the hill, down the lamplit street, past the big wheel and the
+    // opera to the vineyard on the far hill (61 to 65); down over the snowy rooftops to the fair at the city's far end and
+    // back along the bottom, past the frosty vines on the south hill, the toymaker's yard and the Kaffeehaus square, to
+    // the cemetery (66 to 71); up to the night market and in past the workshop, over the canal bridge, to the palace
+    // garden maze at the heart (72 to 75)
+    at: { vineyard: [140, 148], street: [420, 118], fair: [705, 160], opera: [985, 116], rooftops: [1270, 345], workshop: [735, 540],
+      kaffeehaus: [455, 525], cemetery: [150, 532], market: [180, 345], river: [712, 345], maze: [985, 330] },
+    // the places he comes back to on this map have stops of their own, as on a later map: the vineyards on the far hill
+    // (65) and the south hill (68), the fair at the far end (67), the workshop in the old city (73)
+    back: { 65: [1290, 150], 67: [1282, 535], 68: [1010, 515], 73: [450, 330] },
+    sky: ["#262f6c", "#131a4a", "#080b26", "#10163c"],
+    draw: drawMidnight,
   },
 ];
 const LAST = MAPS.length - 1;
@@ -226,7 +245,7 @@ function weather(kind, x, y, seed, pre) {
   return s;
 }
 
-/* ------------------------------------------------------------------------------------- the four drawings -- */
+/* ------------------------------------------------------------------------------------- the five drawings -- */
 // map 1, Claude's original: the city seen from above, blocks, a ring of streets, the river, the hills (stage 2c)
 function drawFirst() {
   let s = "";
@@ -416,6 +435,97 @@ function drawBeyond() {
   const wood = (x, y) => (y < 54 && x > 1180) || (x > 1350 && y > 236 && y < 470) || (x > 1158 && x < 1196 && y < 200) || (x > 1340 && y > 560) || (x > 1120 && x < 1200 && y > 600);
   for (let i = 0; i < 260; i++) { const x = 900 + r() * 580, y = -30 + r() * 700, k = 12 + r() * 10; if (!wood(x, y) || !clearOf(78)(x, y) || off(DAN4, x, y) < 50) continue; woods += tree(x, y, k, i % 3 ? "#12302c" : "#0f2824", "#1b443b"); }
   return s + woods;
+}
+
+// map 5's own landmarks: rows of vines on a hill, the big wheel, snowy roofs and their chimneys, the Kaffeehaus's
+// tables, the cemetery's rows, a hedge maze, a bridge over the canal, the clock at midnight
+const vineRows = (x, y, w, h, rot, frost = false) => { let s = `<g transform="translate(${x} ${y}) rotate(${rot})">`; for (let j = 0; j * 14 <= h; j++) s += `<path d="M${-w / 2 + (j % 2) * 6} ${f(-h / 2 + j * 14)}h${w}" stroke="${frost ? "#9fc8b8" : "#3a7a4e"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10" opacity=".9"/>`; return s + "</g>"; };
+function bigWheel(x, y, r) {
+  let s = `<path d="M${f(x - r * 0.55)} ${f(y + r + 16)}L${x} ${y}L${f(x + r * 0.55)} ${f(y + r + 16)}" fill="none" stroke="#5a4a7a" stroke-width="5" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#c9b8ff" stroke-width="3" opacity=".75"/>`;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r; s += `<path d="M${x} ${y}L${f(cx)} ${f(cy)}" stroke="#8a7ac8" stroke-width="1.6" opacity=".7"/><circle cx="${f(cx)}" cy="${f(cy + 5)}" r="5" fill="${["#ff7ab0", "#ffcf5a", "#8fe3ff"][i % 3]}" stroke="#0e1238" stroke-width="1.6"/>`; }
+  return s + `<circle cx="${x}" cy="${y}" r="5" fill="#ffd77a"/>`;
+}
+function roofs(x, y, n, rot) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})">`;
+  for (let i = 0; i < n; i++) { const rx = -n * 21 + i * 42, h = 36 + (i % 2) * 10; s += `<rect x="${rx}" y="${-h / 2}" width="38" height="${h}" rx="2" fill="${i % 2 ? "#5a2f3a" : "#6a3a40"}" stroke="#0e1238" stroke-width="2.5"/><path d="M${rx + 2} 0h34" stroke="#8a4a4a" stroke-width="2.5"/><path d="M${rx + 4} ${-h / 2 + 4}h30M${rx + 4} ${h / 2 - 4}h30" stroke="#e8f2ff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/><rect x="${rx + 25}" y="${-h / 2 + 7}" width="7" height="9" fill="#3a2a2a" stroke="#0e1238" stroke-width="1.6"/><circle cx="${rx + 28.5}" cy="${-h / 2 + 2}" r="4" fill="#c9cff0" opacity=".25"/>`; }
+  return s + "</g>";
+}
+function cafeTables(x, y) {
+  let s = `<rect x="${x - 118}" y="${y - 70}" width="236" height="140" rx="12" fill="#2c2a5a" opacity=".8"/><rect x="${x - 118}" y="${y - 70}" width="236" height="140" rx="12" fill="none" stroke="#4a4a86" stroke-width="2" stroke-dasharray="6 8"/>`;
+  for (const [dx, dy] of [[-90, -44], [90, -46], [-94, 38], [92, 40], [-52, 56], [54, -56], [0, 60]]) s += [0, 2.1, 4.2].map((a) => `<circle cx="${f(x + dx + Math.cos(a) * 15)}" cy="${f(y + dy + Math.sin(a) * 15)}" r="4" fill="#6b4a2a" stroke="#0e1238" stroke-width="1.4"/>`).join("") + `<circle cx="${x + dx}" cy="${y + dy}" r="9" fill="#e8dcc8" stroke="#0e1238" stroke-width="2"/><circle cx="${x + dx}" cy="${y + dy}" r="2.6" fill="#ffd77a"/>`;
+  return s;
+}
+function graveRows(x, y, cols, rows, rot) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-cols * 13 - 10}" y="${-rows * 13 - 10}" width="${cols * 26 + 20}" height="${rows * 26 + 20}" rx="8" fill="#16283a" opacity=".9"/>`;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const gx = -cols * 13 + i * 26 + 8, gy = -rows * 13 + j * 26 + 5; s += (i * 3 + j) % 4 ? `<rect x="${gx}" y="${gy}" width="10" height="15" rx="5" fill="#6a7090" stroke="#0e1238" stroke-width="1.6"/>` : `<path d="M${gx + 5} ${gy}v16M${gx} ${gy + 5}h10" stroke="#8a90b0" stroke-width="3" stroke-linecap="round"/>`; }
+  return s + "</g>";
+}
+const cypress = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="20" fill="#12302c"/><ellipse cx="${x - 2}" cy="${y - 6}" rx="3" ry="9" fill="#1d4a3f"/>`;
+function hedgeMaze(x, y, w, h) {
+  let s = `<rect x="${x - w / 2 - 12}" y="${y - h / 2 - 12}" width="${w + 24}" height="${h + 24}" rx="12" fill="#12332c"/>`;
+  for (let i = 0; i < 4; i++) { const iw = w - i * (w / 4.4), ih = h - i * (h / 4.4), run = 2 * (iw + ih); s += `<rect x="${f(x - iw / 2)}" y="${f(y - ih / 2)}" width="${f(iw)}" height="${f(ih)}" rx="6" fill="none" stroke="#2f7a5c" stroke-width="9" stroke-dasharray="${f(run * [0.62, 0.12, 0.4, 0.86][i])} 28 ${f(run)}"/>`; }
+  return s;
+}
+function canalBridge(x, y, len, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-len / 2}" y="-15" width="${len}" height="30" rx="4" fill="#5a5a7a" stroke="#0e1238" stroke-width="3"/><path d="M${-len / 2 + 6}-11h${len - 12}M${-len / 2 + 6} 11h${len - 12}" stroke="#8a8aa8" stroke-width="2.4" stroke-dasharray="4 6"/>${[-0.42, 0.42].map((k) => `<circle cx="${f(len * k)}" cy="-15" r="4" fill="#ffd77a"/><circle cx="${f(len * k)}" cy="-15" r="12" fill="#ffd77a" opacity=".18"/><circle cx="${f(len * k)}" cy="15" r="4" fill="#ffd77a"/>`).join("")}</g>`;
+}
+function midnightClock(x, y, r) {
+  let s = `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="#2b3680" stroke="#0e1238" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f0e2c8"/><circle cx="${x}" cy="${y}" r="${r + 22}" fill="#ffcf7a" opacity=".1"/>`;
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; s += `<path d="M${f(x + Math.cos(a) * r * 0.78)} ${f(y + Math.sin(a) * r * 0.78)}L${f(x + Math.cos(a) * r * 0.92)} ${f(y + Math.sin(a) * r * 0.92)}" stroke="#2a2440" stroke-width="${i % 3 ? 2 : 3.4}"/>`; }
+  return s + `<path d="M${x} ${y}V${f(y - r * 0.72)}M${x} ${y}V${f(y - r * 0.5)}" stroke="#2a2440" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="3.4" fill="#c8415a"/>`;
+}
+
+// map 5, midnight in the city, levels 61 to 75: the road goes round the city the way the clock goes and in to its heart.
+// Along the top, the vineyard on the hill, the lamplit street, the fair with its big wheel, the opera and the vineyard on
+// the far hill; down the right, the snowy rooftops; along the bottom, the fair at the city's far end, the frosty vines
+// on the south hill, the toymaker's yard, the Kaffeehaus square and the cemetery; up the left, the night market, where
+// the clock over the old city strikes twelve; and in, past the workshop and over the bridge on the canal that runs
+// through the middle of the city, to the palace garden maze at the heart
+function drawMidnight() {
+  const { at: A, back: B } = MAPS[4], ALL = [...Object.values(A), ...Object.values(B)];
+  const canal = [[905, -40], [860, 80], [812, 200], [752, 290], [712, 345], [668, 410], [620, 490], [592, 580], [580, 700]];
+  const off = (pts, x, y) => Math.min(...pts.slice(1).map(([bx, by], i) => { const [ax, ay] = pts[i], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - t * dx, y - ay - t * dy); }));
+  // clear of every stop and of the name under it
+  const clearOf = (pad) => (x, y) => ALL.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > pad && !(Math.abs(sx - x) < 120 && y > sy + 40 && y < sy + 100));
+  const [vx, vy] = A.vineyard, [v2x, v2y] = B[65], [v3x, v3y] = B[68], [fx, fy] = A.fair, [f2x, f2y] = B[67], [ox, oy] = A.opera, [rx, ry] = A.rooftops;
+  const [wx, wy] = A.workshop, [w2x, w2y] = B[73], [kx, ky] = A.kaffeehaus, [gx, gy] = A.cemetery, [mx, my] = A.market, [bx, by] = A.river, [zx, zy] = A.maze;
+  const CLOCK = [300, 228];
+  const open = near([[vx - 10, vy, 190, 150], [v2x + 10, v2y, 180, 145], [v3x, v3y + 25, 190, 110], [fx, fy, 104, 104], [f2x, f2y, 104, 104], [782, 66, 52, 66],
+    [zx, zy, 152, 116], [CLOCK[0], CLOCK[1], 54, 54], [gx, gy + 6, 160, 84], [kx, ky, 128, 80], [565, 40, 46, 46]]);
+  let s = blocks(61, 340, (x, y) => open(x, y) && clearOf(80)(x, y) && off(canal, x, y) > 48, ["#1d2360", "#222a68", "#192052"], 0.34);
+  // the sky over the hills: stars along the top, the moon
+  s += stars(83, 60, [0, -30, 1440, 70], 0.85) + `<circle cx="565" cy="40" r="26" fill="#fff2c0" opacity=".92"/><circle cx="565" cy="40" r="54" fill="#fff2c0" opacity=".07"/>`;
+  // the vineyards: on the hill where the road begins, on the far hill, and in the frost on the south hill; woods behind
+  s += hill(vx - 10, vy + 10, 180, 135, "#1a4436") + vineRows(vx - 6, vy + 14, 260, 168, -8);
+  s += treesAlong([[-12, 30], [24, 2], [80, 14], [-16, 118], [-10, 240], [26, 262], [238, 8], [282, 30]], 15, "#12302c");
+  s += hill(v2x + 14, v2y + 8, 170, 132, "#1a4436") + vineRows(v2x + 10, v2y + 12, 246, 160, 7);
+  s += treesAlong([[1428, 228], [1404, 252], [1436, 300], [1190, 12], [1160, 34]], 14, "#12302c");
+  s += hill(v3x, v3y + 30, 186, 108, "#1d4040") + vineRows(v3x, v3y + 26, 280, 120, -3, true) + sparkle(v3x - 150, v3y - 20, 5) + sparkle(v3x + 146, v3y + 64, 4);
+  // the canal through the middle of the city, its bridges where the road crosses it, boats with their lanterns
+  s += water(bend(canal, 0.04), 46) + canalBridge(843, 114, 92, -9) + canalBridge(598, 556, 92, 3) + canalBridge(bx, by, 214, 1);
+  s += boat(798, 232, 60) + boat(642, 452, 62, "#3f8f7f") + boat(872, 26, 68, "#d9a441");
+  // the lamplit street, a gas lamp at every door
+  s += `<path d="M296 98L548 142" stroke="#2e3470" stroke-width="28" stroke-linecap="round"/>` + line(306, 82, 540, 124, 6).map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="13" fill="#ffcf7a" opacity=".2"/><circle cx="${f(x)}" cy="${f(y)}" r="3" fill="#ffd77a"/>`).join("");
+  // the fair with its big wheel; and the fair at the city's far end, its stalls out
+  s += fairground(fx, fy, 92) + bigWheel(782, 66, 36);
+  s += fairground(f2x, f2y, 92) + stalls(1160, 470, 3, 6) + stalls(1400, 446, 2, 84);
+  // the opera house, its stage house and the lit front
+  s += palace(ox, oy + 4, 214, 98, -3, 2) + `<rect x="${ox - 34}" y="${oy - 26}" width="68" height="60" rx="4" fill="#3a2f6a" stroke="#0e1238" stroke-width="3" transform="rotate(-3 ${ox} ${oy})"/>`;
+  // the rooftops in the snow, chimneys smoking
+  s += roofs(rx - 6, ry + 4, 6, -5) + roofs(1392, 290, 2, 10) + roofs(1388, 410, 2, -6);
+  // the toymaker's yard on the bottom road, and the workshop in the old city
+  s += workshopYard(wx, wy) + workshopYard(w2x, w2y);
+  // the Kaffeehaus square, its tables out under the lamps
+  s += cafeTables(kx - 10, ky);
+  // the cemetery, its rows and its cypresses
+  s += graveRows(gx, gy + 8, 10, 4, -2) + cypress(22, 470) + cypress(28, 600) + cypress(282, 486) + cypress(290, 598);
+  // the night market's stalls
+  s += stalls(mx - 86, my - 64, 3, -4) + stalls(mx + 86, my - 58, 3, 6) + stalls(40, 380, 2, 84);
+  // the clock over the old city, at midnight
+  s += midnightClock(CLOCK[0], CLOCK[1], 30);
+  // the palace garden maze at the heart, an avenue of trees either side of it
+  s += hedgeMaze(zx, zy, 250, 180) + treesAlong(line(840, 250, 840, 420, 4), 9) + treesAlong(line(1132, 250, 1132, 420, 4), 9);
+  return s;
 }
 
 /* ------------------------------------------------------------------------------------------- one map -- */

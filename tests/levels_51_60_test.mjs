@@ -2,8 +2,8 @@
 // hand and phrases; a fair player wins every one of them and finds them harder than 41 to 50; level 60 is the Fog
 // Ferryman as a level's own boss, stronger than at his boss stop, and the stop is as it was; 51 opens after 50, saves
 // keep the new levels, and Für Elise is untouched. In the browser each of them loads and plays its phrases without an
-// error on a computer and on a phone, and the Ferryman comes in at the end of 60 and is beaten. Every level's name, 1 to
-// 60, fits the play screen's title bar on a phone.
+// error on a computer and on a phone, and the Ferryman comes in at the end of 60 and is beaten. Every level's name (1 to
+// 75 now, tests/levels_61_75_test.mjs has the rest) fits the play screen's title bar on a phone.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -47,8 +47,8 @@ const foesOf = (L) => L.waves.reduce((s, w) => s + w.foes.length, 0);
 
 /* ------------------------------------------------------------------------------------------ as made -- */
 test("levels 51 to 60 are the plan's: place, hand, boss, phrases; each sound as music in its hand, with its place's music", () => {
-  assert.equal(CFG.levels.length, 60);
-  assert.deepEqual(CFG.levels.map((l) => l.n), Array.from({ length: 60 }, (_, i) => i + 1));
+  assert.ok(CFG.levels.length >= 60);
+  assert.deepEqual(CFG.levels.map((l) => l.n).slice(0, 60), Array.from({ length: 60 }, (_, i) => i + 1));
   const names = new Set(CFG.levels.filter((l) => l.n < 51).map((l) => l.name));
   const tracks = new Set(CFG.levels.filter((l) => l.n < 51).map((l) => l.music));
   for (const n of NEW) {
@@ -79,10 +79,10 @@ test("levels 51 to 60 are the plan's: place, hand, boss, phrases; each sound as 
   const pace = (a, b) => { const ls = CFG.levels.filter((l) => l.n >= a && l.n <= b); return ls.reduce((s, l) => s + (rawOf(l.n).pace || 1), 0) / ls.length; };
   assert.ok(pace(51, 60) > pace(41, 50), `and they come faster (${pace(51, 60).toFixed(2)} against ${pace(41, 50).toFixed(2)})`);
   // the hand changes half way through on 53, 55 and 59, as on 33, 37, 41, 45 and 49
-  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0).map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59]);
+  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0 && l.n <= 60).map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59]);
   // a soldier recruited every fifth level, as the game does it (the plan's every third is Lionel's to choose)
-  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 50).map((l) => l.n), [55, 60]);
-  assert.equal(CFG.gold.par.length, 60);
+  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 50 && l.n <= 60).map((l) => l.n), [55, 60]);
+  assert.ok(CFG.gold.par.length >= 60);
 });
 
 /* ------------------------------------------------------------------------------------ the Ferryman -- */
@@ -148,14 +148,14 @@ test("balance: a fair player wins each of 51 to 60, and they are harder than 41 
 
 /* ------------------------------------------------------------------------------------- progression -- */
 const won = (cfg, run, n) => afterLevel(cfg, run, n, { won: true, xp: { ...run.xp }, allies: [], staff: 0, gold: { total: 10 }, accuracy: 0.9, time: 100 });
-test("51 opens after 50, a run kept from before 51 was made finds it open, 60 is the last, and saves keep them", () => {
+test("51 opens after 50, a run kept from before 51 was made finds it open, 60 opens 61, and saves keep them", () => {
   const r = newRun(7);
   r.won = Array.from({ length: 49 }, (_, i) => i + 1); r.reached = 50;
   won(CFG, r, 50);
   assert.equal(r.reached, 51, "winning 50 opens 51");
   for (let n = 51; n <= 59; n++) { won(CFG, r, n); assert.equal(r.reached, n + 1, `winning ${n} opens ${n + 1}`); }
   won(CFG, r, 60);
-  assert.equal(r.reached, 60, "nothing after 60");
+  assert.equal(r.reached, 61, "winning 60 opens 61 (levels 61 to 75)");
   assert.equal(r.won.length, 60);
   // a run stored when 50 was the last level: 50 won, 50 reached. It comes back with 51 open
   const old = { ...newRun(9), won: Array.from({ length: 50 }, (_, i) => i + 1), reached: 50 };
@@ -165,7 +165,7 @@ test("51 opens after 50, a run kept from before 51 was made finds it open, 60 is
   assert.equal(revive(JSON.parse(JSON.stringify(mid)), CFG).reached, 4);
   // stored and read back, here or on the account: 55 won is further than 50 won
   const back = revive(JSON.parse(JSON.stringify(r)), CFG);
-  assert.equal(back.reached, 60); assert.deepEqual(back.won, r.won);
+  assert.equal(back.reached, 61); assert.deepEqual(back.won, r.won);
   const at50 = { ...old, began: 1, at: 5 }, at55 = { ...old, began: 1, at: 2, won: Array.from({ length: 55 }, (_, i) => i + 1), reached: 56 };
   assert.equal(better(at50, at55), at55);
   // the street map: 51 to 60 are on map 4 with places of their own, nothing still to come
@@ -173,7 +173,7 @@ test("51 opens after 50, a run kept from before 51 was made finds it open, 60 is
   const stops = stopsOf(3, CFG.levels);
   assert.deepEqual(stops.filter((s) => !s.L).map((s) => s.n), [], "no level still to come on map 4");
   for (const n of NEW) assert.ok(stops.some((s) => s.n === n || s.again.some((l) => l.n === n)), `map 4 shows ${n}`);
-  for (const L of CFG.levels.filter((l) => l.n > 50)) assert.ok(MAPS[3].at[L.setting], `map 4 draws ${L.setting}`);
+  for (const L of CFG.levels.filter((l) => l.n > 50 && l.n <= 60)) assert.ok(MAPS[3].at[L.setting], `map 4 draws ${L.setting}`);
 });
 
 test("Für Elise is untouched: its eleven levels, its own run", () => {
@@ -263,9 +263,10 @@ test("E2E: each of 51 to 60 loads and plays its phrases with no errors at 1440x9
         const title = await page.evaluate(() => { const el = document.querySelector("#hud .lvl"); return { w: el.scrollWidth, room: el.clientWidth, text: document.getElementById("hud-level").textContent }; });
         assert.ok(title.w <= title.room + 1, `${tag} level ${n}: the name fits the title bar (${title.text}: ${title.w} of ${title.room})`);
         await page.evaluate(drive);
-        // a while of play: creatures fall to played phrases (on a hand-changing level, on the computer, on past the change)
+        // a while of play: creatures fall to played phrases, two of its own at least (on a hand-changing level, on the
+        // computer, on past the change)
         const past = L.sw && size.width > 600;
-        await page.waitForFunction(([past]) => { const S = window.__drive; return /won|lost/.test(S.phase || "") || (S.killed >= 4 && (!past || S.hands.length >= 2)); }, [past], { timeout: 180000 });
+        await page.waitForFunction(([past]) => { const S = window.__drive; return /won|lost/.test(S.phase || "") || (S.killed >= 4 && [...S.phrases].filter((id) => !/^(ghost|bell):/.test(id)).length >= 2 && (!past || S.hands.length >= 2)); }, [past], { timeout: 180000 });
         const S = await done(page);
         assert.notEqual(S.phase, "lost", `${tag} level ${n}`);
         assert.ok(S.killed >= 4, `${tag} level ${n}: creatures fall to played phrases (${S.killed})`);
@@ -284,7 +285,7 @@ test("E2E: each of 51 to 60 loads and plays its phrases with no errors at 1440x9
   }
 });
 
-test("E2E: every level's name, 1 to 60, fits the play screen's title bar on a phone (390x844 and 375x667), hand label and all", { timeout: 600000 }, async () => {
+test("E2E: every level's name, 1 to 75, fits the play screen's title bar on a phone (390x844 and 375x667), hand label and all", { timeout: 900000 }, async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);

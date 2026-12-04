@@ -74,7 +74,8 @@ export const NUMBERS = {
   } },
   // the Phantom Waiter: serve, he lifts the cloche and cups slide out along so many lines; tip, he holds out his tray
   // for `time` and is open: tipped `want` or more, he bows and rests (thanks); else he throws the tray along your
-  // line, out `out` and back (trays: so many). cups: seconds between two coffee cups of his own (0: none)
+  // line, out `out` and back (trays: so many). cups: seconds between two coffee cups of his own (0: none).
+  // These are his boss stop's numbers (as strong as level 16); levels: as the Ferryman's, where he is a level's own boss
   waiter: { phases: [
     { keep: 460, speed: 50, act: ["serve", "tip", "serve", "rest"], pause: 0.7, rest: 1.1, cups: 0,
       serve: { windup: 0.95, n: 2, cup: { speed: 200, hit: 14, depth: 0.12, life: 1200 } },
@@ -82,7 +83,19 @@ export const NUMBERS = {
     { keep: 450, speed: 60, act: ["serve", "tip", "serve", "serve", "tip", "rest"], pause: 0.55, rest: 0.9, cups: 14,
       serve: { windup: 0.8, n: 3, cup: { speed: 230, hit: 14, depth: 0.12, life: 1200 } },
       tip: { time: 2.4, take: 2, want: 65, thanks: 1.2, windup: 0.8, trays: 2, tray: { speed: 520, hit: 17, depth: 0.14, out: 860 } } },
-  ], cup: "cup" },
+  ], cup: "cup", levels: {
+    // level 70, last orders at the Kaffeehaus: more than the Ferryman of level 60 to wear down, three cups from the
+    // start, his cloche lifted sooner and his own coffee cups sooner in his second phase; he wants a bigger tip
+    // (fireballs hit harder by 70), and a mean one gets two trays from the start
+    70: { hp: 2200, exp: 680, coins: [48, 48], phases: [
+      { keep: 450, speed: 56, act: ["serve", "tip", "serve", "rest"], pause: 0.65, rest: 1.0, cups: 0,
+        serve: { windup: 0.85, n: 3, cup: { speed: 215, hit: 14, depth: 0.12, life: 1200 } },
+        tip: { time: 2.6, take: 2, want: 150, thanks: 1.2, windup: 0.8, trays: 2, tray: { speed: 500, hit: 17, depth: 0.14, out: 880 } } },
+      { keep: 440, speed: 66, act: ["serve", "tip", "serve", "serve", "tip", "rest"], pause: 0.5, rest: 0.85, cups: 12,
+        serve: { windup: 0.72, n: 3, cup: { speed: 245, hit: 14, depth: 0.12, life: 1200 } },
+        tip: { time: 2.2, take: 2, want: 180, thanks: 1.0, windup: 0.72, trays: 2, tray: { speed: 560, hit: 17, depth: 0.14, out: 900 } } },
+    ] },
+  } },
   // the Countess of the Maze: hedge, a wall of hedge grows behind you (from, windup) and comes on at `speed`; where it
   // bows to her there is a way through (gap, as wide as `wide`) and it
   // withers `past` beyond where you stood; n: 2, one from behind and one from in front.
