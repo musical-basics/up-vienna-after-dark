@@ -9,8 +9,8 @@ import { spawn } from "node:child_process";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
 import * as core from "../web/js/core.js";
-import { powersOf, words, mostOf } from "../web/js/powers.js";
-import { newRun, revive, offer, pick } from "../web/js/campaign.js";
+import { powersOf, words, mostOf, valueAt } from "../web/js/powers.js";
+import { newRun, revive, offer, pick, keepSide } from "../web/js/campaign.js";
 import { CARD } from "../web/js/icons.js";
 import { VIENNA } from "../tools/priest-balance.mjs";
 
@@ -20,13 +20,15 @@ const WEB = path.join(ROOT, "web");
 const cfg = VIENNA, PRIEST = 8, C = cfg.cards.list;
 const ARMY = () => [{ id: "a1", kind: "swordsman", name: "Anton", power: 1.1 }, { id: "a2", kind: "archer", name: "Ferdl", power: 1.1 }, { id: "a3", kind: "knight", name: "Poldi", power: 1.3 }, { id: "a4", kind: "mage", name: "Pepi", power: 1.1 }, { id: "a5", kind: "cannon", name: "Toni", power: 1.1 }];
 const game = (o = {}) => core.createGame({ cfg, level: 25, seed: 3, allies: ARMY(), ...o });
+const share = (id, lv) => valueAt(cfg, id, "share", lv);      // (every card's numbers are read so: no card has a last level)
 
 test("the two cards: their words, their numbers, their pictures", () => {
   for (const id of ["drill", "hardy"]) {
     const K = C[id];
     assert.equal(K.kind, "friend", `${id}: one of the friends' cards`);
     assert.equal(K.allies, true, `${id}: only with soldiers`);
-    assert.equal(mostOf(cfg, id), 4, `${id}: four levels`);
+    assert.equal(mostOf(cfg, id), 4, `${id}: its list spells out four levels; past them it goes on`);
+    assert.deepEqual(K.grow, { share: { step: id === "drill" ? 0.15 : 0.2 } }, `${id}: the same step every level, no ceiling`);
     assert.ok(CARD[id] && CARD[id].startsWith("<svg"), `${id}: a picture of its own`);
     for (let lv = 1; lv <= 4; lv++) assert.ok(!words(cfg, id, lv).includes("—") && !K.name.includes("—"), "no em dashes");
   }
@@ -35,13 +37,17 @@ test("the two cards: their words, their numbers, their pictures", () => {
   assert.equal(C.hardy.name, "Hardy soldiers");
   assert.deepEqual([1, 2, 3, 4].map((lv) => words(cfg, "hardy", lv)), ["Your soldiers have 20% more health", "Your soldiers have 40% more health", "Your soldiers have 60% more health", "Your soldiers have 80% more health"]);
   assert.equal(words(cfg, "drill", 1, "hymns", "hymn"), "Your soldiers hit 15% harder", "the same words for the priest");
+  // past their lists, as the wizard's own force and health go on
+  assert.deepEqual([5, 6, 10].map((lv) => words(cfg, "drill", lv)), ["Your soldiers hit 75% harder", "Your soldiers hit 90% harder", "Your soldiers hit 150% harder"]);
+  assert.deepEqual([5, 6, 10].map((lv) => words(cfg, "hardy", lv)), ["Your soldiers have 100% more health", "Your soldiers have 120% more health", "Your soldiers have 200% more health"]);
 });
 
 test("Drilled soldiers: every soldier hits so much harder, level by level", () => {
   const base = game();
-  for (let lv = 1; lv <= 4; lv++) {
-    const g = game({ cards: { drill: lv } }), k = 1 + C.drill.share[lv - 1];
-    assert.equal(g.P.drill, C.drill.share[lv - 1]);
+  for (let lv = 1; lv <= 12; lv++) {
+    const g = game({ cards: { drill: lv } }), k = 1 + share("drill", lv);
+    assert.equal(g.P.drill, share("drill", lv));
+    assert.ok(Math.abs(g.P.drill - 0.15 * lv) < 1e-9, `level ${lv}: ${Math.round(0.15 * lv * 100)}%`);
     g.allies.forEach((a, i) => assert.ok(Math.abs(a.damage - base.allies[i].damage * k) <= 0.05 * (1 + k) + 1e-9, `level ${lv}, ${a.kind}: ${base.allies[i].damage} -> ${a.damage} (x${k})`));      // (each rounded to a tenth)
     g.allies.forEach((a, i) => assert.equal(a.maxHp, base.allies[i].maxHp, "their health is as it was"));
   }
@@ -52,8 +58,9 @@ test("Drilled soldiers: every soldier hits so much harder, level by level", () =
 
 test("Hardy soldiers: every soldier has so much more health, whole or wounded; a pick gives a wounded one the health at once", () => {
   const base = game();
-  for (let lv = 1; lv <= 4; lv++) {
-    const g = game({ cards: { hardy: lv } }), k = 1 + C.hardy.share[lv - 1];
+  for (let lv = 1; lv <= 12; lv++) {
+    const g = game({ cards: { hardy: lv } }), k = 1 + share("hardy", lv);
+    assert.ok(Math.abs(g.P.hardy - 0.2 * lv) < 1e-9, `level ${lv}: ${Math.round(0.2 * lv * 100)}%`);
     g.allies.forEach((a, i) => assert.ok(Math.abs(a.maxHp - base.allies[i].maxHp * k) <= 0.51 + 0.5 * k, `level ${lv}, ${a.kind}: ${base.allies[i].maxHp} -> ${a.maxHp} (x${k})`));
     g.allies.forEach((a, i) => assert.equal(a.damage, base.allies[i].damage, "their blows are as they were"));
   }
@@ -80,6 +87,41 @@ test("Hardy soldiers: every soldier has so much more health, whole or wounded; a
   const late = game({ allies: [...r.allies, { id: "a9", kind: "swordsman", name: "Gustl", power: 1.1 }], cards: r.cards });
   assert.equal(late.allies.at(-1).hp, late.allies.at(-1).maxHp);
   assert.ok(late.allies.at(-1).maxHp > before.allies[0].maxHp * 1.3, "a new one has the bonus, whole");
+});
+
+test("taken twelve times each: his soldiers' health and blows are numbers, and grow every time; kept health saves and loads", () => {
+  const r = newRun(21); r.allies = ARMY(); r.allies[0].hp = 0.5; r.allies[1].hp = 0.1; r.allies[3].hp = 0.95; r.nextAlly = 6;
+  let last = game({ allies: r.allies, cards: {} });
+  for (let k = 1; k <= 24; k++) {
+    const id = k % 2 ? "hardy" : "drill", lv = 100 + k;
+    r.todo = ["cards:" + lv]; r.offers[lv] = [id, "force", "reach"];
+    assert.equal(pick(cfg, r, lv, id), true, `pick ${k}: ${id}`);
+    for (const a of r.allies) assert.ok(a.hp === undefined || (Number.isFinite(a.hp) && a.hp > 0 && a.hp < 1), `pick ${k} (${id} ${r.cards[id]}): ${a.name}'s kept health ${a.hp}`);
+    // saved and loaded, as the game keeps it
+    const back = revive(JSON.parse(JSON.stringify(r)), cfg);
+    assert.deepEqual(back.allies.map((a) => a.hp), r.allies.map((a) => a.hp), `pick ${k}: the kept health comes back as it was`);
+    assert.deepEqual(back.cards, r.cards);
+    const g = game({ allies: back.allies, cards: back.cards });
+    g.allies.forEach((a, i) => {
+      const b = last.allies[i];
+      assert.ok([a.hp, a.maxHp, a.damage].every(Number.isFinite) && a.hp > 0 && a.hp <= a.maxHp, `pick ${k}, ${a.kind}: ${a.hp}/${a.maxHp}, ${a.damage}`);
+      if (id === "hardy") { assert.ok(a.maxHp > b.maxHp, `pick ${k}, ${a.kind}: more health (${b.maxHp} -> ${a.maxHp})`); assert.ok(a.hp > b.hp, `pick ${k}, ${a.kind}: had at once (${b.hp} -> ${a.hp})`); }
+      else { assert.ok(a.damage > b.damage, `pick ${k}, ${a.kind}: harder blows (${b.damage} -> ${a.damage})`); assert.equal(a.maxHp, b.maxHp); }
+    });
+    last = g;
+  }
+  assert.deepEqual(r.cards, { hardy: 12, drill: 12 });
+  // a level played with them, its end written into the run and saved: still numbers
+  const g = game({ allies: r.allies, cards: r.cards });
+  g.allies[0].hp = g.allies[0].maxHp * 0.37;
+  g.phase = "won";
+  keepSide(cfg, r, core.score(g));
+  const back = revive(JSON.parse(JSON.stringify(r)), cfg);
+  assert.ok(Math.abs(back.allies[0].hp - 0.37) < 0.002, `kept: ${back.allies[0].hp}`);
+  assert.ok(back.allies.every((a) => a.hp === undefined || Number.isFinite(a.hp)));
+  const again = game({ allies: back.allies, cards: back.cards });
+  assert.ok(Math.abs(again.allies[0].hp / again.allies[0].maxHp - 0.37) < 0.01, "and the next level has it");
+  assert.ok(again.allies.every((a) => Number.isFinite(a.hp) && Number.isFinite(a.damage) && a.hp <= a.maxHp));
 });
 
 test("the priest's converts are not soldiers: neither card touches them", () => {
@@ -171,12 +213,12 @@ test("E2E: the cards after a level offer them, drawn, worded and picked like the
       await page.waitForTimeout(1200);      // (dealt in)
       const shown = await page.evaluate(() => [...document.querySelectorAll("#cd-row .card")].map((b) => {
         const r = b.getBoundingClientRect(), ico = b.querySelector(".ico svg")?.getBoundingClientRect();
-        return { kind: b.className, name: b.querySelector("b").textContent, says: b.querySelector("p").textContent, pips: b.querySelectorAll(".pips i").length, now: [...b.querySelectorAll(".pips i")].findIndex((i) => i.classList.contains("now")), icon: !!ico && ico.width > 20 && ico.height > 20, inside: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 };
+        return { kind: b.className, name: b.querySelector("b").textContent, says: b.querySelector("p").textContent, level: b.querySelector(".lvl")?.textContent, icon: !!ico && ico.width > 20 && ico.height > 20, inside: r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 };
       }));
       assert.deepEqual(shown.map((c) => c.name), ["Drilled soldiers", "Hardy soldiers", "Stronger fireballs"], `${tag}: offered`);
       assert.deepEqual(shown.slice(0, 2).map((c) => c.says), ["Your soldiers hit 15% harder", "Your soldiers have 40% more health"], `${tag}: worded (the second level of Hardy soldiers, as he has the first)`);
-      assert.ok(shown.slice(0, 2).every((c) => /friend/.test(c.kind) && c.pips === 4 && c.icon), `${tag}: friends' cards, four pips, a picture each (${JSON.stringify(shown)})`);
-      assert.equal(shown[1].now, 1, `${tag}: the second pip is the one to come`);
+      assert.ok(shown.slice(0, 2).every((c) => /friend/.test(c.kind) && c.icon), `${tag}: friends' cards, a picture each (${JSON.stringify(shown)})`);
+      assert.deepEqual(shown.slice(0, 2).map((c) => c.level), ["Level 1", "Level 2"], `${tag}: the level each would be (he has Hardy soldiers once)`);
       assert.ok(shown.every((c) => c.inside), `${tag}: all on the screen`);
       await page.waitForTimeout(400);
       await page.evaluate(() => document.querySelector('#cd-row .card[data-i="1"]').click());
@@ -187,7 +229,7 @@ test("E2E: the cards after a level offer them, drawn, worded and picked like the
       // and in the HUD's row of cards, in a level
       await page.evaluate(() => __vad.play(5, { chest: false }));
       await page.waitForFunction(() => __vad.G.screen === "play" && __vad.G.game?.level === 5, null, { timeout: 15000 });
-      assert.ok(await page.evaluate(() => !!document.querySelector('#kit .k[title="Hardy soldiers"] svg')), `${tag}: in the row of cards`);
+      assert.ok(await page.evaluate(() => !!document.querySelector('#kit .k[title="Hardy soldiers, level 2"] svg')), `${tag}: in the row of cards, at level 2`);
       await page.evaluate(() => __vad.toTitle());
       assert.deepEqual(errors, [], `${tag}: no console errors`);
       await ctx.close();

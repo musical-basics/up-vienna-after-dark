@@ -77,6 +77,9 @@ healing spells."
 - **When it is written**: at the end of a level, won or lost (`afterLevel`, `afterStop`). A level left half way writes
   nothing, so the next try begins as that level did.
 - **The corner list**: the converts' line has a small bar for each convert with its own health.
+- From level 51 a creature has 20% more health (main's `grow.deep`): the share a convert keeps is of that deeper
+  health, and a convert's own health (the priest's rule, `party.js` `makeConvert`) has no deep in it, so nothing is
+  counted twice.
 - Test: `tests/converts_stay_test.mjs`.
 
 ## Two cards for the soldiers (2026-12-04, brief #3967)
@@ -93,7 +96,11 @@ cards that should also come in."
 - Offer odds with soldiers (2000 runs, a card picked at random after each of levels 1 to 50): each new card is in about
   11% of offers; every other card is offered about 1 to 2 points less often than before (force 23.3% to 21.7%, the
   "you" cards about 13% to 11.5%).
-- Test: `tests/soldier_cards_test.mjs`.
+- No last level (since main's d4f05f0): past their lists they go on by the same step, 15 and 20 points a level, no
+  ceiling (`grow: { share: { step } }`), as the wizard's force and health do: "Your soldiers hit 150% harder" at
+  level 10. Hardy's pick reads its share through `powers.js` `valueAt` (`campaign.js` `hardier`), so a kept health
+  is a number at every level of it.
+- Test: `tests/soldier_cards_test.mjs` (also: each taken twelve times, saved and loaded).
 
 ## Green notes are a short passage (2026-12-04, brief #3969)
 
@@ -120,6 +127,8 @@ longer than just one note."
   (times the level's growth, Green song and the shop's Healing included). A longer passage takes longer to play, so
   per minute they heal about what one note did.
 - Bells and a priest's convert's card stay one note (`allies.notes`).
+- Each passage is labelled over its card from its notes (`phrase-names.js`): "Whole step up: C to D", "Steps up: G A B",
+  "C major broken chord", "G major scale, 4 notes", "G7 broken chord, descending"; on a phone the shorter forms.
 - Test: `tests/heal_passages_test.mjs`.
 
 ## Every character is his own, like an alt (2026-12-04)

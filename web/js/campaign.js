@@ -1,7 +1,7 @@
 // The campaign: a run through the levels that is kept. Plain data in, plain data
 // out (it is stored as JSON); no page, no clock and no chance of its own.
 import { rngOf } from "./core.js";
-import { levelOfCard } from "./powers.js";
+import { levelOfCard, valueAt } from "./powers.js";
 import { shareOf } from "./party.js";
 
 // the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
@@ -77,9 +77,12 @@ export function pick(cfg, run, level, id) {
 
 // his soldiers' health card, picked: each soldier who lives has as much more health at once as his whole health grew
 // (nothing refills them between levels, so the pick is felt in the next level, not some day). Their kept health is a
-// share of the whole (keepSide), so the share is worked out again against the new whole; one who was whole stays whole
+// share of the whole (keepSide), so the share is worked out again against the new whole; one who was whole stays whole.
+// The card has no last level: its share is read as every card's is, powers.js valueAt (its list ran out at 4 and gave a
+// kept health of NaN at 5, which was saved)
 function hardier(cfg, run, from, to) {
-  const S = cfg.cards.list.hardy.share, m0 = 1 + (from ? S[from - 1] : 0), m1 = 1 + S[to - 1];
+  const at = (n) => (n > 0 ? valueAt(cfg, "hardy", "share", n) : 0), m0 = 1 + at(from), m1 = 1 + at(to);
+  if (!(Number.isFinite(m0) && Number.isFinite(m1) && m1 > 0)) return;
   for (const a of run.allies) {
     if (!(typeof a.hp === "number" && a.hp > 0 && a.hp < 1)) continue;
     const k = (a.hp * m0 + (m1 - m0)) / m1;

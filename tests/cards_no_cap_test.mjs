@@ -61,7 +61,9 @@ function checkCard(cfg, id) {
       assert.ok(Math.abs(at[39] - at[len - 1]) > 0, `${id}.${key}: it does go on past the list`);
     }
     if (hint && hint.most != null) for (const x of at) assert.ok(dir > 0 ? x <= hint.most : x >= hint.most, `${id}.${key}: no more than ${hint.most} (${x})`);
-    if (shareKey(K, key) && dir > 0 && v[len - 1] < 1) for (const x of at) assert.ok(x < 1, `${id}.${key} is a share: under all of it (${x})`);
+    // (a share with a { step } goes on as an amount, a boost with no ceiling: "your soldiers hit {share%} harder")
+    if (shareKey(K, key) && dir > 0 && v[len - 1] < 1 && !(hint && hint.step)) for (const x of at) assert.ok(x < 1, `${id}.${key} is a share: under all of it (${x})`);
+    if (hint && hint.step) for (let n = len + 1; n <= 40; n++) assert.ok(Math.abs(at[n - 1] - at[n - 2] - hint.step) < 1e-6, `${id}.${key}: on by ${hint.step} a level at ${n} (${at[n - 2]} then ${at[n - 1]})`);
     if (v.every(Number.isInteger) && !(typeof hint === "number") && dir >= 0) for (const x of at) assert.ok(Number.isInteger(x), `${id}.${key}: a whole number stays whole (${x})`);
   }
   // its words at every level: numbers, no holes

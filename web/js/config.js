@@ -327,8 +327,9 @@ export const CONFIG = {
       // once he has soldiers: their blows, and their health, so much more for every level of the card. Soldiers only,
       // never the priest's converts. Health picked is health had at once: each soldier who lives gets as much more
       // as his whole health grew (campaign.js pick), since nothing refills them between levels
-      drill:  { name: "Drilled soldiers", kind: "friend", says: "Your soldiers hit {share%} harder", share: [0.15, 0.3, 0.45, 0.6], allies: true },
-      hardy:  { name: "Hardy soldiers", kind: "friend", says: "Your soldiers have {share%} more health", share: [0.2, 0.4, 0.6, 0.8], allies: true },
+      // they go on as the wizard's own force and health do, the same step every level, with no ceiling (Lionel: no limits)
+      drill:  { name: "Drilled soldiers", kind: "friend", says: "Your soldiers hit {share%} harder", share: [0.15, 0.3, 0.45, 0.6], allies: true, grow: { share: { step: 0.15 } } },
+      hardy:  { name: "Hardy soldiers", kind: "friend", says: "Your soldiers have {share%} more health", share: [0.2, 0.4, 0.6, 0.8], allies: true, grow: { share: { step: 0.2 } } },
     },
   },
 

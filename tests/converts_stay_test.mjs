@@ -83,6 +83,34 @@ test("a convert joins with the share of its health the creature had when it turn
 });
 
 /* ------------------------------------------------------------------------------------- double damage -- */
+test("from level 51, where every creature has 20% more health (grow.deep): a convert is turned at its share of that health, and nothing is added twice", () => {
+  const P = cfg.priest, D = cfg.grow.deep;
+  for (const [level, deep] of [[50, 1], [51, 1 + D.hp], [64, 1 + D.hp]]) {
+    const g = lab({ level });
+    assert.equal(g.more.deep, deep, `level ${level}: ${deep}`);
+    for (const left of [1, 0.5, 0.2]) {
+      const e = core.spawnOne(g, { kind: "mouse", at: 300, notes: pool(g) }, g.enemies.length, 0, false);
+      assert.equal(e.maxHp, Math.max(1, Math.round(cfg.enemies.mouse.hp * g.more.hp * deep)), `level ${level}: the mouse has the deep health`);
+      e.z = 0.5;
+      if (left < 1) core.harm(g, e, e.maxHp * (1 - left), "sword");
+      e.faith = e.hp; core.harm(g, e, 0.0001, "sword");
+      const a = g.allies.find((o) => o.id === e.id && o.convert);
+      assert.ok(a, `level ${level}: turned at ${left}`);
+      assert.ok(near(share(a), left), `level ${level}: turned at ${Math.round(left * 100)}% of its (deep) health, a convert at ${Math.round(share(a) * 100)}%`);
+      assert.equal(a.maxHp, Math.round((P.hp.base + cfg.enemies.mouse.hp * P.hp.per) * g.more.hit), `level ${level}: a convert's health is the priest's own rule, with no deep in it`);
+    }
+  }
+  // kept, and carried into the next deep level: the same share, not boosted again
+  const r = newRun(5); r.wizard = PRIEST; r.allies = [];
+  const g = lab({ level: 61 }), a = turn(g, "mouse", 0.4);
+  finish(g, r, 61);
+  assert.ok(near(r.converts[0].hp, 0.4, 0.002), `kept at ${r.converts[0].hp}`);
+  const n = next(stored(r), 62), c = n.allies.find((o) => o.convert);
+  assert.ok(near(share(c), 0.4, 0.002), `in level 62 at ${Math.round(share(c) * 100)}%`);
+  assert.equal(c.maxHp, Math.round((P.hp.base + cfg.enemies.mouse.hp * P.hp.per) * n.more.hit));
+  assert.ok(a);
+});
+
 test("a convert takes twice what a soldier takes from the same blow: an enemy's blow, a spell, a boss's", () => {
   const g = lab({ allies: SOLDIERS() });
   const soldier = g.allies[0], a = turn(g, "mouse");

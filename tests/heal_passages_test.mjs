@@ -62,6 +62,10 @@ test("every level's green notes are a passage from the few: never one note, shor
       else assert.equal(p.notes.length, A.passages.least, `${where}: a usual enemy card of ${usual}: as short as a passage goes`);
       assert.ok(POOL[h].some((s) => s.split(" ").slice(0, len).map(midi).join() === p.notes.join()), `${where} ${p.id}: the beginning of one of the few`);
       assert.equal(p.id, "heal:" + p.notes.join("-"));
+      // said in words over the card (phrase-names.js), as every card is: what it is, and at the shortest its letters
+      assert.ok(p.label && p.label.text && !/\u2014/.test(p.label.text), `${where} ${p.id}: a label (${JSON.stringify(p.label)})`);
+      assert.equal(p.label.forms.at(-1).replace(/[^A-G ]/g, "").trim(), p.names.join(" "), `${where} ${p.id}: its shortest label is its notes`);
+      if (len >= 3) assert.ok(/(scale|arpeggio|broken chord|Steps)/.test(p.label.text), `${where} ${p.id}: a scale or a chord in words (${p.label.text})`);
       for (const n of p.notes) {
         assert.ok(h === "r" ? n >= 55 && n <= 77 : n >= 43 && n <= 67, `${where} ${p.id}: ${word(n)} within the ${h === "r" ? "right" : "left"} hand's keys`);
         assert.ok(isWhite(n), `${where} ${p.id}: ${word(n)} a white key`);
