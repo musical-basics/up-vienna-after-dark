@@ -14124,7 +14124,7 @@
     },
     {
       "n": 41,
-      "name": "The narrow alley in rain",
+      "name": "Dark alley in rain",
       "setting": "alley",
       "hand": "r",
       "weather": "rain",
@@ -15477,7 +15477,7 @@
     },
     {
       "n": 44,
-      "name": "The Imperial Library, lights out",
+      "name": "Library, lights out",
       "setting": "library",
       "hand": "l",
       "weather": "dark",
@@ -15914,7 +15914,7 @@
     },
     {
       "n": 45,
-      "name": "The Marionette Theatre, fireworks",
+      "name": "Theatre, fireworks",
       "setting": "theatre",
       "hand": "r",
       "weather": "fireworks",
@@ -17274,7 +17274,7 @@
     },
     {
       "n": 48,
-      "name": "Snowbound Vienna gate",
+      "name": "The city gate in snow",
       "setting": "gate",
       "hand": "l",
       "weather": "snow",
@@ -17701,7 +17701,7 @@
     },
     {
       "n": 49,
-      "name": "The Observatory Dome, blackout",
+      "name": "The Dome, blackout",
       "setting": "observatory",
       "hand": "r",
       "weather": "dark",
