@@ -11,9 +11,9 @@ export function makeAllies(g, list) {
   const up = g.late;                                         // past level 10 they keep pace with the enemies
   return (list || []).map((a, i) => {
     const K = C.kinds[a.kind];
-    const full = Math.round(K.hp * C.health * a.power * up.hp), hp = partOf(full, a.hp);
+    const full = Math.round(K.hp * C.health * a.power * up.hp * (1 + (g.P.hardy || 0))), hp = partOf(full, a.hp);      // (hardy, drill: his cards for them)
     const at = placeOf(g, !!K.dart, (list || []).slice(0, i).filter((b) => !!C.kinds[b.kind].dart === !!K.dart).length);       // he begins in his place by the wizard
-    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: full, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + (i % 12) * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
+    return { id: a.id, ally: true, kind: a.kind, name: a.name, power: a.power, K, i, hp, maxHp: full, damage: Math.round(K.damage * (1 + (a.power - 1) * 0.6) * share * up.hit * (1 + (g.P.drill || 0)) * 10) / 10, x: at.x, run: null, z: at.z, y: 0, up: 0, face: 1, vx: 0, vz: 0, cd: 0.6 + (i % 12) * 0.2, wind: -1, at: 0, phrase: null, hurt: 0, prey: 0 };
   });
 }
 // so much of a full health: a share kept in the run (0 to 1; none, or anything else, is full). Never nothing: one who

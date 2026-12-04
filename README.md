@@ -79,6 +79,22 @@ healing spells."
 - **The corner list**: the converts' line has a small bar for each convert with its own health.
 - Test: `tests/converts_stay_test.mjs`.
 
+## Two cards for the soldiers (2026-12-04, brief #3967)
+
+Lionel: "one of the other upgrades should be attack damage for the soldiers or health for the soldiers. These are upgrade
+cards that should also come in."
+
+- **Drilled soldiers** (`config.js` `cards.list.drill`): "Your soldiers hit 15% / 30% / 45% / 60% harder".
+- **Hardy soldiers** (`cards.list.hardy`): "Your soldiers have 20% / 40% / 60% / 80% more health". Since soldiers no
+  longer heal between levels, a pick gives every living soldier as much more health at once as his whole health grew
+  (`campaign.js` `hardier`); a whole one stays whole. New soldiers have the bonus too.
+- Both are friends' cards with `allies: true` (offered only once he has soldiers), applied in `party.js` `makeAllies`
+  (`powers.js` `drill`, `hardy`). Soldiers only: the priest's converts are untouched.
+- Offer odds with soldiers (2000 runs, a card picked at random after each of levels 1 to 50): each new card is in about
+  11% of offers; every other card is offered about 1 to 2 points less often than before (force 23.3% to 21.7%, the
+  "you" cards about 13% to 11.5%).
+- Test: `tests/soldier_cards_test.mjs`.
+
 ## Every character is his own, like an alt (2026-12-04)
 
 Lionel: "you're not supposed to be able to change your level 60 wizard into a level 60 priest just like that ... when you

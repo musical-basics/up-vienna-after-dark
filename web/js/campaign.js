@@ -66,11 +66,25 @@ export function offer(cfg, run, level) {
 }
 export function pick(cfg, run, level, id) {
   if (!run.todo.includes("cards:" + level) || !(run.offers[level] || []).includes(id)) return false;
-  run.cards[id] = levelOfCard(cfg, run.cards, id) + 1;
+  const was = levelOfCard(cfg, run.cards, id);
+  run.cards[id] = was + 1;
+  if (id === "hardy") hardier(cfg, run, was, was + 1);
   run.picked.push([level, id]);
   run.todo = run.todo.filter((t) => t !== "cards:" + level);
   delete run.offers[level];
   return true;
+}
+
+// his soldiers' health card, picked: each soldier who lives has as much more health at once as his whole health grew
+// (nothing refills them between levels, so the pick is felt in the next level, not some day). Their kept health is a
+// share of the whole (keepSide), so the share is worked out again against the new whole; one who was whole stays whole
+function hardier(cfg, run, from, to) {
+  const S = cfg.cards.list.hardy.share, m0 = 1 + (from ? S[from - 1] : 0), m1 = 1 + S[to - 1];
+  for (const a of run.allies) {
+    if (!(typeof a.hp === "number" && a.hp > 0 && a.hp < 1)) continue;
+    const k = (a.hp * m0 + (m1 - m0)) / m1;
+    if (k >= 0.9995) delete a.hp; else a.hp = Math.round(k * 1000) / 1000;
+  }
 }
 
 /* ------------------------------------------------------------ after a level -- */

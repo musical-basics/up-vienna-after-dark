@@ -73,6 +73,7 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
     cat: lv("cat") ? { damage: at("cat", "damage"), every: at("cat", "every"), speed: at("cat", "speed"), near: at("cat", "near"), reach: at("cat", "reach") } : null,
     healEvery: at("balm", "secs", cfg.allies.healEvery),
     heal: cfg.allies.heal + at("chorus", "heal", 0) + own("heal"),
+    drill: at("drill", "share", 0), hardy: at("hardy", "share", 0),      // his soldiers hit so much harder, and have so much more health (not converts)
     ghosts: Object.fromEntries(Object.keys(cfg.ghosts).map((who) => [who, ghostOf(cfg, who, shop && shop[who])])),
   };
 }

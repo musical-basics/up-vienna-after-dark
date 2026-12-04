@@ -323,6 +323,12 @@ export const CONFIG = {
       cat:    { name: "Tin cat", kind: "friend", says: "Runs ahead and pounces for {damage}", damage: [1, 1, 1.5, 2], every: [2, 1.5, 1.5, 1.3], speed: 290, near: 760, reach: 46, grow: { every: 0.6 } },
       balm:   { name: "Quicker healing", kind: "friend", says: "Green notes are back {secs} seconds after a heal", secs: [4, 3, 2], allies: true, grow: { secs: 1 } },
       chorus: { name: "Green song", kind: "friend", says: "Green notes heal {heal} more", heal: [6, 12, 18], allies: true },
+      // his soldiers' own (Lionel, #3967: "attack damage for the soldiers or health for the soldiers"), offered only
+      // once he has soldiers: their blows, and their health, so much more for every level of the card. Soldiers only,
+      // never the priest's converts. Health picked is health had at once: each soldier who lives gets as much more
+      // as his whole health grew (campaign.js pick), since nothing refills them between levels
+      drill:  { name: "Drilled soldiers", kind: "friend", says: "Your soldiers hit {share%} harder", share: [0.15, 0.3, 0.45, 0.6], allies: true },
+      hardy:  { name: "Hardy soldiers", kind: "friend", says: "Your soldiers have {share%} more health", share: [0.2, 0.4, 0.6, 0.8], allies: true },
     },
   },
 
