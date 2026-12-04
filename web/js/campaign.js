@@ -1,7 +1,7 @@
 // The campaign: a run through the levels that is kept. Plain data in, plain data
 // out (it is stored as JSON); no page, no clock and no chance of its own.
 import { rngOf } from "./core.js";
-import { levelOfCard, mostOf } from "./powers.js";
+import { levelOfCard } from "./powers.js";
 
 // the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
 // large (CONFIG.recruit.party), so that no two who walk with him share one (seven letters at most: they have to fit on a chip)
@@ -44,11 +44,14 @@ export function revive(data, cfg) {
 
 /* -------------------------------------------------------------------- cards -- */
 // the three cards of a level: always the same ones for a run, so reloading the
-// page is no second throw; one of them is always a way to hit harder
+// page is no second throw; one of them is always a way to hit harder. Every card can
+// come again, however often it was taken (no card has a last level: powers.js), so
+// there are always three; only those for soldiers wait until he has some. (A run kept
+// from when cards could run out may hold a short deal, or an empty one: it is dealt again)
 export function offer(cfg, run, level) {
-  if (run.offers[level]) return run.offers[level];
-  const rng = rngOf(run.seed * 7919 + level * 104729 + 3), L = cfg.cards.list;
-  const open = Object.keys(L).filter((id) => levelOfCard(cfg, run.cards, id) < mostOf(cfg, id) && (!L[id].allies || run.allies.length));
+  const L = cfg.cards.list, open = Object.keys(L).filter((id) => !L[id].allies || run.allies.length);
+  if (run.offers[level] && run.offers[level].length >= Math.min(cfg.cards.offer, open.length)) return run.offers[level];
+  const rng = rngOf(run.seed * 7919 + level * 104729 + 3);
   const out = [], take = (list) => { const l = list.filter((id) => !out.includes(id)); if (l.length) out.push(l[Math.floor(rng() * l.length)]); };
   take(open.filter((id) => /fire|friend/.test(L[id].kind) && !L[id].allies));
   while (out.length < cfg.cards.offer && out.length < open.length) take(open);

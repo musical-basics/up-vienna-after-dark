@@ -287,27 +287,31 @@ export const CONFIG = {
   /* ------------------------------------------------------------------ the cards */
   // three after every level, for the whole campaign. Every list is one number a
   // level of the card; {name} in its words is that number ({name%} as a share).
+  // A card can be taken any number of times: past the end of a list its number goes on (powers.js valueAt: an amount
+  // by its last step, a share toward a ceiling, a time that falls toward a floor, neither ever reached). `grow` names
+  // a key that rule would get wrong: a number is its ceiling (or floor), "stay" keeps the last number, { most } an
+  // amount that goes no further (a count of things on the screen at once), { step } another step.
   cards: {
     offer: 3,
     list: {
       force:  { name: "Stronger {bolts}", kind: "fire", says: "Every bolt hits {damage} harder", hymn: "Every note turns {damage} more, and heals more in a boss fight", damage: [1, 2, 3, 4, 5] },
-      reach:  { name: "Long arm", kind: "fire", says: "Your {bolts} reach {range%} farther", range: [0.14, 0.28, 0.42] },
-      splash: { name: "Splashing {bolts}", kind: "fire", says: "{share%} of every hit splashes on whoever is near", hymn: "{share%} of every note turns whoever is near as well", share: [0.3, 0.45, 0.6], radius: [115, 135, 160] },
+      reach:  { name: "Long arm", kind: "fire", says: "Your {bolts} reach {range%} farther", range: [0.14, 0.28, 0.42], grow: { range: 0.6 } },        // at 60% farther he reaches the edge of the screen
+      splash: { name: "Splashing {bolts}", kind: "fire", says: "{share%} of every hit splashes on whoever is near", hymn: "{share%} of every note turns whoever is near as well", share: [0.3, 0.45, 0.6], radius: [115, 135, 160], grow: { share: 0.9, radius: 260 } },
       red:    { name: "Red {bolts}", kind: "fire", says: "Burns on: {burn} a second, for a while", hymn: "Goes on turning it: {burn} a second, for a while", burn: [1, 2, 3], time: 3 },
-      blue:   { name: "Blue {bolts}", kind: "fire", says: "Slows whoever it hits by {slow%}", slow: [0.3, 0.42, 0.54], time: 2.6 },
-      purple: { name: "Purple {bolts}", kind: "fire", says: "Each hit makes the next {per} harder", hymn: "Each note makes the next turn {per} more", per: [1, 1.5, 2], most: [3, 4, 5], time: 5 },
+      blue:   { name: "Blue {bolts}", kind: "fire", says: "Slows whoever it hits by {slow%}", slow: [0.3, 0.42, 0.54], time: 2.6, grow: { slow: 0.75 } },   // never frozen still
+      purple: { name: "Purple {bolts}", kind: "fire", says: "Each hit makes the next {per} harder", hymn: "Each note makes the next turn {per} more", per: [1, 1.5, 2], most: [3, 4, 5], time: 5, grow: { most: { most: 6 } } },   // no more than 6 marks: what each is worth goes on
       health: { name: "Stout heart", kind: "you", says: "{hp} more health", hp: [20, 40, 60, 80, 100] },
       mana:   { name: "Deep well", kind: "you", says: "{max} more mana", max: [8, 16, 24, 32, 40] },
       well:   { name: "Quick well", kind: "you", says: "Mana comes back {trickle} a second quicker", trickle: [0.25, 0.5, 0.75, 1] },
-      sword:  { name: "Sharper sword", kind: "you", says: "The sword cuts {damage} deeper, and quicker", damage: [2, 4, 6, 9], every: [1.2, 1.05, 0.9, 0.75] },
-      shield: { name: "Heavier shield", kind: "you", says: "The shield takes {share%} more of every blow", share: [0.08, 0.16, 0.23, 0.3] },
-      shoes:  { name: "Faster shoes", kind: "you", says: "You walk {quick%} faster", quick: [0.12, 0.24, 0.36, 0.48, 0.6] },
-      magnet: { name: "Coin magnet", kind: "you", says: "Coins fly to you, each with {mana} mana", near: [210, 420, 2000], mana: [0.3, 0.5, 0.8] },
-      bird:   { name: "Tin bird", kind: "friend", says: "Flies ahead and shoots: {damage}, every {every} seconds", damage: [2, 2, 3, 4], every: [4, 3.2, 2.9, 2.5] },
-      star:   { name: "Starfall", kind: "friend", says: "{n} stars fall on them every {every} seconds", n: [2, 3, 4, 5], damage: [4, 5, 5.5, 6], every: [12, 11.2, 10.5, 10], radius: 60 },
-      cloud:  { name: "Small thundercloud", kind: "friend", says: "Goes ahead: lightning, {damage}, every {every} seconds", n: [1, 1, 2, 2], damage: [5, 6, 6, 7], every: [7.4, 6.6, 6, 5.2], speed: 300, off: 150, near: 240 },
-      cat:    { name: "Tin cat", kind: "friend", says: "Runs ahead and pounces for {damage}", damage: [1, 1, 1.5, 2], every: [2, 1.5, 1.5, 1.3], speed: 290, near: 760, reach: 46 },
-      balm:   { name: "Quicker healing", kind: "friend", says: "Green notes are back {secs} seconds after a heal", secs: [4, 3, 2], allies: true },
+      sword:  { name: "Sharper sword", kind: "you", says: "The sword cuts {damage} deeper, and quicker", damage: [2, 4, 6, 9], every: [1.2, 1.05, 0.9, 0.75], grow: { every: 0.4 } },
+      shield: { name: "Heavier shield", kind: "you", says: "The shield takes {share%} more of every blow", share: [0.08, 0.16, 0.23, 0.3], grow: { share: 0.45 } },   // and the whole shield stops at 85% (powers.js)
+      shoes:  { name: "Faster shoes", kind: "you", says: "You walk {quick%} faster", quick: [0.12, 0.24, 0.36, 0.48, 0.6], grow: { quick: 1 } },   // never twice as fast
+      magnet: { name: "Coin magnet", kind: "you", says: "Coins fly to you, each with {mana} mana", near: [210, 420, 2000], mana: [0.3, 0.5, 0.8], grow: { near: "stay" } },   // 2000: the whole screen
+      bird:   { name: "Tin bird", kind: "friend", says: "Flies ahead and shoots: {damage}, every {every} seconds", damage: [2, 2, 3, 4], every: [4, 3.2, 2.9, 2.5], grow: { every: 1.2 } },
+      star:   { name: "Starfall", kind: "friend", says: "{n} stars fall on them every {every} seconds", n: [2, 3, 4, 5], damage: [4, 5, 5.5, 6], every: [12, 11.2, 10.5, 10], radius: 60, grow: { n: { most: 8 }, damage: { step: 1 }, every: 6 } },   // no more than 8 at once: each hits harder instead
+      cloud:  { name: "Small thundercloud", kind: "friend", says: "Goes ahead: lightning, {damage}, every {every} seconds", n: [1, 1, 2, 2], damage: [5, 6, 6, 7], every: [7.4, 6.6, 6, 5.2], speed: 300, off: 150, near: 240, grow: { n: { most: 5 }, every: 2.5 } },
+      cat:    { name: "Tin cat", kind: "friend", says: "Runs ahead and pounces for {damage}", damage: [1, 1, 1.5, 2], every: [2, 1.5, 1.5, 1.3], speed: 290, near: 760, reach: 46, grow: { every: 0.6 } },
+      balm:   { name: "Quicker healing", kind: "friend", says: "Green notes are back {secs} seconds after a heal", secs: [4, 3, 2], allies: true, grow: { secs: 1 } },
       chorus: { name: "Green song", kind: "friend", says: "Green notes heal {heal} more", heal: [6, 12, 18], allies: true },
     },
   },

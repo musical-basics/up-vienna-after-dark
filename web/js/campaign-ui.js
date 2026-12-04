@@ -2,7 +2,7 @@
 // recruitment, the shop. The rules are in campaign.js and convert.js; here they get a face.
 import * as camp from "./campaign.js";
 import * as con from "./convert.js";
-import { words, nameOfCard, mostOf, levelOfCard, powersOf } from "./powers.js";
+import { words, nameOfCard, levelOfCard, powersOf } from "./powers.js";
 import { engrave, paint } from "./notation.js";
 import { letterOf, nameOf } from "./phrases.js";
 import { CARD, SPELL, PLACE, HAT, SHOP, GHOST } from "./icons.js";
@@ -123,7 +123,8 @@ export function createCampaignUI(X) {
     X.nav().refresh(document.querySelector("#map-sheet .pl.sel, #map-sheet .lv.sel, #map-sheet .bs.sel"));
   }
   U.okMap = () => { if (isStop(U.mapSel) && !stopsOpen(run())) return; sfx.wave(); X.play(U.mapSel); };
-  const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => cards[id]).map((id) => `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}">${CARD[id]}${cards[id] > 1 ? `<b>${Math.min(cards[id], mostOf(CONFIG, id))}</b>` : ""}</span>`).join("");
+  // every card he has, with its level once it is more than 1 (a card has no last level)
+  const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => levelOfCard(CONFIG, cards, id)).map((id) => { const n = levelOfCard(CONFIG, cards, id); return `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}, level ${n}">${CARD[id]}${n > 1 ? `<b>${n}</b>` : ""}</span>`; }).join("");
   U.kitRow = kitRow;
   const many = () => CONFIG.spells[CONFIG.wizards[run().wizard].spell].many, spellNow = () => CONFIG.wizards[run().wizard].spell;
 
@@ -138,9 +139,22 @@ export function createCampaignUI(X) {
     const hint = $("cd-hint");
     if (hint) hint.textContent = X.controlMode?.() === "mouse" ? "Click a card or press 1, 2 or 3" : "Play its note, press 1, 2 or 3, or click";
     $("cd-lead").textContent = `${L.name.replace(/^The/, "the").replace(/^./, (c) => c.toUpperCase())} is yours. It lasts for the whole campaign.`;
-    $("cd-row").innerHTML = ids.map((id, i) => { const K = CONFIG.cards.list[id], lv = levelOfCard(CONFIG, r.cards, id) + 1, max = mostOf(CONFIG, id); return `<button type="button" class="card ${K.kind}" data-i="${i}" data-note="${notes[i]}" ${i === 1 ? "data-first" : ""}><span class="num">${i + 1}</span><span class="nc"></span><span class="ico">${CARD[id]}</span><b>${esc(cap(nameOfCard(CONFIG, id, many())))}</b><span class="pips">${Array.from({ length: max }, (_, k) => `<i class="${k < lv - 1 ? "had" : k === lv - 1 ? "now" : ""}"></i>`).join("")}</span><p>${esc(words(CONFIG, id, lv, many(), spellNow()))}</p></button>`; }).join("");
+    // each card says the level it comes to when it is taken: a card has no last level, so no row of pips "of" one
+    $("cd-row").innerHTML = ids.map((id, i) => { const K = CONFIG.cards.list[id], lv = levelOfCard(CONFIG, r.cards, id) + 1; return `<button type="button" class="card ${K.kind}" data-i="${i}" data-note="${notes[i]}" ${i === 1 ? "data-first" : ""}><span class="num">${i + 1}</span><span class="nc"></span><span class="ico">${CARD[id]}</span><b>${esc(cap(nameOfCard(CONFIG, id, many())))}</b><span class="lvl${lv > 1 ? " up" : ""}">Level ${lv}</span><p>${esc(words(CONFIG, id, lv, many(), spellNow()))}</p></button>`; }).join("");
     for (const b of document.querySelectorAll("#cd-row .card")) { const i = +b.dataset.i; b.onclick = () => U.take(i); noteInto(b.querySelector(".nc"), notes[i], hand, 88); }
+    $("cd-row").dataset.n = ids.length;
     sfx.deal();
+    // no card to give (it cannot happen now that a card has no last level, but a screen with nothing to take would
+    // keep him there): the level counts as chosen, and the way on is open at once
+    if (!ids.length) {
+      U.deal.done = true; U.deal.pickedAt = performance.now() - 1000;
+      r.todo = r.todo.filter((t) => t !== "cards:" + level);
+      if (!loose) X.saveRun();
+      $("cards").classList.add("chosen");
+      for (const btn of document.querySelectorAll("#cd-nav button")) btn.disabled = false;
+      if (hint) hint.textContent = "No card this time. Choose next: Continue, Shop, or Map";
+      X.nav().refresh($("cd-next"));
+    }
   };
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   U.take = (i) => {
