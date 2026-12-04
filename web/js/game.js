@@ -1677,7 +1677,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
     fetch("attack/partials.json", { cache: "no-cache" }).then((r) => r.json()),
     fetch("data/levels.json", { cache: "no-cache" }).then((r) => r.json()),
     maybe("data/settings.json"), maybe("data/tips.json"), maybe(CAMPAIGNS.elise.levels),
-    ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),
+    ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'", "700 20px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),      // (the last: the cards' labels, cards.js)
   ]);
   G.settings = settingsOf(settings);
   G.books = { vienna: compileLevels(CONFIG, levels, partials, G.settings) };

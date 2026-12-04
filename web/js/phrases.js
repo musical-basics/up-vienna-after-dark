@@ -1,6 +1,7 @@
 // The phrases over the enemies' heads, cut from Piano Attack's partials with
 // Piano Attack's own parser. Pure: no page in it.
 import { parseHand } from "./attack-core.js";
+import { labelOf } from "./phrase-names.js";
 
 const DUR = { whole: "w", half: "h", quarter: "q", eighth: "e", "16th": "s", "32nd": "t" };
 const ALT = { "-1": "b", 0: "", 1: "#" };
@@ -11,8 +12,9 @@ const wordOf = (ev) => ev.notes.map((n) => `${n.step}${ALT[n.alt]}${n.oct}`).joi
 // one phrase: { id, from, hand, name, key, notes: [midi], names: ["C", ...], text: "C4q D4q", sheet }
 // chords: which of the notes go together, [[0], [1, 2], ...], from the lowest up
 // spec: a partial's id, or { from, start, count, hand, shift }: a part of it in
-// notes, in which hand, and moved by how many octaves
-export function buildPhrase(id, spec, partial, hand = "r") {
+// notes, in which hand, and moved by how many octaves. label: what it is, in words, for over the card
+// (phrase-names.js); ctx.piece: the score a written-out passage is from
+export function buildPhrase(id, spec, partial, hand = "r", ctx = {}) {
   if (typeof spec === "string") spec = { from: spec };
   if (spec.text) partial = { name: spec.name || id, [spec.hand || hand]: spec.text };      // written out, not cut from a partial
   if (!partial) throw new Error(`phrase ${id}: no partial called ${spec.from}`);
@@ -48,6 +50,14 @@ export function buildPhrase(id, spec, partial, hand = "r") {
     p.notes = p.notes.map((n) => n + 12 * o);
   }
   p.sheet = `${p.hand}|${p.key}|${p.renderText || p.text}${p.beams ? "|" + JSON.stringify(p.beams) : ""}`;
+  // what the card is, read from its own notes: the partial's name only helps choose (it may be all of it, or not)
+  const about = { partial: spec.text ? null : partial, whole: part.length === fullNotes.length, other: !spec.text && (h === "l" ? !partial.l : !partial.r), piece: ctx.piece || null, src: spec.src || null, label: spec.label || null, full: null };
+  if (!about.whole) {          // (all of that hand's part, for a card that is part of it: "Part of broken thirds walking up")
+    let k = 0;
+    about.full = { hand: h, notes: fullNotes.flatMap((ev) => ev.notes.map((n) => n.midi)), names: fullNotes.flatMap((ev) => ev.notes.map((n) => n.step + (n.alt > 0 ? "♯" : n.alt < 0 ? "♭" : ""))), chords: fullNotes.map((ev) => ev.notes.map(() => k++)), beats: fullNotes.map((ev) => ev.beats) };
+  }
+  Object.defineProperty(p, "about", { value: about });
+  p.label = labelOf(p, about);
   // a phrase cut from a score brings the score's own notation (its bars, beams and clefs)
   if (spec.xml && !o) { p.xml = spec.xml; p.src = spec.src || null; p.sheet = `xml|${p.hand}|${p.text}|${hashOf(spec.xml)}`; }
   return p;
@@ -59,11 +69,11 @@ const hashOf = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Ma
 export const firsts = (p) => p.chords[0].map((i) => p.notes[i]);
 export const wants = (p, A) => p.chords[A.chord].filter((i) => !A.got.includes(i));
 
-export function buildPhrases(specs, partials, hand = "r") {
+export function buildPhrases(specs, partials, hand = "r", ctx = {}) {
   const list = Array.isArray(partials) ? partials : partials.partials;
   const byId = partials.byId || (partials.byId = new Map(list.map((p) => [p.id, p])));
   const out = {};
-  for (const [id, spec] of Object.entries(specs)) out[id] = buildPhrase(id, spec, byId.get(typeof spec === "string" ? spec : spec.from), hand);
+  for (const [id, spec] of Object.entries(specs)) out[id] = buildPhrase(id, spec, byId.get(typeof spec === "string" ? spec : spec.from), hand, ctx);
   return out;
 }
 

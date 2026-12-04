@@ -1,6 +1,7 @@
 // The levels, read from web/data/levels.json. Pure: the page and the tests hand
 // in what they have read.
 import { buildPhrases } from "./phrases.js";
+import { labelOf } from "./phrase-names.js";
 
 // what settings.json may look like: { settings: { id: {...} } }, or the map or a
 // list alone; a setting may be just the name of its music
@@ -19,7 +20,7 @@ export function settingsOf(data) {
 function buildExtras(cfg, partials, hand) {
   const extra = {};
   for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; extra["call:" + p.notes[0]] = { ...p, id: "call:" + p.notes[0], call: true }; }      // (call: a priest's convert's card)
-  for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key } }, partials, hand).x, id: "ghost:" + who, ghost: who };
+  for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key, label: G.tune } }, partials, hand).x, id: "ghost:" + who, ghost: who };
   return extra;
 }
 
@@ -36,11 +37,13 @@ function fitToHand(p, H) {
   if (p.renderText) q.renderText = move(p.renderText);
   delete q.xml; delete q.src;      // a score's own notation would draw the old octave
   q.sheet = `${q.hand}|${q.key}|${q.renderText || q.text}${q.beams ? "|" + JSON.stringify(q.beams) : ""}`;
+  if (p.about) { Object.defineProperty(q, "about", { value: p.about }); q.label = labelOf(q, p.about); }      // (an octave away: the same words, but for middle C)
   return q;
 }
 
 // { n, name, setting, hand, idea, letters, pace, phrases, waves } made ready to play
-export function compileLevel(cfg, L, partials, settings = {}) {
+// ctx.piece: the score the level's written-out passages are from (Für Elise), for their labels
+export function compileLevel(cfg, L, partials, settings = {}, ctx = {}) {
   const hand = L.hand || "r", H = cfg.hands[hand];
   if (!H) throw new Error(`level ${L.n}: no hand called ${hand}`);
   const handsUsed = new Set([hand]);
@@ -56,7 +59,7 @@ export function compileLevel(cfg, L, partials, settings = {}) {
       const sh = (spec && typeof spec === "object" && spec.hand) || hand;
       if (sh === h) bucket[id] = spec;
     }
-    const built = buildPhrases(bucket, partials, h);
+    const built = buildPhrases(bucket, partials, h, ctx);
     for (const p of Object.values(built)) {
       if (p.hand !== h) throw new Error(`level ${L.n}: ${p.id} is for the other hand`);
       for (const n of p.notes) if (n < Hh.low || n > Hh.high) throw new Error(`level ${L.n}: ${p.id} has a note (${n}) outside the ${Hh.name.toLowerCase()}'s range`);
@@ -69,7 +72,7 @@ export function compileLevel(cfg, L, partials, settings = {}) {
   if (L.handSwitchAt > 0) {
     switchHand = hand === "r" ? "l" : "r";
     const SH = cfg.hands[switchHand];
-    const raw = buildPhrases(L.phrases, partials, switchHand);
+    const raw = buildPhrases(L.phrases, partials, switchHand, ctx);
     switchSet = {};
     for (const [id, p] of Object.entries(raw)) {
       const fitted = fitToHand(p, SH);
@@ -107,5 +110,5 @@ export function compileLevel(cfg, L, partials, settings = {}) {
   return { pace: 1, letters: false, ...L, hand: startHand, set: sets[startHand] || set, extra: extras[startHand] || extra, sets, extras, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
 }
 export function compileLevels(cfg, data, partials, settings) {
-  return (data.levels || data).map((L) => compileLevel(cfg, L, partials, settings)).sort((a, b) => a.n - b.n);
+  return (data.levels || data).map((L) => compileLevel(cfg, L, partials, settings, { piece: data.piece || null })).sort((a, b) => a.n - b.n);
 }

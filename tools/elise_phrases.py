@@ -701,6 +701,7 @@ def build(args):
     return {
         "v": 1,
         "about": "Für Elise for Vienna After Dark, Claude's cut. Written by tools/elise_phrases.py from Lionel's MusicXML; do not edit by hand, run the tool. Every note is the score's: src says where (bar, pass through the repeats, onset in divisions).",
+        "piece": "Für Elise",     # the cards' labels say where a passage is: "Für Elise, bars 30 to 32"
         "score": {"file": "piano-adventure/scores/to-sort-2026-12-02/fur-elise-beethoven.mxl", "sha256": digest},
         "reviewed": [s[3] for s in spans],
         "levels": levels,

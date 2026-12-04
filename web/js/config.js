@@ -241,7 +241,7 @@ export const CONFIG = {
   // lone one (it was 4.5 a bolt: 67.5 and 22.5, below Beethoven's three-enemy 76.8 although he is won ten levels
   // later; now he passes Beethoven on a few enemies and heals, and Beethoven still wins a crowd)
   ghosts: {
-    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, again: 90, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
+    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, tune: "Beethoven's Fifth, the opening", key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, again: 90, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
     mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, bolts: 3, heal: 0.65, party: 1.0, mana: 8, damage: 6, grow: 0.04, stay: 4.6, again: 90, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy" },
   },
 
@@ -732,6 +732,8 @@ export const CONFIG = {
     figure: 0.66,         // how big everybody is drawn: the view is wide, the wizard about a fifth of the screen high
     staffSpace: 16,       // a staff space on the cards: the size of the printed music
     letterSize: 25,       // the letter names under the notes
+    labelSize: 14,        // what the music is, in words, over the staff ("C major scale, 5 notes"): this big on a desk,
+    labelLeast: 9,        // and never smaller than this many CSS pixels on the glass (a phone draws the street smaller)
     hintKills: 3,         // level 1: the on-screen key to press glows until this many are beaten
   },
 };

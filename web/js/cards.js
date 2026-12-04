@@ -14,9 +14,32 @@ export function createCards(cfg) {
   const api = { list: [], cap: 0 };
   api.reset = () => { C.clear(); api.list = []; planner = null; had.clear(); struck.clear(); musts.clear(); };
 
+  // what the music is, in words, over the staff (phrase-names.js): as big as cfg.look.labelSize on a desk, and never
+  // smaller on the glass than cfg.look.labelLeast CSS pixels (S: CSS pixels to the street's). Of the label's forms the
+  // first that fits between the frame's sides is shown, never cut off; should not even the shortest fit, the card is
+  // made as wide as it
+  const LABEL_FONT = "700 SIZEpx 'Barlow Condensed', Barlow, sans-serif";
+  const labelFont = (px) => LABEL_FONT.replace("SIZE", px.toFixed(2));
+  const widths = new Map();
+  let meter = null;
+  function textW(text, px) {
+    const k = `${px.toFixed(2)}|${text}`;
+    let w = widths.get(k);
+    if (w == null) {
+      if (!meter) meter = document.createElement("canvas").getContext("2d");
+      meter.font = labelFont(px);
+      w = meter.measureText(text).width;
+      if (widths.size > 4000) widths.clear();
+      widths.set(k, w);
+    }
+    return w;
+  }
+  const labelPx = (S) => Math.max(cfg.look.labelSize * z, cfg.look.labelLeast / (S > 0 ? S : 1));
+
   // Size a card from the true rendered bounding box (including beams, stems, clefs, and ledger lines),
   // shrinking proportionally whenever width or tall vertical beaming would exceed the inner cream window.
-  function sizeOf(e, letters, role, maxW = Infinity) {
+  // With a label (forms of it, longest first), a line of words over the staff.
+  function sizeOf(e, letters, role, maxW = Infinity, label = null, S = 1) {
     const rawSp = sp;
     const padLeftSp = e.padLeft || 0;
     const padRightSp = e.padRight || 0;
@@ -32,13 +55,22 @@ export function createCards(cfg) {
     const fitY = rawSpanY > maxSpanY ? Math.max(0.56, maxSpanY / rawSpanY) : 1;
     const cs = rawSp * Math.min(fitX, fitY);
 
-    const top = Math.max(1.15 * cs, (-eHigh + 0.38) * cs) + frameTop;
+    // the words over the staff: a line of their own (the staff's headroom above it is what the music itself needs)
+    const forms = label && label.forms && label.forms.length ? label.forms : null;
+    const lpx = forms ? labelPx(S) : 0, band = forms ? lpx * 1.08 : 0, clipX = 8.5 * z, inset = clipX + 3 * z;
+    const top = forms ? frameTop + band + Math.max(0.45 * cs, (-eHigh + 0.25) * cs) : Math.max(1.15 * cs, (-eHigh + 0.38) * cs) + frameTop;
     const low = Math.max((role === "bell" ? 4.6 : 5.0) * cs, (eLow + 0.38) * cs);
     const below = (letters ? 2.0 * cs : 0) + frameBot;
     const strip = (role === "bell" ? 9 : 26) * z;
     const staffW = e.w * cs;
     const contentW = (e.w + padLeftSp + padRightSp) * cs;
-    const w = Math.max((role === "bell" ? 84 : 112) * z, contentW + sidePad * 2);
+    let w = Math.max((role === "bell" ? 84 : 112) * z, contentW + sidePad * 2);
+    let text = null, textWidth = 0;
+    if (forms) {
+      text = forms.find((t) => textW(t, lpx) <= w - inset * 2) || forms[forms.length - 1];
+      textWidth = textW(text, lpx);
+      w = Math.max(w, textWidth + inset * 2);
+    }
     const staffOffX = -contentW / 2 + padLeftSp * cs;
     return {
       w,
@@ -49,8 +81,9 @@ export function createCards(cfg) {
       low,
       strip,
       sp: cs,
-      clipX: 8.5 * z,
+      clipX,
       clipTop: 8.5 * z,
+      label: text, labelPx: lpx, labelW: textWidth, labelY: frameTop + band / 2,
     };
   }
 
@@ -93,7 +126,7 @@ export function createCards(cfg) {
       c.phrase = e.phrase;
       c.still = e.kind === "baron" ? e.boss : null;
       c.letters = letters;
-      Object.assign(c, sizeOf(eng, letters, null, V.w * 0.9), { k: z });
+      Object.assign(c, sizeOf(eng, letters, null, V.w * 0.9, g.phrases[e.phrase].label, V.S), { k: z });
       c.hpTo = Math.max(0, e.hp - (e.faith || 0)); c.maxHp = e.maxHp;      // (the priest's: what is still to turn)
       c.hp += (c.hpTo - c.hp) * Math.min(1, dt * 12);
       c.active = !!g.attack && g.attack.phrase === e.phrase && !spoken(g, e);
@@ -128,7 +161,7 @@ export function createCards(cfg) {
       if (!eng) return;
       let c = C.get(id);
       if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, done: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
-      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false, call: !!o.call }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
+      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false, call: !!o.call }, sizeOf(eng, letters, role, V.w * 0.9, g.phrases[phrase].label, V.S), { k: z });
       c.born += dt;
       c.hp += ((o.hp || 0) - c.hp) * Math.min(1, dt * 12);
       c.active = o.active; c.target = false; c.play = c.active ? marks(g, g.phrases[phrase]) : null;
@@ -184,7 +217,7 @@ export function createCards(cfg) {
     const ws = [];
     for (const [id, p] of Object.entries(g.phrases || {})) {
       const eng = !id.includes(":") && engraved.get(p.sheet);          // (an enemy's music: not a friend's, a bell's or a ghost's)
-      if (eng) ws.push(sizeOf(eng, letters, null, V.w * 0.9).w);
+      if (eng) ws.push(sizeOf(eng, letters, null, V.w * 0.9, p.label, V.S).w);
     }
     ws.sort((a, b) => a - b);
     const w = ws.length ? ws[ws.length >> 1] : 200 * z, M = 10 * z, row = V.w * (1 - g.cfg.screen.wizardAt) + w - 8;
@@ -978,16 +1011,19 @@ export function createCards(cfg) {
     return { x: c.x + c.staffOffX + c.eng.notes[i].x * cs, y: c.y - c.h + c.top + c.eng.notes[i].y * cs };
   };
 
-  // Screen-space frame and true notation bounds for layout geometry checks
+  // Screen-space frame and true notation bounds for layout geometry checks (and the words over the staff: the
+  // form shown, its box, and how big)
   api.contentBounds = (id) => {
     const c = C.get(id);
     if (!c || !c.eng || !c.eng.box) return null;
     const cs = c.sp || sp, b = c.eng.box;
     const left = c.x + c.staffOffX, topY = c.y - c.h + c.top;
+    const ly = c.y - c.h + c.labelY;
     return {
       frame: { l: c.x - c.w / 2 + c.clipX, r: c.x + c.w / 2 - c.clipX, t: c.y - c.h + c.clipTop, b: c.y - c.strip },
       card: { l: c.x - c.w / 2, r: c.x + c.w / 2, t: c.y - c.h, b: c.y },
       notation: { l: left + b.x0 * cs, r: left + b.x1 * cs, t: topY + b.y0 * cs, b: topY + b.y1 * cs },
+      label: c.label ? { text: c.label, px: c.labelPx, l: c.x - c.labelW / 2, r: c.x + c.labelW / 2, t: ly - c.labelPx * 0.5, b: ly + c.labelPx * 0.5 } : null,
     };
   };
 
@@ -1057,6 +1093,12 @@ export function createCards(cfg) {
         const mate = c.eng.notes.findIndex((o, j) => j !== i && Math.abs(o.x - n.x) < 0.6);
         x.save(); x.translate(left + n.x * cs + (mate < 0 ? 0 : (mate > i ? -1 : 1) * cs * 0.56), letterBaseY); x.scale(fitted, 1); x.fillText(n.name, 0, 0); x.restore();
       });
+    }
+    // what it is, in words, over the staff
+    if (c.label) {
+      x.font = labelFont(c.labelPx); x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillStyle = I.label || I.letter;
+      x.fillText(c.label, 0, -c.h + c.labelY);
     }
     for (const fl of c.flashes) {
       const n = c.eng.notes[fl.i];

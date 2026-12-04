@@ -1,6 +1,7 @@
 {
  "v": 1,
  "about": "Für Elise for Vienna After Dark, Claude's cut. Written by tools/elise_phrases.py from Lionel's MusicXML; do not edit by hand, run the tool. Every note is the score's: src says where (bar, pass through the repeats, onset in divisions).",
+ "piece": "Für Elise",
  "score": {
   "file": "piano-adventure/scores/to-sort-2026-12-02/fur-elise-beethoven.mxl",
   "sha256": "21787ffe3196193718ecfdca7c8b631d63d7fe66b532635f4c5e9cab039c524f"
