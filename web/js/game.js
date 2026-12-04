@@ -29,7 +29,7 @@ import { CAMPAIGNS, campaignOf } from "./elise.js";
 import { createForestMap } from "./elise-map.js";
 import { WORDS as MUSIC_BOX, heard as musicBoxHeard } from "./bosses/music-box.js";
 import { account } from "./account.js";
-import { createSaves } from "./saves.js";
+import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
 import { WORDS as BOSS_WORDS, bellOf } from "./bosses/words.js";
 
@@ -70,20 +70,34 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } cat
 /* ------------------------------------------------------------ the campaign -- */
 // what is kept of a run through the levels, per campaign (Vienna, Für Elise) and per player (2026-12-03): a signed-in
 // account's on the server and in this browser under that account's own key, a guest's in this browser (saves.js; who is
-// signed in: account.js). The options (opt, above) stay this browser's. A level asked for by its address (?level=) is
-// played outside of it, with the cards, allies and staff the address gives
+// signed in: account.js). Every character has a run of his own, like an alt (2026-12-04): another one picked is his own
+// run, or a new one at level 1 with nothing carried over (switchTo). The options (opt, above) stay this browser's. A level
+// asked for by its address (?level=) is played outside of it, with the cards, allies and staff the address gives
 let CAMPAIGN = opt.campaign;
 const campaignId = () => (CAMPAIGNS[CAMPAIGN] ? CAMPAIGN : "vienna");
 let run = null;
 account.start();                                                                        // asked while the levels load
 const saves = createSaves({
   campaigns: CAMPAIGNS, account, url: SUPABASE.url, anon: SUPABASE.anon, fetch: (...a) => fetch(...a),
+  ...charsOf(CONFIG.wizards),                         // a run for each character; an old single run goes to its own (saves.js)
   storage: (() => { try { return localStorage; } catch { return null; } })(),
   log: (...a) => diag("info", "saves", ...a),
 });
-const readRun = (id = campaignId()) => { try { return camp.revive(saves.read(id), CONFIG); } catch { return null; } };
+const readRun = (id = campaignId(), n = 0) => { try { return camp.revive(saves.read(id, n), CONFIG); } catch { return null; } };
 const saveRun = (id = campaignId()) => { if (G.loose) return; saves.write(id, run); };
-const freshRun = () => camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0);
+const freshRun = (n = saves.current(campaignId())) => { const r = camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0); r.wizard = CONFIG.wizards[n] ? n : 1; return r; };
+// another character: his own run, or a new one at level 1 with nothing carried over; the one left keeps his
+function switchTo(n) {
+  if (!CONFIG.wizards[n] || !run || run.wizard === n) return;
+  if (G.loose) { run.wizard = n; return; }
+  saveRun();
+  run = readRun(campaignId(), n) || freshRun(n);
+  saveRun();
+  G.level = run.reached;
+  diag("info", "character", { wizard: CONFIG.wizards[n].id, level: run.xp.level, reached: run.reached });
+}
+// every character's run in this campaign, for the shelf of wizards: { wizard number: run }
+const roster = () => { const all = saves.roster(campaignId()); if (run && !G.loose) all[run.wizard] = run; return all; };
 const begun = () => run.won.length > 0 || run.reached > 1;
 function looseRun(level) {
   const r = camp.newRun(+Q.get("seed") || 5);
@@ -613,7 +627,7 @@ function beginLevel(level, opts = {}) {
   G.attract = null;
   for (const p of sheetsOf(level)) engrave(p).then((e) => G.engraved.set(p.sheet, e)).catch(oops);
   G.place = L.place; G.weather = L.weather;
-  track.event("vad_level_start", { campaign: CAMPAIGN, level, hand: L.hand, control: opt.control, difficulty: opt.difficulty });
+  track.event("vad_level_start", { campaign: CAMPAIGN, level, hand: L.hand, control: opt.control, difficulty: opt.difficulty, character: CONFIG.wizards[wizardNow()]?.id });
   diag("info", "beginLevel", { level, place: L.place, hand: L.hand, waves: L.waves.length, wizard: wizardNow(), control: opt.control, fire: opt.fire, glSize: [gl.width, gl.height] });
   G.art.enter(G.place, G.weather);
   $("toast").className = "play-only";
@@ -684,7 +698,7 @@ function wireSeg(id, set) { $(id).addEventListener("click", (e) => { const b = e
 function result() {
   const g = G.game, r = core.score(g), L = levelOf(G.level), next = nextOf(G.level);
   G.last_score = r;
-  track.event("vad_level_end", { campaign: CAMPAIGN, level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level });
+  track.event("vad_level_end", { campaign: CAMPAIGN, level: G.level, won: r.won, seconds: Math.round(r.time), wizard_level: r.xp.level, character: CONFIG.wizards[wizardNow()]?.id });
   if (r.won && L.boss) track.event("vad_boss_win", { campaign: CAMPAIGN, level: G.level });
   if (!G.loose) { if (L.stop) afterStop(CONFIG, run, G.level, r, camp.offer); else camp.afterLevel(CONFIG, run, G.level, r); G.shopDue = r.won; saveRun(); } else run.bag = { ...run.bag, ...r.bag };
   // experience stays, won or lost; so do losses
@@ -1395,6 +1409,7 @@ function swapRun() {
   if (moved) { saves.setOwner(account.uid); saves.sync().catch(oops); }
   run = readRun() || freshRun();
   G.level = run.reached;
+  unpriest();                                         // (whose character is played now may be another)
   if (G.screen === "map") { UI.mapSel = run.reached; UI.paintMap?.(); }
   else { paintTitle(); startAttract(); }
   diag("info", "swapRun", { who: saves.owner ? "account" : "guest", reached: run.reached, won: run.won.length });
@@ -1406,7 +1421,7 @@ addEventListener("online", () => saves.flush());
 /* --------------------------------------------------------------------- boot -- */
 function oops(e) { diag("error", "oops", e, e?.stack); }
 const UI = createCampaignUI({
-  G, CONFIG, sfx, show, run: () => run, saveRun, play: (n) => play(n), toTitle: () => toTitle(), proceed: () => proceed(), leavePlay: () => leavePlay(), letGo: () => letEverythingGo(), startGalop, stopGalop,
+  G, CONFIG, sfx, show, run: () => run, saveRun, switchTo, roster, go: () => go(), play: (n) => play(n), toTitle: () => toTitle(), proceed: () => proceed(), leavePlay: () => leavePlay(), letGo: () => letEverythingGo(), startGalop, stopGalop,
   wizards: () => WIZARDS, setWizard: (n) => { if (!WIZARD) G.art.setWizard?.(n); }, settings: () => G.settings, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))),
   notesOn, engraved: (p) => G.engraved.get(p.sheet), showGhost: (who) => G.art?.event({ type: "ghost", who, stay: CONFIG.ghosts[who]?.stay }, G.fr, null),
   recruitScene: (L, R, F) => recruitScene(L, R, F), recruitEvent: (e, Z) => recruitEvent(e, Z), unpriest: () => unpriest(), nav: () => nav, shopMood: (k) => G.art.shopMood?.(k), seed: () => +Q.get("seed") || 0,
@@ -1428,7 +1443,9 @@ function useCampaign(id) {
   CAMPAIGN = opt.campaign = id;
   save();
   CONFIG.levels = G.books[id];
-  run = readRun() || freshRun();
+  const n = run?.wizard;                              // the same character, in the other campaign
+  run = readRun(id, n) || freshRun(n);
+  saveRun();
   body.dataset.campaign = id;
   diag("info", "campaign", { campaign: id, reached: run.reached });
   toTitle();
@@ -1439,10 +1456,12 @@ $("btn-new").onclick = () => { const b = $("btn-new"); if (b.dataset.sure) { del
 $("wz-l").onclick = () => UI.lookWizard(-1);
 $("wz-r").onclick = () => UI.lookWizard(1);
 $("wz-ok").onclick = () => UI.okWizard();
-$("wz-back").onclick = () => (UI.back || toTitle)();
-$("wizards").addEventListener("pointerdown", (e) => { if (e.target.closest("button,.wz")) return; const n = G.art.galleryHit?.(e.clientX / innerWidth, e.clientY / innerHeight); if (n) UI.setWizard(n); });
+$("wz-back").onclick = () => UI.leaveWizards();
+$("wz-yes").onclick = () => UI.okWizard(true);
+$("wz-no").onclick = () => UI.leaveWizards();
+$("wizards").addEventListener("pointerdown", (e) => { if (e.target.closest("button,.wz,.wz-ask") || UI.asking) return; const n = G.art.galleryHit?.(e.clientX / innerWidth, e.clientY / innerHeight); if (n) UI.setWizard(n); });
 $("mp-ok").onclick = () => UI.okMap();
-$("mp-wiz").onclick = () => { const at = UI.mapSel; UI.openWizards(() => UI.openMap(at)); };
+$("mp-wiz").onclick = () => { const at = UI.mapSel, was = run.wizard; UI.openWizards(() => UI.openMap(run.wizard === was ? at : run.reached)); };
 $("mp-title").onclick = () => toTitle();
 $("wz-wheel").addEventListener("navwheel", (e) => UI.lookWizard(e.detail));
 $("wz-wheel").addEventListener("navpress", () => UI.okWizard());

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 //
 // A session row (analytics.sessions) with app "vienna-after-dark", the host and the landing; the shared visitor id in
 // localStorage "up-vid"; visitor_ensure; a heartbeat; and the events vad_level_start, vad_level_end and vad_boss_win in
-// analytics.events. Writes only, and never in the game's way.
+// analytics.events (a level's start and end say which character played it: "character", 2026-12-04). Writes only, and never in the game's way.
 //
 // NOTHING HERE REACHES THE DATABASE. The page's requests to Supabase are intercepted in the browser and answered
 // here, every other request off this machine is refused, and the page's own analytics are off on localhost unless a
@@ -151,10 +151,11 @@ test("a visit sends its visitor, its session row, session_start, and the level e
     assert.equal(start.landing, null);
 
     const [s1, s2] = d.named("vad_level_start");
-    assert.deepEqual(s1.props, { campaign: "vienna", level: 2, hand: "r", control: "piano", difficulty: "normal" });
+    assert.deepEqual(s1.props, { campaign: "vienna", level: 2, hand: "r", control: "piano", difficulty: "normal", character: "edward" }, "and who played (every character is his own, 2026-12-04)");
     assert.deepEqual(s2.props, s1.props);
     const [lost, won] = d.named("vad_level_end");
-    assert.deepEqual(Object.keys(lost.props), ["campaign", "level", "won", "seconds", "wizard_level"]);
+    assert.deepEqual(Object.keys(lost.props), ["campaign", "level", "won", "seconds", "wizard_level", "character"]);
+    assert.equal(lost.props.character, "edward");
     assert.equal(lost.props.campaign, "vienna");
     assert.equal(lost.props.level, 2);
     assert.equal(lost.props.won, false);
@@ -215,7 +216,7 @@ test("the left-hand and the mouse: the level start says which hand, which contro
     await d.page.waitForFunction(() => __vad.G.screen === "play" && __vad.G.game.level === 8);
     await d.flush();
     await d.page.waitForTimeout(500);
-    assert.deepEqual(d.named("vad_level_start").map((e) => e.props), [{ campaign: "vienna", level: 8, hand: "l", control: "mouse", difficulty: "hard" }]);
+    assert.deepEqual(d.named("vad_level_start").map((e) => e.props), [{ campaign: "vienna", level: 8, hand: "l", control: "mouse", difficulty: "hard", character: "edward" }]);
     await d.ctx.close();
   } finally { server.close(); }
 });

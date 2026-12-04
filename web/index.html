@@ -130,10 +130,11 @@
     <button type="button" class="arrow l" id="wz-l" aria-label="The one before"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button type="button" class="arrow r" id="wz-r" aria-label="The next one"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="wz">
-      <div class="wz-who"><h3 id="wz-name"></h3><p id="wz-line"></p><div class="spell" id="wz-spell"></div></div>
+      <div class="wz-who"><h3 id="wz-name"></h3><p id="wz-save" class="wz-save"></p><p id="wz-line"></p><div class="spell" id="wz-spell"></div></div>
       <div class="wz-stats" id="wz-stats"></div>
       <div class="wz-go"><button type="button" id="wz-ok" class="big small" data-nav="no"><span class="nc" id="wz-note"></span><span id="wz-ok-t">This one</span></button><small id="wz-hint"></small><button type="button" id="wz-back" class="link">Back</button></div>
     </div>
+    <div id="wz-ask" class="wz-ask" role="alertdialog" aria-labelledby="wz-ask-t" hidden><p id="wz-ask-t"></p><div class="wz-ask-go"><button type="button" id="wz-yes" class="big small">Start</button><button type="button" id="wz-no" class="link">Back</button></div></div>
   </section>
 
   <section id="map" class="screen">

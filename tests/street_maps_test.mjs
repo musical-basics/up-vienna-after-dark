@@ -413,7 +413,7 @@ test("E2E: finishing level 15 (30, 45) turns the page to the next map, once; Loo
     await setRun(page, 16, 0);
     await page.evaluate(() => __vad.proceed());
     await page.waitForSelector('#map.show .mp-scroll[data-page="1"]', { timeout: 5000 });
-    let turn = await page.evaluate(() => ({ leaf: !!document.querySelector("#map-sheet .mp-leaf"), leafPage: document.querySelector("#map-sheet .mp-leaf svg")?.classList.contains("m1"), chapter: document.querySelector("#map-sheet .mp-chapter")?.textContent, mapPage: __vad.run.mapPage, saved: JSON.parse(localStorage.getItem("vienna-after-dark-run") || "{}").mapPage }));
+    let turn = await page.evaluate(() => ({ leaf: !!document.querySelector("#map-sheet .mp-leaf"), leafPage: document.querySelector("#map-sheet .mp-leaf svg")?.classList.contains("m1"), chapter: document.querySelector("#map-sheet .mp-chapter")?.textContent, mapPage: __vad.run.mapPage, saved: ((s) => s.chars?.[s.current]?.mapPage)(JSON.parse(localStorage.getItem("vienna-after-dark-run-chars") || "{}")) }));
     assert.ok(turn.leaf, "the old map lifts away");
     assert.ok(turn.leafPage, "the leaf turning away is map 1");
     assert.match(turn.chapter, /Map 2/);

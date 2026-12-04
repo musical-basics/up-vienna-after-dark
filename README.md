@@ -56,6 +56,39 @@ it's green."
   hedges) change least: their outline and the side they walk on tell them apart.
 - Tests: `tests/priest_test.mjs` (the paint, the hymn whatever the card, and in the page on desk and phone).
 
+## Every character is his own, like an alt (2026-12-04)
+
+Lionel: "you're not supposed to be able to change your level 60 wizard into a level 60 priest just like that ... when you
+start a new priest or another character, they start at level 1 and they don't have any of the shared items. It's like
+World of Warcraft, where you start an alt."
+
+- **Why it happened:** there was one run per campaign, and choosing a wizard only changed the name on it
+  (`campaign-ui.js` `okWizard` set `run.wizard`), so the level, the coins, the shop, the army and the ghosts went with him.
+- **Now** (`web/js/saves.js`): per campaign and player one store, a run for each of the eight characters:
+  `{ v: 1, chars: { edward: <run>, priest: <run>, ... }, current, won, began, at }`. The game still reads and writes one
+  plain run, the character's played now (`read`, `write`), so nothing else changed shape. Per character: the levels open
+  and won and their scores, his level and experience, coins, the shop's upgrades and the bag, the army, the ghosts, and
+  his Für Elise run (its own store). Shared: only the options (sound, piano, hands, controls, analytics), as before.
+- **Another character** (`game.js` `switchTo`, from the title's and the map's Wizard button and after New campaign) is his
+  own run, or a new one at level 1 with nothing. The shelf says how far each one is ("Level 60 reached · 60 levels won",
+  or "New: starts at level 1"), and one not played yet, while another one has been, is asked about once in the page
+  (never `confirm()`): "Brother Anselm starts at level 1 with nothing carried over. Your other characters keep theirs."
+  Start or Back; the piano's keys and middle C, Enter and Escape move in it.
+- **The old save** moves to the character it was played with; one that says the priest goes to **Edward** (the priest
+  came the same day: what it holds was earned by a wizard and kept when he was switched, the level 60 priest Lionel saw).
+  A copy is kept first: this browser's under `vienna-after-dark-run-backup` (`-elise-run-backup`), an account's in the
+  server row `vienna-backup` (`elise-backup`), written once and never read by the game. Then the old key goes; a tab
+  still open on the old game that writes it again is merged in at the next load.
+- **The account** keeps the whole store in its campaign's row of `app.vad_saves` (no SQL changed). Two stores are
+  merged character by character (each the further run, `better()`), and the store's tops only grow (`won` is every
+  character's won levels as `edward:5`), so the server's rule takes a merged store over either. A run behind the one kept
+  for its character (an older tab) is not kept on this browser: that is where a won level is kept from being written away
+  now. Nothing is sent before the server was read once (`sync`), so an old run there is copied before it is written over.
+- Analytics: `vad_level_start` and `vad_level_end` say which character played (`character`: `edward`, `priest`, ...).
+- Tests: `tests/saves_test.mjs`, `tests/characters_test.mjs` (in the page: the move, the shelf, the question, level 1
+  with nothing, back to the first exactly, the map, New campaign, an account on two devices, no `confirm()`),
+  `tests/account_saves_test.mjs`.
+
 ## An army above twelve (2026-12-04)
 
 Lionel: "I should be able to have an army that's above 12. Why is there a limit on the army size?"

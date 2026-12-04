@@ -9,6 +9,7 @@ import { CARD, SPELL, PLACE, HAT, SHOP, GHOST } from "./icons.js";
 import { KIND, clamp, TAU, smooth } from "./art/kit.js";
 import { createStreetMaps, mapOf } from "./street-maps.js";
 import { isStop, stopsOpen, beaten } from "./boss-stops.js";
+import { hasProgress } from "./saves.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -40,8 +41,11 @@ export function createCampaignUI(X) {
 
   /* --------------------------------------------------------------- the wizards -- */
   const STATS = [["hp", "Health", 0.6, 1.4], ["damage", "Damage", 0.7, 1.3], ["attack", "Attack speed", 0.6, 1.45], ["walk", "Walking", 0.7, 1.35], ["pickup", "Coin pickup", 0.4, 2.4], ["exp", "Experience", 0.6, 1.5]];
+  // every character is his own (2026-12-04): the shelf shows how far each one is, and one who has not been played yet is
+  // asked about once, here in the page: he starts at level 1 with nothing carried over (X.switchTo, saves.js)
   U.openWizards = (back, opts = {}) => {
     U.back = back; U.wzNew = !!opts.fresh; U.pick = run().wizard;
+    closeAsk(true);
     show("wizards");
     X.startGalop();
     paintWizards();
@@ -52,6 +56,9 @@ export function createCampaignUI(X) {
   function paintWizards() {
     const Z = CONFIG.wizards[U.pick], S = CONFIG.spells[Z.spell], D = X.wizards()[U.pick];
     $("wz-name").textContent = Z.name;
+    const mine = (X.roster?.() || {})[U.pick], played = hasProgress(mine);
+    $("wz-save").textContent = played ? `Level ${mine.xp?.level || 1} reached · ${mine.won.length} ${mine.won.length === 1 ? "level" : "levels"} won` : "New: starts at level 1";
+    $("wz-save").classList.toggle("new", !played);
     $("wz-line").textContent = D.line + ".";
     $("wz-spell").innerHTML = `${SPELL[Z.spell]}<span><b>${S.name}</b>${S.says}</span>`;
     $("wz-stats").innerHTML = STATS.map(([k, name, lo, hi]) => { const v = Z[k], f = clamp((v - lo) / (hi - lo)), e = clamp((1 - lo) / (hi - lo)), say = k === "damage" && Z.priest ? "Conversion" : name; return `<div class="st ${v > 1 ? "up" : v < 1 ? "dn" : ""}"><span>${say}</span><i><u style="width:${Math.round(f * 100)}%"></u><em style="left:${Math.round(e * 100)}%"></em></i></div>`; }).join("");      // (the priest's notes turn, they do not burn)
@@ -59,14 +66,34 @@ export function createCampaignUI(X) {
     $("wz-hint").textContent = `${nameOf(M.left)} and ${nameOf(M.right)} or the arrows to look, middle C to choose`;
     $("wz-ok").classList.toggle("is", U.pick === run().wizard);
   }
-  U.lookWizard = (d) => { const n = Object.keys(CONFIG.wizards).length; U.pick = ((U.pick - 1 + d + n) % n) + 1; sfx.tick(); paintWizards(); };
-  U.setWizard = (n) => { if (!CONFIG.wizards[n] || n === U.pick) return; U.pick = n; sfx.tick(); paintWizards(); };
-  U.okWizard = () => {
-    const fresh = U.wzNew;
-    run().wizard = U.pick; X.saveRun(); X.setWizard(U.pick); sfx.levelup();
-    if (fresh) return X.play(1);
+  U.lookWizard = (d) => { if (U.asking) return; const n = Object.keys(CONFIG.wizards).length; U.pick = ((U.pick - 1 + d + n) % n) + 1; sfx.tick(); paintWizards(); };
+  U.setWizard = (n) => { if (U.asking || !CONFIG.wizards[n] || n === U.pick) return; U.pick = n; sfx.tick(); paintWizards(); };
+  U.okWizard = (sure = false) => {
+    const fresh = U.wzNew, n = U.pick, all = X.roster?.() || {};
+    // one not played yet, while another one has been: said first, once
+    if (!sure && n !== run().wizard && !hasProgress(all[n]) && Object.values(all).some(hasProgress)) return ask(n);
+    closeAsk(true);
+    X.switchTo(n); X.setWizard(n); sfx.levelup();
+    if (fresh) return X.go();                // the one who began again at level 1, another one where he is
     (U.back || X.toTitle)();
   };
+  U.leaveWizards = () => { if (U.asking) return closeAsk(); (U.back || X.toTitle)(); };
+  // while it asks, the piano and the arrows move between its two buttons only
+  const behind = () => [$("wz-wheel"), $("wz-l"), $("wz-r"), document.querySelector("#wizards .wz")];
+  function ask(n) {
+    U.asking = true;
+    $("wz-ask-t").textContent = `${CONFIG.wizards[n].name} starts at level 1 with nothing carried over. Your other characters keep theirs.`;
+    $("wz-ask").hidden = false;
+    for (const el of behind()) el?.setAttribute("data-nonav", "");
+    X.nav?.().refresh($("wz-yes"));
+    sfx.tick();
+  }
+  function closeAsk(quiet = false) {
+    U.asking = false;
+    $("wz-ask").hidden = true;
+    for (const el of behind()) el?.removeAttribute("data-nonav");
+    if (!quiet) { X.nav?.().refresh($("wz-wheel")); sfx.tick(); }
+  }
 
   /* ---------------------------------------------------------------- the street map -- */
   U.openMap = (sel) => {

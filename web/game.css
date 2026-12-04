@@ -359,6 +359,16 @@ body:has(#boss.show) #toast { top: 172px; left: 33%; }
 .st em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff6e0; opacity: .75; }
 .wz-go { display: grid; gap: 6px; justify-items: center; text-align: center; max-width: 210px; }
 .wz-go small { font-size: 15px; line-height: 1.25; opacity: .85; }
+/* how far each character is (his own save), and the question before a new one: in the page, never confirm() */
+.wz p.wz-save { min-height: 0; margin-top: 4px; font-size: 17px; font-weight: 700; color: #7dffb4; }
+.wz p.wz-save.new { color: #ffd46a; }
+.wz-ask { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; width: min(560px, calc(100vw - 32px)); display: grid; gap: 18px; justify-items: center; text-align: center; padding: 26px 30px 22px; border-radius: 22px; border: 4px solid #d9a441; background: linear-gradient(#4a1a2a, #260b16); box-shadow: 0 0 0 4px #14060c, inset 0 3px 0 #ffffff22, 0 18px 60px #04050df0; }
+.wz-ask[hidden] { display: none; }
+.wz-ask p { font-size: 22px; line-height: 1.35; color: #f4e3c4; }
+.wz-ask-go { display: flex; gap: 22px; align-items: center; justify-content: center; }
+/* an upright phone: the panel grows over the middle of the screen, where the two arrows were (on the name and this line);
+   they go to its bottom corners, beside "This one" and "Back" */
+@media (orientation: portrait) and (max-width: 600px) { #wizards .arrow.l, #wizards .arrow.r { top: auto; bottom: 34px; width: 52px; height: 52px; } #wizards .arrow.l { left: 26px; } #wizards .arrow.r { right: 26px; } }
 .big.small:has(.nc) { display: inline-flex; flex-direction: row; align-items: center; gap: 14px; padding: 9px 26px 9px 10px; font-size: 25px; } .big.small .nc + span { font-size: 25px; }
 .nc { display: grid; place-items: center; background: #fffaf0; border-radius: 9px; padding: 2px 8px; box-shadow: inset 0 0 0 2px #c9985a; min-width: 62px; min-height: 60px; }
 .nc canvas { display: block; }

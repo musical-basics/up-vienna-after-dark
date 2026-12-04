@@ -107,7 +107,7 @@ const shop = (page, hand = null) => page.evaluate(async (hand) => {
   await new Promise((r) => setTimeout(r, 800));
 }, hand);
 const ware = (page, id) => page.evaluate((id) => { const b = document.querySelector(`#shop .ware[data-id="${id}"]`); return { cls: b.className, text: b.textContent, plate: b.querySelector(".plate").textContent, nx: b.querySelector(".nx")?.textContent.trim(), note: b.dataset.note, badge: b.querySelector(".p-badge")?.textContent, on: b.querySelectorAll(".pp i.on").length }; }, id);
-const state = (page, id) => page.evaluate((id) => { const C = __vad.CONFIG, r = __vad.run; return { gold: r.gold, owned: __vad.camp.owned(C, r, id), price: __vad.camp.priceOf(C, r, id), saved: JSON.parse(localStorage.getItem("vienna-after-dark-run")), coins: document.getElementById("sh-coins").textContent, says: document.getElementById("sh-says").textContent }; }, id);
+const state = (page, id) => page.evaluate((id) => { const C = __vad.CONFIG, r = __vad.run; return { gold: r.gold, owned: __vad.camp.owned(C, r, id), price: __vad.camp.priceOf(C, r, id), saved: ((s) => s && s.chars[s.current])(JSON.parse(localStorage.getItem("vienna-after-dark-run-chars"))), coins: document.getElementById("sh-coins").textContent, says: document.getElementById("sh-says").textContent }; }, id);
 const click = (page, id) => page.evaluate((id) => document.querySelector(`#shop .ware[data-id="${id}"]`).click(), id);
 
 test("a buy in each group: the coins, the steps and the save go with it, the price rises as before, and it flies into the mirror", async () => {

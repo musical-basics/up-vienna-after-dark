@@ -62,13 +62,17 @@ const STUB_CLERK = `(() => {
 const RUN = (o = {}) => ({ v: 1, seed: 42, reached: 1, won: [], wizard: 1, gold: 0, staff: 0, shoes: 0, xp: { level: 1, have: 0 }, cards: {}, allies: [], nextAlly: 1, fallen: 0, recruited: {}, spent: 0, shop: {}, bought: {}, bag: { mana: 0, health: 0, revive: 0, grenade: 0 }, ghosts: {}, best: {}, falls: 0, todo: [], offers: {}, picked: [], ...o });
 const won = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
-// the server: one run per account and campaign, app.vad_save's rule (the SQL itself: piano-game tools/vad-saves-db-test.sql)
+// the run of the character played now in a store (every character is his own, 2026-12-04: saves.js), or an old single run
+const nowOf = (s) => (s && s.chars ? s.chars[s.current] || null : s || null);
+
+// the server: one row per account and campaign, app.vad_save's rule (the SQL itself: piano-game tools/vad-saves-db-test.sql)
 function fakeServer() {
   const db = new Map(), calls = [];
   const n = (x) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0);
   const takes = (inc, old) => n(inc.began) > n(old.began) || (n(inc.began) === n(old.began) && (inc.won.length > old.won.length || (inc.won.length === old.won.length && n(inc.at) >= n(old.at))));
   return {
     db, calls, mode: "ok",
+    run: (k) => nowOf(db.get(k)),
     answer(req) {
       const fn = new URL(req.url()).pathname.replace("/rest/v1/rpc/", ""), h = req.headers();
       const auth = (h.authorization || "").replace("Bearer ", ""), who = /^tok-/.test(auth) ? auth.slice(4) : null;
@@ -142,6 +146,8 @@ async function openBrowser(base, srv, { guest = null, user = null, clerk = "stub
     mapCount: () => page.evaluate(() => document.getElementById("map-name").textContent),
     run: () => page.evaluate(() => ({ won: __vad.run.won.length, gold: __vad.run.gold })),
     key: (k) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), k),
+    // the run of the character played now, in this browser's store for an account (or a guest: null)
+    mine: (uid) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || "null"), uid ? `vienna-after-dark-run-chars@${uid}` : "vienna-after-dark-run-chars").then(nowOf),
     keys: () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("vienna-after-dark-run")).sort()),
     until: (fn, what, ms = 6000) => page.waitForFunction(fn, null, { timeout: ms }).catch(() => assert.fail(`waited for: ${what}`)),
   };
@@ -157,9 +163,9 @@ test("two accounts and a guest in one browser: each sees only their own run", as
     const b = await openBrowser(base, srv, { guest: RUN({ won: won(2), reached: 3, gold: 140, xp: { level: 3, have: 0 } }), user: "user_A" });
     await b.go();
     assert.match(await b.who(), /140 coins/, "A has the guest's run: it moved into the account");
-    assert.equal(srv.db.get("user_A|vienna")?.gold, 140, "and the server has it for A");
+    assert.equal(srv.run("user_A|vienna")?.gold, 140, "and the server has it for A");
     assert.equal(srv.calls.find((c) => c.fn === "vad_save")?.body.p_only_new, true, "only where A had none");
-    assert.deepEqual(await b.keys(), ["vienna-after-dark-run@user_A"], "the guest's key is empty: it moved, once");
+    assert.deepEqual(await b.keys(), ["vienna-after-dark-run-backup", "vienna-after-dark-run-chars@user_A"], "the guest's key is empty: it moved, once (its old run's copy stays)");
     assert.ok(srv.calls.every((c) => c.profile === "app" && c.apikey), "schema app, with the public key");
 
     // signed out: a guest, with nothing of A's
@@ -175,8 +181,8 @@ test("two accounts and a guest in one browser: each sees only their own run", as
 
     // B plays: two levels won, 60 coins; sent to B's row
     await b.page.evaluate((r) => { __vad.run = r; }, RUN({ won: won(1), reached: 2, gold: 60, xp: { level: 2, have: 0 } }));
-    await waitFor(() => srv.db.get("user_B|vienna")?.gold === 60, "B's run on the server");
-    assert.equal(srv.db.get("user_A|vienna").gold, 140, "A's row untouched");
+    await waitFor(() => srv.run("user_B|vienna")?.gold === 60, "B's run on the server");
+    assert.equal(srv.run("user_A|vienna").gold, 140, "A's row untouched");
 
     // A again: A's run, not B's
     await b.as("user_A"); await b.reload();
@@ -184,10 +190,10 @@ test("two accounts and a guest in one browser: each sees only their own run", as
     assert.equal(await b.mapCount(), "2 of 60");
 
     // another device (this browser's copy gone): the run comes from the server
-    await b.page.evaluate(() => localStorage.removeItem("vienna-after-dark-run@user_A"));
+    await b.page.evaluate(() => localStorage.removeItem("vienna-after-dark-run-chars@user_A"));
     await b.reload();
     assert.match(await b.who(), /140 coins/, "a reload with no copy here restores A's run from the server");
-    assert.equal((await b.key("vienna-after-dark-run@user_A"))?.gold, 140, "and keeps it here again");
+    assert.equal((await b.mine("user_A"))?.gold, 140, "and keeps it here again");
 
     // B on that same browser after all this: B's own
     await b.as("user_B"); await b.reload();
@@ -206,8 +212,9 @@ test("an account that has a run keeps it; the guest's stays the guest's", async 
     const b = await openBrowser(base, srv, { guest: RUN({ won: won(2), reached: 3, gold: 140 }), user: "user_A" });
     await b.go();
     assert.match(await b.who(), /500 coins/, "A's own run");
-    assert.equal(srv.db.get("user_A|vienna").gold, 500);
-    assert.equal((await b.key("vienna-after-dark-run"))?.gold, 140, "the guest's is still the guest's");
+    assert.equal(srv.run("user_A|vienna").gold, 500);
+    assert.equal(srv.db.get("user_A|vienna-backup").gold, 500, "the account's old run, copied once into a row of its own");
+    assert.equal((await b.mine(null))?.gold, 140, "the guest's is still the guest's");
     await b.as(null); await b.reload();
     assert.match(await b.who(), /140 coins/, "and a guest plays it again");
     assert.deepEqual(b.errors, []);
@@ -230,23 +237,26 @@ test("the server away loses nothing; the further run wins when it is back; a won
     assert.match(await b.who(), /140 coins/, "from this browser's copy");
     await b.page.evaluate((r) => { __vad.run = r; }, RUN({ won: won(3), reached: 4, gold: 200, at: 2000 }));
     await b.page.waitForTimeout(2200);
-    assert.equal(srv.db.get("user_A|vienna").gold, 140, "not sent: no server");
-    assert.equal((await b.key("vienna-after-dark-run@user_A"))?.gold, 200, "kept here");
+    assert.equal(srv.run("user_A|vienna").gold, 140, "not sent: no server");
+    assert.equal((await b.mine("user_A"))?.gold, 200, "kept here");
 
     // back: this browser's is further, so the server gets it
     srv.mode = "ok";
     await b.reload();
-    await waitFor(() => srv.db.get("user_A|vienna")?.gold === 200, "the further run sent when the server is back");
+    await waitFor(() => srv.run("user_A|vienna")?.gold === 200, "the further run sent when the server is back");
     assert.match(await b.who(), /200 coins/);
 
     // another device won more meanwhile: that run is the one, here too; this browser's older one does not overwrite it
-    srv.db.set("user_A|vienna", RUN({ won: won(6), reached: 7, gold: 900, at: 5 }));
+    const other = structuredClone(srv.db.get("user_A|vienna"));
+    other.chars.edward = RUN({ won: won(6), reached: 7, gold: 900, at: 5 }); other.won = [...new Set([...other.won, ...won(6).map((n) => `edward:${n}`)])];
+    srv.db.set("user_A|vienna", other);
     await b.reload();
     assert.match(await b.who(), /900 coins/, "the further run from the server");
     await b.page.evaluate((r) => { __vad.run = r; }, RUN({ won: won(3), reached: 4, gold: 250 }));      // a stale tab saves
     await b.page.waitForTimeout(2200);
-    assert.equal(srv.db.get("user_A|vienna").gold, 900, "six won levels are not written away by three");
-    assert.equal((await b.key("vienna-after-dark-run@user_A"))?.gold, 900, "and this browser takes the further run");
+    assert.equal(srv.run("user_A|vienna").gold, 900, "six won levels are not written away by three");
+    assert.equal((await b.mine("user_A"))?.gold, 900, "and this browser takes the further run");
+    assert.match(await b.who(), /900 coins/, "and plays it");
     assert.deepEqual(b.errors, []);
     await b.ctx.close();
   } finally { server.close(); }
@@ -275,11 +285,11 @@ test("an account changed while the page is open: the run swaps on the title, nev
     assert.deepEqual(await b.run(), { won: 1, gold: 60 }, "still B's run in the level");
     await b.page.evaluate(() => { __vad.run.gold = 61; __vad.toTitle(); });       // what the level gave, kept as the title opens
     await b.until(() => /140 coins/.test(document.getElementById("who").textContent), "the title shows A's run");
-    assert.equal((await b.key("vienna-after-dark-run@user_B"))?.gold, 61, "B's level kept for B on this browser");
+    assert.equal((await b.mine("user_B"))?.gold, 61, "B's level kept for B on this browser");
     await b.page.waitForTimeout(2000);
-    assert.equal(srv.db.get("user_A|vienna").gold, 140, "nothing of B's went to A");
-    assert.equal(srv.db.get("user_B|vienna").gold, 60, "and nothing was sent for B while A is signed in");
-    assert.ok(srv.calls.filter((c) => c.fn === "vad_save").every((c) => c.who !== "user_A" || c.body.p_run.gold !== 61), "never with A's token");
+    assert.equal(srv.run("user_A|vienna").gold, 140, "nothing of B's went to A");
+    assert.equal(srv.run("user_B|vienna").gold, 60, "and nothing was sent for B while A is signed in");
+    assert.ok(srv.calls.filter((c) => c.fn === "vad_save").every((c) => c.who !== "user_A" || JSON.stringify(c.body.p_run).indexOf('"gold":61') < 0), "never with A's token");
 
     // signed out: a guest at once, with nothing of either
     await b.page.evaluate(() => __stubClerk.switchTo(null));
