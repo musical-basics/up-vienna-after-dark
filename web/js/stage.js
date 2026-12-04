@@ -76,6 +76,7 @@ export function createStage() {
   };
   function syncEnemies(g, dt) {
     for (const e of g.enemies) {
+      if (e.turned) continue;                                  // the priest's now: syncAllies has it
       let a = S.actors.get(e.id);
       if (!a) {
         const kind = (S.alias && S.alias[e.kind]) || e.kind, K = KIND[kind];
@@ -91,7 +92,8 @@ export function createStage() {
       const T = e.K.throw || e.K.charge;
       a.cast = e.cast >= 0 && T ? 1 - clamp(e.cast / T.windup) : Math.max(0, a.cast - dt * 4);
       a.casting = e.cast >= 0;
-      a.burn = e.burnT > 0 ? 1 : 0; a.slow += ((e.slowT > 0 ? 1 : 0) - a.slow) * Math.min(1, dt * 8); a.marks = e.marks; a.dive = e.mode === "dive" ? 1 : 0;
+      a.faith = e.faith > 0 ? clamp(e.faith / Math.max(0.01, e.hp)) : 0;
+      a.burn = e.burnT > 0 && !g.P.priest ? 1 : 0; a.slow += ((e.slowT > 0 ? 1 : 0) - a.slow) * Math.min(1, dt * 8); a.marks = e.marks; a.dive = e.mode === "dive" ? 1 : 0;
       if (e.K.boss) { const B = e.boss; a.boss = B; a.pull = B && B.pull >= 0 ? 1 - clamp(B.pull / B.windup) : Math.max(0, (a.pull || 0) - dt * 5); a.rage += (((B && B.phase === 2) ? 1 : 0) - a.rage) * Math.min(1, dt * 2); a.age = Math.max(a.age, 0.36); }
       const P = e.phrase && S.activePhrase === e.phrase && !spoken(g, e);
       a.litTo = P ? 1 : 0;
@@ -115,6 +117,18 @@ export function createStage() {
       a.heal = Math.max(0, a.heal - dt * 0.9);
       a.litTo = e.phrase && S.activePhrase === e.phrase ? 1 : 0;
       a.seen = onScreen(g, e);
+      if (e.convert) {                                         // a creature the priest turned: its own pose, on our side
+        a.ally = true; a.convert = true; a.calm = 0; a.golden = !!e.golden; a.y = e.y || 0; a.up = 0; a.drop = null; a.burn = 0; a.slow = 0; a.marks = 0; a.casting = false; a.cast = 0;
+        a.mode = e.run ? (e.K.charge && e.K.charge.roll ? "roll" : "charge") : e.leap ? "hop" : e.dive && !e.dive.up ? "dive" : "walk";
+        a.dive = a.mode === "dive" ? 1 : 0;
+        a.turned = Math.max(0, (a.turned || 0) - dt * 0.7);
+      }
+    }
+    for (const e of g.leaving || []) {                         // thanked, and off home
+      const a = S.actors.get(e.id);
+      if (!a || a.dead >= 0) continue;
+      a.ally = true; a.convert = true; a.calm = 0.3; a.x = e.x; a.z = e.z; a.y = e.y; a.vx = e.vx; a.face = e.face; a.mode = "walk"; a.wind = 0; a.cast = 0; a.casting = false; a.dive = 0; a.phrase = null; a.litTo = 0;
+      a.turned = Math.max(0, (a.turned || 0) - dt * 0.7);
     }
   }
   function syncBolts(g) {
@@ -142,8 +156,8 @@ export function createStage() {
       case "fire": w.cast = 1; break;
       case "right": w.gather = 1; break;
       case "wrong": S.wrongT = 0; S.wrongPhrase = ev.phrase; break;
-      case "hit": if (a && ev.by !== "dart" && ev.by !== "mage") { a.hurt = 1; S.float(num(ev.n), a.x + (ev.bolt % 3 - 1) * 20, a.z, a.y + a.tall * 0.8, { kind: ev.by === "fire" ? "hit" : "help", col: ev.by === "mozart" ? "#ffe86a" : ev.by === "bird" ? "#aef0ff" : ev.by === "dart" ? "#8ff0b8" : { red: "#ff8a6a", blue: "#8fd0ff", purple: "#d9a6ff" }[ev.fire] || { frost: "#bfe9ff", lightning: "#fff2a0" }[ev.spell] }); if (ev.by === "fire") S.shake = Math.max(S.shake, 0.16); } break;
-      case "harm": if (a && ev.by !== "fire" && ev.by !== "bird") { a.hurt = ev.by === "burn" ? Math.max(a.hurt, 0.4) : 1; S.float(num(ev.n), a.x + ((a.id * 7) % 3 - 1) * 16, a.z, a.y + a.tall * 0.8, { kind: ev.by === "sword" ? "sword" : "help", col: { ally: "#8ff0b8", cat: "#dfe6f4", cloud: "#bfd6ff", star: "#fff2a0", grenade: "#ffb06a", splash: "#ffb06a", burn: "#ff8a5a", leap: "#fff2a0", mage: "#8ff0ff", cork: "#ffd27a", ghost: "#cfe0ff" }[ev.by] }); } break;
+      case "hit": if (a && ev.by !== "dart" && ev.by !== "mage") { a.hurt = ev.spell === "hymn" ? 0.4 : 1; S.float(ev.spell === "hymn" ? "+" + num(ev.n) : num(ev.n), a.x + (ev.bolt % 3 - 1) * 20, a.z, a.y + a.tall * 0.8, { kind: ev.by === "fire" ? "hit" : "help", col: ev.by === "mozart" ? "#ffe86a" : ev.by === "bird" ? "#aef0ff" : ev.by === "dart" ? "#8ff0b8" : { red: "#ff8a6a", blue: "#8fd0ff", purple: "#d9a6ff" }[ev.fire] || { frost: "#bfe9ff", lightning: "#fff2a0", hymn: "#fff3c0" }[ev.spell] }); if (ev.by === "fire" && ev.spell !== "hymn") S.shake = Math.max(S.shake, 0.16); } break;
+      case "harm": if (a && ev.by !== "fire" && ev.by !== "bird") { a.hurt = ev.by === "burn" ? Math.max(a.hurt, 0.4) : 1; S.float(num(ev.n), a.x + ((a.id * 7) % 3 - 1) * 16, a.z, a.y + a.tall * 0.8, { kind: ev.by === "sword" ? "sword" : "help", col: { ally: "#8ff0b8", convert: "#ffe9a8", cat: "#dfe6f4", cloud: "#bfd6ff", star: "#fff2a0", grenade: "#ffb06a", splash: "#ffb06a", burn: "#ff8a5a", leap: "#fff2a0", mage: "#8ff0ff", cork: "#ffd27a", ghost: "#cfe0ff" }[ev.by] }); } break;
       case "kill": if (a && a.K.grand) { a.dead = 0; a.deadBy = ev.by; a.deadDir = Math.sign(a.x - w.x) || 1; S.shake = 1.1; } else if (a) { a.dead = 0; S.float(KO[(a.id * 7) % KO.length], a.x, a.z, a.y + a.tall * 0.9, { kind: "ko", life: 1.1, col: a.K.col }); a.deadBy = ev.by; a.deadDir = Math.sign(a.x - w.x) || 1; S.shake = Math.max(S.shake, a.tall > 100 ? 0.5 : 0.26); } break;
       case "slash": w.slash = 0; break;
       case "allyhit": if (al) al.strike = 1; break;
@@ -161,8 +175,15 @@ export function createStage() {
       case "stray": case "empty": case "lob": w.cast = 1; break;
       case "drink": S.float(ev.what === "health" ? "Health!" : "Mana!", w.x, w.z, w.tall * 1.12, { kind: "take", life: 1.3, col: ev.what === "health" ? "#ff9aa4" : "#9fd0ff" }); w.up = Math.max(w.up, 0.3); break;
       case "revive": S.float("Wound up again!", w.x, w.z, w.tall * 1.15, { kind: "level", life: 2 }); w.up = 1; S.shake = 0.6; break;
-      case "allydown": if (al) { al.dead = 0; al.deadDir = -1; S.float(`${ev.name} is gone`, al.x, al.z, al.tall * 1.05, { kind: "gone", life: 2.6 }); S.shake = Math.max(S.shake, 0.4); } if (a) a.strike = 1; break;
-      case "heal": if (al) { al.heal = 1; if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, al.tall * 1.1, { kind: "heal", life: 1.5 }); } break;
+      case "allydown": if (al) { al.dead = 0; al.deadDir = -1; S.float(`${ev.name} is gone`, al.x, al.z, (al.y || 0) + al.tall * 1.05, { kind: "gone", life: ev.convert ? 1.6 : 2.6 }); S.shake = Math.max(S.shake, ev.convert ? 0.2 : 0.4); } if (a) a.strike = 1; break;
+      // the priest's: a creature turned, one that cannot be, his side mended, a convert called
+      case "converted": if (al) { al.ally = true; al.convert = true; al.turned = 1; al.calm = 0; al.hurt = 0; al.lit = al.litTo = 0; S.float(ev.home ? "Converted! Off home" : "Converted!", al.x, al.z, (ev.y || 0) + al.tall * 1.1, { kind: "level", life: 1.9, col: "#fff0a8" }); } w.cast = 1; w.up = Math.max(w.up, 0.35); S.shake = Math.max(S.shake, 0.2); break;
+      case "unconvertible": if (a) S.float("Cannot be converted", a.x, a.z, (ev.y || 0) + a.tall * 0.62, { kind: "level", life: 2.6, col: "#ffd0d0" }); break;
+      case "mend": if (ev.n >= 0.5) S.float("+" + num(ev.n), w.x, w.z, w.tall * 1.1, { kind: "heal", life: 1.5 }); w.up = Math.max(w.up, 0.25); break;
+      case "call": if (al) { al.strike = 1; al.heal = 1; al.turned = Math.max(al.turned || 0, 0.6); if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.3 }); } w.cast = 1; break;
+      case "allyleap": case "dive": if (al) al.strike = 1; break;
+      case "gonehome": S.actors.delete(ev.ally); break;
+      case "heal": if (al) { al.heal = 1; if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.5 }); } break;
       case "zap": { const c = S.cloudAt(); S.zaps.push({ x0: c.x, z0: c.z, h0: c.h - 14, x1: ev.x, z1: ev.z, h1: (a ? a.y + a.tall * 0.5 : 40), t: 0, life: 0.28, seed: ev.enemy, col: "#cfe0ff" }); if (a) a.hurt = 1; } break;
       case "leap": { const b = S.actors.get(ev.to); if (a && b) { S.zaps.push({ x0: a.x, z0: a.z, h0: a.y + a.tall * 0.5, x1: b.x, z1: b.z, h1: b.y + b.tall * 0.5, t: 0, life: 0.24, seed: ev.to, col: "#fff2a0" }); b.hurt = 1; } } break;
       case "boss-land": S.shake = 1.2; break;

@@ -11,7 +11,7 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
   const at = (id, key, base) => { const n = lv(id), v = C[id][key]; return n ? (Array.isArray(v) ? v[n - 1] : v) : base; };
   const D = cfg.drops.staff, better = Math.min(D.most, staff | 0);
   return {
-    cards: { ...cards }, staff: better, wizard: cfg.wizards[wizard] ? +wizard : 1, body: Z, spell: Z.spell, S: cfg.spells[Z.spell],
+    cards: { ...cards }, staff: better, wizard: cfg.wizards[wizard] ? +wizard : 1, body: Z, spell: Z.spell, S: cfg.spells[Z.spell], priest: !!Z.priest,
     damage: tenth(cfg.fireball.damage * Z.damage + at("force", "damage", 0) + better * D.damage + own("staff")),
     attack: Z.attack, exp: Z.exp, life: Z.hp,
     range: cfg.wizard.range * (1 + at("reach", "range", 0)),
@@ -42,8 +42,10 @@ export function ghostOf(cfg, who, steps = 0) {
 }
 
 // a card's words at a level: {damage} is that level's number, {share%} as a share
-export function words(cfg, id, level, many = "fireballs") {
-  return cfg.cards.list[id].says.replace("{bolts}", many).replace(/\{(\w+)(%?)\}/g, (m, key, pc) => {
+// (the priest's notes turn instead of burning: a card may say so in words of its own, under the name of his spell)
+export function words(cfg, id, level, many = "fireballs", spell = null) {
+  const K = cfg.cards.list[id];
+  return ((spell && K[spell]) || K.says).replace("{bolts}", many).replace(/\{(\w+)(%?)\}/g, (m, key, pc) => {
     const v = cfg.cards.list[id][key], n = Array.isArray(v) ? v[Math.min(v.length, level) - 1] : v;
     return pc ? Math.round(n * 100) + "%" : String(n);
   });

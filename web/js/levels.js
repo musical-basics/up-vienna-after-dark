@@ -18,7 +18,7 @@ export function settingsOf(data) {
 
 function buildExtras(cfg, partials, hand) {
   const extra = {};
-  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; }
+  for (const spec of cfg.allies.notes[hand]) { const p = buildPhrases({ x: spec }, partials, hand).x, id = "heal:" + p.notes[0]; extra[id] = { ...p, id, heal: true }; extra["bell:" + p.notes[0]] = { ...p, id: "bell:" + p.notes[0], bell: true }; extra["call:" + p.notes[0]] = { ...p, id: "call:" + p.notes[0], call: true }; }      // (call: a priest's convert's card)
   for (const [who, G] of Object.entries(cfg.ghosts)) extra["ghost:" + who] = { ...buildPhrases({ x: { text: G.phrase[hand], name: G.name, key: G.key } }, partials, hand).x, id: "ghost:" + who, ghost: who };
   return extra;
 }

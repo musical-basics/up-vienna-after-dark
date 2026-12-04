@@ -63,6 +63,9 @@ export const CONFIG = {
     5: { id: "metronome", name: "Father Metronome",  spell: "lightning", hp: 1.03, damage: 1,    attack: 1.3,   walk: 0.84, pickup: 1,   exp: 1 },
     6: { id: "nachtfalter", name: "Count Nachtfalter", spell: "frost",   hp: 1,    damage: 0.9,  attack: 1.25, walk: 1.16, pickup: 1,   exp: 1 },
     7: { id: "sternfeld", name: "Zofia Sternfeld",   spell: "lightning", hp: 1,    damage: 1,    attack: 0.76, walk: 1,    pickup: 1.6, exp: 1.3 },
+    // the priest (Lionel, Vienna's priest class): his notes turn creatures to his side instead of burning them. Its
+    // numbers are in `priest` below; damage here is how much each note turns
+    8: { id: "priest",    name: "Brother Anselm",    spell: "hymn",      hp: 1.05, damage: 1,    attack: 0.95, walk: 0.95, pickup: 1,   exp: 1, priest: true },
   },
   // what a bolt does besides its damage. ember: burns on; frost: slows; lightning: jumps
   // on to the next nearest
@@ -71,6 +74,28 @@ export const CONFIG = {
     ember:     { name: "Ember ball", many: "ember balls", says: "Burns on for a little", burn: 1, time: 1.05 },
     frost:     { name: "Frost bolt", many: "frost bolts", says: "Slows what it hits for a moment", slow: 0.24, time: 1.3 },
     lightning: { name: "Lightning", many: "lightning bolts", says: "Jumps on to the next nearest", jump: 0.15, near: 210 },
+    hymn:      { name: "Hymn", many: "hymns", says: "Each note turns a creature a little more; turned, it fights for you. A boss cannot be turned: there your notes heal your side" },
+  },
+  // the priest (wizard 8). A note of his is worth what a fireball would do, as faith: when a creature's faith reaches
+  // its health it changes sides, for this level only (it never joins the army he keeps, nor counts toward its limit).
+  //   most      so many converts fight for him at once; one more than that is thanked and goes home (counted, and paid)
+  //   hp        a convert's health: base, and so much of its health as an enemy, grown as the enemies grow
+  //   hit       its blows: what they did to him, times this, grown as his soldiers grow
+  //   speed     how quickly it keeps up with him
+  //   call      its card: one note, `cards` at once, back `every` seconds after it was played; playing it makes it do
+  //             its own attack at once, `power` times as hard, and heals `heal` of its health
+  //   boss      a boss cannot be turned; a note on its music heals his side instead: `heal` times a green note (the
+  //             worst hurt first, and him when nobody is). helped: what his side does to a boss (others' is
+  //             boss.helped). followers: while fewer than `want` converts fight for him, one of the street's creatures
+  //             wanders in every `every` seconds (at most `most` at once). It comes to be turned: it walks up to `near`
+  //             of him and waits there, hurts nobody, and nobody of his hurts it
+  priest: {
+    most: 10,
+    hp: { base: 30, per: 1.5 },
+    hit: 0.3,
+    speed: 175,
+    call: { every: 7, cards: 2, heal: 0.15, power: 2 },
+    boss: { heal: 0.5, helped: 0.8, followers: { every: 6, want: 5, most: 2, near: 300, kinds: ["mouse", "hedgehog", "bluerat", "scarecrow", "frog", "soldier"] } },
   },
   shoes: { step: 0.12, most: 5 }, // each pair of shoes (0 to 5) walks this much faster: an upgrade card, later; ?shoes=1..5 now
   street: {
@@ -264,12 +289,12 @@ export const CONFIG = {
   cards: {
     offer: 3,
     list: {
-      force:  { name: "Stronger {bolts}", kind: "fire", says: "Every bolt hits {damage} harder", damage: [1, 2, 3, 4, 5] },
+      force:  { name: "Stronger {bolts}", kind: "fire", says: "Every bolt hits {damage} harder", hymn: "Every note turns {damage} more, and heals more in a boss fight", damage: [1, 2, 3, 4, 5] },
       reach:  { name: "Long arm", kind: "fire", says: "Your {bolts} reach {range%} farther", range: [0.14, 0.28, 0.42] },
-      splash: { name: "Splashing {bolts}", kind: "fire", says: "{share%} of every hit splashes on whoever is near", share: [0.3, 0.45, 0.6], radius: [115, 135, 160] },
-      red:    { name: "Red {bolts}", kind: "fire", says: "Burns on: {burn} a second, for a while", burn: [1, 2, 3], time: 3 },
+      splash: { name: "Splashing {bolts}", kind: "fire", says: "{share%} of every hit splashes on whoever is near", hymn: "{share%} of every note turns whoever is near as well", share: [0.3, 0.45, 0.6], radius: [115, 135, 160] },
+      red:    { name: "Red {bolts}", kind: "fire", says: "Burns on: {burn} a second, for a while", hymn: "Goes on turning it: {burn} a second, for a while", burn: [1, 2, 3], time: 3 },
       blue:   { name: "Blue {bolts}", kind: "fire", says: "Slows whoever it hits by {slow%}", slow: [0.3, 0.42, 0.54], time: 2.6 },
-      purple: { name: "Purple {bolts}", kind: "fire", says: "Each hit makes the next {per} harder", per: [1, 1.5, 2], most: [3, 4, 5], time: 5 },
+      purple: { name: "Purple {bolts}", kind: "fire", says: "Each hit makes the next {per} harder", hymn: "Each note makes the next turn {per} more", per: [1, 1.5, 2], most: [3, 4, 5], time: 5 },
       health: { name: "Stout heart", kind: "you", says: "{hp} more health", hp: [20, 40, 60, 80, 100] },
       mana:   { name: "Deep well", kind: "you", says: "{max} more mana", max: [8, 16, 24, 32, 40] },
       well:   { name: "Quick well", kind: "you", says: "Mana comes back {trickle} a second quicker", trickle: [0.25, 0.5, 0.75, 1] },

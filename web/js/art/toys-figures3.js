@@ -52,7 +52,7 @@ PLANS3.bird = {
 // THE PRIEST: shaped like the bell he rings, with an organ on his head
 const W1 = WIZARDS[1].plan;
 export const PRIEST = {
-  n: 8, name: "The priest", scale: 1.06, hold: { ...WIZARDS[1].hold, at: [0.42, 0.66, 0.4] },
+  n: 8, name: "Brother Anselm", line: "Shaped like the bell he rings, with an organ on his head; he never fights them, he sings them round", scale: 1.06, hold: { ...WIZARDS[1].hold, at: [0.42, 0.66, 0.4] },
   pose(J, w, t) {
     const sing = Math.max(w.cast, w.gather * 0.6);
     J.mouth.scale.set(1, 0.4 + sing * 1.5, 0.7 + sing * 0.5); J.pipes.position.y = 0.4 + sing * 0.05; J.pipes.rotation.x = Math.sin(t * 3) * 0.03;
@@ -83,3 +83,6 @@ export const KEEPER = {
   armF: { at: [0.04, 1.5, 0.32], make(s) { s.pill("#5a2f4a", [0, 0, 0], [0.26, -0.2, 0.06], 0.085); s.ball("#fff6e0", 0.28, -0.22, 0.065, 0.09); s.ball("#f3c9a0", 0.38, -0.28, 0.08, 0.09); } },
   armB: { at: [0.04, 1.5, -0.32], make(s) { s.pill("#5a2f4a", [0, 0, 0], [0.26, -0.2, -0.06], 0.085); s.ball("#fff6e0", 0.28, -0.22, -0.065, 0.09); s.ball("#f3c9a0", 0.38, -0.28, -0.08, 0.09); } },
 };
+
+// the shelf of those who can be played: the seven wizards, and the priest (8)
+export const SHELF = [...WIZARDS, PRIEST];

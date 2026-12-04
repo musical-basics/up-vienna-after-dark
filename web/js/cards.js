@@ -94,7 +94,7 @@ export function createCards(cfg) {
       c.still = e.kind === "baron" ? e.boss : null;
       c.letters = letters;
       Object.assign(c, sizeOf(eng, letters, null, V.w * 0.9), { k: z });
-      c.hpTo = Math.max(0, e.hp); c.maxHp = e.maxHp;
+      c.hpTo = Math.max(0, e.hp - (e.faith || 0)); c.maxHp = e.maxHp;      // (the priest's: what is still to turn)
       c.hp += (c.hpTo - c.hp) * Math.min(1, dt * 12);
       c.active = !!g.attack && g.attack.phrase === e.phrase && !spoken(g, e);
       c.target = c.active && e.id === nearestActive;
@@ -126,7 +126,7 @@ export function createCards(cfg) {
       if (!eng) return;
       let c = C.get(id);
       if (!c || c.phrase !== phrase) { c = { id, born: 0, x: 0, y: 0, done: 0, wrong: 0, flashes: [], hp: o.hp || 0 }; C.set(id, c); }
-      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
+      Object.assign(c, { keep: true, role, eng, kind: "swordsman", phrase, letters, golden: false, spoken: false, far: false, queued: false, met: !!o.met, maxHp: o.maxHp || 1, boss: false, call: !!o.call }, sizeOf(eng, letters, role, V.w * 0.9), { k: z });
       c.born += dt;
       c.hp += ((o.hp || 0) - c.hp) * Math.min(1, dt * 12);
       c.active = o.active; c.target = false; c.play = c.active ? marks(g, g.phrases[phrase]) : null;
@@ -144,7 +144,7 @@ export function createCards(cfg) {
       c.rank = role === "bell" ? 0 : 3;                       // a bell's note first, a friend's last
       wanted.push(c);
     };
-    for (const e of g.allies) { if (e.hp <= 0 || !e.phrase || !onScreen(g, e)) continue; const a = stage.actors.get(e.id); if (a) small(e.id, "ally", e.phrase, a.x, a.z, a.tall, { hp: e.hp, maxHp: e.maxHp, active: !!g.attack && g.attack.phrase === e.phrase }); }
+    for (const e of g.allies) { if (e.hp <= 0 || !e.phrase || !onScreen(g, e)) continue; const a = stage.actors.get(e.id); if (a) small(e.convert ? "v" + e.id : e.id, "ally", e.phrase, a.x, a.z, (e.convert ? a.y || 0 : 0) + a.tall, { hp: e.hp, maxHp: e.maxHp, active: !!g.attack && g.attack.phrase === e.phrase, call: !!e.convert }); }      // (a priest's convert: its own card)
     // (a ring circles; its note stays over the spot it circles)
     let nth = 0;
     for (const s of g.spells) if (s.phrase && (s.loop || onScreen(g, s))) { if (s.loop) small("s" + s.id, "bell", s.phrase, s.cx + (nth++ ? 130 : -60), 0.2, 250, { active: false, met: s.met != null, tip: P(s.x, s.z, 96) }); else small("s" + s.id, "bell", s.phrase, s.x, s.z, 96, { active: false, met: s.met != null }); }

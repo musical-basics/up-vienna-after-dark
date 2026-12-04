@@ -323,6 +323,8 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 .fr.pip { display: block; position: relative; overflow: hidden; width: 14px; height: 26px; padding: 0; border-radius: 6px; border-width: 2px; }
 .fr.pip u { position: absolute; left: 0; right: 0; bottom: 0; width: auto; transition: height .25s; }
 .fr.pip.gone { background: #14162ecc; }
+.fr.cv { grid-template-columns: auto 70px; background: #2a1e07e0; border-color: #e0b44a; } .fr.cv em { color: #fff0c0; } .fr.cv u { background: #ffd86a; }      /* the priest's converts, all on one line */
+#friends.many .fr.cv { order: -1; } #friends > .br { order: -1; flex-basis: 100%; height: 0; }      /* (and above a big army's bars, on a line of its own) */
 #boss { position: absolute; left: 50%; top: 92px; width: min(760px, 52vw); transform: translate(-50%, -14px); transition: opacity .4s, transform .4s; z-index: 4; text-align: center; }
 #boss.show { opacity: 1; transform: translate(-50%, 0); }
 #boss b { display: block; font: 700 27px/1 Cinzel, serif; color: #ffe6b0; text-shadow: 0 2px 0 #14060c, 0 0 16px #14060c, 0 0 6px #14060c; margin-bottom: 6px; }

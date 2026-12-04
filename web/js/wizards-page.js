@@ -1,10 +1,11 @@
 // The sheet of wizards: every one of them under a lamp, as the game would show him.
-//   wizards.html              all seven, side by side
+//   wizards.html              all of them (the seven, and the priest), side by side
 //   wizards.html?one=3        one of them, close up
 import { T, mould, assemble, glowMat, toon, outline, weld, Solid, sprite, V } from "./art/toys-kit.js";
-import { WIZARDS, poseWizard, REST } from "./art/toys-wizards.js";
+import { poseWizard, REST } from "./art/toys-wizards.js";
+import { SHELF as WIZARDS } from "./art/toys-figures3.js";
 import { groundTexture } from "./art/toys-world.js";
-const Q = new URLSearchParams(location.search), one = +Q.get("one") || 0, list = one ? [WIZARDS[one]] : WIZARDS.slice(1, 8), host = document.getElementById("sheet");
+const Q = new URLSearchParams(location.search), one = +Q.get("one") || 0, list = one ? [WIZARDS[one]] : WIZARDS.slice(1), host = document.getElementById("sheet");
 document.body.classList.toggle("one", !!one);
 document.documentElement.style.setProperty("--cols", list.length);
 const W = one ? 1000 : 600, H = one ? 1300 : 960, R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });

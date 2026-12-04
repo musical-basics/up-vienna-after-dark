@@ -12,7 +12,7 @@
 // Helpers (allies, pets, drops) are in party.js, the bosses in boss.js, the two ghosts in ghosts.js.
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
-import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, friends, landings, around, maybeDrop, moveDrops } from "./party.js";
+import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, isCall, isFriend, friends, landings, around, maybeDrop, moveDrops, callNotes, callAlly, makeConvert, followers, wander } from "./party.js";
 import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, flyOwn } from "./boss.js";
 import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
 export { firsts, wants };
@@ -56,7 +56,8 @@ function ledgeNear(g, x, h) {
 // xp: what the wizard brings with him, { level, have }; shoes: 0 to 5; cards: { id:
 // level }; staff: 0 to 3; allies: [{ id, kind, name, power }]; wizard: 1 to 7; shop:
 // what was bought for good; bag: { mana, health, grenade, revive }; ghosts:
-// { beethoven: true } those he has won; view: how much of the street is in view
+// { beethoven: true } those he has won; view: how much of the street is in view. Wizard 8 is the priest: his notes
+// turn creatures to his side (bless, convert) and, against a boss, heal his side (mend)
 export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cfg.fire, shoes = 0, xp = null, cards = {}, staff = 0, allies = [], wizard = 1, shop = {}, bag = {}, ghosts = {}, view = cfg.screen.width, difficulty = "normal", control = "piano", chest = false } = {}) {
   const L = cfg.levels.find((l) => l.n === level) || (cfg.stops || []).find((l) => l.n === level);     // or a boss stop (boss-stops.js)
   if (!L) throw new Error(`no level ${level}`);
@@ -79,9 +80,9 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
     wizard: { x: startX, z: 0.5, hp: maxHp, maxHp, mana: maxMana, maxMana, face: 1, vx: 0, vz: 0, auto: 0, swordCd: 0.4, fireCd: 0, aim: 0, speed: W.speed * quick, depthSpeed: W.depthSpeed * quick, level: lv, xp: Math.max(0, (xp && xp.have) || 0) },
     walk: { left: new Set(), right: new Set(), up: new Set(), down: new Set(), lastX: 0, lastZ: 0 },
     enemies: [], bolts: [], queue: [], attack: null, dirty: new Set(), coins: [], spells: [],
-    allies: [], drops: [], falls: [], grenades: Math.min(cfg.drops.grenade.most, bag.grenade | 0), bag: { mana: bag.mana | 0, health: bag.health | 0, revive: bag.revive | 0 }, view, safe: 0, buffs: { splash: 0 }, shots: 0, hold: -1, healT: 0,
+    allies: [], leaving: [], told: {}, drops: [], falls: [], grenades: Math.min(cfg.drops.grenade.most, bag.grenade | 0), bag: { mana: bag.mana | 0, health: bag.health | 0, revive: bag.revive | 0 }, view, safe: 0, buffs: { splash: 0 }, shots: 0, hold: -1, healT: 0,
     friends: { star: 5, cloud: { x: startX + 300, z: 0.4, vx: 0, cd: 3, foe: 0, hit: new Set() }, bird: { x: startX + 30, z: 0.42, vx: 0, face: 1, cd: 1.2 }, cat: { x: startX + 40, z: 0.7, vx: 0, face: 1, cd: 0.5, pounce: 0 } },
-    stats: { right: 0, wrong: 0, killed: 0, total: L.waves.reduce((a, w) => a + w.foes.length, 0), phrases: 0, clean: 0, fired: 0, taken: 0, hpDown: 0, time: 0, coins: 0, dropped: 0, lostCoins: 0, exp: 0, golden: 0, dodged: 0, healed: 0, allyDown: 0, drops: 0, countered: 0, helped: 0, strays: 0, strayHits: 0, empties: 0, dry: 0, thrown: 0, lobHits: 0, revived: 0, ghosts: 0, by: {} },
+    stats: { right: 0, wrong: 0, killed: 0, total: L.waves.reduce((a, w) => a + w.foes.length, 0), phrases: 0, clean: 0, fired: 0, taken: 0, hpDown: 0, time: 0, coins: 0, dropped: 0, lostCoins: 0, exp: 0, golden: 0, dodged: 0, healed: 0, allyDown: 0, drops: 0, countered: 0, helped: 0, strays: 0, strayHits: 0, empties: 0, dry: 0, thrown: 0, lobHits: 0, revived: 0, ghosts: 0, converted: 0, convertsDown: 0, faith: 0, mended: 0, by: {} },
     out: [],
     pace: 0, paceT: 0, paceN: 0, haste: 0, noteT: -9, weather: L.weather || null, lit: new Set(), haunts: [],
   };
@@ -159,7 +160,7 @@ export function noteDamageFor(g, e, P) {
 // what is already on its way to an enemy: fireballs in the air and phrases waiting to be fired
 export function pendingOn(g, e) {
   let sum = 0;
-  for (const b of g.bolts) if (b.target === e.id) sum += b.dmg;
+  for (const b of g.bolts) if (b.target === e.id && b.by !== "balm") sum += b.dmg;
   for (const q of g.queue) if (q.target === e.id) sum += q.left * (q.dmg ?? g.P.damage) + (q.finish || 0);
   return sum;
 }
@@ -167,10 +168,10 @@ export function pendingOn(g, e) {
 // would be left standing, that note finishes it, so a sliver never needs the phrase played again
 function finisher(g, e, P, dmg, hits) {
   if (!e || e.K.boss || hits < P.notes.length) return 0;
-  const left = e.hp - (e.owed || 0) - pendingOn(g, e) - dmg;
+  const left = e.hp - (e.owed || 0) - (e.faith || 0) - pendingOn(g, e) - dmg;
   return left > 0 && left <= g.P.damage ? Math.ceil(left * 100) / 100 : 0;
 }
-export const spoken = (g, e) => pendingOn(g, e) >= e.hp;      // its end is already in the air
+export const spoken = (g, e) => pendingOn(g, e) + (e.faith || 0) >= e.hp;      // its end is already in the air (or, the priest's, its turning)
 export const alive = (e) => e.hp > 0;
 // down in the street, where a sword can reach it
 export const inStreet = (e) => !e.up && !e.drop && !(e.K.fly && e.K.fly.high) && !e.safe;
@@ -214,7 +215,7 @@ export function fitsWith(g, id, o = {}) {
   if (!o.enemiesOnly) {
     if (g.attack && g.attack.ghost && meet(p, g.phrases[g.attack.phrase])) return false;
     for (const s of g.spells) if (s.note != null && !s.met && p.notes.includes(s.note)) return false;
-    const busy = g.attack && isHeal(g.attack.phrase) ? g.attack.phrase : null;
+    const busy = g.attack && isFriend(g.attack.phrase) ? g.attack.phrase : null;
     for (const a of g.allies) if (a.hp > 0 && a.phrase && (o.all || a.phrase === busy) && meet(p, g.phrases[a.phrase])) return false;
   }
   return true;
@@ -222,13 +223,13 @@ export function fitsWith(g, id, o = {}) {
 // a note for an ally who is hurt, or for a bell: one that nothing on the screen begins
 // with, and that is in no music which is just being played
 export function gainNotes(g, head, who) {
-  const used = new Set(), mine = head === "heal:";
+  const used = new Set(), mine = head === "heal:" || head === "call:";
   for (const e of g.enemies) if (alive(e) && e.phrase) { const p = g.phrases[e.phrase]; for (const n of mine && !e.K.boss ? firsts(p) : p.notes) used.add(n); }
   for (const s of g.spells) if (s.note != null) used.add(s.note);
   if (g.attack) for (const n of g.phrases[g.attack.phrase].notes) used.add(n);
   for (const a of g.allies) if (a !== who && a.hp > 0 && a.phrase) for (const n of g.phrases[a.phrase].notes) used.add(n);
   // and, best, one that nobody who is still to come begins with
-  const later = new Set(g.enemies.filter((e) => alive(e) && !e.phrase).flatMap((e) => e.pool.flatMap((id) => firsts(g.phrases[id]))));
+  const later = new Set(g.enemies.filter((e) => alive(e) && !e.phrase).flatMap((e) => e.pool.flatMap((id) => (g.phrases[id] ? firsts(g.phrases[id]) : []))));      // (a pool may name the other hand's too: the Music Box's)
   const list = Object.keys(g.phrases).filter((id) => id.startsWith(head) && !g.phrases[id].notes.some((n) => used.has(n)));
   const best = list.filter((id) => !g.phrases[id].notes.some((n) => later.has(n)));
   if (mine) return (best.length ? best : list)[0] || null;
@@ -257,7 +258,7 @@ export function givePhrase(g, e) {
   e.phrase = twin ? twin.phrase : id;
   e.last = e.phrase;
   // green notes make room
-  const busy = g.attack && isHeal(g.attack.phrase) ? g.attack.phrase : null;
+  const busy = g.attack && isFriend(g.attack.phrase) ? g.attack.phrase : null;
   for (const a of g.allies) if (a.phrase && a.phrase !== busy && meet(g.phrases[a.phrase], g.phrases[e.phrase])) a.phrase = null;
   say(g, "card", { enemy: e.id, phrase: e.phrase });
 }
@@ -299,7 +300,7 @@ function manual(g) {
 function note(g, midi) {
   if (g.phase === "won" || g.phase === "lost") { say(g, "free", { midi }); return "free"; }
   g.noteT = g.t;
-  const open = openPhrases(g), here = open.get(midi), green = isHeal(here) || !!(g.attack && g.attack.heal);
+  const open = openPhrases(g), here = open.get(midi), green = isFriend(here) || !!(g.attack && g.attack.heal);
   if ((g.phase === "intro" || g.phase === "between") && here && !green && !isGhost(here)) startFight(g);       // the first right note opens the fight
   if (g.phase !== "fight" && !(green && /intro|between/.test(g.phase))) return empty(g, midi);
   const A = g.attack;
@@ -317,10 +318,10 @@ function note(g, midi) {
     if (bell) { counter(g, bell); return "right"; }
     if (A.got.some((i) => P.notes[i] === midi)) { stray(g, midi, true); return "spare"; }       // a note of the chord, struck twice: no harm, but it fires
     const other = open.get(midi);
-    if (other && !A.heal && !A.ghost && isHeal(other) && g.phrases[other].notes.length === 1) {       // nor is it lost to a green note
+    if (other && !A.heal && !A.ghost && isFriend(other) && g.phrases[other].notes.length === 1) {       // nor is it lost to a green note (or a convert's)
       g.stats.right++; g.stats.phrases++;
-      say(g, "right", { midi, phrase: other, at: 0, of: 1, last: true, heal: true });
-      healAlly(g, other);
+      say(g, "right", { midi, phrase: other, at: 0, of: 1, last: true, heal: true, call: isCall(other) });
+      if (isCall(other)) callAlly(g, other); else healAlly(g, other);
       return "right";
     }
     if (other && other !== A.phrase) {                       // rule 4: it begins another phrase
@@ -349,7 +350,7 @@ function note(g, midi) {
   if (!g.enemies.some((e) => alive(e) && inRange(g, e) && onScreen(g, e))) return empty(g, midi);
   if (g.enemies.some((e) => alive(e) && e.phrase && onScreen(g, e) && inRange(g, e) && spoken(g, e) && firsts(g.phrases[e.phrase]).includes(midi))) return stray(g, midi, true);
   let any = false;
-  for (const id of open.values()) if (!isHeal(id) && !isGhost(id)) any = true;
+  for (const id of open.values()) if (!isFriend(id) && !isGhost(id)) any = true;
   if (!any) return stray(g, midi, true);
   g.stats.wrong++;
   let near = null;
@@ -387,8 +388,8 @@ function stray(g, midi, quiet) {
   return "stray";
 }
 function begin(g, id, midi, count = true) {
-  const heal = isHeal(id), ghost = isGhost(id), e = heal ? patients(g, id)[0] : ghost ? null : nearest(g, id);
-  g.attack = { phrase: id, i: 0, chord: 0, got: [], sent: 0, hits: {}, target: e ? e.id : 0, idle: 0, orphan: !e && !ghost, heal, ghost };
+  const heal = isFriend(id), ghost = isGhost(id), e = heal ? patients(g, id)[0] : ghost ? null : nearest(g, id);
+  g.attack = { phrase: id, i: 0, chord: 0, got: [], sent: 0, hits: {}, target: e ? e.id : 0, idle: 0, orphan: !e && !ghost, heal, call: isCall(id), ghost };
   say(g, "begin", { phrase: id, enemy: heal || !e ? 0 : e.id, ally: heal && e ? e.id : 0 });
   return rightNote(g, g.attack, midi, count);
 }
@@ -432,7 +433,7 @@ function complete(g, A, P) {
     return callGhost(g, whoOf(A.phrase));
   }
   if (A.heal) {
-    healAlly(g, A.phrase);
+    if (A.call) callAlly(g, A.phrase); else healAlly(g, A.phrase);
     if (clean) { g.stats.clean++; g.wizard.mana = Math.min(g.wizard.maxMana, g.wizard.mana + g.cfg.mana.clean); }
     say(g, "complete", { phrase: A.phrase, clean, target: A.target, n: P.notes.length, heal: true });
     return;
@@ -509,8 +510,11 @@ function tick(g, h) {
   flySpells(g, h);
   moveCoins(g, h);
   moveDrops(g, h);
+  for (const e of g.enemies) if (e.phrase && !g.phrases[e.phrase]) { e.phrase = null; e.last = null; }      // the other hand's music, after the Music Box turned hands: a new one
   if (g.phase !== "outro" && g.phase !== "gather") for (const e of g.enemies) if (alive(e) && !e.phrase && !e.K.boss && !e.safe && onScreen(g, e) && (!e.up || hisTurn(g, e))) givePhrase(g, e);
   greenNotes(g, h);
+  callNotes(g, h);
+  followers(g, h);
   haunt(g, h);
   friends(g, h);
   landings(g, h);
@@ -626,7 +630,7 @@ function fires(g, e, h) {
   if (e.burnT > 0) {
     e.burnT -= h;
     e.burnAcc += h;
-    if (e.burnAcc >= 1) { e.burnAcc -= 1; if (!e.safe) harm(g, e, e.burn, "burn"); }
+    if (e.burnAcc >= 1) { e.burnAcc -= 1; if (!e.safe) { if (g.P.priest && !e.K.boss) bless(g, e, e.burn); else harm(g, e, e.burn, "burn"); } }      // (the priest's red goes on turning)
   }
 }
 // a blow lands on the wizard or on an ally
@@ -640,6 +644,7 @@ function moveEnemy(g, e, h) {
   if (!alive(e)) return;
   e.t += h;
   if (K.boss) return moveBoss(g, e, h);
+  if (e.follower) return wander(g, e, h);                      // the priest's boss fight: one come to be turned
   if (e.heap > 0) {                                          // three snowballs, rolling themselves together
     e.heap -= h;
     e.mode = "heap";
@@ -1036,7 +1041,7 @@ function swing(g, h) {
   w.swordCd = Math.max(0, w.swordCd - h);
   if (w.swordCd > 0) return;
   let best = null, at = Infinity;
-  for (const e of g.enemies) if (alive(e) && inStreet(e) && Math.abs(e.z - w.z) <= g.cfg.street.hitDepth && dist(g, e) <= S.reach + (e.K.body || 0) * 0.5 && dist(g, e) < at) { at = dist(g, e); best = e; }
+  for (const e of g.enemies) if (alive(e) && inStreet(e) && !e.follower && Math.abs(e.z - w.z) <= g.cfg.street.hitDepth && dist(g, e) <= S.reach + (e.K.body || 0) * 0.5 && dist(g, e) < at) { at = dist(g, e); best = e; }
   if (!best) return;
   w.swordCd = P.every;
   w.face = best.x >= w.x ? 1 : -1;
@@ -1047,6 +1052,7 @@ function swing(g, h) {
 // (a level may say what share of it a note costs, L.mana: Für Elise's long phrases cost what Vienna's short ones do)
 function launch(g, e, phrase, left, dmg = g.P.damage) {
   const w = g.wizard, C = g.cfg, cost = C.fireball.mana * (g.L.mana ?? 1);
+  if (g.P.priest && e.K.boss) { unturned(g, e); return mend(g, e); }      // a boss cannot be turned: the priest's note heals his side
   if (w.mana < cost) { g.stats.dry++; say(g, "dry", {}); return null; }
   w.mana -= cost;
   w.aim = 0.4;
@@ -1097,6 +1103,7 @@ function fly(g, h) {
       if (b.t >= b.dur) { g.bolts.splice(i, 1); say(g, "puff", { bolt: b.id, x: b.x1, z: b.z1, spell: b.spell, fire: b.fire }); }
       continue;
     }
+    if (b.by === "balm") { if (b.t >= b.dur) { g.bolts.splice(i, 1); mended(g, b); } continue; }
     const e = find(g, b.target);
     if (!e && b.t < b.dur) { if (!b.lost) b.lost = true; }
     if (b.t < b.dur) continue;
@@ -1188,10 +1195,11 @@ export function drink(g, what) {
 function land(g, b, e) {
   const P = g.P, x = e.x, z = Math.max(0, e.z);
   if (e.safe) { say(g, "miss", { bolt: b.id, enemy: e.id }); return; }
-  if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? "ally" : "bird"); return; }
+  if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? (b.convert ? "convert" : "ally") : "bird"); return; }
   if (b.by === "mozart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mozart" }); harm(g, e, b.dmg, "ghost"); say(g, "star", { x, z, r: 90 }); return; }
   if (b.by === "mage") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mage" }); around(g, x, z, b.star.radius, (o) => { if (!o.K.boss && o.slowT <= b.star.time) { o.slow = Math.max(o.slowT > 0 ? o.slow : 0, b.star.slow); o.slowT = b.star.time; } harm(g, o, b.dmg, "mage"); }); say(g, "starburst", { x, z, y: e.y, r: b.star.radius }); return; }
   let n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 100) / 100;
+  if (P.priest) return hymn(g, b, e, n);
   say(g, "hit", { bolt: b.id, enemy: e.id, n, by: "fire", fire: b.fire, spell: b.spell });
   // the wizard's own: an ember burns on, frost slows, lightning jumps on
   if (P.spell === "ember") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.S.burn); e.burnT = Math.max(e.burnT, P.S.time); }
@@ -1208,6 +1216,82 @@ function land(g, b, e) {
   const D = g.cfg.drops.splash, S = [P.splash, g.buffs.splash > 0 ? D : null].filter(Boolean).sort((a, c) => c.share - a.share)[0];
   if (S) { say(g, "splash", { x, z, r: S.radius, enemy: e.id }); around(g, x, z, S.radius, (o) => harm(g, o, Math.round(n * S.share * 10) / 10, "splash"), e.id); }
 }
+/* ------------------------------------------------------------------ the priest -- */
+// his note lands: no harm done, but so much more of the creature is his. Its colours work as they do for a
+// fireball, turning instead of burning; a boss cannot be turned at all
+function hymn(g, b, e, n) {
+  const P = g.P;
+  if (e.K.boss) { unturned(g, e); if (b.by !== "fire") mend(g, e, true); return; }
+  say(g, "hit", { bolt: b.id, enemy: e.id, n, by: "fire", fire: b.fire, spell: "hymn" });
+  if (b.fire === "red") { e.burn = Math.max(e.burnT > 0 ? e.burn : 0, P.red.burn); e.burnT = P.red.time; }
+  if (b.fire === "blue") { e.slow = P.blue.slow; e.slowT = P.blue.time; }
+  if (b.fire === "purple") { e.marks = Math.min(P.purple.most, e.marks + 1); e.markT = P.purple.time; }
+  if (!e.up && !e.drop && !e.K.fly && e.mode !== "charge") { e.x += Math.sign(e.x - g.wizard.x) * g.cfg.crowd.knock; if (e.wind > 0) e.wind = Math.min(e.K.windup, e.wind + g.cfg.crowd.stagger); if (e.cast > 0 && e.K.throw) e.cast = Math.min(e.K.throw.windup, e.cast + g.cfg.crowd.stagger); }
+  const x = e.x, z = Math.max(0, e.z), D = g.cfg.drops.splash, S = [P.splash, g.buffs.splash > 0 ? D : null].filter(Boolean).sort((a, c) => c.share - a.share)[0];
+  if (S) { say(g, "splash", { x, z, r: S.radius, enemy: e.id, spell: "hymn" }); around(g, x, z, S.radius, (o) => bless(g, o, Math.round(n * S.share * 10) / 10), e.id); }
+  bless(g, e, n);
+}
+// faith: when it is as much as the creature's health, it is his
+function bless(g, e, n) {
+  if (!alive(e) || e.safe || e.K.boss || !(n > 0)) return;
+  e.faith = Math.round(((e.faith || 0) + n) * 100) / 100;
+  g.stats.faith += n;
+  if (e.faith >= e.hp - 1e-6) return convert(g, e);
+  say(g, "faith", { enemy: e.id, n, faith: e.faith, hp: e.hp });
+}
+// it changes sides: for him what beating it would be (coins, experience, what it leaves), and it fights for him for
+// the rest of the level; more than he may have go home
+function convert(g, e) {
+  const P = g.cfg.priest;
+  e.hp = 0; e.turned = true; e.phrase = null; e.owed = 0; e.wind = -1;
+  if (g.attack && g.attack.target === e.id) g.attack.target = 0;
+  if (!e.adds) g.stats.killed++;
+  g.stats.converted++;
+  const home = g.allies.filter((a) => a.convert && a.hp > 0).length >= P.most;
+  if (home) g.leaving.push({ id: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y || 0, face: -1, vx: 0, t: 0 }); else makeConvert(g, e);
+  say(g, "converted", { enemy: e.id, ally: e.id, kind: e.kind, name: e.K.name, x: e.x, z: e.z, y: e.y || 0, home, golden: e.golden, n: g.stats.converted });
+  if (e.golden) g.stats.golden++;
+  dropCoins(g, e);
+  gainExp(g, e);
+  maybeDrop(g, e);
+}
+// the first time a note of his meets a boss, he is told
+function unturned(g, e) {
+  if (g.told.boss) return;
+  g.told.boss = true;
+  say(g, "unconvertible", { enemy: e.id, kind: e.kind, x: e.x, z: e.z, y: e.y || 0 });
+}
+// a note on a boss's music heals his side instead: the worst hurt of his (a light flies to him), or him. Nobody hurt,
+// and it costs nothing. (paid: the mana went already, an aimed note)
+function mend(g, from, paid = false) {
+  const B = g.cfg.priest.boss, w = g.wizard, C = g.cfg.fireball;
+  const n = Math.round(Math.max(1, g.P.heal * B.heal + (g.P.damage - C.damage * g.P.body.damage)) * g.more.hit * 10) / 10;
+  const who = g.allies.filter((a) => a.hp > 0 && a.hp < a.maxHp - 0.01).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || (w.hp < w.maxHp - 0.01 ? w : null);
+  if (!who) { if (paid) say(g, "mend", { n: 0, none: true }); return null; }
+  if (!paid) {
+    const cost = C.mana * (g.L.mana ?? 1);
+    if (w.mana < cost) { g.stats.dry++; say(g, "dry", {}); return null; }
+    w.mana -= cost;
+    g.stats.fired++;
+  }
+  w.aim = 0.4;
+  if (who === w || paid) { const b = { id: g.nextId++, target: who === w ? 0 : who.id, by: "balm", dmg: n, x0: w.x, z0: w.z, t: 0, dur: 0, left: 0, phrase: null, spell: "balm", fire: null }; mended(g, b); return b; }
+  w.aimAt = who.x >= w.x ? 1 : -1;
+  const b = { id: g.nextId++, target: who.id, by: "balm", dmg: n, x0: w.x, z0: w.z, t: 0, dur: (C.flightBase + Math.abs(who.x - w.x) * C.flightPerUnit) / g.P.attack, left: 0, phrase: null, spell: "balm", fire: null };
+  g.bolts.push(b);
+  say(g, "fire", { bolt: b.id, enemy: 0, ally: who.id, left: 0, fire: null, spell: "balm" });
+  return b;
+}
+function mended(g, b) {
+  const w = g.wizard, a = b.target ? g.allies.find((o) => o.id === b.target && o.hp > 0) : null;
+  if (!b.target) { const n = Math.min(w.maxHp - w.hp, b.dmg); w.hp += n; g.stats.mended += n; say(g, "mend", { n, wizard: true, hp: w.hp }); return; }
+  if (!a) return;
+  const n = Math.min(a.maxHp - a.hp, b.dmg);
+  a.hp += n;
+  g.stats.healed += n; g.stats.mended += n;
+  say(g, "heal", { ally: a.id, n, hp: a.hp, mend: true });
+}
+
 // he is in the middle of this creature's music, and still playing: other blows leave it alive for his notes
 const playingOn = (g, e) => !!g.attack && g.attack.target === e.id && !e.K.boss && g.control !== "mouse" && g.phrases[g.attack.phrase]?.notes.length > 1 && g.attack.idle < (g.cfg.owedAfter ?? 3);
 // once he is done with it (finished, gone elsewhere, or quiet), what was held back lands, after his own fireballs
@@ -1227,7 +1311,7 @@ export function harm(g, e, n, by) {
     n = keep;
     if (n <= 0) return;
   }
-  if (e.K.boss && by !== "fire") n = Math.round(n * g.cfg.boss.helped * 10) / 10;
+  if (e.K.boss && by !== "fire") n = Math.round(n * (g.P.priest ? g.cfg.priest.boss.helped : g.cfg.boss.helped) * 10) / 10;      // (the priest's side is all he has against a boss)
   if (e.boss && e.boss.take > 1) n = Math.round(n * e.boss.take * 10) / 10;      // a new boss, open for a moment (bosses/)
   const done = Math.min(e.hp, n);
   if (by !== "fire" && by !== "sword") { g.stats.helped += done; g.stats.by[by] = (g.stats.by[by] || 0) + done; }
@@ -1235,6 +1319,7 @@ export function harm(g, e, n, by) {
   if (e.hp > 0 && e.hp < 0.05) e.hp = 0;
   e.hurt = 0.25;
   g.stats.hpDown += done;
+  if (e.hp > 0 && e.faith > 0 && e.faith >= e.hp - 1e-6 && !e.K.boss) return convert(g, e);      // worn down to what he has turned of it
   if (by === "fire" && !e.up && !e.drop && !e.K.boss && !e.K.fly && e.mode !== "charge") { e.x += Math.sign(e.x - g.wizard.x) * g.cfg.crowd.knock; if (e.wind > 0) e.wind = Math.min(e.K.windup, e.wind + g.cfg.crowd.stagger); if (e.cast > 0 && e.K.throw) e.cast = Math.min(e.K.throw.windup, e.cast + g.cfg.crowd.stagger); }
   if (e.hp > 0) { say(g, "harm", { enemy: e.id, n, hp: e.hp, by }); return; }
   if (e.K.again && !e.again) {                               // not yet: it falls into three, and rolls together again
@@ -1259,7 +1344,7 @@ const busy = (g) => g.bolts.some((b) => b.by !== "stray" && b.by !== "aim") || g
 const checkpointReached = (wave, x) => wave && (wave.at == null || x >= wave.at);
 function phases(g) {
   const C = g.cfg;
-  g.enemies = g.enemies.filter((e) => alive(e) || g.bolts.some((b) => b.target === e.id));
+  g.enemies = g.enemies.filter((e) => !e.turned && (alive(e) || g.bolts.some((b) => b.target === e.id)));
   if (g.wizard.hp <= 0 && g.bag.revive > 0) {
     const R = C.shop.items.revive;
     g.bag.revive--; g.stats.revived++; g.safe = R.safe; g.wizard.hp = g.wizard.maxHp * R.share;
@@ -1333,5 +1418,5 @@ export function score(g) {
   const s = g.stats, G = g.cfg.gold, acc = accuracyOf(g), hp = g.wizard.hp / g.wizard.maxHp, won = g.phase === "won";
   const gold = { coins: s.coins, accuracy: Math.round(G.accuracy * acc), health: Math.round(G.health * hp) };
   gold.total = won ? gold.coins + gold.accuracy + gold.health : 0;
-  return { level: g.level, won, killed: s.killed, total: s.total, accuracy: acc, right: s.right, wrong: s.wrong, health: hp, hp: g.wizard.hp, time: s.time, clean: s.clean, phrases: s.phrases, exp: s.exp, dropped: s.dropped, lostCoins: s.lostCoins, xp: { level: g.wizard.level, have: g.wizard.xp }, gold, staff: g.P.staff, allies: g.allies.filter((a) => a.hp > 0).map((a) => ({ id: a.id, hp: a.hp, maxHp: a.maxHp })), bag: { ...g.bag, grenade: g.grenades }, allyDown: s.allyDown, healed: s.healed, dodged: s.dodged, countered: s.countered };
+  return { level: g.level, won, killed: s.killed, total: s.total, accuracy: acc, right: s.right, wrong: s.wrong, health: hp, hp: g.wizard.hp, time: s.time, clean: s.clean, phrases: s.phrases, exp: s.exp, dropped: s.dropped, lostCoins: s.lostCoins, xp: { level: g.wizard.level, have: g.wizard.xp }, gold, staff: g.P.staff, allies: g.allies.filter((a) => a.hp > 0 && !a.convert).map((a) => ({ id: a.id, hp: a.hp, maxHp: a.maxHp })), converted: s.converted, wizard: g.P.wizard, bag: { ...g.bag, grenade: g.grenades }, allyDown: s.allyDown, healed: s.healed, dodged: s.dodged, countered: s.countered };
 }

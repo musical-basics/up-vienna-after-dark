@@ -54,12 +54,12 @@ export function createCampaignUI(X) {
     $("wz-name").textContent = Z.name;
     $("wz-line").textContent = D.line + ".";
     $("wz-spell").innerHTML = `${SPELL[Z.spell]}<span><b>${S.name}</b>${S.says}</span>`;
-    $("wz-stats").innerHTML = STATS.map(([k, name, lo, hi]) => { const v = Z[k], f = clamp((v - lo) / (hi - lo)), e = clamp((1 - lo) / (hi - lo)); return `<div class="st ${v > 1 ? "up" : v < 1 ? "dn" : ""}"><span>${name}</span><i><u style="width:${Math.round(f * 100)}%"></u><em style="left:${Math.round(e * 100)}%"></em></i></div>`; }).join("");
+    $("wz-stats").innerHTML = STATS.map(([k, name, lo, hi]) => { const v = Z[k], f = clamp((v - lo) / (hi - lo)), e = clamp((1 - lo) / (hi - lo)), say = k === "damage" && Z.priest ? "Conversion" : name; return `<div class="st ${v > 1 ? "up" : v < 1 ? "dn" : ""}"><span>${say}</span><i><u style="width:${Math.round(f * 100)}%"></u><em style="left:${Math.round(e * 100)}%"></em></i></div>`; }).join("");      // (the priest's notes turn, they do not burn)
     const M = CONFIG.hands.r.move;
     $("wz-hint").textContent = `${nameOf(M.left)} and ${nameOf(M.right)} or the arrows to look, middle C to choose`;
     $("wz-ok").classList.toggle("is", U.pick === run().wizard);
   }
-  U.lookWizard = (d) => { U.pick = ((U.pick - 1 + d + 7) % 7) + 1; sfx.tick(); paintWizards(); };
+  U.lookWizard = (d) => { const n = Object.keys(CONFIG.wizards).length; U.pick = ((U.pick - 1 + d + n) % n) + 1; sfx.tick(); paintWizards(); };
   U.setWizard = (n) => { if (!CONFIG.wizards[n] || n === U.pick) return; U.pick = n; sfx.tick(); paintWizards(); };
   U.okWizard = () => {
     const fresh = U.wzNew;
@@ -98,7 +98,7 @@ export function createCampaignUI(X) {
   U.okMap = () => { if (isStop(U.mapSel) && !stopsOpen(run())) return; sfx.wave(); X.play(U.mapSel); };
   const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => cards[id]).map((id) => `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}">${CARD[id]}${cards[id] > 1 ? `<b>${Math.min(cards[id], mostOf(CONFIG, id))}</b>` : ""}</span>`).join("");
   U.kitRow = kitRow;
-  const many = () => CONFIG.spells[CONFIG.wizards[run().wizard].spell].many;
+  const many = () => CONFIG.spells[CONFIG.wizards[run().wizard].spell].many, spellNow = () => CONFIG.wizards[run().wizard].spell;
 
   /* ---------------------------------------------------------------- the cards -- */
   U.openCards = (level, loose = null) => {
@@ -111,7 +111,7 @@ export function createCampaignUI(X) {
     const hint = $("cd-hint");
     if (hint) hint.textContent = X.controlMode?.() === "mouse" ? "Click a card or press 1, 2 or 3" : "Play its note, press 1, 2 or 3, or click";
     $("cd-lead").textContent = `${L.name.replace(/^The/, "the").replace(/^./, (c) => c.toUpperCase())} is yours. It lasts for the whole campaign.`;
-    $("cd-row").innerHTML = ids.map((id, i) => { const K = CONFIG.cards.list[id], lv = levelOfCard(CONFIG, r.cards, id) + 1, max = mostOf(CONFIG, id); return `<button type="button" class="card ${K.kind}" data-i="${i}" data-note="${notes[i]}" ${i === 1 ? "data-first" : ""}><span class="num">${i + 1}</span><span class="nc"></span><span class="ico">${CARD[id]}</span><b>${esc(cap(nameOfCard(CONFIG, id, many())))}</b><span class="pips">${Array.from({ length: max }, (_, k) => `<i class="${k < lv - 1 ? "had" : k === lv - 1 ? "now" : ""}"></i>`).join("")}</span><p>${esc(words(CONFIG, id, lv, many()))}</p></button>`; }).join("");
+    $("cd-row").innerHTML = ids.map((id, i) => { const K = CONFIG.cards.list[id], lv = levelOfCard(CONFIG, r.cards, id) + 1, max = mostOf(CONFIG, id); return `<button type="button" class="card ${K.kind}" data-i="${i}" data-note="${notes[i]}" ${i === 1 ? "data-first" : ""}><span class="num">${i + 1}</span><span class="nc"></span><span class="ico">${CARD[id]}</span><b>${esc(cap(nameOfCard(CONFIG, id, many())))}</b><span class="pips">${Array.from({ length: max }, (_, k) => `<i class="${k < lv - 1 ? "had" : k === lv - 1 ? "now" : ""}"></i>`).join("")}</span><p>${esc(words(CONFIG, id, lv, many(), spellNow()))}</p></button>`; }).join("");
     for (const b of document.querySelectorAll("#cd-row .card")) { const i = +b.dataset.i; b.onclick = () => U.take(i); noteInto(b.querySelector(".nc"), notes[i], hand, 88); }
     sfx.deal();
   };

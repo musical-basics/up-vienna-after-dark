@@ -18,7 +18,7 @@ import { createNav } from "./nav.js";
 import { createPauseState, transitionOnBack, transitionOnResume, transitionOnCancelExit, transitionOnConfirmExit } from "./pause-flow.js";
 import { isChestLevel, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap, treasureKeyboardSvg } from "./treasure.js";
 import * as con from "./convert.js";
-import { WIZARDS } from "./art/toys-wizards.js";
+import { SHELF as WIZARDS } from "./art/toys-figures3.js";      // the seven wizards, and the priest
 import { CARD, DROP, SPELL, SHOP as SHOPI, GHOST } from "./icons.js";
 import { ARTS } from "./art/index.js";
 import { diag } from "./diag.js";
@@ -64,7 +64,7 @@ if (Q.has("zoom")) opt.zoom = +Q.get("zoom");
 opt.zoom = Math.min(CONFIG.zoom.most, Math.max(1, +opt.zoom || 1));
 const ART = LOCAL && /^[123]$/.test(Q.get("art") || "") ? +Q.get("art") : 3;                     // one look; the others only on localhost
 const SHOES = LOCAL && /^[1-5]$/.test(Q.get("shoes") || "") ? +Q.get("shoes") : 0;
-const WIZARD = LOCAL && /^[1-7]$/.test(Q.get("wizard") || "") ? +Q.get("wizard") : 0;                // 0: the campaign's own
+const WIZARD = LOCAL && /^[1-8]$/.test(Q.get("wizard") || "") ? +Q.get("wizard") : 0;                // 0: the campaign's own
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch { /* a private window */ } };
 
 /* ------------------------------------------------------------ the campaign -- */
@@ -692,7 +692,8 @@ function result() {
   $("res-head").textContent = r.won ? `${L.name.replace(/, .*/, "")} is ${L.hand === "l" ? "done" : "safe"}` : "The wizard falls";
   if (r.won && L.boss) $("res-head").textContent = { 10: "The bells are quiet", 20: "The carousel stands still", 30: "The fields are quiet" }[L.n] || `${L.boss} is beaten`;
   const gone = r.allyDown ? ` ${r.allyDown === 1 ? "One of your friends" : `${r.allyDown} of your friends`} did not come back.` : "";
-  $("res-lead").textContent = r.won ? `${L.idea}. ${r.exp} experience.${gone}` : `${r.killed} of ${r.total} sent home, ${r.exp} experience kept. Your cards stay; health and mana are full again.${gone}`;
+  const turned = r.converted ? ` ${r.converted === 1 ? "One creature" : `${r.converted} creatures`} changed sides.` : "";      // (the priest's)
+  $("res-lead").textContent = r.won ? `${L.idea}. ${r.exp} experience.${turned}${gone}` : `${r.killed} of ${r.total} sent home, ${r.exp} experience kept.${turned} Your cards stay; health and mana are full again.${gone}`;
   const row = (k, v, f) => `<div class="sum"><span>${k}</span><b>${v}</b><i><u style="width:${Math.round(clamp(f) * 100)}%"></u></i></div>`;
   const par = CONFIG.gold.par[CONFIG.levels.indexOf(L)] || 120;
   $("res-sums").innerHTML = row("Enemies beaten", `${r.killed} / ${r.total}`, r.killed / r.total)
@@ -756,7 +757,14 @@ function handle() {
         break;
       }
       case "begin": S.lastTarget = ev.enemy; break;
-      case "fire": if (ev.spell === "frost") sfx.frost(pan * 0.5); else if (ev.spell === "lightning") sfx.spark(pan * 0.5); else sfx.fire(ev.left, pan * 0.5); break;
+      case "fire": if (ev.spell === "hymn") sfx.chant(g.stats.right % 3, pan * 0.5); else if (ev.spell === "balm") sfx.twinkle(0); else if (ev.spell === "frost") sfx.frost(pan * 0.5); else if (ev.spell === "lightning") sfx.spark(pan * 0.5); else sfx.fire(ev.left, pan * 0.5); break;
+      // the priest's: a creature turned (and one too many goes home), a boss that cannot be, his side healed, a convert called
+      case "converted": sfx.chant(2, pan); sfx.converted(); G.kills++; if (ev.home) { if (!opt.told.home) { opt.told.home = true; save(); toast(`${CONFIG.priest.most} fight for you already: <span>this one goes home</span>`, "soft", 3); } } else if (!opt.told.converted) { opt.told.converted = true; save(); toast("<span>Converted</span>: it fights for you, until the end of this level", "soft", 3.4); } break;
+      case "unconvertible": sfx.refuse(); toast("A boss <span>cannot be converted</span>: every note on its music heals your side", "soft", 4.2); break;
+      case "callcard": if (!opt.told.call) { opt.told.call = true; save(); toast("Play a <span>gold card</span>: that one attacks at once, and is mended a little", "soft", 3.6); } break;
+      case "call": sfx.chant(1, pan); sfx.heal(); break;
+      case "mend": if (ev.n > 0) sfx.heal(); break;
+      case "allyleap": sfx.hop(pan); break;
       case "heap": sfx.poof(pan); if (!opt.told.heap) { opt.told.heap = true; save(); toast("It rolls itself together again, <span>once</span>", "soft", 3); } break;
       case "again": sfx.rollup(pan); break;
       case "hop": sfx.hop(pan); break;
@@ -779,7 +787,7 @@ function handle() {
       case "boss-hop": sfx.hop(pan); break;
       case "boss-thump": sfx.thump(ev.big ? 1.4 : 0.7); break;
       case "straw": sfx.straw(pan); break;
-      case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
+      case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.spell === "hymn") { sfx.twinkle(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
       case "splash": sfx.splash(pan); break;
       case "leap": sfx.spark(pan); break;
       case "bird": sfx.bird(0.1); break;
@@ -791,13 +799,13 @@ function handle() {
       case "heal": if (!ev.ghost || !ghostHealed) { ghostHealed ||= !!ev.ghost; sfx.heal(); } break;      // a ghost heals the whole army at once: one chime, not one for each
       case "allyhit": sfx.clank(pan); break;
       case "allyhurt": sfx.clank(pan); break;
-      case "allydown": sfx.allydown(pan); toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
+      case "allydown": sfx.allydown(pan); if (!ev.convert) toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
       case "green": if (!opt.told.green) { opt.told.green = true; save(); toast(`<span>Green notes</span> heal your friends`, "soft", 3.4); } break;
       case "left": sfx.take(); if (!opt.told.drop) { opt.told.drop = true; save(); toast("Something was left behind: <span>walk to it</span>", "soft", 3); } break;
       case "take": sfx.take(); toast({ splash: "<span>Splash</span>: every bolt splashes for a while", grenade: `<span>A grenade</span>: hold ${nameOf(g.H.grenade)}, the longer, the farther`, staff: "<span>A better staff</span>: every bolt hits harder, for good" }[ev.kind], "soft", 2.4); break;
       case "rear": sfx.rear(pan); if (!opt.told.horse) { opt.told.horse = true; save(); toast("It will run along that line: <span>step aside</span>", "soft", 2.8); } break;
       case "charge": sfx.gallop(pan); break;
-      case "stray": case "empty": if (ev.bolt) { if (g.P.spell === "frost") sfx.frost(0); else if (g.P.spell === "lightning") sfx.spark(0); else sfx.fire(1, 0); } break;
+      case "stray": case "empty": if (ev.bolt) { if (g.P.spell === "hymn") sfx.chant(g.stats.right % 3, 0); else if (g.P.spell === "frost") sfx.frost(0); else if (g.P.spell === "lightning") sfx.spark(0); else sfx.fire(1, 0); } break;
       case "puff": sfx.puff(clamp((ev.x - g.cam - 720) / 720, -1, 1)); break;
       case "allydart": sfx.dart(pan); break;
       case "allycharge": sfx.gallop(0); break;
@@ -898,12 +906,15 @@ function hud(all) {
   const kit = Object.keys(run.cards).map((id) => id + g.P.cards[id]).join() + "|" + JSON.stringify(g.bag) + "|" + g.P.staff + "|" + Math.ceil(g.buffs.splash);
   set("kit", "kit", kit, (el) => { el.innerHTML = UI.kitRow(run.cards) + (g.P.staff ? `<span class="k d">${DROP.staff}<b>${g.P.staff}</b></span>` : "") + ["health", "mana", "revive"].filter((k) => g.bag[k] > 0).map((k) => `<span class="k d">${SHOPI[k]}<b>${g.bag[k]}</b></span>`).join("") + (g.buffs.splash > 0 ? `<span class="k d on">${DROP.splash}<b>${Math.ceil(g.buffs.splash)}</b></span>` : ""); });
   set("keys", "gren", `${g.grenades}/${g.bag.health}/${g.bag.mana}`, () => dressKeys());
-  set("friends", "friends", g.allies.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join(), (el) => {
+  // (the priest's converts are one line: how many, and how they are, all together; they are not his army)
+  const own = g.allies.filter((a) => !a.convert), turned = g.allies.filter((a) => a.convert && a.hp > 0), cv = turned.length ? turned.reduce((n, a) => n + a.hp / a.maxHp, 0) / turned.length : 0;
+  set("friends", "friends", own.map((a) => `${a.id}:${Math.ceil(a.hp)}`).join() + "|" + turned.length + ":" + Math.round(cv * 20), (el) => {
     const state = (a) => (a.hp <= 0 ? "gone" : a.hp < a.maxHp * 0.5 ? "weak" : ""), pct = (a) => Math.round(clamp(a.hp / a.maxHp) * 100);
     // up to CONFIG.allies.chips each has a chip with his name; a bigger army is a bar apiece, so that it stays in its corner
-    const small = g.allies.length > CONFIG.allies.chips;
+    const small = own.length > CONFIG.allies.chips;
     el.classList.toggle("many", small);
-    el.innerHTML = g.allies.map((a) => (small ? `<span class="fr pip ${state(a)}" title="${a.name}"><u style="height:${pct(a)}%"></u></span>` : `<span class="fr ${state(a)}"><em>${a.name}</em><i><u style="width:${pct(a)}%"></u></i></span>`)).join("");
+    const converts = turned.length ? `<span class="fr cv ${cv < 0.5 ? "weak" : ""}"><em>${turned.length} converted</em><i><u style="width:${Math.round(clamp(cv) * 100)}%"></u></i></span>${small ? '<b class="br"></b>' : ""}` : "";
+    el.innerHTML = own.map((a) => (small ? `<span class="fr pip ${state(a)}" title="${a.name}"><u style="height:${pct(a)}%"></u></span>` : `<span class="fr ${state(a)}"><em>${a.name}</em><i><u style="width:${pct(a)}%"></u></i></span>`)).join("") + converts;
   });
   const gh = core.ghosts(g), A = g.attack;
   set("ghosts", "ghosts", gh.map((o) => o.who + (o.used ? "u" : A && A.phrase === o.phrase ? "a" + A.i : o.ready ? "r" : "w")).join(), (el) => paintGhosts(el, g, gh));

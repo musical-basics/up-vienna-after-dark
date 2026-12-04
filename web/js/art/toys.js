@@ -122,7 +122,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   function toyOf(id, kind) {
     let t = toys.get(id);
     if (t && t.kind !== kind) { drop(id); t = null; }
-    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : mould(kind, PLANS[kind]), { rim: RIM[kind], glow: glowM }); t.kind = kind; t.gold = new T.Color("#ffd24a"); t.alpha = 1; if (GHOSTLY[kind]) { t.body.transparent = true; t.body.opacity = GHOSTLY[kind]; } scene.add(t.root); toys.set(id, t); }
+    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : mould(kind, PLANS[kind]), { rim: RIM[kind], glow: glowM }); t.kind = kind; t.gold = new T.Color("#ffd24a"); t.halo = new T.Color("#fff2b0"); t.alpha = 1; if (GHOSTLY[kind]) { t.body.transparent = true; t.body.opacity = GHOSTLY[kind]; } scene.add(t.root); toys.set(id, t); }
     return t;
   }
   function drop(id) { const t = toys.get(id); if (!t) return; scene.remove(t.root); t.dispose(); toys.delete(id); }
@@ -144,6 +144,11 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (J.key) J.key.rotation.x = -a.walk * 1.4 - tt * 1.5;
     t.body.emissive.setRGB(1, 0.86, 0.6).multiplyScalar(a.K.grand ? flip * 0.1 : flip > 0.45 ? 0.9 : flip * 0.6 + a.lit * 0.035 * (1 + Math.sin(tt * 7)));
     t.edge.uniforms.w.value = 0.046 + a.lit * 0.034 - a.calm * 0.014 + (a.golden ? 0.024 + Math.sin(tt * 5) * 0.008 : 0); t.edge.uniforms.col.value.copy(a.golden ? t.gold : t.rim).lerp(t.gold, a.lit);
+    if (a.faith > 0.01 && !a.convert) { t.body.emissive.add(FAITH.clone().multiplyScalar(a.faith * (0.22 + Math.sin(tt * 6) * 0.05))); t.edge.uniforms.col.value.lerp(t.halo, a.faith * 0.8); }      // the priest's notes: turning
+    if (a.convert) {                                         // turned: a warm light round it, bright as it turns, and its sparks
+      const k = a.turned || 0; t.edge.uniforms.col.value.copy(t.halo); t.edge.uniforms.w.value = 0.05 + k * 0.05; t.body.color.setScalar(1); t.body.emissive.add(FAITH.clone().multiplyScalar(0.05 + k * 0.6));
+      if (f.dt > 0 && Math.random() < 0.05 + k * 0.6) dust(wx(a.x) + (Math.random() - 0.5) * 0.6, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.6 + Math.random() * 0.6, s: 0.2 + k * 0.14, col: Math.random() < 0.5 ? "#fff3c0" : "#ffe08a", life: 0.7 });
+    }
     if (a.golden) { t.body.emissive.add(GLOW.clone().multiplyScalar(0.2 + Math.sin(tt * 5) * 0.06)); if (f.dt > 0 && Math.random() < 0.4) dust(wx(a.x) + (Math.random() - 0.5) * 0.7, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.5 + Math.random() * 0.5, s: 0.2, col: "#ffd86a", life: 0.7 }); }
     const q = a.walk, h0 = a.y * U;
     if (f.dt > 0 && a.burn && Math.random() < 0.6) dust(wx(a.x) + (Math.random() - 0.5) * 0.5, h0 + Math.random() * a.tall * U * 0.8, wz(a.z) + 0.2, { vy: 1.3, s: 0.3, col: Math.random() < 0.5 ? "#ff5a1e" : "#ffb03a", life: 0.45 });
@@ -193,7 +198,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (f.dt > 0 && w.up > 0.2) for (let i = 0; i < 3; i++) { const an = Math.random() * TAU; dust(wx(w.x) + Math.cos(an) * 0.7, 0.1, wz(w.z) + Math.sin(an) * 0.5, { vy: 2.4 + Math.random(), s: 0.26, col: i ? "#ffd86a" : "#c98bff", life: 0.7, drag: 0.6 }); }
   }
   const tints = new Map(), M = { dust, wx, wz, tmp: new T.Vector3(), col: (h) => { let c = tints.get(h); if (!c) tints.set(h, (c = new T.Color(h))); return c.clone(); } };
-  const starAt = new T.Vector3(), GLOW = new T.Color("#ffb52e");
+  const starAt = new T.Vector3(), GLOW = new T.Color("#ffb52e"), FAITH = new T.Color("#ffe9a0");
   const gather = Array.from({ length: 8 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffb347", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.visible = false; scene.add(s); return s; });
   const starGlow = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffe08a", transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false })); scene.add(starGlow);
 
@@ -201,7 +206,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const marbleG = new T.IcosahedronGeometry(0.17, 2), marbleM = new T.MeshBasicMaterial({ color: "#fff0c0" }), shellM = outline("#ff7a1e", 0.085), shell2 = outline("#c5301a", 0.15);
   marbleG.setAttribute("sn", marbleG.attributes.normal.clone());
   const shardG = new T.OctahedronGeometry(0.15, 0); shardG.scale(2.1, 0.8, 0.8); shardG.setAttribute("sn", shardG.attributes.normal.clone());
-  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"] };
+  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"], hymn: ["#ffffff", "#ffe9a8", "#c99a2e", "#fff3c0"], balm: ["#ffffff", "#9cf7c0", "#2a9a5a", "#b8ffd8"] };
   const MATS = Object.fromEntries(Object.entries(LOOK).map(([k, [a, b, d]]) => [k, [new T.MeshBasicMaterial({ color: a }), outline(b, 0.085), outline(d, 0.15)]]));
   const marbles = Array.from({ length: 12 }, () => { const g = new T.Group(); g.add(new T.Mesh(marbleG, marbleM), new T.Mesh(marbleG, shellM), new T.Mesh(marbleG, shell2)); const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ff8a30", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(1.9, 1.9, 1); g.add(s); g.userData.s = s; g.visible = false; scene.add(g); return g; });
   // rings of light where one lands
@@ -486,6 +491,9 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     ghosts.event(ev, f);
     things.event(ev, f);
     if (ev.type === "allydown") { const al = f.stage.actors.get(ev.ally); if (al) breakUp(al); }
+    if (ev.type === "converted") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 2.4, "#fff3c0"); flash(x, y, z, 1.4, "#ffffff"); burst(x, y, z, 44, ["#ffffff", "#fff3c0", "#ffd86a"], 4.2, { g: -1.4, s: 0.34 }); } }
+    if (ev.type === "unconvertible" && a) burst(wx(a.x), (a.y + a.tall * 0.6) * U, wz(a.z) + 0.3, 14, ["#c8c8d8", "#8a8aa0"], 1.6, { g: 1 });
+    if (ev.type === "call") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 1.3, "#fff3c0"); burst(x, y, z, 16, ["#fff3c0", "#9cf7c0"], 2.6, { g: -1 }); } }
     if (ev.type === "hit" && a) { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" || ev.by === "mage" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
     if (ev.type === "kill" && a) { const x = wx(a.x), y = (a.y + a.tall * 0.5) * U, z = wz(a.z), big = a.tall > 100; if (a.K.grand) { flash(x, y, z, 4, "#ffd86a"); flash(x, y, z, 2.6, "#ffffff"); burst(x, y, z, 70, ["#ffd86a", "#f4ead0", "#ffffff"], 6, { s: 0.4 }); return; } breakUp(a); burst(x, y, z, big ? 54 : 38, [KIND[a.kind].col, "#ffffff", "#ffd27a"], big ? 5 : 4, { s: 0.36 }); flash(x, y, z, big ? 2 : 1.5, KIND[a.kind].col); flash(x, y, z, big ? 1.2 : 0.9, "#ffffff"); }
     if (ev.type === "slash" && a) burst(wx(a.x), (a.y + a.tall * 0.5) * U, wz(a.z) + 0.2, 7, ["#dff3ff", "#9fd0ff"], 2.2);
@@ -519,7 +527,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (k.golden) { const a = c.globalAlpha; c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.5 * a; c.drawImage(GOLD, x - 40, y - 36, k.w + 80, k.h + 72); c.globalAlpha = a; c.globalCompositeOperation = "source-over"; }
     if (k.lit > 0.02) { const a = c.globalAlpha; c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.8 * k.lit * a; c.drawImage(GOLD, x - 50, y - 44, k.w + 100, k.h + 88); c.globalAlpha = a; c.globalCompositeOperation = "source-over"; }
     c.save(); c.shadowColor = "rgba(0,0,8,.8)"; c.shadowBlur = 16; c.shadowOffsetY = 7; c.fillStyle = "#04050d"; c.beginPath(); c.roundRect(x - 2, y - 2, k.w + 4, k.h + 4, 11); c.fill(); c.restore();
-    const g = c.createLinearGradient(0, y, 0, 0); const base = k.role === "ally" ? (k.active ? "#7dffb4" : "#1f9a58") : k.role === "bell" ? (k.met ? "#fff0b0" : "#d98a1e") : k.wrong > 0 ? "#d8303a" : k.active ? "#f2b632" : k.golden ? "#e8a92c" : mix(K.col, "#5a2f1c", 0.35); g.addColorStop(0, mix(base, "#ffffff", 0.28)); g.addColorStop(0.5, base); g.addColorStop(1, mix(base, "#1a0c10", 0.42)); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, k.w, k.h, 9); c.fill();
+    const g = c.createLinearGradient(0, y, 0, 0); const base = k.role === "ally" ? (k.call ? (k.active ? "#ffe9a0" : "#c99a2e") : k.active ? "#7dffb4" : "#1f9a58") : k.role === "bell" ? (k.met ? "#fff0b0" : "#d98a1e") : k.wrong > 0 ? "#d8303a" : k.active ? "#f2b632" : k.golden ? "#e8a92c" : mix(K.col, "#5a2f1c", 0.35); g.addColorStop(0, mix(base, "#ffffff", 0.28)); g.addColorStop(0.5, base); g.addColorStop(1, mix(base, "#1a0c10", 0.42)); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, k.w, k.h, 9); c.fill();
     const e = k.target ? 7 : 5.5; c.fillStyle = "#2a1410"; c.beginPath(); c.roundRect(x + e, y + e, k.w - e * 2, k.h - e * 2, 5); c.fill();
     const p = c.createLinearGradient(0, y, 0, y + k.h); p.addColorStop(0, k.wrong > 0.05 ? mix("#fffaf0", "#ff9d9d", clamp(k.wrong)) : k.active ? "#ffffff" : k.far ? "#ece2cf" : "#fffaf0"); p.addColorStop(1, k.active ? "#fff0cc" : k.far ? "#dccdb0" : "#f7ead0"); c.fillStyle = p; c.beginPath(); c.roundRect(x + e + 1, y + e + 1, k.w - e * 2 - 2, k.h - k.strip - e - 1, 4); c.fill();
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const bx = sx * (k.w / 2 - 6), by = sy > 0 ? -6 : y + 6; c.fillStyle = "#04050d"; c.beginPath(); c.arc(bx, by, 5.4, 0, TAU); c.fill(); c.fillStyle = "#e3b04a"; c.beginPath(); c.arc(bx, by, 4, 0, TAU); c.fill(); c.fillStyle = "#fff2c0"; c.beginPath(); c.arc(bx - 1.2, by - 1.4, 1.4, 0, TAU); c.fill(); }
