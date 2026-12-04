@@ -515,7 +515,7 @@ function paintTeach() {
   $("teach-keys").innerHTML = teachPicture(H, T.done);
   $("teach-man").innerHTML = teachMan(T.done);
   const other = T.hand === "r" ? "left" : "right";
-  $("teach-lead").innerHTML = `${H.name} level. Your ${other} hand walks: hold a key, or two. Your ${T.hand === "r" ? "right" : "left"} hand plays, <b>${T.hand === "r" ? nameOf(H.low) + " and up" : nameOf(H.high) + " and down"}</b>: every note fires. The keys between are silent; four of them do something.`;
+  $("teach-lead").innerHTML = `${H.name} level. Your ${other} hand walks: hold a key, or two. Your ${T.hand === "r" ? "right" : "left"} hand plays, <b>${T.hand === "r" ? nameOf(H.low) + " and up" : nameOf(H.high) + " and down"}</b>: every note ${CONFIG.wizards[wizardNow()]?.priest ? "is sung" : "fires"}. The keys between are silent; four of them do something.`;
   paintMoves($("teach-moves"), T.hand);
   const tn = T.hand === "r" ? [62, 64] : [53, 55];
   document.querySelectorAll("#teach-moves button").forEach((b, i) => { b.dataset.note = tn[i]; b.querySelector("small").textContent += `, or ${nameOf(tn[i])}`; });
@@ -761,7 +761,7 @@ function handle() {
       // the priest's: a creature turned (and one too many goes home), a boss that cannot be, his side healed, a convert called
       case "converted": sfx.chant(2, pan); sfx.converted(); G.kills++; if (ev.home) { if (!opt.told.home) { opt.told.home = true; save(); toast(`${CONFIG.priest.most} fight for you already: <span>this one goes home</span>`, "soft", 3); } } else if (!opt.told.converted) { opt.told.converted = true; save(); toast("<span>Converted</span>: it fights for you, until the end of this level", "soft", 3.4); } break;
       case "unconvertible": sfx.refuse(); toast("A boss <span>cannot be converted</span>: every note on its music heals your side", "soft", 4.2); break;
-      case "callcard": if (!opt.told.call) { opt.told.call = true; save(); toast("Play a <span>gold card</span>: that one attacks at once, and is mended a little", "soft", 3.6); } break;
+      case "callcard": if (!opt.told.call) { opt.told.call = true; save(); toast("Play a convert's <span>green card</span>: it attacks at once, and is mended a little", "soft", 3.6); } break;
       case "call": sfx.chant(1, pan); sfx.heal(); break;
       case "mend": if (ev.n > 0) sfx.heal(); break;
       case "allyleap": sfx.hop(pan); break;
@@ -788,7 +788,7 @@ function handle() {
       case "boss-thump": sfx.thump(ev.big ? 1.4 : 0.7); break;
       case "straw": sfx.straw(pan); break;
       case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.spell === "hymn") { sfx.twinkle(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
-      case "splash": sfx.splash(pan); break;
+      case "splash": if (ev.spell === "hymn") sfx.twinkle(pan); else sfx.splash(pan); break;
       case "leap": sfx.spark(pan); break;
       case "bird": sfx.bird(0.1); break;
       case "zap": sfx.zap(pan); break;
@@ -802,7 +802,7 @@ function handle() {
       case "allydown": sfx.allydown(pan); if (!ev.convert) toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;
       case "green": if (!opt.told.green) { opt.told.green = true; save(); toast(`<span>Green notes</span> heal your friends`, "soft", 3.4); } break;
       case "left": sfx.take(); if (!opt.told.drop) { opt.told.drop = true; save(); toast("Something was left behind: <span>walk to it</span>", "soft", 3); } break;
-      case "take": sfx.take(); toast({ splash: "<span>Splash</span>: every bolt splashes for a while", grenade: `<span>A grenade</span>: hold ${nameOf(g.H.grenade)}, the longer, the farther`, staff: "<span>A better staff</span>: every bolt hits harder, for good" }[ev.kind], "soft", 2.4); break;
+      case "take": sfx.take(); toast({ splash: g.P.priest ? "<span>Splash</span>: every note turns whoever is near, for a while" : "<span>Splash</span>: every bolt splashes for a while", grenade: `<span>A grenade</span>: hold ${nameOf(g.H.grenade)}, the longer, the farther`, staff: g.P.priest ? "<span>A better staff</span>: every note turns more, for good" : "<span>A better staff</span>: every bolt hits harder, for good" }[ev.kind], "soft", 2.4); break;
       case "rear": sfx.rear(pan); if (!opt.told.horse) { opt.told.horse = true; save(); toast("It will run along that line: <span>step aside</span>", "soft", 2.8); } break;
       case "charge": sfx.gallop(pan); break;
       case "stray": case "empty": if (ev.bolt) { if (g.P.spell === "hymn") sfx.chant(g.stats.right % 3, 0); else if (g.P.spell === "frost") sfx.frost(0); else if (g.P.spell === "lightning") sfx.spark(0); else sfx.fire(1, 0); } break;

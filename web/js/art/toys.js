@@ -19,7 +19,7 @@ import { createWeather } from "./toys-weather.js";
 import { createGhosts } from "./toys-ghosts.js";
 import { PLANS_MB, CAST_MB, SCALE_MB, createMusicBox } from "./toys-music-box.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
-import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace } from "./kit.js";
+import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace, TEAM, teamTint } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
 const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_MB, ...PLANS5 };
@@ -27,7 +27,7 @@ Object.assign(CAST, CAST_MB); Object.assign(SCALE, SCALE_MB);       // the Music
 Object.assign(CAST, CAST5); Object.assign(SCALE, SCALE5); Object.assign(GHOSTLY, GHOSTLY5);       // the seven new bosses (toys-bosses*.js)
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
-  let D_ = WIZARDS[wizard] || WIZARDS[1];
+  let D_ = wizard === 8 ? PRIEST : WIZARDS[wizard] || WIZARDS[1];      // (8: the priest, who is not one of the seven)
   const R = new T.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: "high-performance" });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
   R.outputColorSpace = T.SRGBColorSpace;
@@ -119,11 +119,40 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   /* -------------------------------------------------------------------- toys -- */
   const toys = new Map(), pieces = [];
   const RIM = { ...Object.fromEntries(Object.entries(KIND).map(([k, v]) => [k, v.col])), wizard: "#9fd0ff", cat: "#dfe6f4", bird: "#aef0ff", cloud: "#b8c4ff" };
-  function toyOf(id, kind) {
+  // team: one the priest converted, painted in his side's green (kit.js TEAM): its own toy, made when it turns
+  function toyOf(id, kind, team = false) {
     let t = toys.get(id);
-    if (t && t.kind !== kind) { drop(id); t = null; }
-    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : mould(kind, PLANS[kind]), { rim: RIM[kind], glow: glowM }); t.kind = kind; t.gold = new T.Color("#ffd24a"); t.halo = new T.Color("#fff2b0"); t.alpha = 1; if (GHOSTLY[kind]) { t.body.transparent = true; t.body.opacity = GHOSTLY[kind]; } scene.add(t.root); toys.set(id, t); }
+    if (t && (t.kind !== kind || t.team !== team)) { drop(id); t = null; }
+    if (!t) { t = assemble(kind === "wizard" ? mould("wizard-" + D_.n, D_.plan) : team ? teamMould(kind) : mould(kind, PLANS[kind]), { rim: team ? TEAM.rim : RIM[kind], glow: glowM }); t.kind = kind; t.team = team; t.gold = new T.Color("#ffd24a"); t.halo = new T.Color("#fff2b0"); t.alpha = 1; if (GHOSTLY[kind]) { t.body.transparent = true; t.body.opacity = GHOSTLY[kind]; } scene.add(t.root); toys.set(id, t); }
     return t;
+  }
+  // what a toy is painted in (for the tests): whose side, its outline, and the colour most of it is
+  function toyLook(id) {
+    const t = toys.get(id);
+    if (!t) return null;
+    const n = new Map();
+    t.root.traverse((o) => { const c = o.isMesh && o.material === t.body && o.geometry.attributes.color; if (c) for (let i = 0; i < c.count; i++) { const h = cTmp.fromArray(c.array, i * 3).getHexString(); n.set(h, (n.get(h) || 0) + 1); } });
+    return { team: !!t.team, kind: t.kind, rim: "#" + t.edge.uniforms.col.value.getHexString(), most: "#" + [...n].sort((a, b) => b[1] - a[1])[0][0] };
+  }
+  const teamMoulds = new Map(), cTmp = new T.Color(), sTmp = { r: 0, g: 0, b: 0 };
+  function teamMould(kind) {
+    let m = teamMoulds.get(kind);
+    if (m) return m;
+    m = {};
+    for (const [name, j] of Object.entries(mould(kind, PLANS[kind]))) {
+      let geo = j.geo;
+      if (geo) {
+        const from = geo.attributes.color.array, to = new Float32Array(from.length);
+        for (let i = 0; i < from.length; i += 3) { cTmp.fromArray(from, i).getRGB(sTmp, T.SRGBColorSpace); const [r, g, b] = teamTint(sTmp.r, sTmp.g, sTmp.b); cTmp.setRGB(r, g, b, T.SRGBColorSpace).toArray(to, i); }
+        geo = new T.BufferGeometry();
+        for (const k of ["position", "normal", "sn"]) geo.setAttribute(k, j.geo.attributes[k]);
+        geo.setAttribute("color", new T.BufferAttribute(to, 3));
+        geo.boundingSphere = j.geo.boundingSphere;
+      }
+      m[name] = { ...j, geo };
+    }
+    teamMoulds.set(kind, m);
+    return m;
   }
   function drop(id) { const t = toys.get(id); if (!t) return; scene.remove(t.root); t.dispose(); toys.delete(id); }
   const wx = (x) => x * U, wz = (z) => (z - 0.5) * LANES;
@@ -132,7 +161,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const zo = (a) => (a.y > 0 && a.z < 0.05 ? (a.y <= H1 ? (a.y / H1) * 0.2 : lerp(0.2, -0.42, clamp((a.y - H1) / (H2 - H1)))) : 0);
 
   function poseEnemy(a, f) {
-    const t = toyOf(a.id, a.kind), J = t.J, w = a.wind, s = a.strike, tt = f.t, K = SCALE[a.kind] || 1;
+    const t = toyOf(a.id, a.kind, !!a.convert), J = t.J, w = a.wind, s = a.strike, tt = f.t, K = SCALE[a.kind] || 1;
     const born = outBack(a.age / 0.35), flip = a.hurt;
     t.root.position.set(wx(a.x) + (flip > 0 ? Math.sin(tt * 60) * 0.04 * flip : 0), 0, wz(a.z) + zo(a));
     t.root.scale.setScalar(K * FIG * Math.max(0.01, born));
@@ -145,9 +174,9 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     t.body.emissive.setRGB(1, 0.86, 0.6).multiplyScalar(a.K.grand ? flip * 0.1 : flip > 0.45 ? 0.9 : flip * 0.6 + a.lit * 0.035 * (1 + Math.sin(tt * 7)));
     t.edge.uniforms.w.value = 0.046 + a.lit * 0.034 - a.calm * 0.014 + (a.golden ? 0.024 + Math.sin(tt * 5) * 0.008 : 0); t.edge.uniforms.col.value.copy(a.golden ? t.gold : t.rim).lerp(t.gold, a.lit);
     if (a.faith > 0.01 && !a.convert) { t.body.emissive.add(FAITH.clone().multiplyScalar(a.faith * (0.22 + Math.sin(tt * 6) * 0.05))); t.edge.uniforms.col.value.lerp(t.halo, a.faith * 0.8); }      // the priest's notes: turning
-    if (a.convert) {                                         // turned: a warm light round it, bright as it turns, and its sparks
-      const k = a.turned || 0; t.edge.uniforms.col.value.copy(t.halo); t.edge.uniforms.w.value = 0.05 + k * 0.05; t.body.color.setScalar(1); t.body.emissive.add(FAITH.clone().multiplyScalar(0.05 + k * 0.6));
-      if (f.dt > 0 && Math.random() < 0.05 + k * 0.6) dust(wx(a.x) + (Math.random() - 0.5) * 0.6, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.6 + Math.random() * 0.6, s: 0.2 + k * 0.14, col: Math.random() < 0.5 ? "#fff3c0" : "#ffe08a", life: 0.7 });
+    if (a.convert) {                                         // turned: in his side's green, with its outline; it glows with faith as it turns, and the glow fades
+      const k = a.turned || 0; if (!a.golden) t.edge.uniforms.col.value.copy(t.rim).lerp(t.halo, k * 0.85); t.edge.uniforms.w.value = 0.05 + k * 0.05; t.body.color.setScalar(1); t.body.emissive.add(FAITH.clone().multiplyScalar(k * 0.6));
+      if (f.dt > 0 && Math.random() < 0.04 + k * 0.6) dust(wx(a.x) + (Math.random() - 0.5) * 0.6, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.6 + Math.random() * 0.6, s: 0.18 + k * 0.16, col: k > 0.3 ? (Math.random() < 0.5 ? "#fff3c0" : "#ffe08a") : Math.random() < 0.5 ? "#8ff0b8" : "#d6ffe4", life: 0.7 });
     }
     if (a.golden) { t.body.emissive.add(GLOW.clone().multiplyScalar(0.2 + Math.sin(tt * 5) * 0.06)); if (f.dt > 0 && Math.random() < 0.4) dust(wx(a.x) + (Math.random() - 0.5) * 0.7, a.y * U + Math.random() * a.tall * U, wz(a.z) + 0.2, { vy: 0.5 + Math.random() * 0.5, s: 0.2, col: "#ffd86a", life: 0.7 }); }
     const q = a.walk, h0 = a.y * U;
@@ -199,7 +228,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   }
   const tints = new Map(), M = { dust, wx, wz, tmp: new T.Vector3(), col: (h) => { let c = tints.get(h); if (!c) tints.set(h, (c = new T.Color(h))); return c.clone(); } };
   const starAt = new T.Vector3(), GLOW = new T.Color("#ffb52e"), FAITH = new T.Color("#ffe9a0");
-  const gather = Array.from({ length: 8 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffb347", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.visible = false; scene.add(s); return s; });
+  const gather = Array.from({ length: 8 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: D_ === PRIEST ? "#fff3c0" : "#ffb347", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.visible = false; scene.add(s); return s; });
   const starGlow = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ffe08a", transparent: true, opacity: 0.8, blending: T.AdditiveBlending, depthWrite: false })); scene.add(starGlow);
 
   // fireballs: a burning glass marble
@@ -209,6 +238,39 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"], hymn: ["#ffffff", "#ffe9a8", "#c99a2e", "#fff3c0"], balm: ["#ffffff", "#9cf7c0", "#2a9a5a", "#b8ffd8"] };
   const MATS = Object.fromEntries(Object.entries(LOOK).map(([k, [a, b, d]]) => [k, [new T.MeshBasicMaterial({ color: a }), outline(b, 0.085), outline(d, 0.15)]]));
   const marbles = Array.from({ length: 12 }, () => { const g = new T.Group(); g.add(new T.Mesh(marbleG, marbleM), new T.Mesh(marbleG, shellM), new T.Mesh(marbleG, shell2)); const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ff8a30", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(1.9, 1.9, 1); g.add(s); g.userData.s = s; g.visible = false; scene.add(g); return g; });
+  // THE PRIEST'S NOTES are sung, not thrown: a note of gold light in rings of its own sound, leaving light that floats up
+  // (no flame, no smoke, no burst of fire where it lands). The same note, in the green of healing, mends his side in a
+  // boss fight (balm). A colour card of his tints the light round it, never the note.
+  function noteTex(fill, ink) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const x = c.getContext("2d"); x.translate(64, 64); x.lineJoin = x.lineCap = "round";
+    const shape = () => { x.beginPath(); x.ellipse(-13, 33, 22, 15.5, -0.45, 0, TAU); x.moveTo(3, 30); x.lineTo(3, -48); x.lineTo(11, -48); x.bezierCurveTo(16, -28, 42, -26, 34, 6); x.bezierCurveTo(31, -12, 20, -18, 11, -20); x.lineTo(11, 30); x.closePath(); };
+    x.fillStyle = x.strokeStyle = ink; x.lineWidth = 7; shape(); x.stroke(); x.fill();
+    x.fillStyle = fill; shape(); x.fill();
+    x.fillStyle = "rgba(255,255,255,.85)"; x.beginPath(); x.ellipse(-20, 27, 8, 4.5, -0.45, 0, TAU); x.fill();
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+  const NOTE = { hymn: noteTex("#fff2b8", "#b07a1e"), balm: noteTex("#f0fff6", "#2a9a5a") }, HALO = { hymn: "#ffe7a0", balm: "#9cf7c0", red: "#ffc8b8", blue: "#c4e2ff", purple: "#e8d0ff" };
+  const songRing = new T.RingGeometry(0.86, 1, 40);
+  const songs = Array.from({ length: 12 }, () => {
+    const g = new T.Group(), add = { transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false };      // (bright however far the eye is: a phone's is farther)
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: HALO.hymn, ...add })), note = new T.Sprite(new T.SpriteMaterial({ map: NOTE.hymn, transparent: true, depthWrite: false, fog: false }));
+    const rings = [0, 1].map(() => new T.Mesh(songRing, new T.MeshBasicMaterial({ color: HALO.hymn, side: T.DoubleSide, ...add })));
+    g.add(glow, ...rings, note); g.userData = { glow, note, rings, look: "hymn" }; g.visible = false; scene.add(g); return g;
+  });
+  function sing(f, B, x, y, z, o, light) {
+    const look = B.spell === "balm" ? "balm" : "hymn", tint = HALO[look === "hymn" && B.fire ? B.fire : look] || HALO.hymn, bob = Math.sin(f.t * 9 + B.id * 1.7);
+    if (o) {
+      const u = o.userData;
+      o.visible = true; o.position.set(x, y + bob * 0.05, z);
+      if (u.look !== look) { u.look = look; u.note.material.map = NOTE[look]; u.note.material.needsUpdate = true; }
+      u.note.material.rotation = bob * 0.22; u.note.scale.setScalar(0.62 + Math.sin(f.t * 14 + B.id) * 0.03);
+      u.glow.material.color.set(tint); u.glow.scale.setScalar(1.4 + Math.sin(f.t * 11 + B.id) * 0.12);
+      u.rings.forEach((r, k) => { const p = (f.t * 2.2 + k * 0.5 + B.id * 0.13) % 1; r.quaternion.copy(cam.quaternion); r.scale.setScalar(0.14 + p * 0.46); r.material.opacity = 0.8 * (1 - p); r.material.color.set(tint); });
+    }
+    if (light) { light.color.set(look === "balm" ? "#c8ffe0" : "#fff3c0"); light.position.set(x, y + 0.1, z + 0.7); light.intensity = 4.5 * clamp((B.p || 0) * 3); }
+    if (f.dt > 0 && Math.random() < 0.6) dust(x + (Math.random() - 0.5) * 0.2, y + (Math.random() - 0.5) * 0.2, z, { vx: (Math.random() - 0.5) * 0.3, vy: 0.3 + Math.random() * 0.4, s: 0.1 + Math.random() * 0.1, col: Math.random() < 0.3 ? "#ffffff" : look === "balm" ? "#b8ffd8" : "#ffe08a", life: 0.5 + Math.random() * 0.4, drag: 0.8 });
+  }
   // rings of light where one lands
   const rings = Array.from({ length: 8 }, () => { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 40), new T.MeshBasicMaterial({ color: "#ffd27a", transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); m.visible = false; m.userData.t = 9; scene.add(m); return m; });
   let ringN = 0;
@@ -339,11 +401,13 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const outQ = (k) => 1 - (1 - k) * (1 - k);
   function lanternsOf(p, cx) { const P = LEN, out = []; for (const o of propsOf(p)) if (o.type === "lantern") for (let k = Math.floor((cx - 9) / P); k <= Math.floor((cx + 9) / P); k++) { const x = o.x * U + k * P; if (Math.abs(x - cx) < 9) out.push({ x, y: o.y * U, seed: o.seed }); } return out; }
   function bolts(f) {
-    let i = 0;
+    let i = 0, n = 0;
     for (const m of marbles) m.visible = false;
+    for (const o of songs) o.visible = false;
     for (const l of fireL) l.intensity = 0;
     for (const B of f.stage.bolts.values()) {
       const x = wx(B.at.x), y = B.at.h * U, z = wz(B.at.z) + (1 - (B.p || 0)) * 0.3, m = marbles[i];
+      if (B.spell === "hymn" || B.spell === "balm") { sing(f, B, x, y, z, songs[n++], fireL[i++]); continue; }      // the priest's
       const look = B.by === "bird" || B.by === "dart" || B.by === "mage" || B.by === "mozart" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird" && B.by !== "mozart"), L = LOOK[look] || LOOK.fire;
       if (m) { m.visible = true; m.position.set(x, y, z); if (ice) m.rotation.set(f.t * 5, 0, Math.atan2((B.h1 - B.h0) * U, wx(B.x1) - wx(B.x0))); else m.rotation.set(f.t * 9, f.t * 7, 0); const s = (B.by === "bird" ? 0.5 : B.by === "dart" ? 0.62 : B.spell === "lightning" ? 0.6 : 0.82) + Math.sin(f.t * 30 + B.id) * 0.1; m.scale.setScalar(s); if (m.userData.look !== look + ice) { m.userData.look = look + ice; const M3 = MATS[look] || MATS.fire; m.children.slice(0, 3).forEach((o, k) => { o.material = M3[k]; o.geometry = ice ? shardG : marbleG; }); m.userData.s.material.color.set(L[3]); } }
       const little = B.by === "dart" ? 0 : B.by === "bird" ? 1 : 3;
@@ -491,10 +555,11 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     ghosts.event(ev, f);
     things.event(ev, f);
     if (ev.type === "allydown") { const al = f.stage.actors.get(ev.ally); if (al) breakUp(al); }
-    if (ev.type === "converted") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 2.4, "#fff3c0"); flash(x, y, z, 1.4, "#ffffff"); burst(x, y, z, 44, ["#ffffff", "#fff3c0", "#ffd86a"], 4.2, { g: -1.4, s: 0.34 }); } }
+    if (ev.type === "converted") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 2.4, "#fff3c0"); flash(x, y, z, 1.5, TEAM.rim); burst(x, y, z, 44, ["#ffffff", "#fff3c0", TEAM.rim, "#8ff0b8"], 4.2, { g: -1.4, s: 0.34 }); } }      // gold as it turns, green as it joins
     if (ev.type === "unconvertible" && a) burst(wx(a.x), (a.y + a.tall * 0.6) * U, wz(a.z) + 0.3, 14, ["#c8c8d8", "#8a8aa0"], 1.6, { g: 1 });
-    if (ev.type === "call") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 1.3, "#fff3c0"); burst(x, y, z, 16, ["#fff3c0", "#9cf7c0"], 2.6, { g: -1 }); } }
-    if (ev.type === "hit" && a) { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" || ev.by === "mage" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
+    if (ev.type === "call") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 1.3, "#8ff0b8"); burst(x, y, z, 16, ["#ffffff", "#8ff0b8", TEAM.rim], 2.6, { g: -1 }); } }
+    if (ev.type === "hit" && a && ev.spell === "hymn") { const x = wx(a.x), y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; flash(x, y, z, 0.8, HALO[ev.fire] || HALO.hymn); burst(x, y, z, 10, ["#ffffff", "#fff3c0", "#ffe9a8"], 1.6, { g: -1.2, s: 0.24, life: 0.8 }); }      // a note lands: light, no fire
+    if (ev.type === "hit" && a && ev.spell !== "hymn") { const x = wx(a.x) - a.face * -0.1, y = (a.y + a.tall * 0.55) * U, z = wz(a.z) + 0.3; const L = LOOK[ev.by === "bird" || ev.by === "dart" || ev.by === "mage" ? ev.by : ev.fire || ev.spell] || LOOK.fire; burst(x, y, z, ev.by === "fire" ? 15 : 6, [L[0], L[1], L[3]], ev.spell === "frost" ? 2.8 : 3.4); flash(x, y, z, ev.by === "fire" ? 0.95 : 0.5, L[3]); fireL[0].position.set(x, y, z + 0.6); }
     if (ev.type === "kill" && a) { const x = wx(a.x), y = (a.y + a.tall * 0.5) * U, z = wz(a.z), big = a.tall > 100; if (a.K.grand) { flash(x, y, z, 4, "#ffd86a"); flash(x, y, z, 2.6, "#ffffff"); burst(x, y, z, 70, ["#ffd86a", "#f4ead0", "#ffffff"], 6, { s: 0.4 }); return; } breakUp(a); burst(x, y, z, big ? 54 : 38, [KIND[a.kind].col, "#ffffff", "#ffd27a"], big ? 5 : 4, { s: 0.36 }); flash(x, y, z, big ? 2 : 1.5, KIND[a.kind].col); flash(x, y, z, big ? 1.2 : 0.9, "#ffffff"); }
     if (ev.type === "slash" && a) burst(wx(a.x), (a.y + a.tall * 0.5) * U, wz(a.z) + 0.2, 7, ["#dff3ff", "#9fd0ff"], 2.2);
     if (ev.type === "hurt") burst(wx(f.wiz.x + f.wiz.face * 30), 0.55, wz(f.wiz.z) + 0.3, 10, ["#36d0e0", "#bff6ff"], 2.6);
@@ -527,7 +592,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (k.golden) { const a = c.globalAlpha; c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.5 * a; c.drawImage(GOLD, x - 40, y - 36, k.w + 80, k.h + 72); c.globalAlpha = a; c.globalCompositeOperation = "source-over"; }
     if (k.lit > 0.02) { const a = c.globalAlpha; c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.8 * k.lit * a; c.drawImage(GOLD, x - 50, y - 44, k.w + 100, k.h + 88); c.globalAlpha = a; c.globalCompositeOperation = "source-over"; }
     c.save(); c.shadowColor = "rgba(0,0,8,.8)"; c.shadowBlur = 16; c.shadowOffsetY = 7; c.fillStyle = "#04050d"; c.beginPath(); c.roundRect(x - 2, y - 2, k.w + 4, k.h + 4, 11); c.fill(); c.restore();
-    const g = c.createLinearGradient(0, y, 0, 0); const base = k.role === "ally" ? (k.call ? (k.active ? "#ffe9a0" : "#c99a2e") : k.active ? "#7dffb4" : "#1f9a58") : k.role === "bell" ? (k.met ? "#fff0b0" : "#d98a1e") : k.wrong > 0 ? "#d8303a" : k.active ? "#f2b632" : k.golden ? "#e8a92c" : mix(K.col, "#5a2f1c", 0.35); g.addColorStop(0, mix(base, "#ffffff", 0.28)); g.addColorStop(0.5, base); g.addColorStop(1, mix(base, "#1a0c10", 0.42)); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, k.w, k.h, 9); c.fill();
+    const g = c.createLinearGradient(0, y, 0, 0); const base = k.role === "ally" ? (k.active ? "#7dffb4" : "#1f9a58") : k.role === "bell" ? (k.met ? "#fff0b0" : "#d98a1e") : k.wrong > 0 ? "#d8303a" : k.active ? "#f2b632" : k.golden ? "#e8a92c" : mix(K.col, "#5a2f1c", 0.35); g.addColorStop(0, mix(base, "#ffffff", 0.28)); g.addColorStop(0.5, base); g.addColorStop(1, mix(base, "#1a0c10", 0.42)); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, k.w, k.h, 9); c.fill();
     const e = k.target ? 7 : 5.5; c.fillStyle = "#2a1410"; c.beginPath(); c.roundRect(x + e, y + e, k.w - e * 2, k.h - e * 2, 5); c.fill();
     const p = c.createLinearGradient(0, y, 0, y + k.h); p.addColorStop(0, k.wrong > 0.05 ? mix("#fffaf0", "#ff9d9d", clamp(k.wrong)) : k.active ? "#ffffff" : k.far ? "#ece2cf" : "#fffaf0"); p.addColorStop(1, k.active ? "#fff0cc" : k.far ? "#dccdb0" : "#f7ead0"); c.fillStyle = p; c.beginPath(); c.roundRect(x + e + 1, y + e + 1, k.w - e * 2 - 2, k.h - k.strip - e - 1, 4); c.fill();
     for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const bx = sx * (k.w / 2 - 6), by = sy > 0 ? -6 : y + 6; c.fillStyle = "#04050d"; c.beginPath(); c.arc(bx, by, 5.4, 0, TAU); c.fill(); c.fillStyle = "#e3b04a"; c.beginPath(); c.arc(bx, by, 4, 0, TAU); c.fill(); c.fillStyle = "#fff2c0"; c.beginPath(); c.arc(bx - 1.2, by - 1.4, 1.4, 0, TAU); c.fill(); }
@@ -566,7 +631,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   function mote(c, x, y, k) { c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.95; c.drawImage(GOLD, x - 24, y - 24, 48, 48); c.drawImage(GOLD, x - 10, y - 10, 20, 20); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; }
 
   return {
-    n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } }, shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), snap: (cv, o) => shop.snap(cv, o), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
+    n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } for (const s of gather) s.material.color.set(D === PRIEST ? "#fff3c0" : "#ffb347"); }, toyLook, boltLooks: () => ({ marbles: marbles.filter((m) => m.visible).length, notes: songs.filter((o) => o.visible).length }), shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), snap: (cv, o) => shop.snap(cv, o), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
     enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); things.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
     dispose() { gl.removeEventListener("webglcontextlost", onLost); gl.removeEventListener("webglcontextrestored", onRestored); R.dispose(); },
   };

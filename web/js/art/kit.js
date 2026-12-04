@@ -58,6 +58,25 @@ for (const k of Object.values(KIND)) { k.tall *= FIG; k.wide *= FIG; }
 for (const k of ["bellringer", "baron", "king", "governess", "snowmummy", "ferryman", "waiter", "countess", "quartet", "conductor"]) KIND[k].grand = true;
 export const WIZ = { tall: 252 * FIG, scale: 1.14 * FIG, fig: FIG, staffH: 140 * FIG, staffX: 94 * FIG };
 
+// HIS SIDE'S COLOUR: the green his soldiers wear, their outline, their cards and chips. A creature the priest converts
+// is painted in it (Lionel: "they have to switch colors so that they have the same colors as the rest of your team"):
+// every coloured part goes to the soldiers' green, as light or dark as it was (pale ones a little less pale, as rich as
+// the soldiers' coats), so the toy keeps its shading; white, black,
+// grey and steel stay, and so do gold (the wind-up key, as the soldiers' trim) and skin.
+export const TEAM = { rim: KIND.swordsman.col, deep: KIND.swordsman.deep, hue: 148 };
+// one colour (sRGB, 0 to 1) in his side's paint
+export function teamTint(r, g, b) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), c = max - min, l = (max + min) / 2;
+  const s = c / (1 - Math.abs(2 * l - 1));
+  if (c < 0.1 || s < 0.25) return [r, g, b];                                          // white, black, grey, steel
+  let h = max === r ? ((g - b) / c) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+  h = (h * 60 + 360) % 360;
+  if (h >= 38 && h <= 62 && s >= 0.5 && l >= 0.4 && l <= 0.8) return [r, g, b];      // gold
+  if (h >= 12 && h < 40 && l >= 0.78) return [r, g, b];                               // skin
+  const S = clamp(s, 0.55, 0.75), L = clamp(l < 0.5 ? l : 0.5 + (l - 0.5) * 0.6, 0.16, 0.8), C = (1 - Math.abs(2 * L - 1)) * S, X = C * (1 - Math.abs(((TEAM.hue / 60) % 2) - 1)), m = L - C / 2;
+  return [m, C + m, X + m];                                                           // (120 to 180 degrees: green first, then blue)
+}
+
 export function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 export function mix(a, b, t) {
   const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), f = (s) => Math.round(lerp((x >> s) & 255, (y >> s) & 255, t));

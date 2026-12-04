@@ -35,6 +35,27 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## The priest sings, and his converts wear his side's green (2026-12-04)
+
+Lionel, after playing Brother Anselm: "The priest is for some reason still shooting fireballs ... when you convert one
+of the enemies, like the pink rat, they should switch colors so that they look like they're on your side ... I think
+it's green."
+
+- **Why he still looked like fire:** his notes were drawn as Edward's burning marble in gold, and a colour card (red,
+  blue, purple) took the marble over: a priest with "Red hymns" threw red fireballs, with fire bursts where they landed.
+  The splash card's ring was orange fire, a bell he met was met by orange sparks, and after a reload the title showed
+  Edward in his place (the art began with the seven wizards only).
+- **Now** (`web/js/art/toys.js` `sing`): a note of gold light (an eighth note) in rings of its own sound, leaving light
+  that floats up; where it lands, a soft ring and rising light. A colour card tints the light round it, never the note.
+  In a boss fight the same note in the green of healing flies to whoever of his side it mends. His gathered lights are
+  pale gold, not orange. Splash, a note that lands on nobody, a bell met: light, never smoke or fire.
+- **His side's colour** is his soldiers' green (`kit.js` `TEAM`: the soldiers' outline, chips and cards). A convert is
+  repainted in it (`teamTint`: every coloured part to the soldiers' green at its own lightness; white, black, grey,
+  steel, gold and skin stay), with the soldiers' outline; it glows gold as it turns, and the gold fades into the green.
+  Its card and the converts' line in the corner are green like the soldiers'. Creatures that are green already (frogs,
+  hedges) change least: their outline and the side they walk on tell them apart.
+- Tests: `tests/priest_test.mjs` (the paint, the hymn whatever the card, and in the page on desk and phone).
+
 ## An army above twelve (2026-12-04)
 
 Lionel: "I should be able to have an army that's above 12. Why is there a limit on the army size?"

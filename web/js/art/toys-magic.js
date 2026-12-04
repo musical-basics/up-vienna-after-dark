@@ -157,7 +157,7 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
       const sw = Math.sin(f.t * 8 + k.id);
       if (o) o.position.set(wx(k.x), 0.62 + Math.sin(f.t * 4 + k.id) * 0.05, wz(k.z)); if (o) { o.rotation.set(0, 0.4, sw * 0.5); o.scale.setScalar(1.05); }
       if (o && f.dt > 0 && Math.random() < 0.6) dust(o.position.x + k.dir * -0.2, 0.6 + (Math.random() - 0.5) * 0.3, o.position.z, { vx: -k.dir * 0.8, s: 0.26, col: "#ffcf6a", life: 0.5 });
-      if (k.met != null) { const u = 1 - clamp(k.met / cfg.boss.counterFlight), q = shards.next(); if (q) { q.position.set(lerp(wx(st.x), wx(k.x), u), lerp(st.h * U, 0.7, u) + Math.sin(u * PI) * 0.3, lerp(wz(st.z), wz(k.z), u) + 0.1); if (f.dt > 0) for (let i = 0; i < 4; i++) dust(q.position.x, q.position.y, q.position.z, { vx: (Math.random() - 0.5), vy: (Math.random() - 0.5), s: 0.36, col: i % 2 ? "#ff8a2a" : "#ffd24a", life: 0.35 }); } }
+      if (k.met != null) { const u = 1 - clamp(k.met / cfg.boss.counterFlight), q = shards.next(); if (q) { q.position.set(lerp(wx(st.x), wx(k.x), u), lerp(st.h * U, 0.7, u) + Math.sin(u * PI) * 0.3, lerp(wz(st.z), wz(k.z), u) + 0.1); if (f.dt > 0) for (let i = 0; i < 4; i++) dust(q.position.x, q.position.y, q.position.z, { vx: (Math.random() - 0.5), vy: (Math.random() - 0.5), s: 0.36, col: i % 2 ? (g.P?.priest ? "#fff3c0" : "#ff8a2a") : "#ffd24a", life: 0.35 }); } }
     }
   }
   // an end like no other: bells rain, and the sky joins in
@@ -174,9 +174,12 @@ export function createMagic({ scene, cfg, dust, burst, flash, wx, wz, dotTex, gl
     for (const m of waves) { const u = m.userData; u.t += f.dt; const k = u.t / u.time; m.visible = k < 1; if (m.visible) { m.scale.setScalar(0.1 + (1 - (1 - k) ** 2) * u.r); m.material.opacity = 0.9 * (1 - k); } }
   }
   function event(ev, f) {
-    if (ev.type === "puff") { const x = wx(ev.x), z = wz(ev.z); burst(x, 0.12, z, 9, ["#8a84a8", "#b8b0cc", "#5a5678"], 1.5, { s: 0.36, g: 1.2, life: 0.6 }); flash(x, 0.12, z, 0.5, "#c9b89a"); wave(ev.x, ev.z, 46, "#c9b89a", 0.35); }
+    const song = ev.spell === "hymn" || ev.spell === "balm";            // the priest's notes: light where they end, never smoke or fire
+    if (ev.type === "puff" && song) { const x = wx(ev.x), z = wz(ev.z); burst(x, 0.3, z, 10, ["#ffffff", "#fff3c0", "#ffe9a8"], 1.2, { s: 0.24, g: -0.8, life: 0.8 }); wave(ev.x, ev.z, 50, "#fff3c0", 0.35); }
+    if (ev.type === "splash" && song) { wave(ev.x, ev.z, ev.r, "#fff3c0"); burst(wx(ev.x), 0.5, wz(ev.z), 12, ["#ffffff", "#fff3c0", "#ffe9a8"], 2.4, { s: 0.26, g: -1 }); }
+    if (ev.type === "puff" && !song) { const x = wx(ev.x), z = wz(ev.z); burst(x, 0.12, z, 9, ["#8a84a8", "#b8b0cc", "#5a5678"], 1.5, { s: 0.36, g: 1.2, life: 0.6 }); flash(x, 0.12, z, 0.5, "#c9b89a"); wave(ev.x, ev.z, 46, "#c9b89a", 0.35); }
     if (ev.type === "revive") { const x = wx(f.wiz.x), z = wz(f.wiz.z); flash(x, 0.9, z, 3, "#ffd86a"); burst(x, 0.9, z, 60, ["#ffd86a", "#ffffff", "#8ff0b8"], 5, { s: 0.4 }); wave(f.wiz.x, f.wiz.z, 260, "#ffd86a", 0.8); }
-    if (ev.type === "splash") { wave(ev.x, ev.z, ev.r, "#ff9a3c"); burst(wx(ev.x), 0.5, wz(ev.z), 10, ["#ff9a3c", "#ffd86a"], 3.4, { s: 0.3 }); }
+    if (ev.type === "splash" && !song) { wave(ev.x, ev.z, ev.r, "#ff9a3c"); burst(wx(ev.x), 0.5, wz(ev.z), 10, ["#ff9a3c", "#ffd86a"], 3.4, { s: 0.3 }); }
     if (ev.type === "star") { const x = wx(ev.x), z = wz(ev.z); burst(x, 0.5, z, 16, ["#fff2a0", "#ffd24a", "#ffffff"], 3.4); flash(x, 0.5, z, 0.9, "#fff2a0"); wave(ev.x, ev.z, ev.r, "#fff2a0", 0.3); }
     if (ev.type === "boom") { const x = wx(ev.x), z = wz(ev.z), big = (ev.r || 250) >= 320; burst(x, 0.6, z, big ? 110 : 80, ["#ffd24a", "#ff7a20", "#ff4a1e", "#ffffff", "#5a5a7a"], big ? 8 : 6.5, { s: big ? 0.56 : 0.46, life: 1.0 }); flash(x, 0.6, z, big ? 4.4 : 3.2, "#ffb03a"); flash(x, 0.6, z, big ? 2.8 : 2, "#ffffff"); wave(ev.x, ev.z, ev.r, "#ff9a3c", 0.68); fireL[1].position.set(x, 1, z + 0.6); fireL[1].intensity = 34; }
     if (ev.type === "zap") { const x = wx(ev.x), y = (ev.y || 0) * U + 0.5, z = wz(ev.z); burst(x, y, z + 0.2, 14, ["#cfe0ff", "#ffffff", "#8fb4ff"], 3.4); flash(x, y, z, 1, "#cfe0ff"); }

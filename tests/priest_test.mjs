@@ -15,6 +15,7 @@ import { powersOf, words } from "../web/js/powers.js";
 import { convertKind, isCall } from "../web/js/party.js";
 import { newRun, revive, afterLevel } from "../web/js/campaign.js";
 import { VIENNA, ELISE, playLevel, kitFor } from "../tools/priest-balance.mjs";
+import { KIND, TEAM, teamTint } from "../web/js/art/kit.js";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -272,6 +273,42 @@ test("hard mode: the priest's rules hold (creatures hit twice as hard, and he st
   assert.ok(g.allies.some((a) => a.convert));
 });
 
+/* ---------------------------------------------------------------------- how he and his converts look -- */
+// (Lionel, after playing him: "The priest is for some reason still shooting fireballs ... when you convert one of the
+// enemies, like the pink rat, they should switch colors so that they look like they're on your side ... I think it's
+// green.")
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const hueOf = ([r, g, b]) => { const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m; if (!c) return 0; const h = M === r ? ((g - b) / c) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4; return (h * 60 + 360) % 360; };
+test("his side's colour is his soldiers' green, and a convert is painted in it: the pink rat goes green, its key stays gold", () => {
+  assert.equal(TEAM.rim, KIND.swordsman.col, "the converts' outline is the soldiers'");
+  for (const k of ["swordsman", "archer", "knight", "mage", "cannon"]) assert.equal(KIND[k].col, TEAM.rim, `${k} wears it`);
+  const soldier = hueOf(hex("#2fae6a"));
+  for (const pink of ["#ff8fb1", "#e0668f", "#b4486f", "#ffd6e0", KIND.mouse.col]) {
+    const out = teamTint(...hex(pink));
+    assert.ok(Math.abs(hueOf(out) - soldier) < 4, `${pink} turns to the soldiers' green (hue ${Math.round(hueOf(out))})`);
+    assert.ok(out[1] > out[0] + 0.2, `${pink}: green, plainly`);
+  }
+  for (const other of [KIND.bluerat.col, KIND.hedgehog.col, KIND.jack.col, KIND.horse.col]) assert.ok(Math.abs(hueOf(teamTint(...hex(other))) - soldier) < 4, `${other} too`);
+  assert.deepEqual(teamTint(...hex("#2fae6a")).map((v) => Math.round(v * 255)), [0x2f, 0xae, 0x6a], "the soldiers' own green is left as it is");
+  for (const keep of ["#e8c46a", "#ffffff", "#04050d", "#8a94b0", "#ffd9b8"]) assert.deepEqual(teamTint(...hex(keep)), hex(keep), `${keep} (gold, white, black, steel, skin) stays`);
+});
+test("his notes are hymns whatever colour card he has: a red, blue or purple card never makes them a coloured fireball", () => {
+  for (const c of ["red", "blue", "purple"]) {
+    const g = core.createGame({ cfg, level: 3, seed: 3, wizard: PRIEST, fire: "each", cards: { [c]: 1 } });
+    g.wizard.hp = g.wizard.maxHp = 1e6;
+    const e = ready(g), n = g.phrases[e.phrase].notes[0];
+    core.keyDown(g, n); core.keyUp(g, n);
+    core.step(g, 0.02);
+    const sent = core.drain(g).filter((v) => v.type === "fire");
+    assert.ok(sent.length && sent.every((v) => v.spell === "hymn"), `${c}: sent as a hymn (${sent.map((v) => v.spell + "/" + v.fire)})`);
+    assert.ok(g.bolts.every((b) => b.spell === "hymn"), `${c}: every note in the air is a hymn`);
+    run(g, 1);
+    const hits = core.drain(g).filter((v) => v.type === "hit");
+    assert.ok(hits.length && hits.every((v) => v.spell === "hymn"), `${c}: lands as a hymn`);
+    assert.ok(!core.drain(g).some((v) => v.type === "kill"), `${c}: nobody burnt`);
+  }
+});
+
 /* ------------------------------------------------------------------------------------------ the save -- */
 test("the save keeps the class: a stored run with the priest comes back with the priest", () => {
   const r = newRun(9); r.wizard = PRIEST;
@@ -389,6 +426,61 @@ test("E2E: the priest on the title's picker (desk and phone), chosen, kept after
       assert.ok(seen.actor, `${tag}: the convert is drawn on his side`);
       assert.match(seen.friends, /converted/, `${tag}: the converts in the corner`);
       await page.evaluate(() => { __vad.G.speed = 1; __vad.toTitle(); });
+      assert.deepEqual(errors, [], `${tag}: no console errors`);
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
+
+test("E2E: his notes fly as sung notes of light, never as fireballs (a red card too), and a converted pink rat wears his soldiers' green (desk and phone)", async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    for (const phone of [false, true]) {
+      const tag = phone ? "phone" : "desk";
+      const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: phone, hasTouch: phone });
+      await ctx.addInitScript((o) => { try { localStorage.setItem("vad-analytics", "off"); localStorage.setItem("vienna-after-dark-cc", JSON.stringify(o)); } catch { /* */ } }, OPTS);
+      const page = await ctx.newPage(), errors = [];
+      page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+      page.on("console", (m) => { if (m.type() === "error") errors.push(`console.error: ${m.text()}`); });
+      await page.goto(`${url}?level=1&seed=7&chest=0&wizard=8&party=swordsman&cards=red:1`);
+      await page.waitForFunction(() => window.__vad && __vad.G.screen === "play" && __vad.G.game?.enemies.some((o) => o.pool), null, { timeout: 30000 });
+      const flight = await page.evaluate(async (phone) => {
+        const v = __vad, g = v.G.game, core = v.core, pool = g.enemies.find((o) => o.pool).pool;
+        g.wizard.hp = g.wizard.maxHp = 1e6; g.phase = "fight"; g.enemies.length = 0;
+        const mice = (phone ? [250, 310] : [330, 470]).map((d, i) => { const e = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + d, notes: pool }, i); e.z = 0.5; e.hp = e.maxHp = 40; if (!e.phrase) core.givePhrase(g, e); return e; });
+        for (const e of mice) { const n = g.phrases[e.phrase].notes[0]; v.press(n, 0.7, "midi"); v.lift(n); }
+        let most = { marbles: 0, notes: 0 }, spells = new Set();
+        for (let i = 0; i < 30; i++) { await new Promise((r) => requestAnimationFrame(r)); const b = v.G.art.boltLooks(); most = { marbles: Math.max(most.marbles, b.marbles), notes: Math.max(most.notes, b.notes) }; for (const B of v.G.stage.bolts.values()) spells.add(B.spell + "/" + B.fire); }
+        return { ...most, spells: [...spells], red: g.P.fires.includes("red") };
+      }, phone);
+      assert.ok(flight.red, `${tag}: he has the red card`);
+      assert.ok(flight.notes >= 1, `${tag}: his notes are drawn as notes (${JSON.stringify(flight)})`);
+      assert.equal(flight.marbles, 0, `${tag}: and no fireball marble at all`);
+      assert.ok(flight.spells.every((s) => s.startsWith("hymn/")), `${tag}: every one a hymn (${flight.spells})`);
+      // a pink rat converted: his soldiers' green and outline; one still wild keeps its pink
+      const look = await page.evaluate(async () => {
+        const v = __vad, g = v.G.game, core = v.core;
+        g.enemies.length = 0; g.bolts.length = 0;
+        const rat = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + 120, notes: [] }, 0); rat.z = 0.6; rat.faith = rat.hp; core.harm(g, rat, 0.01, "sword");
+        const wild = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + 200, notes: [] }, 1); wild.z = 0.3;
+        await new Promise((r) => setTimeout(r, 2200));      // (the gold of its turning has faded)
+        const soldier = g.allies.find((a) => !a.convert);
+        return { convert: g.allies.some((a) => a.convert && a.id === rat.id), rat: v.G.art.toyLook(rat.id), wild: v.G.art.toyLook(wild.id), soldier: v.G.art.toyLook(soldier.id), friends: document.querySelector("#friends .fr.cv") && getComputedStyle(document.querySelector("#friends .fr.cv")).borderColor, chip: getComputedStyle(document.querySelector("#friends .fr:not(.cv)")).borderColor };
+      });
+      assert.ok(look.convert, `${tag}: the rat is his`);
+      assert.equal(look.rat.team, true, `${tag}: painted for his side`);
+      assert.equal(look.rat.rim, look.soldier.rim, `${tag}: the soldiers' outline (${look.rat.rim})`);
+      assert.equal(look.rat.rim, TEAM.rim);
+      assert.ok(Math.abs(hueOf(hex(look.rat.most)) - hueOf(hex("#2fae6a"))) < 6, `${tag}: mostly the soldiers' green (${look.rat.most})`);
+      assert.equal(look.wild.team, false, `${tag}: the wild one is not`);
+      assert.equal(look.wild.most, KIND.mouse.col, `${tag}: and keeps its pink`);
+      assert.equal(look.friends, look.chip, `${tag}: the converts' line in the corner is green like the soldiers' chips`);
       assert.deepEqual(errors, [], `${tag}: no console errors`);
       await ctx.close();
     }
