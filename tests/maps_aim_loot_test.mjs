@@ -179,8 +179,8 @@ test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, m
         }
         return { plCount: pls.length, lvCount: document.querySelectorAll("#map-sheet .lv").length, minDist };
       });
-      // a place played again on its map is a lamp on its stop's rim: on map 4, 53 at the city gate and 58 at the fair
-      const again = sel === 50 ? 2 : 0;
+      // every level has a stop of its own: on map 4 too, where 53 comes back to the city gate and 58 to the fair
+      const again = 0;
       assert.equal(mapStats.plCount + mapStats.lvCount, 15, `The map holding level ${sel} must draw its 15 stops`);
       assert.equal(mapStats.lvCount, again, `${again} places played again on the map holding level ${sel}`);
       assert.ok(await page.evaluate((n) => !!document.querySelector(`#map-sheet .pl[data-n="${n}"]`), first), `The map holding level ${sel} starts at level ${first}`);

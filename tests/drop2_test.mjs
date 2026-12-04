@@ -224,7 +224,7 @@ test("E2E Playwright: the maps of 60 levels, hand switch modal, Treasure Chest, 
     await page.goto(url);
     await page.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
 
-    // 1. Verify the street maps show the levels when unlocked: map 4 holds 46 to 60 (53 and 58 on the rims of the gate and the fair), map 3 holds 31
+    // 1. Verify the street maps show the levels when unlocked: map 4 holds 46 to 60 (53 and 58 with stops of their own, though the gate and the fair come back), map 3 holds 31
     await page.evaluate(() => {
       __vad.run.reached = 50;
       __vad.run.won = Array.from({ length: 49 }, (_, i) => i + 1);
@@ -240,9 +240,9 @@ test("E2E Playwright: the maps of 60 levels, hand switch modal, Treasure Chest, 
       has50: !!document.querySelector('#map-sheet [data-n="50"]'),
       laneSpan: __vad.G.view.lane(1) - __vad.G.view.lane(0),
     }));
-    assert.equal(mapInfo.plCount, 13);
+    assert.equal(mapInfo.plCount, 15);
     assert.equal(mapInfo.comingCount, 0); // no level still to come
-    assert.equal(mapInfo.lvCount, 2); // 53 is the city gate again and 58 the fair: lamps on their rims
+    assert.equal(mapInfo.lvCount, 0); // 53 is the city gate again and 58 the fair, each a stop of its own
     assert.equal(mapInfo.has46, true);
     assert.equal(mapInfo.has50, true);
     assert.ok(mapInfo.laneSpan >= 165, `Tilted laneDepth expected >=165, got ${mapInfo.laneSpan}`);

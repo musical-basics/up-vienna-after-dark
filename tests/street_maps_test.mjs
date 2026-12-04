@@ -87,6 +87,29 @@ test("a place played again on the same map is a small lamp on its rim, never a s
   assert.ok(Math.hypot(lamps[0].x - lamps[1].x, lamps[0].y - lamps[1].y) >= RING.lamp * 2, "the two lamps lie side by side");
 });
 
+test("map 4 is one road over the whole map: a stop of its own for every level, 53 and 58 too, spread evenly", () => {
+  const stops = stopsOf(3, LEVELS), mains = stops.filter((st) => st.L), upTo = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  assert.deepEqual(mains.map((st) => st.n), upTo(46, Math.min(60, LAST)));
+  assert.ok(mains.every((st) => !st.again.length), "no level is a lamp on another's rim");
+  // the gate and the fair come back with stops of their own, apart from the first ones
+  for (const [a, b] of [[48, 53], [51, 58]]) {
+    const A = mains.find((st) => st.n === a), B = mains.find((st) => st.n === b);
+    assert.equal(A.id, B.id);
+    assert.ok(Math.hypot(A.x - B.x, A.y - B.y) > 250, `${b} has its own stop, away from ${a}`);
+  }
+  // spread over the whole map: every fifth of its width holds three stops, none crammed in a corner
+  const fifths = [0, 1, 2, 3, 4].map((k) => mains.filter((st) => st.x >= k * 288 && st.x < (k + 1) * 288).length);
+  assert.deepEqual(fifths, [3, 3, 3, 3, 3]);
+  // picking 53 picks that stop alone, with the hat over it, not over the gate at 48
+  const svg = drawMap(3, { r: { reached: 60, won: upTo(1, 59) }, sel: 53, levels: LEVELS, settings });
+  const at = (n) => svg.match(new RegExp(`<g class="pl [^"]*" data-n="${n}"[^>]*transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`));
+  assert.match(at(53)[0], /\bsel\b/);
+  assert.doesNotMatch(at(48)[0], /\bsel\b/);
+  assert.equal([...svg.matchAll(/stroke="#ffe9b0" stroke-width="6"/g)].length, 1, "one stop drawn large, the one he stands on");
+  const hat = svg.match(/id="map-hat" transform="translate\(([-\d.]+) ([-\d.]+)\)"/);
+  assert.deepEqual([+hat[1], +hat[2] + 62], [+at(53)[1], +at(53)[2]]);
+});
+
 test("each map's original drawing differs from the others (four drawings, not one)", () => {
   const r = { reached: 50, won: [] };
   const draws = [0, 1, 2, 3].map((p) => drawMap(p, { r, sel: rangeOf(p)[0], levels: LEVELS, settings }));

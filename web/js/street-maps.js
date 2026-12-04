@@ -3,8 +3,10 @@
 //   Map 1, levels 1 to 15: Claude's own map of its fifteen places along the way through the city (stage 2c), as drawn.
 //   Map 2, levels 16 to 30: Imperial Vienna, the palaces and gardens, the Danube and the fields beyond.
 //   Map 3, levels 31 to 45: the storm, the road round the Ring and in to the heart of the city.
-//   Map 4, levels 46 to 60: beyond the walls, out of the gate to the Citadel and on into the woods.
-// A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it.
+//   Map 4, levels 46 to 60: beyond the walls, out of the city's gate past the Citadel, through the outer wall to the
+//   village, over the hills of the Vienna Woods and down to the river, drawn whole for its fifteen levels.
+// A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
+// the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58), as a later map would.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
 import { isStop, stopAt, stopMarks } from "./boss-stops.js";
@@ -46,10 +48,15 @@ export const MAPS = [
   },
   {
     name: "Beyond the walls", short: "Out to the Citadel",
-    at: { ridinghall: [156, 196], organloft: [326, 452], gate: [520, 246], observatory: [700, 452], citadel: [884, 248],
-      // 51 to 60, the road into the woods: down from the Citadel to the fair, along the bottom, up the far side and
-      // back over the top, then in to the river at the heart of the fog. The long names lie where nothing is below them
-      fair: [990, 500], workshop: [1190, 545], alley: [1360, 500], cemetery: [1350, 310], kaffeehaus: [1180, 355], vineyard: [990, 110], street: [1130, 165], river: [1310, 115] },
+    // one road over the whole map, down and up in five turns: down through the old city to its gate (46 to 48); up past
+    // the observatory and the Citadel to the fair (49 to 51), between the two walls; along to the workshop and down
+    // through the gate in the outer wall to the dark alley (52 to 54); up through the village to the vineyard (55 to 57);
+    // over the hills to the winter fair and down the lamplit street to the river (58 to 60)
+    at: { ridinghall: [140, 150], organloft: [196, 345], gate: [150, 535], observatory: [430, 522], citadel: [505, 318], fair: [470, 132],
+      workshop: [748, 150], alley: [748, 535], cemetery: [1010, 525], kaffeehaus: [962, 330], vineyard: [1030, 138], street: [1232, 340], river: [1286, 532] },
+    // a place he comes back to on this map has a stop of its own, as on a later map: the gate in the outer wall, the fair
+    // in the snow over the hills
+    back: { 53: [690, 345], 58: [1272, 150] },
     sky: ["#1f2b62", "#111843", "#070a22", "#0d1336"],
     draw: drawBeyond,
   },
@@ -57,14 +64,15 @@ export const MAPS = [
 const LAST = MAPS.length - 1;
 export const mapOf = (n) => Math.min(LAST, pageOf(n));
 
-// the stops of one map, in the order of its levels: one for each place, the place's later levels on its rim;
-// a level not made yet has a dim stop of its own where the map keeps room for it
+// the stops of one map, in the order of its levels: one for each place, the place's later levels on its rim, unless the
+// map gives a later level a stop of its own (back); a level not made yet has a dim stop of its own where the map keeps
+// room for it
 export function stopsOf(p, levels) {
   const M = MAPS[p], [a, b] = rangeOf(p), out = [], first = {};
   for (let n = a; n <= b; n++) {
-    const L = levels.find((l) => l.n === n) || null, id = L ? L.setting : null;
-    if (L && first[id]) { first[id].again.push(L); continue; }
-    const at = (id && M.at[id]) || (M.slot && M.slot[n - a]);
+    const L = levels.find((l) => l.n === n) || null, id = L ? L.setting : null, own = L && M.back && M.back[n];
+    if (L && first[id] && !own) { first[id].again.push(L); continue; }
+    const at = own || (id && M.at[id]) || (M.slot && M.slot[n - a]);
     if (!at) continue;
     const st = { n, L, id, x: at[0], y: at[1], again: [] };
     if (L) first[id] = st;
@@ -298,28 +306,116 @@ function drawStorm() {
   return s;
 }
 
-// map 4, beyond the walls: the last streets, the city wall and its gate, the open country in the snow, the
-// observatory's hill, the Citadel among its fields, and the road on into the Vienna Woods, levels 51 to 60
+// map 4, beyond the walls: the old city in its wall and out of its gate; the open ground between the two walls, the
+// observatory's hill, the Citadel among its fields, the fair, the toymaker's yard; the gate in the outer wall and the
+// village beyond it, the dark alley, the cemetery, the Kaffeehaus square; the vineyards and the winter fair on the hills
+// of the Vienna Woods; the lamplit street down to the Danube and its bridge in the fog
 function drawBeyond() {
-  // the open country: rolling ground under the stars, dusted with snow toward the wall
-  let s = `<path d="M460 -60C540 120 520 300 560 700H1600V-60Z" fill="#141d48" opacity=".9"/>` + stars(41, 120, [540, -40, 900, 300], 0.9) + `<circle cx="640" cy="66" r="26" fill="#fff2c0" opacity=".9"/><circle cx="640" cy="66" r="54" fill="#fff2c0" opacity=".08"/>`;
-  s += `<path d="M520 120C640 90 760 160 900 120S1180 160 1500 110" fill="none" stroke="#1d2a5c" stroke-width="60" opacity=".55"/>`;
-  const sn = rngOf(400); s += `<path d="M520 380C620 340 720 360 820 330" fill="none" stroke="#dfe8ff" stroke-width="30" opacity=".07"/>` + Array.from({ length: 40 }, () => `<circle cx="${f(560 + sn() * 420)}" cy="${f(40 + sn() * 560)}" r="${f(1.4 + sn() * 1.8)}" fill="#f4fbff" opacity=".5"/>`).join("");
-  // the city: its last blocks, the Riding Hall, the organ loft's church
-  s += blocks(57, 210, (x, y) => x < 470 + (y > 320 ? 20 : 0) && near([[156, 196, 130, 90], [326, 452, 110, 80], [0, 0, 1, 1]])(x, y));
-  s += arena(156, 200, -4) + domeChurch(326, 452, 6);
-  // the wall and the gate in it, bastions
-  s += [[508, 96], [494, 420], [520, 600]].map(([x, y]) => `<path d="M${x - 10} ${y - 24}h18l26 24-26 24h-18z" fill="#4a4f86" stroke="#0e1238" stroke-width="3" stroke-linejoin="round"/>`).join("") + wallLine("M500 -60C480 80 540 160 520 246S470 420 500 520 540 640 520 720") + `<rect x="490" y="214" width="60" height="64" rx="5" fill="#5a3a5a" stroke="#0e1238" stroke-width="3"/>`;
-  // the observatory's hill
-  s += hill(700, 462, 140, 92, "#1b3a4a") + observatory(700, 452) + sparkle(620, 360, 5) + sparkle(792, 380, 5);
-  // the Citadel on its crag among the fields and scarecrows
-  s += fields(880, 250, 320, 190, 4, 9) + hill(884, 252, 120, 92, "#2a2a40") + starFort(884, 248, 96, -6) + scarecrow(760, 170) + scarecrow(1032, 244) + scarecrow(780, 330) + scarecrow(1000, 340);
-  // the Vienna Woods, where the road goes on: clear round each of its stops
-  const WOODS = ["fair", "workshop", "alley", "cemetery", "kaffeehaus", "vineyard", "street", "river"].map((id) => MAPS[3].at[id]);
+  // map 4's own lines and pieces, kept inside it
+  const W4 = {
+    inner: "M352 -60C346 80 366 220 350 320S270 490 150 535S50 640 20 720",
+    outer: "M598 720C612 600 650 420 690 345C712 304 830 232 900 215C940 205 916 70 912 -60",
+    danube: "M1110 720C1180 640 1236 590 1296 538S1420 448 1520 418",
+  };
+  // the same lines as points, to keep the drawing on its own side of each
+  const IN4 = [[352, -60], [350, 100], [360, 220], [350, 320], [312, 400], [262, 470], [150, 535], [70, 620], [20, 720]];
+  const OUT4 = [[912, -60], [916, 36], [922, 122], [916, 185], [900, 215], [800, 262], [720, 315], [690, 345], [662, 420], [632, 520], [606, 640], [598, 720]];
+  const DAN4 = [[1110, 720], [1180, 646], [1240, 588], [1296, 538], [1372, 482], [1450, 440], [1520, 418]];
+  const xOn = (pts, y) => { for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; if (y >= y0 && y <= y1) return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0); } return pts[y < pts[0][1] ? 0 : pts.length - 1][0]; };
+  const off = (pts, x, y) => Math.min(...pts.slice(1).map(([bx, by], i) => { const [ax, ay] = pts[i], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - t * dx, y - ay - t * dy); }));
+  // a bastion on the city wall, pointing out; a round tower by a gate, its red roof seen from above
+  const bastion = (x, y, rot) => `<path transform="translate(${x} ${y}) rotate(${rot})" d="M-10-24h18l26 24-26 24h-18z" fill="#4a4f86" stroke="#0e1238" stroke-width="3" stroke-linejoin="round"/>`;
+  const tower = (x, y, r = 15) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#4a4f86" stroke="#0e1238" stroke-width="3"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.6)}" fill="#a8434e"/><circle cx="${f(x - r * 0.22)}" cy="${f(y - r * 0.22)}" r="${f(r * 0.2)}" fill="#e07a84"/>`;
+  // the outer wall: a bank of earth over its ditch, a row of posts along the top
+  const earthWall = (d) => `<path d="${d}" fill="none" stroke="#0a1030" stroke-width="40" stroke-linecap="round" transform="translate(8 5)"/><path d="${d}" fill="none" stroke="#2a4640" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3f6a58" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#1d3530" stroke-width="2" transform="translate(-9 -3)"/><path d="${d}" fill="none" stroke="#b08a4e" stroke-width="6.5" stroke-dasharray="0 13" stroke-linecap="round"/>`;
+  // the cemetery outside the outer wall: its low wall, rows of stones and crosses, cypresses, a chapel
+  function graves(x, y) {
+    let s = `<g transform="translate(${x} ${y}) rotate(-3)"><rect x="-128" y="-62" width="256" height="124" rx="8" fill="#16243a" stroke="#0e1238" stroke-width="3"/><rect x="-120" y="-54" width="240" height="108" rx="5" fill="none" stroke="#2c3e5e" stroke-width="3"/>`;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 10; i++) {
+      const gx = -106 + i * 23.5, gy = -34 + j * 32;
+      if (Math.hypot(gx, gy) < 66) continue;
+      s += (i + j) % 3 === 1 ? `<path d="M${f(gx)} ${gy - 8}v15M${f(gx - 5)} ${gy - 3}h10" stroke="#9aa2cc" stroke-width="3" stroke-linecap="round"/>` : `<rect x="${f(gx - 4.5)}" y="${gy - 7}" width="9" height="12" rx="4" fill="#6a72a8" stroke="#0e1238" stroke-width="1.6"/>`;
+    }
+    for (const [cx, cy] of [[-118, -48], [118, -48], [-118, 48], [118, 48]]) s += `<ellipse cx="${cx}" cy="${cy}" rx="8" ry="15" fill="#10302a" stroke="#0a1c1a" stroke-width="2"/>`;
+    return s + `<rect x="78" y="-30" width="30" height="26" rx="2" fill="#3a3f7a" stroke="#0e1238" stroke-width="2.5"/><path d="M93-44v12M88-39h10" stroke="#d9a441" stroke-width="2.6" stroke-linecap="round"/></g>`;
+  }
+  // the village square: its paving, the Kaffeehaus along one side, little tables under red and white umbrellas
+  function cafeSquare(x, y) {
+    let s = `<g transform="translate(${x} ${y})"><rect x="-116" y="-74" width="232" height="148" rx="10" fill="#2e3574" stroke="#141a46" stroke-width="3"/><rect x="-104" y="-62" width="208" height="124" rx="6" fill="none" stroke="#3c4488" stroke-width="2" stroke-dasharray="6 6"/>`;
+    s += `<rect x="-112" y="-104" width="224" height="34" rx="3" fill="#5a2340" stroke="#0e1238" stroke-width="3"/>${windows(-104, 100, -98, 12, 0.8)}<path d="M-100-70h200" stroke="#c8415a" stroke-width="6" stroke-dasharray="10 6"/>`;
+    for (const [tx, ty] of [[-92, -40], [92, -40], [-96, 30], [96, 30], [-70, 58], [70, 58]]) {
+      s += `<circle cx="${tx + 12}" cy="${ty + 7}" r="2.6" fill="#d9a441"/><circle cx="${tx - 12}" cy="${ty + 7}" r="2.6" fill="#d9a441"/><circle cx="${tx}" cy="${ty}" r="11" fill="#f0e2c8" stroke="#0e1238" stroke-width="2"/>`;
+      for (let k = 0; k < 8; k += 2) { const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2; s += `<path d="M${tx} ${ty}L${f(tx + Math.cos(a0) * 10)} ${f(ty + Math.sin(a0) * 10)}A10 10 0 0 1 ${f(tx + Math.cos(a1) * 10)} ${f(ty + Math.sin(a1) * 10)}z" fill="#c8415a"/>`; }
+    }
+    return s + "</g>";
+  }
+  // the vineyards on the hills: rows of vines along the slope, grapes dark among the leaves
+  function vines(x, y, w, h, rot, seed) {
+    const r = rngOf(seed); let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="14" fill="#1b3a34" opacity=".9"/>`;
+    for (let yy = -h / 2 + 12; yy < h / 2 - 6; yy += 15) {
+      s += `<path d="M${-w / 2 + 10} ${yy}h${w - 20}" stroke="#14302a" stroke-width="7" stroke-linecap="round"/>`;
+      for (let xx = -w / 2 + 14; xx < w / 2 - 10; xx += 11) s += `<circle cx="${f(xx + r() * 3)}" cy="${f(yy - 1 + r() * 2)}" r="${f(3 + r() * 1.4)}" fill="${r() < 0.3 ? "#6a3f8a" : "#3f7a4a"}"/>`;
+    }
+    return s + "</g>";
+  }
+  // houses along a street, both sides, lamps lit down the middle
+  function lampStreet(x, y, len, rot, seed) {
+    const r = rngOf(seed); let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-len / 2}" y="-15" width="${len}" height="30" rx="8" fill="#2a3070"/>`;
+    for (const side of [-1, 1]) for (let hx = -len / 2; hx < len / 2 - 20;) {
+      const w = 26 + r() * 22, hy = side < 0 ? -15 - 8 - 34 : 15 + 8;
+      s += `<rect x="${f(hx)}" y="${hy}" width="${f(w)}" height="34" rx="3" fill="${["#20265e", "#262d6a", "#1d2358"][Math.floor(r() * 3)]}" stroke="#10143e" stroke-width="2"/>`;
+      if (r() < 0.7) s += `<rect x="${f(hx + 7)}" y="${side < 0 ? hy + 24 : hy + 5}" width="5" height="5" fill="#ffca70" opacity=".85"/>`;
+      hx += w + 5;
+    }
+    for (let lx = -len / 2 + 22; lx < len / 2; lx += 46) s += `<circle cx="${lx}" r="13" fill="#ffcf7a" opacity=".2"/><circle cx="${lx}" r="3.4" fill="#ffd77a"/>`;
+    return s + "</g>";
+  }
+  // a stone bridge across the river, its piers and its lamps
+  function bridge(x, y, len, rot) {
+    let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-len / 2}" y="-15" width="${len}" height="30" rx="4" fill="#4a4f86" stroke="#0e1238" stroke-width="3"/><path d="M${-len / 2 + 6}-8h${len - 12}M${-len / 2 + 6} 8h${len - 12}" stroke="#6a70a8" stroke-width="2"/>`;
+    for (const px of [-len / 2 + 20, len / 2 - 20]) s += `<circle cx="${px}" cy="-17" r="3.6" fill="#ffd77a"/><circle cx="${px}" cy="-17" r="11" fill="#ffcf7a" opacity=".2"/><circle cx="${px}" cy="17" r="3.6" fill="#ffd77a"/><circle cx="${px}" cy="17" r="11" fill="#ffcf7a" opacity=".2"/>`;
+    return s + "</g>";
+  }
+  const A = MAPS[3].at, B = MAPS[3].back, ALL = [...Object.values(A), ...Object.values(B)];
+  const inCity = (x, y) => x < xOn(IN4, y) && off(IN4, x, y) > 34, beyond = (x, y) => x > xOn(OUT4, y) && off(OUT4, x, y) > 34;
+  const clearOf = (pad) => (x, y) => ALL.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > pad && !(Math.abs(sx - x) < 120 && y > sy + 40 && y < sy + 100));
+  // the ground: the open country outside the city wall, the land beyond the outer wall a shade greener, the glacis
+  // bare along the city wall
+  let s = `<path d="${W4.inner}H1600V-60Z" fill="#141d48" opacity=".9"/><path d="${W4.outer}H1600V720Z" fill="#13243f" opacity=".75"/>`;
+  s += `<path d="${W4.inner}" fill="none" stroke="#1c2858" stroke-width="120" opacity=".55" transform="translate(48 18)"/>`;
+  s += stars(41, 90, [380, -40, 1100, 260], 0.85) + `<circle cx="612" cy="50" r="26" fill="#fff2c0" opacity=".9"/><circle cx="612" cy="50" r="54" fill="#fff2c0" opacity=".08"/>`;
+  // the old city: its last blocks inside the wall, the Riding Hall, the organ loft's church
+  s += blocks(57, 300, (x, y) => inCity(x, y) && clearOf(78)(x, y));
+  s += arena(A.ridinghall[0], A.ridinghall[1] + 4, -4) + domeChurch(A.organloft[0], A.organloft[1], 6);
+  // the city wall, its bastions, the gate's two towers
+  s += bastion(362, 30, 0) + bastion(366, 200, 0) + bastion(268, 462, 43) + bastion(62, 630, 50) + wallLine(W4.inner);
+  s += tower(A.gate[0] + 58, A.gate[1] - 46) + tower(A.gate[0] - 56, A.gate[1] + 44);
+  // between the walls: the observatory's hill, the Citadel among its fields and scarecrows, the fair, the toymaker's yard,
+  // and the snow lying on all of it
+  const [ox, oy] = A.observatory, [cx, cy] = A.citadel, [fx, fy] = A.fair, [wx, wy] = A.workshop;
+  s += hill(ox, oy + 12, 150, 86, "#1b3a4a") + observatory(ox, oy) + sparkle(ox - 92, oy - 72, 5) + sparkle(ox - 120, oy + 20, 4);
+  s += fields(cx, cy + 4, 280, 176, 4, 9) + hill(cx, cy + 2, 118, 90, "#2a2a40") + starFort(cx, cy, 94, -6) + scarecrow(cx - 110, cy - 50) + scarecrow(cx + 122, cy - 72) + scarecrow(cx - 116, cy + 74) + scarecrow(cx + 96, cy + 92);
+  s += fairground(fx, fy, 84) + stalls(fx - 2, fy + 106, 3, 2) + workshopYard(wx, wy);
+  const sn = rngOf(400); for (let i = 0; i < 70; i++) { const x = 340 + sn() * 600, y = sn() * 640, k = 1.3 + sn() * 1.8; if (!inCity(x, y) && !beyond(x, y)) s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(k)}" fill="#f4fbff" opacity=".5"/>`; }
+  // the outer wall and the posts of its gate
+  s += earthWall(W4.outer);
+  const [gx, gy] = B[53]; s += tower(gx + 34, gy - 66, 13) + tower(gx - 30, gy + 68, 13);
+  // beyond it: the village, its dark alley, the cemetery, the Kaffeehaus square, the lamplit street down to the river
+  const [ax, ay] = A.alley, [kx, ky] = A.kaffeehaus, [gvx, gvy] = A.cemetery, [lx, ly] = A.street, [vx, vy] = A.vineyard, [wfx, wfy] = B[58], [rx, ry] = A.river;
+  const village = (x, y) => ((x - 930) / 330) ** 2 + ((y - 440) / 200) ** 2 < 1 || ((x - 1210) / 150) ** 2 + ((y - 330) / 120) ** 2 < 1;
+  s += blocks(83, 420, (x, y) => beyond(x, y) && village(x, y) && clearOf(84)(x, y) && off(DAN4, x, y) > 60 && near([[gvx, gvy, 150, 80], [kx, ky, 140, 120]])(x, y), ["#1e2560", "#232b6a", "#1a2054"], 0.32);
+  s += alleyway(ax, ay, -6) + graves(gvx, gvy) + cafeSquare(kx, ky) + lampStreet(lx - 20, ly - 6, 300, 62, 7);
+  // the hills of the Vienna Woods along the top, the vineyards on them, the winter fair on the far hill
+  s += `<path d="M930 -60C944 40 1010 20 1080 50S1210 10 1300 30 1420 60 1520 40V-60Z" fill="#14302c" opacity=".9"/>`;
+  s += vines(vx - 12, vy - 70, 150, 64, -6, 31) + vines(vx + 100, vy + 4, 92, 150, 4, 37) + vines(vx - 52, vy + 34, 56, 92, -4, 43);
+  s += `<circle cx="${wfx}" cy="${wfy}" r="104" fill="#dfe8ff" opacity=".1"/>` + fairground(wfx, wfy, 84) + `<circle cx="${wfx}" cy="${wfy}" r="84" fill="#f4fbff" opacity=".12"/>`;
+  // the Danube, its bridge, and a boat with a lamp waiting by it in the fog
+  s += water(W4.danube, 66) + `<path d="M1300 720C1340 640 1420 600 1520 560V720Z" fill="#12302a" opacity=".85"/>` + bridge(rx, ry, 220, 49) + boat(rx + 94, ry - 58, -30, "#3a3a5a");
+  // the trees of the woods: clear of every stop and its name, the river and the vines
   const r = rngOf(73); let woods = "";
-  for (let i = 0; i < 120; i++) { const x = 960 + r() * 520, y = -20 + r() * 680; if (WOODS.some(([a, b]) => Math.hypot(a - x, b - y) < 52)) continue; woods += tree(x, y, 13 + r() * 10, i % 3 ? "#12302c" : "#0f2824", "#1b443b"); }
-  s += woods + `<path d="M1180 640C1240 560 1330 600 1460 520V700H1160Z" fill="#0e2422" opacity=".8"/>`;
-  return s;
+  const wood = (x, y) => (y < 54 && x > 1180) || (x > 1350 && y > 236 && y < 470) || (x > 1158 && x < 1196 && y < 200) || (x > 1340 && y > 560) || (x > 1120 && x < 1200 && y > 600);
+  for (let i = 0; i < 260; i++) { const x = 900 + r() * 580, y = -30 + r() * 700, k = 12 + r() * 10; if (!wood(x, y) || !clearOf(78)(x, y) || off(DAN4, x, y) < 50) continue; woods += tree(x, y, k, i % 3 ? "#12302c" : "#0f2824", "#1b443b"); }
+  return s + woods;
 }
 
 /* ------------------------------------------------------------------------------------------- one map -- */
@@ -327,7 +423,8 @@ function drawBeyond() {
 // ids of a second copy (the page turning away) apart from the first
 export function drawMap(p, ctx) {
   const { r, sel, levels, settings, pre = "", lamps = true } = ctx, M = MAPS[p], stops = stopsOf(p, levels), mains = stops.filter((st) => st.L);
-  const selL = levels.find((l) => l.n === sel), selPlace = selL && pageOf(sel) === p ? selL.setting : null;
+  // the stop he stands on: the level picked, or the place whose rim holds it (a place with two stops lights only the one)
+  const selSt = stops.find((st) => st.L && (st.n === sel || st.again.some((l) => l.n === sel))) || null;
   const [s0, s1, s2, out] = M.sky;
   const top = ctx.slice ? ROOM : 0;
   let s = `<svg class="street m${p + 1}" viewBox="0 ${-top} 1440 ${640 + top}" style="aspect-ratio: 1440 / ${640 + top}" preserveAspectRatio="xMidYMid ${ctx.slice ? "slice" : "meet"}"><defs><radialGradient id="${pre}mg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="${s0}"/><stop offset=".7" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></radialGradient><radialGradient id="${pre}ml"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient><radialGradient id="${pre}fg"><stop offset="0" stop-color="#d4d9f6" stop-opacity=".34"/><stop offset=".6" stop-color="#c9cff0" stop-opacity=".14"/><stop offset="1" stop-color="#c9cff0" stop-opacity="0"/></radialGradient></defs><rect x="-900" y="-500" width="3240" height="1640" fill="${out}"/><rect x="-200" y="-200" width="1840" height="1040" fill="url(#${pre}mg)"/>`;
@@ -339,11 +436,11 @@ export function drawMap(p, ctx) {
   if (coming.length && pts.length) { const tr = [pts[pts.length - 1], ...coming.map((st) => [st.x, st.y])]; s += `<path d="${bend(tr)}" fill="none" stroke="#080a24" stroke-width="9" stroke-linecap="round" opacity=".6"/><path d="${bend(tr)}" fill="none" stroke="#3a4380" stroke-width="4" stroke-dasharray="3 13" stroke-linecap="round"/>`; }
   if (!M.first && lamps) s += lampsAlong(pts, stops, mains.filter((st) => st.n <= r.reached).length, pre);
   if (!M.first) for (const st of stops) if (st.L && st.L.weather) s += weather(st.L.weather, st.x, st.y, st.n, pre);
-  for (const st of stops) s += st.L ? stopOf(st, { r, sel, selPlace, settings, pre }) : comingOf(st);
+  for (const st of stops) s += st.L ? stopOf(st, { r, sel, here: st === selSt, settings, pre }) : comingOf(st);
   if (p === 0) s += stopMarks(r, sel, pre);                         // the five boss stops (boss-stops.js)
   if (coming.length) { const xs = coming.map((st) => st.x), ys = coming.map((st) => st.y); s += `<text class="cm" x="${f((Math.min(...xs) + Math.max(...xs)) / 2)}" y="${Math.min(...ys) - 58}" text-anchor="middle">Levels ${coming[0].n} to ${coming[coming.length - 1].n}: coming</text>`; }
   const bs = p === 0 && isStop(sel) ? stopAt(sel) : null;
-  const hat = bs ? { x: bs.at[0], y: bs.at[1] - 6 } : stops.find((st) => st.L && st.id === selPlace) || mains[mains.length - 1];
+  const hat = bs ? { x: bs.at[0], y: bs.at[1] - 6 } : selSt || mains[mains.length - 1];
   if (hat && !ctx.noHat) s += `<g id="${pre}map-hat" transform="translate(${hat.x} ${hat.y - 62})"><g class="bobhat">${HAT}</g></g>`;
   return s + "</svg>";
 }
@@ -352,8 +449,8 @@ const bgOf = (p) => (BG[p] ??= MAPS[p].draw());
 
 // a stop as the first map draws it (stage 2c): the lamp's glow, the place in a round window, its name, its number,
 // a tick once won, the boss or recruitment beside it; the place's later levels on this map along its rim
-function stopOf(st, { r, sel, selPlace, settings, pre }) {
-  const { n, L, id, x, y, again } = st, open = n <= r.reached, won = r.won.includes(n), here = selPlace === id, isSel = n === sel;
+function stopOf(st, { r, sel, here, settings, pre }) {
+  const { n, L, id, x, y, again } = st, open = n <= r.reached, won = r.won.includes(n), isSel = n === sel;
   const nm = ((settings[id] || { name: id }).name || id).replace(/^The /, ""), R = here ? 56 : 47;
   let s = `<g class="pl ${open ? "open" : "lit"} ${isSel ? "sel" : ""}" data-n="${open ? n : ""}" ${open ? 'data-nav="pick"' : ""} ${isSel ? "data-first" : ""} transform="translate(${x} ${y})">`;
   s += `<circle r="${open ? 112 : 78}" fill="url(#${pre}ml)" opacity="${open ? 1 : 0.5}"/>`;
