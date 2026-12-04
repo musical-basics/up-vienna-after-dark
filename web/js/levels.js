@@ -23,12 +23,20 @@ function buildExtras(cfg, partials, hand) {
   return extra;
 }
 
+// moved by whole octaves into the hand's range. What the card draws moves with it: the
+// written-out text and, for a phrase drawn with its rests, renderText (left behind once,
+// so a left-hand card showed the right hand's octave, his #3968)
 function fitToHand(p, H) {
-  let notes = [...p.notes], text = p.text, shift = 0;
+  let notes = [...p.notes], shift = 0;
   while (Math.max(...notes) > H.high && shift > -3) { shift--; notes = notes.map((n) => n - 12); }
   while (Math.min(...notes) < H.low && shift < 3) { shift++; notes = notes.map((n) => n + 12); }
-  if (shift) text = text.replace(/([A-G][#b]?)(\d)/g, (_, st, oct) => st + (+oct + shift));
-  return { ...p, notes, text, sheet: `${p.hand}|${p.key}|${text}` };
+  if (!shift) return p;
+  const move = (s) => s.replace(/([A-G][#b]?)(\d)/g, (_, st, oct) => st + (+oct + shift));
+  const q = { ...p, notes, text: move(p.text) };
+  if (p.renderText) q.renderText = move(p.renderText);
+  delete q.xml; delete q.src;      // a score's own notation would draw the old octave
+  q.sheet = `${q.hand}|${q.key}|${q.renderText || q.text}${q.beams ? "|" + JSON.stringify(q.beams) : ""}`;
+  return q;
 }
 
 // { n, name, setting, hand, idea, letters, pace, phrases, waves } made ready to play
