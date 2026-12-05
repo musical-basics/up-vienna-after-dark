@@ -95,7 +95,7 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
   assert.ok(pace(76, 90) > pace(61, 75), `and they come faster (${pace(76, 90).toFixed(2)} against ${pace(61, 75).toFixed(2)})`);
   // the hand changes half way through on 78, 82, 86 and 89, every fourth level or so and never on a boss level, as on
   // 41 to 75: left hand first, then the right
-  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0 && l.n > 75).map((l) => l.n), [78, 82, 86, 89]);
+  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0 && l.n > 75 && l.n <= 90).map((l) => l.n), [78, 82, 86, 89]);
   for (const n of [78, 82, 86, 89]) {
     const L = levelOf(n);
     assert.equal(L.handSwitchAt, 0.5, `${n}: half way`);
@@ -112,7 +112,7 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
 });
 
 test("a soldier recruited every fifth level as the game does it (80, 85, 90), not the plan's own list, each with phrases short enough", () => {
-  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 75).map((l) => l.n), [80, 85, 90]);
+  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 75 && l.n <= 90).map((l) => l.n), [80, 85, 90]);
   for (const [n, of] of [[80, 79], [85, 85], [90, 89]]) {
     const L = levelOf(n), F = levelOf(L.recruit.phrasesOf);
     assert.equal(L.recruit.phrasesOf, of, `${n}: the phrases of ${n === of ? "the level itself" : "the level before the boss"}`);

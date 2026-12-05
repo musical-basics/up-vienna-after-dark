@@ -239,7 +239,7 @@ test("balance: a fair player wins each of 91 to 105 with health to spare, and a 
   assert.ok(sum(fair).left >= 0.75, `91 to 105 at 0.42 s a key: ${Math.round(sum(fair).left * 100)}% left on average`);
   // (measured: 85% left on average, no level under 66%; 76 to 90 leave him 83%)
   // the slow test player, a key every 0.6 s: on these four seeds he wins 47 of the 60 (76 to 90: 50), every level at
-  // least twice, all four times on 91, 97, 100, 103 and 104, twice on 93, 94 and 105; with 42% of his health left on
+  // least twice, all four times on 91, 97, 100, 103 and 104, twice on 93, 94 and 105; with 40% of his health left on
   // average (76 to 90: 27%), as a level's few hard runs are lost outright rather than scraped through
   const slow = of(91, 105, 0.6);
   for (const R of slow) assert.ok(R.wins >= seeds - 2, `level ${R.n} (${R.name}) at 0.6 s a key: won ${R.wins} of ${seeds}`);

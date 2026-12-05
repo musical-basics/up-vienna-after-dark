@@ -39638,10 +39638,10 @@
           "start": 0,
           "count": 2
         },
-        "chr4": {
+        "chr3": {
           "from": "chromatic-octaves",
           "start": 0,
-          "count": 4
+          "count": 3
         },
         "chr": "chromatic-octaves"
       },
@@ -39655,7 +39655,7 @@
               "notes": [
                 "can-run",
                 "can",
-                "chr4"
+                "chr3"
               ]
             },
             {
@@ -39729,7 +39729,7 @@
               "notes": [
                 "bad5",
                 "wtc4",
-                "chr4"
+                "chr3"
               ]
             },
             {
@@ -39781,7 +39781,7 @@
               "kind": "jack",
               "at": 2874,
               "notes": [
-                "chr4",
+                "chr3",
                 "can3",
                 "chr"
               ]
@@ -39792,7 +39792,7 @@
               "notes": [
                 "can",
                 "chr",
-                "chr4"
+                "chr3"
               ]
             },
             {
@@ -39915,7 +39915,7 @@
               "at": 2124,
               "notes": [
                 "can",
-                "chr4",
+                "chr3",
                 "wtc8"
               ]
             },
@@ -39932,7 +39932,7 @@
               "kind": "mummy",
               "at": 2442,
               "notes": [
-                "chr4",
+                "chr3",
                 "can-run",
                 "chr"
               ]
@@ -39952,7 +39952,7 @@
               "notes": [
                 "wtc8",
                 "can",
-                "chr4"
+                "chr3"
               ]
             },
             {
@@ -39988,7 +39988,7 @@
               "notes": [
                 "wtc",
                 "wtc8",
-                "chr4"
+                "chr3"
               ]
             },
             {
@@ -40029,7 +40029,7 @@
               "up": 1,
               "notes": [
                 "bad5",
-                "chr4",
+                "chr3",
                 "i13"
               ]
             },
@@ -40093,7 +40093,7 @@
               "at": 1819,
               "notes": [
                 "i13-4",
-                "chr4",
+                "chr3",
                 "wtc4"
               ]
             },
