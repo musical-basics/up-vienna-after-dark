@@ -216,6 +216,10 @@ const input = createInput({
         if (code === "KeyM") { UI.postCard("map"); return true; }
       }
     }
+    // Lionel: "in the shop the Go On button should be the space bar": wherever the highlight or the focus is (the key's
+    // own click on a focused button is held back: input.js), but not while it asks who stays home; Enter and middle C
+    // still press the highlight. The settings over the shop are another screen (pause), where Space is as it was
+    if (code === "Space" && G.screen === "shop" && !UI.picking) { $("sh-out").click(); return true; }
     if (code === "Enter" || (code === "Space" && G.screen !== "play")) {
       if (G.screen === "teach") { endTeach(); return true; }
       if (menu()) { nav.press(); return true; }
