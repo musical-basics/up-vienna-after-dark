@@ -25,7 +25,7 @@ import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
 import { track, SUPABASE } from "./analytics.js";
-import { CAMPAIGNS, campaignOf, isPiece } from "./campaigns.js";
+import { CAMPAIGNS, campaignOf, isPiece, released } from "./campaigns.js";
 import { createForestMap } from "./elise-map.js";
 import { createMarshMap } from "./feux-map.js";
 import { WORDS as MUSIC_BOX, heard as musicBoxHeard } from "./bosses/music-box.js";
@@ -712,7 +712,7 @@ function result() {
   // experience stays, won or lost; so do losses
   save();
   $("res-head").textContent = r.won ? `${L.name.replace(/, .*/, "")} is ${L.hand === "l" ? "done" : "safe"}` : "The wizard falls";
-  if (r.won && L.boss) $("res-head").textContent = { 10: "The bells are quiet", 20: "The carousel stands still", 30: "The fields are quiet" }[L.n] || `${L.boss} is beaten`;
+  if (r.won && L.boss) $("res-head").textContent = (campaignOf(CAMPAIGN).beaten || { 10: "The bells are quiet", 20: "The carousel stands still", 30: "The fields are quiet" })[L.n] || `${L.boss} is beaten`;
   const gone = r.allyDown ? ` ${r.allyDown === 1 ? "One of your friends" : `${r.allyDown} of your friends`} did not come back.` : "";
   const turned = r.converted ? ` ${r.converted === 1 ? "One creature" : `${r.converted} creatures`} changed sides.` : "";      // (the priest's)
   $("res-lead").textContent = r.won ? `${L.idea}. ${r.exp} experience.${turned}${gone}` : `${r.killed} of ${r.total} sent home, ${r.exp} experience kept.${turned} Your cards stay; health and mana are full again.${gone}`;
@@ -1795,7 +1795,9 @@ $("title-opt-campaign").innerHTML = Object.values(CAMPAIGNS).map((c) => `<button
   G.settings = settingsOf(settings);
   G.books = { vienna: compileLevels(CONFIG, levels, partials, G.settings) };
   CONFIG.stops = compileStops(CONFIG, levels, partials, G.settings, compileLevel);
-  pieces.forEach((id, i) => { if (more[i]) G.books[id] = compileLevels(CONFIG, more[i], partials, G.settings); });
+  // a piece's levels as far as they are out (campaigns.js open); on this machine ?open=all (or a level) shows the rest, for the tests
+  const upTo = LOCAL && Q.has("open") ? +Q.get("open") || Infinity : undefined;
+  pieces.forEach((id, i) => { if (more[i]) G.books[id] = compileLevels(CONFIG, released(id, more[i], upTo), partials, G.settings); });
   if (!G.books[CAMPAIGN]) CAMPAIGN = opt.campaign = "vienna";
   CONFIG.levels = G.books[CAMPAIGN];
   markCampaign();

@@ -131,6 +131,9 @@ Dark."
   and checks every note against the score.
 - 1 to 15, the marsh edge: one hand at a time, the right hand in 11 of the 15; three or four notes at first and slowly,
   single notes until the first boss, the first double notes at 11. Recruitment after every fifth level, 5 to 50.
+- Out so far: 1 to 30. 31 to 50 are made, tested and in the files, held back by one switch, `open: 30` on the feux
+  entry of `campaigns.js` (the game sees the levels file only up to it, so the map's pages 3 and 4 stay locked, 30 is
+  the last level and no run gets past it). Raising it to 50 lets them out; `?open=all` shows them on this machine.
 - 16 to 50, the deep fen, the drowned country and the wisps' heart: still one hand at a time (the right hand in 39 of
   the 50), the phrases growing from a bar to whole passages, and the double-note chromatic runs (bars 18 to 41, 92 to
   101) coming back longer each time until The Last Island (49) plays four of them through.

@@ -7,6 +7,10 @@
 // its run key, the word for its map and the line under the title, and `piece: true`. Its map is a book of
 // piece-map.js (elise-map.js, feux-map.js), named in game.js by the campaign's id; its places are drawn in
 // art/toys-*.js like any place. `gate`: the road never goes past a boss not beaten yet (campaign.js revive).
+// `beaten`: the head of the page after each boss, by level (without it, Vienna's).
+// `open`: the last level that is out. The levels after it are made and tested (their data, places and bosses are all
+// here) but held back: the game never sees them, so its map, its last level and every run end there, as if the file
+// stopped at `open`. Raised (or taken away), they are out, with nothing else to change.
 export const CAMPAIGNS = {
   vienna: {
     id: "vienna", name: "Vienna", levels: "data/levels.json", run: "vienna-after-dark-run", runKey: "vienna-after-dark-run",
@@ -19,8 +23,13 @@ export const CAMPAIGNS = {
   feux: {
     id: "feux", name: "Feux follets", levels: "data/feux-levels.json", run: "vienna-after-dark-feux-run", runKey: "vienna-after-dark-feux-run",
     tag: "Out on the night marsh, little lights are dancing. They want to be followed.", map: "Marsh map", piece: true, gate: true,
+    open: 30,                                         // 16 to 30 out for Lionel to try (Dec 5 2026, his #4135); 31 to 50 wait
+    // the head of the page after a boss is beaten (Vienna's lines are the street's: the bells, the carousel, the fields)
+    beaten: { 10: "The lantern is out", 20: "The candle is snuffed", 30: "The wheel stands still", 40: "The queen's lamps are out", 50: "The lights go home" },
   },
 };
 export const campaignOf = (id) => CAMPAIGNS[id] || CAMPAIGNS.vienna;
 // a campaign that plays one piece through a map of its own (not Vienna's streets)
 export const isPiece = (id) => !!(CAMPAIGNS[id] && CAMPAIGNS[id].piece);
+// a campaign's levels file as the game is to see it: only its levels up to `open` (to `upTo`, if given)
+export const released = (id, data, upTo = CAMPAIGNS[id]?.open) => (data && upTo ? { ...data, levels: data.levels.filter((l) => l.n <= upTo) } : data);

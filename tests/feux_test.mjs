@@ -20,7 +20,7 @@ import * as camp from "../web/js/campaign.js";
 import { wants } from "../web/js/phrases.js";
 import { recruitSource, shortEnough, createConversion } from "../web/js/convert.js";
 import { createSaves, charsOf, keyOf } from "../web/js/saves.js";
-import { CAMPAIGNS, campaignOf, isPiece } from "../web/js/campaigns.js";
+import { CAMPAIGNS, campaignOf, isPiece, released } from "../web/js/campaigns.js";
 import { CAMPAIGNS as ELISE_NAMES } from "../web/js/elise.js";
 import { STOPS, PAGES, SECTIONS, pageOfStop } from "../web/js/feux.js";
 import { MARSH, SEEDS_M } from "../web/js/marsh.js";
@@ -41,6 +41,8 @@ const copy = (o) => JSON.parse(JSON.stringify(o));
 // all fifty, the five great wisps at the end of every ten, a recruitment at every fifth
 const MADE = 50, BOSSES = { 10: "lantern", 20: "candle", 30: "wheel", 40: "queen", 50: "greatwisp" }, RECRUITS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
 const BOSS_PART = { 10: "X", 20: "Y", 30: "Z", 40: "V", 50: "W" };
+// what is out (campaigns.js open): the tests here play all fifty as they are made; the game shows only these
+const OUT = CAMPAIGNS.feux.open || MADE;
 const notesOf = (p) => p.src.reduce((n, s) => n + s.midi.length, 0);
 const doubles = (p) => p.src.some((s) => s.midi.length > 1);
 
@@ -366,6 +368,31 @@ test("the three campaigns' runs are kept apart on this browser: a Feux follets r
   assert.equal(gate.reached, 10);
 });
 
+test("31 to 50 are held back by one switch, campaigns.js open: at 30 the game has 1 to 30 and no run gets past 30; raised, all fifty", () => {
+  const all = DATA.levels.map((l) => l.n), at = (upTo) => released("feux", DATA, upTo).levels.map((l) => l.n);
+  assert.deepEqual(at(30), upTo(30));
+  assert.deepEqual(at(50), all); assert.deepEqual(at(Infinity), all);
+  assert.deepEqual(released("feux", DATA).levels.map((l) => l.n), upTo(OUT), "the game's own: as far as the switch says");
+  assert.equal(released("feux", DATA).levels.length < MADE, CAMPAIGNS.feux.open < MADE);
+  assert.equal(DATA.levels.length, MADE, "the file keeps all fifty");
+  const E = read("data/elise-levels.json");
+  assert.equal(released("elise", E), E, "Für Elise has no switch: all of it, as it was");
+  // with the switch at 30: a run is never past 30, whatever it says (a save from a test, an account from elsewhere)
+  const L30 = compileLevels(CONFIG, released("feux", DATA, 30), read("attack/partials.json"), settingsOf(read("data/settings.json"))), c30 = { ...CONFIG, levels: L30 };
+  assert.deepEqual(L30.map((l) => l.n), upTo(30));
+  const far = camp.revive(copy(runOf({ won: upTo(44), reached: 45 })), c30, "feux");
+  assert.equal(far.reached, 30, "a run that says 45 is at 30");
+  // and winning 30 ends there, as winning 15 did before 16 was made: cards and its recruitment, nothing after it
+  const r = camp.revive(copy(runOf({ won: upTo(29), reached: 30 })), c30, "feux");
+  camp.afterLevel(c30, r, 30, { won: true, xp: { ...r.xp }, allies: [], staff: 0, gold: { total: 9 }, accuracy: 0.9, time: 60, bag: r.bag });
+  assert.equal(r.reached, 30);
+  assert.deepEqual(r.won, upTo(30));
+  assert.deepEqual(r.todo.filter((t) => /^(cards|recruit):/.test(t)), ["cards:30", "recruit:30"]);
+  // each marsh boss beaten has a line of its own at the head of the page (not the street's bells and carousel)
+  assert.deepEqual(Object.keys(CAMPAIGNS.feux.beaten).map(Number), Object.keys(BOSSES).map(Number));
+  assert.ok(Object.values(CAMPAIGNS.feux.beaten).every((t) => t && !/bells|carousel|fields/.test(t)));
+});
+
 test("the three campaigns' runs are kept apart on the account: each goes up and comes down under its own name", async () => {
   const db = new Map(), w = world("user_A", db);
   await w.saves.sync();
@@ -401,7 +428,8 @@ async function startServer(port) {
   child.kill();
   throw new Error("Static server failed to start");
 }
-async function boot(browser, url, size, q = "?campaign=feux") {
+// the marsh as it is made, all fifty (?open=all, on this machine only); "?campaign=feux" for what is out
+async function boot(browser, url, size, q = "?campaign=feux&open=all") {
   const phone = size.width < 600;
   const ctx = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { try { localStorage.setItem("vad-analytics", "off"); } catch { /* no storage */ } });
@@ -432,7 +460,7 @@ test("E2E: the title offers three campaigns; Feux follets is chosen by its butto
     assert.equal(await page.evaluate(() => document.body.dataset.campaign), "feux");
     assert.equal(await page.evaluate(() => document.body.dataset.piece), "feux");
     assert.match(await page.textContent("#title"), /night marsh/, "its line under the title");
-    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), MADE);
+    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), OUT, "as many as are out");
     assert.deepEqual(await page.evaluate(() => __vad.run.won), [], "a run of its own, not begun");
     await page.evaluate(() => { __vad.run = { ...__vad.run, won: [1], reached: 2 }; });
     await page.click('#title-opt-campaign button[data-v="vienna"]');
@@ -445,7 +473,7 @@ test("E2E: the title offers three campaigns; Feux follets is chosen by its butto
     assert.deepEqual(errors, []);
     await ctx.close();
     // straight into the marsh by its address, where he was
-    const B = await boot(browser, url, { width: 1440, height: 900 });
+    const B = await boot(browser, url, { width: 1440, height: 900 }, "?campaign=feux");
     assert.equal(await B.page.evaluate(() => __vad.campaign), "feux");
     assert.equal(await B.page.evaluate(() => __vad.CONFIG.levels[0].name), "The Bog Gate");
     assert.deepEqual(B.errors, []);
@@ -528,6 +556,47 @@ test("E2E: the marsh map, at 1440x900 and on a phone held upright (390x844): fou
       await page.click('#map-sheet .fm-stop[data-stop="50"]');
       assert.match(await page.textContent("#mp-name"), /The Heart of the Lights/);
       assert.match(await page.textContent("#mp-hand"), /Level 50, both hands, .*the boss/);
+      assert.deepEqual(errors, [], `${tag}: no errors`);
+      await ctx.close();
+    }
+  });
+});
+
+test("E2E: as the game is out, the marsh has the levels the switch says; at 30 its map opens pages 1 and 2, 31 to 50 locked, and a run past 30 is brought back", { timeout: 300000 }, async () => {
+  const from = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  await withBrowser(async (browser, url) => {
+    // by its address, as players have it: as many as campaigns.js open lets out
+    const A = await boot(browser, url, { width: 1440, height: 900 }, "?campaign=feux");
+    assert.deepEqual(await A.page.evaluate(() => __vad.CONFIG.levels.map((l) => l.n)), upTo(OUT));
+    assert.deepEqual(A.errors, []);
+    await A.ctx.close();
+    // and with the switch at 30 (here by ?open=30, so this holds after 31 to 50 are out too)
+    for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const tag = `${size.width}x${size.height}`, { ctx, page, errors } = await boot(browser, url, size, "?campaign=feux&open=30");
+      assert.equal(await page.evaluate(() => __vad.CONFIG.levels.at(-1).n), 30, `${tag}: the last level is 30`);
+      // a run that says it is at 45, everything to 44 won, is at 30 when it is read again
+      await page.evaluate(() => { __vad.run = { ...__vad.run, reached: 45, won: Array.from({ length: 44 }, (_, i) => i + 1) }; });
+      await page.reload();
+      await page.waitForFunction(() => window.__vad && document.getElementById("loading").classList.contains("gone"), null, { timeout: 60000 });
+      await page.evaluate(() => { __vad.opt.taught = { r: true, l: true }; });
+      assert.equal(await page.evaluate(() => __vad.run.reached), 30, `${tag}: never past 30`);
+      await page.evaluate(() => __vad.UI.openMap(__vad.run.reached));
+      await page.waitForSelector('#map-sheet[data-map="marsh"][data-page="1"] .fm-stop.sel[data-stop="30"]');
+      const M = await mapState(page);
+      assert.deepEqual(M.stops, from(16, 30), `${tag}: page 2 is 16 to 30`);
+      assert.deepEqual(M.open, from(16, 30));
+      assert.deepEqual(M.boss, [20, 30]);
+      assert.deepEqual(M.tabs.map((t) => [t.text, t.locked]), [["1 to 15", false], ["16 to 30", false], ["31 to 45", true], ["46 to 50", true]], `${tag}: 31 to 50 locked, as 16 to 50 were when 15 was the last`);
+      assert.match(M.title, /The Drowned Mill/); assert.match(M.hand, /Level 30, both hands, .*the boss/);
+      // a locked tab does nothing; the arrows go no further than 30
+      await page.evaluate(() => document.querySelector('#map-sheet .mp-tab[data-page="2"]').click());
+      assert.equal((await mapState(page)).page, 1, `${tag}: still page 2`);
+      for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+      assert.ok(await page.evaluate(() => __vad.UI.mapSel <= 30), `${tag}: the arrows stop at 30`);
+      // page 1 opens by its tab, all won
+      await page.click('#map-sheet .mp-tab[data-page="0"]');
+      await page.waitForSelector('#map-sheet[data-page="0"] .fm-stop.sel');
+      assert.deepEqual((await mapState(page)).open, upTo(15));
       assert.deepEqual(errors, [], `${tag}: no errors`);
       await ctx.close();
     }
