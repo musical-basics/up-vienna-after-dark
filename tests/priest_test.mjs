@@ -470,7 +470,9 @@ test("E2E: his notes fly as sung notes of light, never as fireballs (a red card 
         const v = __vad, g = v.G.game, core = v.core;
         g.enemies.length = 0; g.bolts.length = 0;
         const rat = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + 120, notes: [] }, 0); rat.z = 0.6; rat.faith = rat.hp; core.harm(g, rat, 0.01, "sword");
-        const wild = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + 200, notes: [] }, 1); wild.z = 0.3;
+        // (the wild one sturdy: the soldier and the convert beside it fight it, and it must still be there to be looked at;
+        // a mouse of 5 lasted about the 2.2 s, and the test failed or passed by how quickly the page had loaded)
+        const wild = core.spawnOne(g, { kind: "mouse", at: g.wizard.x + 200, notes: [] }, 1); wild.z = 0.3; wild.hp = wild.maxHp = 1e6;
         await new Promise((r) => setTimeout(r, 2200));      // (the gold of its turning has faded)
         const soldier = g.allies.find((a) => !a.convert);
         return { convert: g.allies.some((a) => a.convert && a.id === rat.id), rat: v.G.art.toyLook(rat.id), wild: v.G.art.toyLook(wild.id), soldier: v.G.art.toyLook(soldier.id), friends: document.querySelector("#friends .fr.cv") && getComputedStyle(document.querySelector("#friends .fr.cv")).borderColor, chip: getComputedStyle(document.querySelector("#friends .fr:not(.cv)")).borderColor };
