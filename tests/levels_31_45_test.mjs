@@ -47,7 +47,7 @@ const PLAN = {
   34: ["burgtheater", "The Burgtheater", "clocktower", "snow", "l", null],
   35: ["parliament", "The Parliament Steps", "catacombs", "fog", "r", null],
   36: ["heroes", "Heroes' Square", "rooftops", "fireworks", "r", null],
-  37: ["mariatheresa", "Maria Theresa Square", "harbor", "dark", "r", null],
+  37: ["mariatheresa", "Maria Theresa Place", "harbor", "dark", "r", null],
   38: ["dinosaurs", "The Dinosaur Hall", "palmhouse", "rain", "r", null],
   39: ["butterflies", "The Butterfly House", "canal", "snow", "l", null],
   40: ["dollhospital", "The Doll Hospital", "workshop", "dark", "l", "governess"],

@@ -44,7 +44,7 @@ levels 31 to 45 played again the places of 1 to 30 with weather added; now each 
   style): 31 The Votive Church (its two lace spires, pigeons asleep in the niches), 32 The University Arcades (a marble
   professor in every arch), 33 City Hall Square (the iron knight on the tower, his pennant flying), 34 The Burgtheater
   (the grand staircases under their painted ceiling), 35 The Parliament Steps (the horse-tamers, Athena on her
-  fountain), 36 Heroes' Square (the two riders before the Hofburg's curve), 37 Maria Theresa Square (the empress
+  fountain), 36 Heroes' Square (the two riders before the Hofburg's curve), 37 Maria Theresa Place (the empress
   between the two domed museums), 38 The Dinosaur Hall (the long neck's bones, the meteorite in its case), 39 The
   Butterfly House (butterflies asleep on the lamps, opening and shutting their wings), 40 The Doll Hospital (mended dolls
   in little beds, the nurse's bell), 41 The Treble Clef Bed (Mozart behind his clef of red flowers), 42 The Golden

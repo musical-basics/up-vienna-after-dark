@@ -642,7 +642,7 @@ export const PLACES10 = {
     },
   },
 
-  /* ------------------------------------------------------------- 37: Maria Theresa Square */
+  /* ------------------------------------------------------------- 37: Maria Theresa Place */
   // the empress on her throne high over her generals, in a garden of clipped yews between the two museums with their
   // domes, the same twice; in a power cut
   mariatheresa: {

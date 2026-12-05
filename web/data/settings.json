@@ -38,7 +38,7 @@
     "burgtheater": { "name": "The Burgtheater", "music": "clocktower.mp3", "borrowed": "clocktower" },
     "parliament": { "name": "The Parliament Steps", "music": "cemetery.mp3", "borrowed": "catacombs" },
     "heroes": { "name": "Heroes' Square", "music": "rooftops.mp3", "borrowed": "rooftops" },
-    "mariatheresa": { "name": "Maria Theresa Square", "music": "river.mp3", "borrowed": "harbor" },
+    "mariatheresa": { "name": "Maria Theresa Place", "music": "river.mp3", "borrowed": "harbor" },
     "dinosaurs": { "name": "The Dinosaur Hall", "music": "maze.mp3", "borrowed": "palmhouse" },
     "butterflies": { "name": "The Butterfly House", "music": "river.mp3", "borrowed": "canal" },
     "dollhospital": { "name": "The Doll Hospital", "music": "workshop.mp3", "borrowed": "workshop" },
