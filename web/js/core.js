@@ -64,7 +64,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   if (!L) throw new Error(`no level ${level}`);
   const W = cfg.wizard, startX = cfg.screen.width * cfg.screen.wizardAt, lv = Math.max(1, (xp && xp.level) | 0), E = cfg.exp;
   const P = powersOf(cfg, cards, staff, clamp(shoes | 0, 0, cfg.shoes.most), wizard, shop), quick = P.quick;
-  const maxHp = Math.round(W.hp * P.life) + (lv - 1) * E.hp + P.hp, maxMana = cfg.mana.max + (lv - 1) * E.mana + P.mana;
+  const maxHp = healthAt(cfg, P.life, lv) + P.hp, maxMana = cfg.mana.max + (lv - 1) * E.mana + P.mana;
   const grow = Math.max(0, (L.strength ?? L.n) - 1), late = Math.max(0, grow + 1 - cfg.grow.from), R = cfg.grow;
   const diffKey = cfg.difficulty?.[difficulty] ? difficulty : "normal";
   const diff = cfg.difficulty?.[diffKey] || { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 };
@@ -94,6 +94,10 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   return g;
 }
 export const needFor = (cfg, level) => cfg.exp.first + cfg.exp.more * (level - 1);      // experience from this level to the next
+// a character's health at a character level, before his cards: his base (config wizard.hp times his own hp, P.life)
+// and, for every level past the first, exp.hp of that base more, never compounding (Lionel, 2026-12-04). Whole
+// numbers: Edward 70 at level 1, 73 at 2, 319 at 90
+export const healthAt = (cfg, life, level) => Math.round(cfg.wizard.hp * life * (1 + cfg.exp.hp * (Math.max(1, level | 0) - 1)));
 
 export function drain(g) { const o = g.out; g.out = []; return o; }
 export const say = (g, type, data) => g.out.push({ type, t: g.t, ...data });
@@ -1045,7 +1049,7 @@ function gainExp(g, e) {
   while (w.xp >= needFor(g.cfg, w.level)) {
     w.xp -= needFor(g.cfg, w.level);
     w.level++;
-    w.maxHp += E.hp;
+    w.maxHp += healthAt(g.cfg, g.P.life, w.level) - healthAt(g.cfg, g.P.life, w.level - 1);      // what this level adds, a share of his base
     w.maxMana += E.mana;
     w.hp = w.maxHp;
     w.mana = w.maxMana;

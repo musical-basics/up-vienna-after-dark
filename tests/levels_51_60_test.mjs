@@ -139,7 +139,9 @@ test("balance: a fair player wins each of 51 to 60, and they are harder than 41 
     assert.equal(R.wins, seeds, `level ${R.n} (${R.name}): won ${R.wins} of ${seeds}`);
     assert.ok(R.left >= 0.4, `level ${R.n}: health left ${Math.round(R.left * 100)}%`);
   }
-  // a slower player, a key every 0.6 s: still wins them, but with less health left and hurt more than on 41 to 50
+  // a slower player, a key every 0.6 s: still wins them, but with less health left and hurt more than on 41 to 50.
+  // Since every character has 30% less health (Lionel, 2026-12-04) he loses some: on these four seeds twice on 55 and
+  // once on 58 (37 of 40)
   const a = sum(of(41, 50, 0.6)), b = sum(of(51, 60, 0.6));
   assert.ok(b.wins >= 10 * seeds * 0.8, `51 to 60 stay winnable (${b.wins} of ${10 * seeds})`);
   assert.ok(b.left < a.left, `less health left on 51 to 60 (${Math.round(b.left * 100)}% against ${Math.round(a.left * 100)}%)`);

@@ -35,6 +35,24 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Every character has 30% less health (2026-12-04)
+
+Lionel: "Reduce the base health of every character by 30%, including reducing their base by 30%. That will affect all
+their future levels as well because their increase in health should be a percentage-based increase for each level
+gained."
+
+- **Before:** health = round(100 x his own hp) + 4 for every character level past the first, whoever he was, + cards.
+- **Now** (`web/js/core.js` `healthAt`, config `wizard.hp: 70`, `exp.hp: 0.04`): health = round(70 x his own hp x
+  (1 + 0.04 x (level - 1))) + cards. A level adds 4% of his own base, never compounding, so a frail character gains less
+  than a sturdy one. A level gained in the middle of a fight adds the same as the next fight starts with.
+- Edward (and the Count and Zofia, whose own hp is 1): 70 at level 1, 95 at 10, 207 at 50, 319 at 90, 70% of before at
+  every level. Madame Holunder (0.8): 56, 76, 166, 255 (58.5% of the old 436 at 90). Brother Anselm (1.05): 74, 100,
+  218, 335.
+- Unchanged: the Stout heart card's health, the shop (nothing in it gives health), the potion (half of whatever his
+  health is), mana, the creatures and bosses. Für Elise uses the same rules.
+- The slow test player (a key every 0.6 s) now loses a run now and then from level 45 on; the fair one still wins
+  every level. Tests: `tests/less_health_test.mjs`, and the balance tests of 51 to 90 say what holds now.
+
 ## The priest sings, and his converts wear his side's green (2026-12-04)
 
 Lionel, after playing Brother Anselm: "The priest is for some reason still shooting fireballs ... when you convert one
