@@ -67,7 +67,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
   const maxHp = healthAt(cfg, P.life, lv) + P.hp, maxMana = cfg.mana.max + (lv - 1) * E.mana + P.mana;
   const grow = Math.max(0, (L.strength ?? L.n) - 1), late = Math.max(0, grow + 1 - cfg.grow.from), R = cfg.grow;
   const diffKey = cfg.difficulty?.[difficulty] ? difficulty : "normal";
-  const diff = cfg.difficulty?.[diffKey] || { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 };
+  const diff = diffOf(cfg, diffKey);
   const ctrlKey = cfg.controls?.[control] ? control : "piano";
   const g = {
     cfg, L, level, seed, fire, P, grow, difficulty: diffKey, diff, control: ctrlKey, aimTarget: null, tauntCd: 1.4,
@@ -114,9 +114,15 @@ function spawnWave(g, i, ahead = 0) {
     spawnOne(g, f, k, ahead, lucky);
   });
 }
+// a difficulty as the rules use it: its damage is what every enemy blow is multiplied by, so the enemies' own factor
+// (config hits: Lionel, 2026-12-05, every hit 20% harder) goes in here, once, for Normal and Hard alike
+export function diffOf(cfg, key) {
+  const D = cfg.difficulty?.[key] || { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 };
+  return { ...D, damage: D.damage * (cfg.hits ?? 1) };
+}
 export function setDifficulty(g, key) {
   const nextKey = g.cfg.difficulty?.[key] ? key : "normal";
-  const next = g.cfg.difficulty?.[nextKey];
+  const next = g.cfg.difficulty?.[nextKey] && diffOf(g.cfg, nextKey);
   if (!next || nextKey === g.difficulty) return;
   const ratio = next.damage / (g.diff?.damage || 1);
   g.difficulty = nextKey;
@@ -399,8 +405,7 @@ const reach = (g, A) => carriers(g, A.phrase).some((e) => inRange(g, e, g.cfg.sl
 // a fireball at nobody: where it comes down
 function shot(g, x, z) {
   const w = g.wizard, C = g.cfg.fireball;
-  if (w.mana < C.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
-  w.mana -= C.mana;
+  if (!pay(g, C.mana)) return null;
   g.stats.fired++;
   const far = Math.abs(x - w.x), b = { id: g.nextId++, target: 0, phrase: null, x0: w.x, z0: w.z, x1: x, z1: z, t: 0, dur: (C.flightBase + far * C.flightPerUnit) / g.P.attack, left: 0, by: "stray", dmg: g.P.damage, spell: g.P.spell, fire: g.P.fires.length ? g.P.fires[g.shots++ % g.P.fires.length] : null };
   g.bolts.push(b);
@@ -1083,13 +1088,22 @@ function swing(g, h) {
   say(g, "slash", { enemy: best.id });
   harm(g, best, P.damage, "sword");
 }
+// a note's mana (config fireball.mana, rule 8), paid, or "dry" and nothing. Every bolt pays here: at somebody, at
+// nobody, aimed, a priest's note on a boss. A whisker under the cost is enough: 1.2 at a time taken from a whole number
+// leaves a rounding error, which would cost him the last bolt of a full bar (36 mana is 30 bolts, never 29), and
+// what is left never goes below nothing
+function pay(g, cost) {
+  const w = g.wizard;
+  if (w.mana < cost - 1e-9) { g.stats.dry++; say(g, "dry", {}); return false; }
+  w.mana = Math.max(0, w.mana - cost);
+  return true;
+}
 // one fireball at somebody, now; without mana there is none
 // (a level may say what share of it a note costs, L.mana: Für Elise's long phrases cost what Vienna's short ones do)
 function launch(g, e, phrase, left, dmg = g.P.damage) {
   const w = g.wizard, C = g.cfg, cost = C.fireball.mana * (g.L.mana ?? 1);
   if (g.P.priest && e.K.boss) { unturned(g, e); return mend(g, e); }      // a boss cannot be turned: the priest's note heals his side
-  if (w.mana < cost) { g.stats.dry++; say(g, "dry", {}); return null; }
-  w.mana -= cost;
+  if (!pay(g, cost)) return null;
   w.aim = 0.4;
   w.aimAt = e.x >= w.x ? 1 : -1;
   g.stats.fired++;
@@ -1152,8 +1166,7 @@ export function fireAimed(g, tx = null, tz = null, th = null) {
   g.noteT = g.t;
   if (g.phase === "intro" || (g.phase === "between" && g.enemies.some(alive))) startFight(g);
   const w = g.wizard, C = g.cfg.fireball, D = g.cfg.street.depth;
-  if (w.mana < C.mana) { g.stats.dry++; say(g, "dry", {}); return null; }
-  w.mana -= C.mana;
+  if (!pay(g, C.mana)) return null;
   g.stats.fired++;
   const R = rangeOf(g) * 1.25, h0 = 92;
   let dx = tx != null ? tx - w.x : w.face * R;
@@ -1306,9 +1319,7 @@ function mend(g, from, paid = false) {
   const who = g.allies.filter((a) => a.hp > 0 && !a.convert && a.hp < a.maxHp - 0.01).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || (w.hp < w.maxHp - 0.01 ? w : null);
   if (!who) { if (paid) say(g, "mend", { n: 0, none: true }); return null; }
   if (!paid) {
-    const cost = C.mana * (g.L.mana ?? 1);
-    if (w.mana < cost) { g.stats.dry++; say(g, "dry", {}); return null; }
-    w.mana -= cost;
+    if (!pay(g, C.mana * (g.L.mana ?? 1))) return null;
     g.stats.fired++;
   }
   w.aim = 0.4;

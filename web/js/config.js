@@ -22,7 +22,11 @@ export const CONFIG = {
   /* ---------------------------------------------------------------- fireballs */
   fireball: {
     damage: 5,            // rule 1: one note is one fireball, one fireball is this much
-    mana: 1,              // rule 8: what one costs
+    // rule 8: what one costs, every wizard's bolt (Edward's fireball, the lightning, frost and ember, the priest's
+    // hymn), aimed, stray or on a boss's music. 1.2 since 2026-12-05 (Lionel: "make the fireball spells cost 20% more
+    // mana. Base"; it was 1). A level's own share (Für Elise's L.mana) is a share of this, and what the Music Box gives
+    // back for a whole passage is what it cost, so they follow
+    mana: 1.2,
     gap: 0.085,           // between two fireballs of one phrase
     flightBase: 0.15,     // time in the air, before the distance is added
     flightPerUnit: 1 / 1650, // and for each unit of distance
@@ -32,6 +36,11 @@ export const CONFIG = {
     piano: { label: "Piano" },
     mouse: { label: "Keyboard + Mouse" },
   },
+  // every blow a creature or a boss lands on him or on his side is this many times its number in this file (and in
+  // bosses/numbers.js), in both campaigns and at every difficulty: 1.2 since 2026-12-05 (Lionel: "make enemies deal
+  // 20% more damage per hit"). It goes in with the difficulty's damage below (core.js diffOf), which every enemy blow
+  // passes through: a melee blow, a thrown spell, a charge, every boss's attacks. Hard is still twice Normal
+  hits: 1.2,
   difficulty: {
     normal: { label: "Normal", attackRate: 1, damage: 1, moveSpeed: 1, hp: 1 },
     hard:   { label: "Hard",   attackRate: 2, damage: 2, moveSpeed: 2, hp: 1 },
