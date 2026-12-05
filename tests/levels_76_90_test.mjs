@@ -58,8 +58,8 @@ const foesOf = (L) => L.waves.reduce((s, w) => s + w.foes.length, 0);
 
 /* ------------------------------------------------------------------------------------------ as made -- */
 test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as music in its hand, with its place's music", () => {
-  assert.equal(CFG.levels.length, 90);
-  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 90));
+  assert.equal(CFG.levels.length, 105, "and 91 to 105 after them (tests/levels_91_105_test.mjs)");
+  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 105));
   const names = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.name));
   const tracks = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.music));
   for (const n of NEW) {
@@ -103,7 +103,7 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
     assert.ok(Object.keys(L.switchSet).length >= 6, `${n}: phrases for the other hand`);
   }
   // a gold bar for every level, and the boss levels' evenings the longest of the map
-  assert.equal(CFG.gold.par.length, 90);
+  assert.equal(CFG.gold.par.length, 105);
   assert.ok(CFG.gold.par[79] > Math.max(...CFG.gold.par.slice(75, 79)), "80's evening is longer than 76 to 79");
   assert.ok(CFG.gold.par[89] > Math.max(...CFG.gold.par.slice(75, 89)), "90's evening is the longest of the map");
   // the deep growth goes on: every creature has a fifth more health again, the bosses too
@@ -238,14 +238,14 @@ test("balance: a fair player wins each of 76 to 90 and a slower one most, and th
 
 /* ------------------------------------------------------------------------------------- progression -- */
 const won = (cfg, run, n) => afterLevel(cfg, run, n, { won: true, xp: { ...run.xp }, allies: [], staff: 0, gold: { total: 10 }, accuracy: 0.9, time: 100 });
-test("76 opens after 75, a run kept from before 76 was made finds it open, 90 is the last, and saves keep them", () => {
+test("76 opens after 75, a run kept from before 76 was made finds it open, 90 opens 91, and saves keep them", () => {
   const r = newRun(7);
   r.won = upTo(1, 74); r.reached = 75;
   won(CFG, r, 75);
   assert.equal(r.reached, 76, "winning 75 opens 76");
   for (let n = 76; n <= 89; n++) { won(CFG, r, n); assert.equal(r.reached, n + 1, `winning ${n} opens ${n + 1}`); }
   won(CFG, r, 90);
-  assert.equal(r.reached, 90, "nothing after 90");
+  assert.equal(r.reached, 91, "winning 90 opens 91 (levels 91 to 105)");
   assert.equal(r.won.length, 90);
   // a run stored when 75 was the last level: 75 won, 75 reached. It comes back with 76 open
   const old = { ...newRun(9), won: upTo(1, 75), reached: 75 };
@@ -255,14 +255,14 @@ test("76 opens after 75, a run kept from before 76 was made finds it open, 90 is
   assert.equal(revive(JSON.parse(JSON.stringify(mid)), CFG).reached, 80);
   // stored and read back, here or on the account: 80 won is further than 75 won
   const back = revive(JSON.parse(JSON.stringify(r)), CFG);
-  assert.equal(back.reached, 90); assert.deepEqual(back.won, r.won);
+  assert.equal(back.reached, 91); assert.deepEqual(back.won, r.won);
   const at75 = { ...old, began: 1, at: 5 }, at80 = { ...old, began: 1, at: 2, won: upTo(1, 80), reached: 81 };
   assert.equal(better(at75, at80), at80);
 });
 
 /* ----------------------------------------------------------------------------------------- map 6 -- */
 test("map 6 is one road over the whole map: a stop of its own for every level of 76 to 90, the places he comes back to too, spread evenly", () => {
-  assert.equal(MAPS.length, 6);
+  assert.ok(MAPS.length >= 6, "map 7 after it (tests/levels_91_105_test.mjs)");
   assert.equal(MAPS[5].name, "The small hours");
   assert.equal(MAPS[5].short, "From the gate to the graves");
   for (const n of NEW) assert.equal(mapOf(n), 5, `level ${n} is on map 6`);

@@ -289,7 +289,7 @@ test("from level 51 on every creature has more health again; 1 to 50 and the bos
     assert.equal(core.deepOf(CFG, L), 1, `level ${n}: as it was`);
     assert.equal(hpOf(CFG, n, "skeleton"), hpOf(none, n, "skeleton"), `level ${n}: a skeleton as he was`);
   }
-  for (const n of [51, 60, 61, 70, 75, 76, 80, 90]) {
+  for (const n of [51, 60, 61, 70, 75, 76, 80, 90, 91, 100, 105]) {
     const L = CFG.levels.find((l) => l.n === n);
     assert.equal(core.deepOf(CFG, L), 1 + D.hp, `level ${n}`);
     assert.equal(hpOf(CFG, n, "skeleton"), Math.round(CONFIG.enemies.skeleton.hp * core.createGame({ cfg: CFG, level: n, seed: 3 }).more.hp * (1 + D.hp)), `level ${n}: a skeleton has ${D.hp * 100}% more`);
@@ -298,6 +298,8 @@ test("from level 51 on every creature has more health again; 1 to 50 and the bos
   assert.equal(hpOf(CFG, 70, "waiter"), Math.round(CFG.boss.waiter.levels[70].hp * (1 + D.hp)), "the Waiter of 70");
   assert.equal(hpOf(CFG, 80, "countess"), Math.round(CFG.boss.countess.levels[80].hp * (1 + D.hp)), "the Countess of 80");
   assert.equal(hpOf(CFG, 90, "quartet"), Math.round(CFG.boss.quartet.levels[90].hp * (1 + D.hp)), "the Quartet of 90");
+  assert.equal(hpOf(CFG, 100, "conductor"), Math.round(CFG.boss.conductor.levels[100].hp * (1 + D.hp)), "the Conductor of 100");
+  assert.equal(hpOf(CFG, 905, "conductor"), CONFIG.enemies.conductor.hp, "the Conductor at his stop");
   assert.equal(hpOf(CFG, 902, "ferryman"), CONFIG.enemies.ferryman.hp, "the Ferryman at his stop");
   assert.equal(hpOf(CFG, 50, "snowmummy"), hpOf(none, 50, "snowmummy"), "the Snow Mummy of 50 as he was");
 });

@@ -35,6 +35,32 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Levels 91 to 105, every level a place of its own (2026-12-05)
+
+Lionel: "let's go ahead and build levels 91 to 105." and, of 76 to 90: "Every level should be a new part of the map."
+
+- Fifteen new places, none of them a place of 1 to 90 or of another level: The Hofburg Ballroom, The Court Silver Hall,
+  The Albertina Bastion, The Opera Roof, The Golden Fiddler, The Concert House, Schubert's Birth House, Haydn's House,
+  The Papageno Gate, The Golden Hall, and up the Danube The Steamer Quay, Greifenstein Rock, The Krems Gate, The Apricot
+  Orchards and The Blue Tower. Each is in `data/settings.json` (the existing track nearest in mood, `borrowed`),
+  `config.js` (`lamps`, `ledges.places`), `art/kit.js` (props), `icons.js` (its stop's picture) and is drawn in
+  `art/toys-places5.js` (91 to 95), `toys-places6.js` (96 to 100) and `toys-places7.js` (101 to 105): the lamplit toy
+  pieces and one landmark of its own (three chandeliers, a silver tower, a hare in a palace window, bronze winged
+  horses, a golden fiddler, a concert organ, a galleried courtyard, a parrot by a square piano, a bird-catcher with pan
+  pipes, golden maidens, a paddle steamer, a castle on its rock, a crooked clock, apricot trees with ladders, a blue
+  tower).
+- 91 to 100 play the approved plan's phrases (`levels100.json` in the monorepo); 101 to 105 the hardest of its ladder,
+  one hand at a time. The hand changes half way on 92, 95, 98, 102 and 105. Recruits on 95, 100 and 105.
+- Level 100 is the Silent Conductor as the level's own boss (`bosses/numbers.js` `conductor.levels[100]`), stronger
+  than the Skeleton Quartet of 90; his boss stop (905) is as it was.
+- Map 7, The last waltz (`street-maps.js`): a seventh tab, 91 to 105, one road round the city and up the river, a stop
+  for every level. On an upright phone the seven tabs sit in two rows.
+- A place he has left is freed (`art/toys.js` `use()`), all but the one before, so a sitting through fifteen new places
+  keeps about one place in memory: 91 to 105 twice over, the JS heap stays about 240 MB (515 MB and growing before).
+- Balance, with enemies hitting 20% harder and bolts at 1.2 mana: the fair test player wins every level on every seed
+  with 85% of his health left on average (76 to 90: 83%); the slow one wins 47 of 60 (76 to 90: 50).
+- Tests: `tests/levels_91_105_test.mjs`.
+
 ## Für Elise has twenty levels, the bosses at 10 and 20 (2026-12-05)
 
 Lionel: "can we add another 9 levels to Furlease and just make the boss levels level 10 and level 20? Whatever is level

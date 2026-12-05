@@ -109,9 +109,9 @@ export const MAPS = [
     // where the Silent Conductor waits (96 to 100); then over the Danube on the bridge at the right and up the river
     // along the top, from the steamer quay past Greifenstein's rock, the gate of Krems and the apricot orchards to the
     // Blue Tower (101 to 105)
-    at: { ballroom: [1110, 335], silverhall: [862, 372], albertina: [618, 332], operaroof: [378, 372], fiddler: [140, 338],
-      concerthouse: [150, 540], schubert: [432, 512], haydn: [716, 552], papageno: [1000, 512], goldenhall: [1290, 540],
-      steamer: [1290, 150], greifenstein: [1004, 112], krems: [718, 160], orchard: [434, 118], bluetower: [150, 162] },
+    at: { ballroom: [1110, 335], silverhall: [862, 372], albertina: [618, 332], operaroof: [362, 372], fiddler: [140, 348],
+      concerthouse: [150, 540], schubert: [470, 512], haydn: [730, 552], papageno: [1006, 512], goldenhall: [1290, 540],
+      steamer: [1290, 150], greifenstein: [1004, 112], krems: [718, 160], orchard: [434, 118], bluetower: [150, 146] },
     sky: ["#2a2c6a", "#151a4c", "#070924", "#0e1338"],
     draw: drawLastWaltz,
   },
@@ -708,7 +708,7 @@ function drawLastWaltz() {
   // one landmark in each gap between two stops, over the road: the Hofburg (91, 92), the Albertina (93), the opera (94),
   // the park (95); the concert house (96), Schubert's courtyard (97), the theatre of the Papageno gate (98, 99), the Golden
   // Hall (100); along the river the steamer, the castle, the gate, the orchards, the tower and the ruin above it
-  const HOF = [986, 292], ALB = [740, 288], OPE = [498, 300], PARK = [265, 292], CON = [291, 470], SCH = [574, 476], PAP = [858, 478], GOLD = [1145, 472];
+  const HOF = [986, 292], ALB = [740, 288], OPE = [490, 300], PARK = [258, 296], CON = [310, 470], SCH = [600, 478], PAP = [868, 478], GOLD = [1148, 472];
   const BOAT = [1166, 240], CASTLE = [1140, 60], GATE = [861, 70], ORCH = [576, 58], TOWER = [300, 262], RUIN = [270, 88];
   const RIVER = "M-60 268C120 238 300 280 520 254S880 232 1060 258S1330 262 1500 236", BRIDGE = [1264, 252];
   const city = near([[HOF[0], HOF[1], 100, 46], [ALB[0], ALB[1], 96, 50], [OPE[0], OPE[1], 100, 48], [PARK[0], PARK[1], 96, 58], [CON[0], CON[1], 84, 46],

@@ -53,13 +53,13 @@ async function startServer(port) {
   throw new Error("Static server failed to start");
 }
 
-test("90 levels load, recruit on every 5th up to 90, bosses on 10/20/30/40/50/60/70/80/90, handSwitchAt on 16 levels", () => {
-  assert.equal(CONFIG.levels.length, 90);
-  assert.equal(CONFIG.gold.par.length, 90);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90]);
-  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50, 60, 70, 80, 90]);
+test("105 levels load, recruit on every 5th up to 105, bosses on 10/20/30/40/50/60/70/80/90/100, handSwitchAt on 21 levels", () => {
+  assert.equal(CONFIG.levels.length, 105);
+  assert.equal(CONFIG.gold.par.length, 105);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.recruit).map((l) => l.n), [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105]);
+  assert.deepEqual(CONFIG.levels.filter((l) => l.boss).map((l) => l.n), [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
   const sw = CONFIG.levels.filter((l) => l.handSwitchAt > 0);
-  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59, 63, 67, 71, 74, 78, 82, 86, 89]);
+  assert.deepEqual(sw.map((l) => l.n), [33, 37, 41, 45, 49, 53, 55, 59, 63, 67, 71, 74, 78, 82, 86, 89, 92, 95, 98, 102, 105]);
   for (const l of sw) {
     assert.equal(l.switchHand, l.hand === "r" ? "l" : "r"); // to the other hand (55 begins left and goes right)
     assert.ok(Object.keys(l.switchSet).length >= 6);
@@ -208,7 +208,7 @@ test("Enemy ranged projectiles hit allied units standing in their path", () => {
   assert.ok(evs.some((e) => e.type === "allyhurt" && e.ally === ally.id));
 });
 
-test("E2E Playwright: the maps of 90 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
+test("E2E Playwright: the maps of 105 levels, hand switch modal, Treasure Chest, and tilted 2.5D + Mouse aim", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const browser = await chromium.launch({ channel: "chrome", headless: true });

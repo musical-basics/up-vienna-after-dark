@@ -164,16 +164,18 @@ export const NUMBERS = {
       cue: { count: 4, lines: 2, blast: { speed: 960, hit: 18, depth: 0.15, life: 1100 } },
       horde: { n: 2, most: 3 }, hold: { time: 2.2 } },
   ], horde: "operaghost", levels: {
-    // level 100, the Golden Hall: more than the Skeleton Quartet of level 90 to wear down; a quicker tempo (less time
-    // to step off a line he counts in), three of the house at a time from the start and a third cue before he rests,
-    // and shorter pauses (less time open); in his second phase two lines every cue and four of the house at most
+    // level 100, the Golden Hall: more than the Skeleton Quartet of level 90 to wear down; a quicker tempo and three
+    // beats counted in, not four (less time to step off his line), three of the house at a time and a third cue before
+    // he rests, shorter pauses (less time open); in his second phase quicker again, the house on twice, four of it at
+    // most. (Two lines from the start, or wider ones, and the fair test player lost half his runs: he could not step
+    // clear of both in three beats)
     100: { hp: 4200, exp: 920, coins: [66, 66], phases: [
-      { keep: 470, speed: 44, bpm: 108, act: ["cue", "horde", "cue", "hold", "cue", "rest"], pause: 0.55, rest: 0.9, take: 1.6,
-        cue: { count: 4, lines: 1, blast: { speed: 940, hit: 18, depth: 0.15, life: 1100 } },
-        horde: { n: 3, most: 3 }, hold: { time: 2.2 } },
-      { keep: 460, speed: 52, bpm: 132, act: ["cue", "horde", "cue", "hold", "cue"], pause: 0.4, rest: 0.7, take: 1.6,
-        cue: { count: 4, lines: 2, blast: { speed: 1000, hit: 18, depth: 0.15, life: 1100 } },
-        horde: { n: 3, most: 4 }, hold: { time: 1.8 } },
+      { keep: 470, speed: 44, bpm: 120, act: ["cue", "horde", "cue", "cue", "hold", "rest"], pause: 0.5, rest: 0.9, take: 1.6,
+        cue: { count: 3, lines: 1, blast: { speed: 960, hit: 18, depth: 0.15, life: 1100 } },
+        horde: { n: 3, most: 3 }, hold: { time: 2.0 } },
+      { keep: 460, speed: 52, bpm: 132, act: ["cue", "horde", "cue", "horde", "cue", "hold"], pause: 0.4, rest: 0.7, take: 1.6,
+        cue: { count: 3, lines: 2, blast: { speed: 1020, hit: 18, depth: 0.15, life: 1100 } },
+        horde: { n: 3, most: 4 }, hold: { time: 1.6 } },
     ] },
   } },
 };

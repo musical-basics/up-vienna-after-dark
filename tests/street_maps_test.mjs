@@ -25,7 +25,7 @@ const OPTS = { campaign: "vienna", control: "piano", difficulty: "normal", fire:
 const RING = { main: 61, coming: 35, lamp: 23 };
 
 test("each map holds its own fifteen levels: every level on exactly one map, once, each place where its map draws it", () => {
-  assert.equal(MAPS.length, 6);
+  assert.equal(MAPS.length, 7);
   const seen = new Map();
   for (let p = 0; p < MAPS.length; p++) {
     const [a, b] = rangeOf(p), stops = stopsOf(p, LEVELS);
@@ -45,11 +45,12 @@ test("each map holds its own fifteen levels: every level on exactly one map, onc
     }
   }
   for (const L of LEVELS) assert.ok(seen.has(L.n), `level ${L.n} is on no map`);
-  // map 6 holds 76 to 90; a level not made yet would wait there as a dim stop, coming
-  const coming = stopsOf(5, LEVELS).filter((st) => !st.L).map((st) => st.n);
-  const expectComing = Array.from({ length: 90 - LAST }, (_, i) => LAST + 1 + i);
+  // map 7 holds 91 to 105; a level not made yet would wait there as a dim stop, coming
+  const coming = stopsOf(6, LEVELS).filter((st) => !st.L).map((st) => st.n);
+  const expectComing = Array.from({ length: 105 - LAST }, (_, i) => LAST + 1 + i);
   assert.deepEqual(coming, expectComing);
   assert.equal(mapOf(60), 3); assert.equal(mapOf(61), 4); assert.equal(mapOf(75), 4); assert.equal(mapOf(76), 5); assert.equal(mapOf(90), 5);
+  assert.equal(mapOf(91), 6); assert.equal(mapOf(105), 6);
   assert.equal(mapOf(1), 0); assert.equal(mapOf(15), 0); assert.equal(mapOf(16), 1); assert.equal(mapOf(30), 1); assert.equal(mapOf(31), 2); assert.equal(mapOf(46), 3);
 });
 
@@ -110,10 +111,10 @@ test("map 4 is one road over the whole map: a stop of its own for every level, 5
   assert.deepEqual([+hat[1], +hat[2] + 62], [+at(53)[1], +at(53)[2]]);
 });
 
-test("each map's original drawing differs from the others (six drawings, not one)", () => {
+test("each map's original drawing differs from the others (seven drawings, not one)", () => {
   const r = { reached: 50, won: [] };
-  const draws = [0, 1, 2, 3, 4, 5].map((p) => drawMap(p, { r, sel: rangeOf(p)[0], levels: LEVELS, settings }));
-  assert.equal(new Set(draws).size, 6);
+  const draws = [0, 1, 2, 3, 4, 5, 6].map((p) => drawMap(p, { r, sel: rangeOf(p)[0], levels: LEVELS, settings }));
+  assert.equal(new Set(draws).size, 7);
   for (const s of draws) assert.ok(!s.includes("—"), "no em dashes in a map");
 });
 
@@ -185,8 +186,8 @@ test("E2E: each map draws its levels, no drawn stop overlaps another, names stay
   try {
     for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const { ctx, page, errors } = await boot(browser, url, size);
-      await setRun(page, LAST, 5);
-      for (const [p, sel] of [[0, 8], [1, 20], [2, 38], [3, 60], [4, 75], [5, LAST]]) {
+      await setRun(page, LAST, MAPS.length - 1);
+      for (const [p, sel] of [[0, 8], [1, 20], [2, 38], [3, 60], [4, 75], [5, 90], [6, LAST]]) {
         await page.evaluate((n) => __vad.UI.openMap(n), sel);
         await page.waitForSelector(`#map.show #map-sheet .mp-scroll[data-page="${p}"] svg`, { timeout: 5000 });
         const M = await mapNow(page), [a, b] = rangeOf(p), tag = `${size.width}x${size.height} map ${p + 1}`;
@@ -212,7 +213,7 @@ test("E2E: each map draws its levels, no drawn stop overlaps another, names stay
           for (const B of M.stops) if (B !== A) assert.ok(!hit(A.label, B), `${tag}: the name "${A.label.text}" runs into stop ${B.n}`);
           for (const B of labelled) if (B !== A && B.n > A.n) assert.ok(A.label.r <= B.label.l || B.label.r <= A.label.l || A.label.b <= B.label.t || B.label.b <= A.label.t, `${tag}: the names "${A.label.text}" and "${B.label.text}" overlap`);
         }
-        assert.equal(M.tabs.length, 6, tag);
+        assert.equal(M.tabs.length, 7, tag);
       }
       assert.deepEqual(errors, [], `${size.width}x${size.height}: no errors`);
       await ctx.close();
@@ -293,7 +294,7 @@ test("E2E: on a phone, upright or on its side (and on the computer), every stop 
     for (const size of [{ width: 390, height: 844 }, { width: 375, height: 667 }, { width: 430, height: 932 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
       const tag = `${size.width}x${size.height}`, { ctx, page, errors } = await boot(browser, url, size);
       // every map reached, every level won, the five boss stops open and beaten (each stop as large as it is ever drawn)
-      await setRun(page, LAST, 5);
+      await setRun(page, LAST, MAPS.length - 1);
       await page.evaluate(() => { __vad.run.bosses = [901, 902, 903, 904, 905]; });
       for (let p = 0; p < MAPS.length; p++) {
         const [a, b] = rangeOf(p), ns = [...range(a, Math.min(b, LAST)), ...(p === 0 ? [901, 902, 903, 904, 905] : [])];
@@ -319,13 +320,13 @@ test("E2E: the tabs go to any map reached, locked maps show locked, computer key
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
     const { ctx, page, errors } = await boot(browser, url);
-    // every map reached: all six tabs open
-    await setRun(page, LAST, 5);
+    // every map reached: all seven tabs open
+    await setRun(page, LAST, MAPS.length - 1);
     await page.evaluate(() => __vad.UI.openMap(38));
     await page.waitForSelector('#map.show .mp-scroll[data-page="2"]');
     let M = await mapNow(page);
-    assert.deepEqual(M.tabs.map((t) => t.text), ["1 to 15", "16 to 30", "31 to 45", "46 to 60", "61 to 75", "76 to 90"]);
-    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, true, false, false, false]);
+    assert.deepEqual(M.tabs.map((t) => t.text), ["1 to 15", "16 to 30", "31 to 45", "46 to 60", "61 to 75", "76 to 90", "91 to 105"]);
+    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, true, false, false, false, false]);
     assert.ok(M.tabs.every((t) => !t.locked && !t.disabled));
     // the mouse: a tab goes to its map, on the last level he reached there
     await page.click('#map-sheet .mp-tab[data-page="0"]');
@@ -333,10 +334,13 @@ test("E2E: the tabs go to any map reached, locked maps show locked, computer key
     M = await mapNow(page);
     assert.equal(M.sel, 15);
     assert.deepEqual(M.stops.map((s) => s.n).sort((a, b) => a - b), range(1, 15));
-    assert.deepEqual(M.tabs.map((t) => t.on), [true, false, false, false, false, false]);
+    assert.deepEqual(M.tabs.map((t) => t.on), [true, false, false, false, false, false, false]);
+    await page.click('#map-sheet .mp-tab[data-page="6"]');
+    await page.waitForSelector('.mp-scroll[data-page="6"]');
+    assert.equal((await mapNow(page)).sel, LAST);
     await page.click('#map-sheet .mp-tab[data-page="5"]');
     await page.waitForSelector('.mp-scroll[data-page="5"]');
-    assert.equal((await mapNow(page)).sel, LAST);
+    assert.equal((await mapNow(page)).sel, 90, "map 6: the last level on it");
     await page.click('#map-sheet .mp-tab[data-page="4"]');
     await page.waitForSelector('.mp-scroll[data-page="4"]');
     assert.equal((await mapNow(page)).sel, 75, "map 5: the last level on it");
@@ -393,9 +397,9 @@ test("E2E: the tabs go to any map reached, locked maps show locked, computer key
     await page.evaluate(() => __vad.UI.openMap(20));
     await page.waitForSelector('#map.show .mp-scroll[data-page="1"]');
     M = await mapNow(page);
-    assert.deepEqual(M.tabs.map((t) => t.locked), [false, false, true, true, true, true]);
-    assert.deepEqual(M.tabs.map((t) => t.disabled), [false, false, true, true, true, true]);
-    assert.deepEqual(M.tabs.map((t) => t.lock), [false, false, true, true, true, true]);
+    assert.deepEqual(M.tabs.map((t) => t.locked), [false, false, true, true, true, true, true]);
+    assert.deepEqual(M.tabs.map((t) => t.disabled), [false, false, true, true, true, true, true]);
+    assert.deepEqual(M.tabs.map((t) => t.lock), [false, false, true, true, true, true, true]);
     assert.deepEqual(M.stops.filter((s) => s.open).map((s) => s.n).sort((a, b) => a - b), range(16, 20));
     await page.click('#map-sheet .mp-tab[data-page="2"]', { force: true });
     assert.equal((await mapNow(page)).page, 1, "a locked map stays shut");
@@ -429,8 +433,8 @@ test("E2E: finishing level 15 (30, 45, 60, 75) turns the page to the next map, o
     assert.equal(turn.saved, 1, "the page turned is saved with the run");
     let M = await mapNow(page);
     assert.equal(M.sel, 16);
-    assert.deepEqual(M.tabs.map((t) => t.on), [false, true, false, false, false, false]);
-    assert.deepEqual(M.tabs.map((t) => t.locked), [false, false, true, true, true, true]);
+    assert.deepEqual(M.tabs.map((t) => t.on), [false, true, false, false, false, false, false]);
+    assert.deepEqual(M.tabs.map((t) => t.locked), [false, false, true, true, true, true, true]);
     await page.waitForTimeout(4400);
     assert.ok(await page.evaluate(() => !document.querySelector("#map-sheet .mp-leaf, #map-sheet .mp-chapter")), "the turn is over");
     // seen once: back to the map, no second turn
@@ -480,7 +484,21 @@ test("E2E: finishing level 15 (30, 45, 60, 75) turns the page to the next map, o
     assert.equal(turn.mapPage, 5);
     M = await mapNow(page);
     assert.equal(M.sel, 76);
-    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, false, false, false, true]);
+    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, false, false, false, true, false]);
+
+    // level 90 won: map 7, the last waltz
+    await setRun(page, 91, 5);
+    await page.evaluate(() => __vad.proceed());
+    await page.waitForSelector('#map.show .mp-scroll[data-page="6"]', { timeout: 5000 });
+    turn = await page.evaluate(() => ({ leafPage: document.querySelector("#map-sheet .mp-leaf svg")?.classList.contains("m6"), chapter: document.querySelector("#map-sheet .mp-chapter")?.textContent, mapPage: __vad.run.mapPage }));
+    assert.ok(turn.leafPage, "the leaf turning away is map 6");
+    assert.match(turn.chapter, /Map 7/);
+    assert.match(turn.chapter, /levels 91 to 105/);
+    assert.match(turn.chapter, /The last waltz/);
+    assert.equal(turn.mapPage, 6);
+    M = await mapNow(page);
+    assert.equal(M.sel, 91);
+    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, false, false, false, false, true]);
 
     // a run from before the maps were split, on level 38: its map is already seen, nothing turns
     await setRun(page, 38, null);
@@ -496,7 +514,7 @@ test("E2E: finishing level 15 (30, 45, 60, 75) turns the page to the next map, o
       await page.waitForSelector("#result.show", { timeout: 10000 });
       await page.waitForTimeout(420);
     };
-    await setRun(page, LAST, 5);
+    await setRun(page, LAST, MAPS.length - 1);
     await lose(20);
     await page.click("#res-map");
     await page.waitForSelector('#map.show .mp-scroll[data-page="1"]', { timeout: 5000 });
@@ -506,7 +524,7 @@ test("E2E: finishing level 15 (30, 45, 60, 75) turns the page to the next map, o
     await page.waitForSelector('#map.show .mp-scroll[data-page="2"]', { timeout: 5000 });
     M = await mapNow(page);
     assert.equal(M.sel, 38);
-    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, true, false, false, false]);
+    assert.deepEqual(M.tabs.map((t) => t.on), [false, false, true, false, false, false, false]);
     await lose(47);
     await page.evaluate(() => { __vad.press(53); __vad.lift(53); });   // the piano's F3
     await page.waitForSelector('#map.show .mp-scroll[data-page="3"]', { timeout: 5000 });

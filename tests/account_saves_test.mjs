@@ -187,7 +187,7 @@ test("two accounts and a guest in one browser: each sees only their own run", as
     // A again: A's run, not B's
     await b.as("user_A"); await b.reload();
     assert.match(await b.who(), /140 coins/);
-    assert.equal(await b.mapCount(), "2 of 90");
+    assert.equal(await b.mapCount(), "2 of 105");
 
     // another device (this browser's copy gone): the run comes from the server
     await b.page.evaluate(() => localStorage.removeItem("vienna-after-dark-run-chars@user_A"));
