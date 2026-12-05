@@ -35,6 +35,30 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Enemies hit 20% harder, and a bolt costs 20% more mana (2026-12-05)
+
+Lionel: "let's make enemies deal 20% more damage per hit and then let's make the fireball spells cost 20% more mana.
+Base, and this is, of course, base level for the mana cost of the fireball."
+
+- **Hits** (config `hits: 1.2`, `web/js/core.js` `diffOf`): every blow a creature or a boss lands on him or on his
+  soldiers is 1.2 times its number, in both campaigns, on Normal and on Hard (Hard is still twice Normal). It goes in with
+  the difficulty's damage, which every enemy blow passes through: a field mouse at level 1 hits 4.8 (its 4), a
+  scarecrow at level 3 11.2 (9.4 before), 6.7 of it through the shield.
+- **Mana** (config `fireball.mana: 1.2`, it was 1; `core.js` `pay`): what every wizard's bolt costs, the fireball, the
+  lightning, frost and ember and the priest's hymn. Für Elise's per-level share is a share of 1.2. No card or shop step
+  changes what a bolt costs; the cards, the lamps and the potion give mana, as before. The bar still shows whole
+  numbers, and a full bar fires every bolt it pays for (36 mana is 30 bolts).
+- **What it does** (tools/level_balance.mjs, 4 seeds a level, health left on average). The fair test player (a key
+  every 0.42 s): 1-15 100% (was 100), 16-30 93% (98), 31-45 88% (94), 46-60 73% (89), 61-75 83% (91), 76-90 83% (86); he
+  now loses 4 runs of 360, once on 24, twice on 55, once on 58 and once on 64, where he runs out of mana (with the
+  harder hits alone he wins every one). The slow one (0.6 s): 97% (98), 68% (85), 66% (73), 48% (56), 33% (45), 27%
+  (39); 319 runs won of 360 (347 before), and level 24 lost every time. Für Elise: the fair player wins every level, the
+  slow one loses level 8 once in 4. On Für Elise 1 to 3, which have no share of their own (a note costs the whole 1.2),
+  a quick player now runs out of mana now and then: the fair one 8 times a run on level 2 and 26 on level 3, never
+  before. He still wins them.
+- Tests: `tests/harder_hits_test.mjs` (both factors, every blow and every boss, and the test players on 1 to 50), and
+  the balance tests of 51 to 90 say what holds now.
+
 ## Every character has 30% less health (2026-12-04)
 
 Lionel: "Reduce the base health of every character by 30%, including reducing their base by 30%. That will affect all

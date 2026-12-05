@@ -11,7 +11,8 @@
 // What is checked: a known creature's blow is 1.2 times its number; the very same fight with the factor and without
 // it has the same blows, each 1.2 times as hard (melee, thrown, charging, flying, every boss, and on a soldier); a
 // bolt costs 1.2 at a level with no share of its own, and the level's share of 1.2 where it has one; a full bar fires
-// as many bolts as 1.2 goes into it, the last one too, and not one more.
+// as many bolts as 1.2 goes into it, the last one too, and not one more; and what it does to the test players on 1 to
+// 50, which no other balance test plays (51 to 90: tests/levels_51_60_test.mjs, levels_61_75, levels_76_90).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -20,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { CONFIG } from "../web/js/config.js";
 import { compileLevels, settingsOf } from "../web/js/levels.js";
 import * as core from "../web/js/core.js";
-import { loadVienna } from "../tools/level_balance.mjs";
+import { loadVienna, levelReport } from "../tools/level_balance.mjs";
 
 const WEB = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), "web");
 const read = (p) => JSON.parse(fs.readFileSync(path.join(WEB, p), "utf8"));
@@ -62,7 +63,7 @@ function blows(cfg, level, { boss = null, soldier = false, secs = 40 } = {}) {
   for (let t = 0; t < secs; t += 1 / 60) {
     core.step(g, 1 / 60);
     for (const ev of core.drain(g)) {
-      if (ev.type === "hurt") out.push({ who: "him", kind: ev.kind, n: ev.taken + ev.shielded });
+      if (ev.type === "hurt") out.push({ who: "him", kind: ev.kind, n: Math.round((ev.taken + ev.shielded) * 1e6) / 1e6 });      // the whole blow, before his shield
       if (ev.type === "allyhurt") out.push({ who: "soldier", kind: ev.kind, n: ev.n });
     }
   }
@@ -138,4 +139,25 @@ test("a bolt costs 1.2 mana, the level's share of 1.2 where a level has one (Fü
     assert.ok(w.wizard.mana >= 0 && w.wizard.mana < 1.2, `and what is left is less than a bolt, never below nothing (${w.wizard.mana})`);
     assert.ok(w.stats.dry >= 1, "the one more is dry");
   }
+});
+
+// the test players of tools/level_balance.mjs on 1 to 50, as measured with both changes in (before them: every run of
+// the 200 won by both). The fair one (a key every 0.42 s) runs dry on 24 (Belvedere Gardens) and loses one run of 4
+// there; the slow one (0.6 s) loses 24 every time, and once each on 27, 28, 38 and 49 (192 of 200). Health left on
+// average, fair: 99.6% on 1 to 15, 93.4% on 16 to 30, 87.7% on 31 to 45 (100, 98, 94 before); slow: 97.2%, 68.4%,
+// 65.7% (98, 85, 73 before). A level that loses more than that, or a band that falls well below it, is a change
+test("balance on 1 to 50: the fair player wins every run but one on 24, the slow one all but 24 and four others", () => {
+  const seeds = 4, of = (a, b, beat) => { const out = []; for (let n = a; n <= b; n++) out.push(levelReport(CFG, n, { seeds, beat })); return out; };
+  const left = (rs, a, b) => { const x = rs.filter((R) => R.n >= a && R.n <= b); return x.reduce((s, R) => s + R.left, 0) / x.length; };
+  const fair = of(1, 50, 0.42), FAIR = { 24: 1 };
+  for (const R of fair) {
+    assert.ok(R.wins >= seeds - (FAIR[R.n] || 0), `level ${R.n} (${R.name}) at 0.42 s a key: won ${R.wins} of ${seeds}`);
+    assert.ok(R.left >= 0.4, `level ${R.n} at 0.42 s a key: health left ${Math.round(R.left * 100)}%`);
+  }
+  for (const [a, b, least] of [[1, 15, 0.95], [16, 30, 0.88], [31, 45, 0.83]]) assert.ok(left(fair, a, b) >= least, `${a} to ${b} at 0.42 s a key: ${Math.round(left(fair, a, b) * 100)}% left`);
+  const slow = of(1, 50, 0.6), SLOW = { 24: 4 };
+  for (const R of slow) assert.ok(R.wins >= seeds - (SLOW[R.n] ?? 1), `level ${R.n} (${R.name}) at 0.6 s a key: won ${R.wins} of ${seeds}`);
+  const won = slow.reduce((s, R) => s + R.wins, 0);
+  assert.ok(won >= 192, `1 to 50 at 0.6 s a key: won ${won} of ${50 * seeds}`);
+  for (const [a, b, least] of [[1, 15, 0.92], [16, 30, 0.63], [31, 45, 0.6]]) assert.ok(left(slow, a, b) >= least, `${a} to ${b} at 0.6 s a key: ${Math.round(left(slow, a, b) * 100)}% left`);
 });

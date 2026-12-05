@@ -44,6 +44,9 @@ async function startServer(port) {
 function playThrough(level, { wizard = 1, fire = "each", seed = 3 } = {}) {
   const g = core.createGame({ cfg, level, seed, fire, wizard });
   g.wizard.hp = g.wizard.maxHp = 1e6;
+  // and his mana: this is about what a phrase does, not what it costs. He plays a note every 0.1 s, and since a bolt
+  // costs 1.2 (2026-12-05) he ran dry on level 3, where a note costs the whole of it, and a phrase went unfinished
+  g.wizard.mana = g.wizard.maxMana = 1e6;
   const log = { t: 0, switches: 0, onePass: [], even: [], levelups: [] };
   let hand = g.hand;
   const tick = (h) => { core.step(g, h); log.t += h; for (const o of g.out.splice(0)) if (o.type === "levelup") log.levelups.push({ hp: g.wizard.hp, max: g.wizard.maxHp, mana: g.wizard.mana, maxMana: g.wizard.maxMana }); };
