@@ -2,7 +2,7 @@
 // recruitment, the shop. The rules are in campaign.js and convert.js; here they get a face.
 import * as camp from "./campaign.js";
 import * as con from "./convert.js";
-import { words, nameOfCard, levelOfCard, powersOf } from "./powers.js";
+import { words, nameOfCard, levelOfCard, powersOf, stepsAt, ghostOf } from "./powers.js";
 import { engrave, paint } from "./notation.js";
 import { letterOf, nameOf } from "./phrases.js";
 import { CARD, SPELL, PLACE, HAT, SHOP, GHOST } from "./icons.js";
@@ -318,7 +318,7 @@ export function createCampaignUI(X) {
   // potions in his bag, his army behind him. In the middle a mirror shows him as he is now, drawn by the game's own art
   // (its snap), and what is bought flies into it. Upright on a phone: the mirror first, then the bag, then the rest in one
   // column. What things cost, their steps and limits, and why one cannot be bought are campaign.js's; this is their face
-  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["That is the last of them, and you have it."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."], ghost: ["He is not mine to sell. Win him first, then come back."] };
+  const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["Every recruitment brings you a whole army already."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."], ghost: ["He is not mine to sell. Win him first, then come back."] };
   const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
   // the groups, as they read; a ware config.js adds later goes where its shelf says (kit)
   const KIT = { hands: ["staff", "sword", "shield"], charms: ["purse", "chant", "heal"], ghosts: ["beethoven", "mozart"], bag: ["health", "mana", "grenade", "revive"], army: ["budget", "swordsman", "archer", "knight", "mage", "cannon"] };
@@ -329,36 +329,47 @@ export function createCampaignUI(X) {
     return out;
   }
   const HEAD = { hands: (h) => `In ${h.his} hands`, charms: (h) => `Charms about ${h.him}`, ghosts: (h) => `Ghosts at ${h.his} shoulders`, bag: (h) => `In ${h.his} bag`, army: (h) => `Behind ${h.him}, ${h.his} army` };
+  // (no "3 steps each": an upgrade has no last step)
   const SUB = { hands: "kept for good", charms: "kept for good", ghosts: "won from bosses", bag: "used up in a fight" };
-  const sub = (k, ids) => { const m = [...new Set(ids.map((id) => camp.thing(CONFIG, id).most))]; return SUB[k] + (k !== "bag" && k !== "ghosts" && m.length === 1 && Number.isFinite(m[0]) ? `, ${m[0]} steps each` : ""); };
+  const sub = (k) => SUB[k] || "";
   // what he has now and what the next step makes of it: its words (in his spell's own, when it has some: the priest's
-  // notes turn), and its worth after n steps
+  // notes turn), and how its number is shown ("+": an amount, "%": a share); the numbers are what n steps come to
+  // (powers.js stepsAt, as in a fight; the barracks: soldiers a recruitment)
   const NOW = {
-    staff: [{ says: "Bolts hit", hymn: "Notes turn" }, (n, t) => `+${n * t.gives}`], sword: ["Sword cuts", (n, t) => `+${n * t.gives}`], shield: ["Shield takes", (n, t) => `${Math.round(n * t.gives * 100)}%`],
-    purse: ["Coin reach", (n, t) => `+${n * t.gives}`], chant: ["Recruits slower", (n, t) => `${Math.round(n * t.gives * 100)}%`], heal: ["Green notes heal", (n, t) => `+${n * t.gives}`],
-    budget: ["Each recruitment", (n, t) => `${CONFIG.recruit.soldiers + n * t.gives}`],
+    staff: [{ says: "Bolts hit", hymn: "Notes turn" }, "+"], sword: ["Sword cuts", "+"], shield: ["Shield takes", "%"],
+    purse: ["Coin reach", "+"], chant: ["Recruits slower", "%"], heal: ["Green notes heal", "+"], budget: ["Each recruitment", ""],
   };
-  const num = (v) => String(Math.round(v * 10) / 10);
   function parts(id) {
-    const r = run(), t = camp.thing(CONFIG, id), n = Math.min(t.most, camp.owned(CONFIG, r, id)), end = n >= t.most;
+    const r = run(), t = camp.thing(CONFIG, id), n = camp.owned(CONFIG, r, id), end = camp.refused(CONFIG, r, id) === "all";
     if (t.unit) return [["With you", `${n}`, null]];
     if (t.shelf === "items") return [["In your bag", Number.isFinite(t.most) ? `${n} of ${t.most}` : `${n}`, null]];
+    // a ghost: each {key} in his steps' words, the words before it its label and those after it its unit ("back in
+    // {again} s": back in 60 s → 50 s)
     if (t.ghost) {
-      const K = CONFIG.ghosts[t.ghost], at = (key, i) => (i ? t[key][i - 1] : K[key]), lab = t.says.split("{damage}")[0].trim() || "Blows";
-      return [[lab, num(at("damage", n)), end ? null : num(at("damage", n + 1))], ["back in", `${at("again", n)} s`, end ? null : `${at("again", n + 1)} s`]];
+      const now = ghostOf(CONFIG, t.ghost, n), next = ghostOf(CONFIG, t.ghost, n + 1);
+      return [...t.says.matchAll(/([^{}]*?)\{(\w+)\}([^{},]*)/g)].filter(([, , key]) => typeof now[key] === "number").map(([, before, key, after], i) => {
+        const lab = before.replace(/^[\s,;:]+|[\s,;:]+$/g, "") || (i ? "" : "Blows"), unit = after.trim() ? ` ${after.trim()}` : "", [a, b] = camp.twoOf(now[key], next[key]);
+        return [lab, a + unit, b + unit];
+      });
     }
-    const N = NOW[id], Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1], lab = N && (typeof N[0] === "string" ? N[0] : N[0][Z.spell] || N[0].says);
-    return N ? [[lab, N[1](n, t), end ? null : N[1](n + 1, t)]] : [];
+    const N = NOW[id], Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1];
+    if (!N) return [];
+    const lab = typeof N[0] === "string" ? N[0] : N[0][Z.spell] || N[0].says, how = N[1];
+    const worth = (k) => (id === "budget" ? camp.soldiersOf(CONFIG, { shop: { budget: k } }) : stepsAt(CONFIG, id, k)), [a, b] = camp.twoOf(worth(n), worth(n + 1), how === "%");
+    const show = (s) => (how === "+" ? `+${s}` : how === "%" ? `${s}%` : s);
+    return [[lab, show(a), end ? null : show(b)]];
   }
   // why not, in a few words on the thing itself, and in a line under its words
   function why(id, no) {
     const r = run(), t = camp.thing(CONFIG, id);
-    return { coins: `${camp.priceOf(CONFIG, r, id) - r.gold} coins short`, all: `All ${t.most} steps`, full: t.most === 1 ? "In your bag" : "Your bag is full", party: "Your army is full",
+    return { coins: `${camp.priceOf(CONFIG, r, id) - r.gold} coins short`, all: "A whole army", full: t.most === 1 ? "In your bag" : "Your bag is full", party: "Your army is full",
       level: `Comes after level ${t.level}`, ghost: t.ghost && `Win ${CONFIG.ghosts[t.ghost].short}'s ghost first` }[no] || "";
   }
   const whyLine = (id, no) => { const t = camp.thing(CONFIG, id), K = t.ghost && CONFIG.ghosts[t.ghost]; return no === "ghost" ? `${why(id, no)}: he comes with level ${K.level}` : no === "party" ? `${run().allies.length} of ${CONFIG.recruit.party} walk with you` : why(id, no); };
   const LOCK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4.5" y="11" width="15" height="10" rx="2.5" fill="currentColor"/></svg>`;
-  const pips = (id) => { const t = camp.thing(CONFIG, id), n = camp.owned(CONFIG, run(), id); return !t.unit && t.shelf !== "items" && Number.isFinite(t.most) && t.most <= 5 ? `<span class="pp">${Array.from({ length: t.most }, (_, i) => `<i class="${i < n ? "on" : ""}${U.fresh === id && i === n - 1 ? " new" : ""}"></i>`).join("")}</span>` : ""; };
+  // the step he is on, beside its name as a card shows its level ("Step 5"); none before the first (no pips: there is
+  // no last step)
+  const stepOf = (id) => { const t = camp.thing(CONFIG, id), n = camp.owned(CONFIG, run(), id); return !t.unit && t.shelf !== "items" && n > 0 ? ` <span class="st${U.fresh === id ? " new" : ""}">Step ${n}</span>` : ""; };
   function plate(id, no, key) {
     const t = camp.thing(CONFIG, id);
     if (no === "all" || no === "full") return `<span class="plate done"><i>✓</i>${esc(why(id, no))}</span>`;
@@ -370,8 +381,8 @@ export function createCampaignUI(X) {
     const r = run(), t = camp.thing(CONFIG, id), no = camp.refused(CONFIG, r, id), key = keys[id], locked = no === "level" || no === "ghost";
     const cls = no === "coins" ? "is-short" : no === "all" || no === "full" || no === "party" ? "is-done" : locked ? "is-locked" : "";
     const says = t.ghost ? CONFIG.ghosts[t.ghost].says : camp.saysOf(CONFIG, r, id);
-    const line = locked ? `<span class="nx why">${esc(whyLine(id, no))}</span>` : `<span class="nx">${parts(id).map(([lab, now, next]) => `<span class="nn"><span class="lab">${esc(lab)}</span> <em>${esc(now)}</em>${next ? ` <i>→</i> <strong>${esc(next)}</strong>` : ""}</span>`).join(" ")}${no === "party" ? ` <span class="nn why">${esc(whyLine(id, no))}</span>` : ""}${pips(id)}</span>`;
-    return `<button type="button" class="ware ${look} ${cls}" data-id="${id}"${key ? ` data-note="${key}"` : ""}><span class="ico">${SHOP[id] || GHOST[t.ghost] || ""}</span><b class="nm">${esc(t.name)}</b><span class="says">${esc(says)}</span>${line}${plate(id, no, key)}</button>`;
+    const line = locked ? `<span class="nx why">${esc(whyLine(id, no))}</span>` : `<span class="nx">${parts(id).map(([lab, now, next]) => `<span class="nn"><span class="lab">${esc(lab)}</span> <em>${esc(now)}</em>${next ? ` <i>→</i> <strong>${esc(next)}</strong>` : ""}</span>`).join(" ")}${no === "party" ? ` <span class="nn why">${esc(whyLine(id, no))}</span>` : ""}</span>`;
+    return `<button type="button" class="ware ${look} ${cls}" data-id="${id}"${key ? ` data-note="${key}"` : ""}><span class="ico">${SHOP[id] || GHOST[t.ghost] || ""}</span><b class="nm">${esc(t.name)}${stepOf(id)}</b><span class="says">${esc(says)}</span>${line}${plate(id, no, key)}</button>`;
   }
   // the mirror: him (the art draws him into #sh-fig), his ghosts at his shoulders, a few of his soldiers behind him and
   // how many more, and his bag at his feet
@@ -404,7 +415,7 @@ export function createCampaignUI(X) {
   function paintShop(keep) {
     const r = run(), g = kit(), keys = camp.shopKeys(CONFIG, X.hand?.() || "r"), Z = CONFIG.wizards[r.wizard] || CONFIG.wizards[1], h = Z.she ? { his: "her", him: "her" } : { his: "his", him: "him" };
     $("sh-coins").textContent = r.gold;
-    for (const k of Object.keys(HEAD)) { const head = $("sh-h-" + k); head.innerHTML = `${HEAD[k](h)} <small>${k === "army" ? "" : sub(k, g[k])}</small>`; head.hidden = !g[k].length; }
+    for (const k of Object.keys(HEAD)) { const head = $("sh-h-" + k); head.innerHTML = `${HEAD[k](h)} <small>${k === "army" ? "" : sub(k)}</small>`; head.hidden = !g[k].length; }
     $("sh-hands").innerHTML = g.hands.map((id) => ware(id, "w-row c-blue", keys)).join("");
     $("sh-charms").innerHTML = g.charms.map((id) => ware(id, "w-row c-blue", keys)).join("");
     $("sh-ghosts").innerHTML = g.ghosts.map((id) => ware(id, "w-row c-blue w-ghost", keys)).join("");

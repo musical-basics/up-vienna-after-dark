@@ -155,8 +155,9 @@ test("a ghost rests, counting down, and can be called again; the shop's steps ma
     }
     assert.equal(new Set(said).size, 4, `every step says something new: ${said.join(" | ")}`);
     assert.deepEqual(prices, [90, 140, 216]);
-    assert.equal(camp.refused(CONFIG, r, who), "all");
-    assert.ok(!/→/.test(said[3]), "all of it: only what he has");
+    // no last step (tests/shop_no_cap_test.mjs): the fourth is for sale, and says what it makes of him
+    assert.equal(camp.refused(CONFIG, r, who), null, "a step past the third");
+    assert.ok(/→/.test(said[3]), "after three steps: what he has, and what the next makes of it");
   }
   assert.equal(camp.saysOf(CONFIG, { ...camp.newRun(1), ghosts: { beethoven: true } }, "beethoven"), "Knocks 3.2 → 3.8, back in 90 → 80 s");
 

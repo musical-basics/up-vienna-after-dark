@@ -29,8 +29,9 @@ const CAP = CONFIG.recruit.party;
 const KINDS = ["swordsman", "archer", "knight", "swordsman", "mage", "cannon"];
 const RECRUITS = CONFIG.levels.filter((l) => l.recruit).map((l) => l.n);
 const run = (g, secs) => { for (let i = 0; i < Math.round(secs * 60); i++) { core.step(g, 1 / 60); core.drain(g); } };
-// a run with a barracks of the biggest size: every recruitment brings five
-const barracks = () => { const r = camp.newRun(5); r.shop.budget = CONFIG.shop.barracks.budget.most; return r; };
+// a run with a barracks three steps bigger (where its steps used to end; it has no last step now): every recruitment
+// brings five
+const barracks = () => { const r = camp.newRun(5); r.shop.budget = 3; return r; };
 // a run that has won every recruitment level, to the end, nobody falling
 function recruited(r = barracks()) {
   const steps = [];

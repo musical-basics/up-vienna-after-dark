@@ -1,7 +1,7 @@
 // The campaign: a run through the levels that is kept. Plain data in, plain data
 // out (it is stored as JSON); no page, no clock and no chance of its own.
 import { rngOf } from "./core.js";
-import { levelOfCard, valueAt } from "./powers.js";
+import { levelOfCard, valueAt, stepsAt, ghostOf } from "./powers.js";
 import { shareOf } from "./party.js";
 
 // the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
@@ -131,9 +131,9 @@ export function afterLevel(cfg, run, level, s) {
   if (next) run.reached = Math.max(run.reached, next.n);
   if (L.recruit && places(cfg, run, level) > 0) run.todo.push("recruit:" + level);
 }
-// how many soldiers a recruitment brings: two, and one more for every bigger barracks; when the
-// level is played again, only as many as are missing from what could have come by now
-export const soldiersOf = (cfg, run) => cfg.recruit.soldiers + Math.min(cfg.shop.barracks.budget.most, run.shop.budget | 0) * cfg.shop.barracks.budget.gives;
+// how many soldiers a recruitment brings: two, and one more for every bigger barracks (it has no last step), never more
+// than a whole army; when the level is played again, only as many as are missing from what could have come by now
+export const soldiersOf = (cfg, run) => Math.min(cfg.recruit.party, cfg.recruit.soldiers + stepsAt(cfg, "budget", run.shop && run.shop.budget));
 export function places(cfg, run, level) {
   const each = soldiersOf(cfg, run), rounds = cfg.levels.filter((l) => l.recruit && (run.won.includes(l.n) || l.n === level)).length;
   return Math.max(0, Math.min(each, rounds * each - run.allies.filter((a) => !a.paid).length, cfg.recruit.party - run.allies.length));
@@ -163,17 +163,26 @@ export function enlist(cfg, run, level, kinds) {
 /* --------------------------------------------------------------------- the shop -- */
 export const SHELVES = ["items", "upgrades", "barracks"];
 export const thing = (cfg, id) => { for (const k of SHELVES) if (cfg.shop[k][id]) return { ...cfg.shop[k][id], id, shelf: k }; return null; };
-// how many of it he has: items in the bag, upgrades and the barracks for good, soldiers who walk with him
+// how many of it he has: items in the bag, upgrades and the barracks for good (the steps he is on), soldiers who walk
+// with him
 export const owned = (cfg, run, id) => { const t = thing(cfg, id); return t.unit ? run.allies.filter((a) => a.kind === t.unit).length : t.shelf === "items" ? run.bag[id] | 0 : run.shop[id] | 0; };
-export function priceOf(cfg, run, id) { const t = thing(cfg, id); return Math.round(t.price * Math.pow(t.more, run.bought[id] | 0)); }
-// why it cannot be bought now, or null
+// what the next one costs: price, then `more` times the one before. An upgrade has no last step: past its first
+// shop.first steps (today's prices) each costs shop.past of the third one's price more than the one before (config.js)
+export function priceOf(cfg, run, id) {
+  const t = thing(cfg, id), k = Math.max(0, run.bought[id] | 0), S = cfg.shop;
+  if (t.unit || t.shelf === "items" || k < S.first) return Math.round(t.price * Math.pow(t.more, k));
+  return Math.round(t.price * Math.pow(t.more, S.first - 1) * (1 + S.past * (k - S.first + 1)));
+}
+// why it cannot be bought now, or null. An upgrade is never "all": it has no last step. Only the bigger barracks stops
+// selling, once a recruitment brings a whole army
 export function refused(cfg, run, id) {
   const t = thing(cfg, id);
   if (!t) return "nothing";
   if (t.level && !run.won.includes(t.level)) return "level";
   if (t.ghost && !(run.ghosts && run.ghosts[t.ghost])) return "ghost";      // a ghost's steps: not before he has that ghost
   if (t.unit) return run.allies.length >= cfg.recruit.party ? "party" : run.gold < priceOf(cfg, run, id) ? "coins" : null;
-  if (owned(cfg, run, id) >= t.most) return t.shelf === "items" ? "full" : "all";
+  if (t.shelf === "items" && owned(cfg, run, id) >= t.most) return "full";
+  if (id === "budget" && soldiersOf(cfg, run) >= cfg.recruit.party) return "all";
   return run.gold < priceOf(cfg, run, id) ? "coins" : null;
 }
 export function buy(cfg, run, id) {
@@ -185,15 +194,22 @@ export function buy(cfg, run, id) {
   if (t.unit) run.allies.push(soldier(cfg, run, t.unit, { paid: true })); else if (t.shelf === "items") run.bag[id]++; else run.shop[id] = (run.shop[id] | 0) + 1;
   return true;
 }
-// what it says on the shelf: in the words of his spell when it has some (the priest's notes turn instead of hitting).
-// A ghost's steps say what he has now and what the next step makes of it ("3.2 → 3.8"), and once they are all his, what
-// he has
+// what it says on the shelf: in the words of his spell when it has some (the priest's notes turn instead of hitting);
+// {gives} is what the next step adds. A ghost's steps say what he has now and what the next step makes of it
+// ("3.2 → 3.8"): there is always a next one
 export function saysOf(cfg, run, id) {
-  const t = thing(cfg, id), Z = cfg.wizards[run.wizard] || cfg.wizards[1];
-  if (!t.ghost) return ((Z.spell && t[Z.spell]) || t.says).replace("{gives}", t.gives);
-  const n = Math.min(t.most, (run.shop && run.shop[id]) | 0), K = cfg.ghosts[t.ghost];
-  const at = (key, i) => (i ? t[key][i - 1] : K[key]), num = (v) => String(Math.round(v * 10) / 10);
-  return t.says.replace(/\{(damage|again)\}/g, (m, key) => (n < t.most ? `${num(at(key, n))} → ${num(at(key, n + 1))}` : num(at(key, n))));
+  const t = thing(cfg, id), Z = cfg.wizards[run.wizard] || cfg.wizards[1], n = (run.shop && run.shop[id]) | 0;
+  if (!t.ghost) return ((Z.spell && t[Z.spell]) || t.says).replace("{gives}", () => twoOf(stepsAt(cfg, id, n + 1) - stepsAt(cfg, id, n), 0)[0]);
+  const now = ghostOf(cfg, t.ghost, n), next = ghostOf(cfg, t.ghost, n + 1);
+  return t.says.replace(/\{(\w+)\}/g, (m, key) => (typeof now[key] === "number" ? twoOf(now[key], next[key]).join(" → ") : m));
+}
+// what he has and what the next step makes of it, as the shop shows them: to one place (a share in whole percent), or
+// to as many more as it takes to tell them apart, two at most (far past step 3 a share or a rest moves by little)
+export function twoOf(a, b, pc = false) {
+  for (let d = pc ? 0 : 1; ; d++) {
+    const f = (v) => String(Math.round(v * (pc ? 100 : 1) * 10 ** d) / 10 ** d);
+    if (f(a) !== f(b) || d >= 2) return [f(a), f(b)];
+  }
 }
 // the note that buys each thing on the shelf (its badge), for the hand the keys are laid for. The bag is on the keys that
 // use it in a fight (config hands: health, mana, a grenade) and the spring on the G beside them; the ghosts, his hands and
@@ -211,8 +227,9 @@ export function shopKeys(cfg, hand = "r") {
   const h = hand === "l" ? "l" : "r", H = cfg.hands[h];
   return { ...SHOP_KEYS.both, ...SHOP_KEYS[h], health: H.health, mana: H.mana, grenade: H.grenade };
 }
-// what everything there is would cost (once each item, every upgrade to its end; soldiers apart)
-export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : t.most); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }
+// what everything there is would cost: once each item, every upgrade to step shop.first (3, where the steps used to
+// end; past it they have no end); soldiers apart. Finite, whatever is added to the shelves
+export function everything(cfg) { let sum = 0; for (const k of SHELVES) for (const t of Object.values(cfg.shop[k])) if (!t.unit) for (let i = 0; i < (k === "items" ? 1 : cfg.shop.first); i++) sum += Math.round(t.price * Math.pow(t.more, i)); return sum; }
 export const nextTodo = (run) => { const t = run.todo[0]; if (!t) return null; const [what, n] = t.split(":"); return what === "ghost" ? { what, who: n } : { what, level: +n }; };
 
 export function postCardAction(midi) {

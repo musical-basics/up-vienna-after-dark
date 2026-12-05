@@ -420,8 +420,26 @@ export const CONFIG = {
   /* -------------------------------------------------------------------- the shop */
   // coins buy items (used up), upgrades (kept) and what the barracks may do. price: the
   // first one's; more: each further one costs that many times the one before; most: so
-  // many; gives: what one level of it is worth
+  // many (an item in the bag; an upgrade has no most); gives: what one step of it is worth
   shop: {
+    // No upgrade has a last step (Lionel, 2026-12-04: "remove the limit from the upgrades in the shop"), as no card has
+    // a last level: the staff, the sword, the shield, the charms, every ghost's steps and the bigger barracks can be
+    // bought again and again (powers.js stepsAt says what n steps come to). The bag and the soldiers keep their limits.
+    // What the next step costs (campaign.js priceOf): price, then `more` times the one before for the first `first`
+    // steps, today's prices (3: where the steps used to end); past them each step costs `past` of the third step's
+    // price more than the one before, a straight line, so the next step is never out of reach.
+    // The arithmetic. A fair player (tools/level_balance.mjs, 3 seeds a level, every level won, no chests, no shop)
+    // brings home after a level: about 190 coins at levels 51 to 60, 290 at 61 to 70, 840 at 71 to 80, 950 at 81 to 90.
+    // Step 3 costs 135 to 228 (sword to barracks; the staff 204). At past 0.35 a step goes up by a third of that each
+    // time, as step 3 went up from step 2 (1.5 and 1.55 make that 0.33 and 0.35). The staff: step 4 276, step 5 347
+    // (1.5 and 2 levels' coins at 51 to 60), step 10 705 (2.5 levels at 61 to 70), step 20 1419 (1.5 levels at 81 to 90).
+    // The barracks, the dearest: 308, 388, 787, 1586. With soldiers and potions to buy too, a step past 3 is a few
+    // levels' savings, never dozens. Going on at 1.55 instead, step 10 of the staff would be 4391 and step 20 350,925
+    first: 3, past: 0.35,
+    // every ghost's steps past their lists, as a card's grow (a ghost's own grow wins): his rest (`again`, 60 s at step
+    // 3) falls toward half a minute and never reaches it (45 s at step 5, 37 at 10, 33 at 20), so a ghost bought to any
+    // step is still a summon for the hard moment, not a spell for every fight. A ghost added later goes the same way
+    ghostGrow: { again: 30 },
     items: {
       mana:    { name: "Mana potion", price: 30, more: 1.15, most: Infinity, says: "Full mana, drunk in the fight with its key" },
       health:  { name: "Health potion", price: 38, more: 1.15, most: Infinity, says: "Half his health, drunk in the fight with its key", share: 0.5 },
@@ -429,21 +447,30 @@ export const CONFIG = {
       revive:  { name: "Spare spring", price: 140, more: 1.6, most: 1, says: "When he falls it winds him up again, once", share: 0.5, safe: 2 },
     },
     upgrades: {
-      // a wizard whose spell has words of its own says them (the priest: hymn), as the cards do
-      staff:  { name: "A better staff", price: 85, more: 1.55, most: 3, gives: 1, says: "Every bolt hits {gives} harder", hymn: "Every note turns {gives} more, and heals more in a boss fight" },
-      sword:  { name: "Longer sword", price: 60, more: 1.5, most: 3, gives: 2, says: "The sword cuts {gives} deeper" },
-      shield: { name: "Bigger shield", price: 65, more: 1.5, most: 3, gives: 0.06, says: "Takes 6% more of every blow" },
-      purse:  { name: "Purse magnet", price: 50, more: 1.5, most: 3, gives: 70, says: "Coins come from farther off" },
-      chant:  { name: "The priest's chant", price: 70, more: 1.5, most: 3, gives: 0.1, says: "Recruits walk 10% slower" },
-      heal:   { name: "Healing", price: 60, more: 1.5, most: 3, gives: 6, says: "Green notes heal {gives} more" },
+      // a wizard whose spell has words of its own says them (the priest: hymn), as the cards do. An amount (gives: one
+      // number) goes on by it at every step. A share is a list of what its steps come to (today's three), and past them
+      // goes toward the ceiling in its grow, as a card's share does, never there
+      staff:  { name: "A better staff", price: 85, more: 1.55, gives: 1, says: "Every bolt hits {gives} harder", hymn: "Every note turns {gives} more, and heals more in a boss fight" },
+      sword:  { name: "Longer sword", price: 60, more: 1.5, gives: 2, says: "The sword cuts {gives} deeper" },
+      // his own shield takes 40% (shield above): with the shop's it comes near 80% and never gets there, so a card
+      // still adds something before the whole shield stops at 85% (powers.js). 24% at step 4, 27 at 5, 34 at 10, 37 at 20
+      shield: { name: "Bigger shield", price: 65, more: 1.5, gives: [0.06, 0.12, 0.18], grow: { gives: 0.4 }, says: "Takes more of every blow" },
+      purse:  { name: "Purse magnet", price: 50, more: 1.5, gives: 70, says: "Coins come from farther off" },
+      // recruits walk at no less than 40% of their pace however long he chants: they still come, and the round still
+      // ends. 40% slower at step 4, 45 at 5, 53 at 10, 57 at 20
+      chant:  { name: "The priest's chant", price: 70, more: 1.5, gives: [0.1, 0.2, 0.3], grow: { gives: 0.6 }, says: "Recruits walk slower, never to a stop" },
+      heal:   { name: "Healing", price: 60, more: 1.5, gives: 6, says: "Green notes heal {gives} more" },
       // a ghost's steps, on the shelf once he has won that ghost (Lionel, #3799): each makes his blows harder and brings
       // him back sooner. damage: a knock (a golden bolt) after each step; again: seconds before he can be called again.
+      // Past the lists his damage goes on by its last step and his rest toward the shop's ghostGrow (above).
       // In its words {damage} and {again} are what he has now and what the next step makes of it
-      beethoven: { name: "Beethoven's ghost", ghost: "beethoven", price: 90, more: 1.55, most: 3, damage: [3.8, 4.4, 5], again: [80, 70, 60], says: "Knocks {damage}, back in {again} s" },
-      mozart:    { name: "Mozart's ghost", ghost: "mozart", price: 90, more: 1.55, most: 3, damage: [7, 8, 9], again: [80, 70, 60], says: "Golden bolts {damage}, back in {again} s" },
+      beethoven: { name: "Beethoven's ghost", ghost: "beethoven", price: 90, more: 1.55, damage: [3.8, 4.4, 5], again: [80, 70, 60], says: "Knocks {damage}, back in {again} s" },
+      mozart:    { name: "Mozart's ghost", ghost: "mozart", price: 90, more: 1.55, damage: [7, 8, 9], again: [80, 70, 60], says: "Golden bolts {damage}, back in {again} s" },
     },
     barracks: {
-      budget:    { name: "Bigger barracks", price: 95, more: 1.55, most: 3, gives: 1, says: "One more soldier in every recruitment" },
+      // one more soldier a recruitment at every step, until a recruitment brings a whole army (recruit.party): no step
+      // after that is sold, and no recruitment ever takes the army past its limit (campaign.js soldiersOf, places)
+      budget:    { name: "Bigger barracks", price: 95, more: 1.55, gives: 1, says: "One more soldier in every recruitment" },
       swordsman: { name: "Swordsman", price: 100, more: 1, most: 99, unit: "swordsman", says: "Joins you at once" },
       archer:    { name: "Flute archer", price: 125, more: 1, most: 99, unit: "archer", says: "Shoots darts from afar" },
       knight:    { name: "Knight", price: 175, more: 1, most: 99, unit: "knight", says: "Charges through a whole line" },

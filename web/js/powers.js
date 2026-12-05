@@ -1,5 +1,5 @@
-// What the wizard's cards come to: one plain list of numbers, worked out before a
-// level begins. Pure; every number is in config.js.
+// What the wizard's cards and his steps in the shop come to: one plain list of numbers,
+// worked out before a level begins. Pure; every number is in config.js.
 
 // A card has no last level (Lionel: "we shouldn't have any limits on the number of upgrades that you can put to any
 // particular card because otherwise it runs out of cards and then the game gets bugs out"): its level is how many times
@@ -30,12 +30,14 @@ function toward(last, limit, step, k) {
 // "stay" keeps the last number (it is everything already); { most } goes on as an amount but no further than most (a
 // count of things on the screen at once); { step } goes on by that step, a share too (a boost with no natural ceiling,
 // as "hit {share%} harder"). A key that is no list (a radius, a time) is the same at every level.
-export function valueAt(cfg, id, key, level) {
-  const K = cfg.cards.list[id], v = K && K[key];
+export const valueAt = (cfg, id, key, level) => goOn(cfg.cards.list[id], key, level);
+// the rule itself, for any list `key` of K (a card, or a shop upgrade: stepsAt); hint: what K's grow says of it
+function goOn(K, key, level, hint = K && K.grow && K.grow[key]) {
+  const v = K && K[key];
   if (!Array.isArray(v) || !v.length) return v;
   const n = Math.max(1, Math.floor(level) || 1), len = v.length, last = v[len - 1];
   if (n <= len) return v[n - 1];
-  const hint = K.grow && K.grow[key], k = n - len;
+  const k = n - len;
   if (hint === "stay" || len < 2) return last;
   const step = (hint && hint.step) || last - v[len - 2] || (last - v[0]) / (len - 1);
   if (!step) return last;
@@ -46,10 +48,25 @@ export function valueAt(cfg, id, key, level) {
   return v.every(Number.isInteger) ? Math.floor(x + 1e-9) : Math.round(x * 1000) / 1000;
 }
 
+// What so many steps of a shop upgrade (or the bigger barracks) come to: THE ONE PLACE a bought step is turned into a
+// number. No upgrade has a last step (Lionel, 2026-12-04: "remove the limit from the upgrades in the shop"), as no card
+// has a last level, and it goes on by the cards' rule. `gives` one number: what every step adds, on and on (the
+// staff's +1 a bolt). A list (`gives` of a share, a ghost's damage and again, and any list a ghost added later has):
+// what each step comes to, read as a card's list is: past its end an amount goes on by its last step, a share toward
+// its ceiling and a time toward its floor, never there (config.js: the upgrade's own grow, or for every ghost the
+// shop's ghostGrow). None bought: 0
+export function stepsAt(cfg, id, steps, key = "gives") {
+  const S = cfg.shop, U = S.upgrades[id] || (S.barracks[id] && !S.barracks[id].unit ? S.barracks[id] : null), v = U && U[key];
+  const n = Math.max(0, steps | 0);
+  if (!n || v == null) return 0;
+  if (!Array.isArray(v)) return Math.round(n * v * 1000) / 1000;
+  return goOn(U, key, n, (U.grow && U.grow[key]) ?? (U.ghost && S.ghostGrow ? S.ghostGrow[key] : undefined));
+}
+
 export const wizardOf = (cfg, n) => cfg.wizards[n] || cfg.wizards[1];
 export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, shop = {}) {
   const Z = wizardOf(cfg, wizard), tenth = (v) => Math.round(v * 10) / 10;
-  const U = cfg.shop.upgrades, own = (id) => Math.min(U[id].most, (shop && shop[id]) | 0) * U[id].gives, lv = (id) => levelOfCard(cfg, cards, id);
+  const own = (id) => stepsAt(cfg, id, shop && shop[id]), lv = (id) => levelOfCard(cfg, cards, id);
   const at = (id, key, base) => { const n = lv(id); return n ? valueAt(cfg, id, key, n) : base; };
   const D = cfg.drops.staff, better = Math.min(D.most, staff | 0);
   return {
@@ -77,11 +94,12 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
     ghosts: Object.fromEntries(Object.keys(cfg.ghosts).map((who) => [who, ghostOf(cfg, who, shop && shop[who])])),
   };
 }
-// a ghost after so many of his steps in the shop: what a knock (a golden bolt) is worth, and the seconds before he can
-// be called again
+// a ghost after so many of his steps in the shop (any number of them: stepsAt): what a knock (a golden bolt) is worth,
+// the seconds before he can be called again, and whatever else his steps have a list of; none: his own numbers
 export function ghostOf(cfg, who, steps = 0) {
-  const K = cfg.ghosts[who], U = cfg.shop.upgrades[who], n = U ? Math.max(0, Math.min(U.most, steps | 0)) : 0;
-  return { damage: n ? U.damage[n - 1] : K.damage, again: n ? U.again[n - 1] : K.again, steps: n };
+  const K = cfg.ghosts[who], U = cfg.shop.upgrades[who], n = U ? Math.max(0, steps | 0) : 0, out = { damage: K.damage, again: K.again, steps: n };
+  if (U) for (const [key, v] of Object.entries(U)) if (Array.isArray(v)) out[key] = n ? stepsAt(cfg, who, n, key) : K[key];
+  return out;
 }
 
 // a card's words at a level: {damage} is that level's number, {share%} as a share

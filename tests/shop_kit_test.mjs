@@ -6,8 +6,9 @@
 //     or is middle C (which presses the highlight, as in every menu; it starts on Go on);
 //   - a buy in each group (hands, charms, ghosts, bag, army): the coins and the steps go with it, the save keeps it, the
 //     price rises as before;
-//   - a refused buy stays a refusal and says why, on the thing itself ("82 coins short", "All 3 steps", "In your bag",
-//     "Your army is full", "Comes after level 20") and in Kasimir's words;
+//   - a refused buy stays a refusal and says why, on the thing itself ("82 coins short", "A whole army" (the
+//     bigger barracks, the only upgrade that stops: none has a last step), "In your bag", "Your army is full", "Comes
+//     after level 20") and in Kasimir's words;
 //   - Beethoven's ghost, not won yet, is dimmed with a lock and "Not won yet", in the list and at his shoulder;
 //   - the army's "N of M" comes from the config (recruit.party), never a number of its own, and the mirror draws a few
 //     soldiers and how many more;
@@ -106,7 +107,7 @@ const shop = (page, hand = null) => page.evaluate(async (hand) => {
   __vad.UI.openShop(() => __vad.toTitle());
   await new Promise((r) => setTimeout(r, 800));
 }, hand);
-const ware = (page, id) => page.evaluate((id) => { const b = document.querySelector(`#shop .ware[data-id="${id}"]`); return { cls: b.className, text: b.textContent, plate: b.querySelector(".plate").textContent, nx: b.querySelector(".nx")?.textContent.trim(), note: b.dataset.note, badge: b.querySelector(".p-badge")?.textContent, on: b.querySelectorAll(".pp i.on").length }; }, id);
+const ware = (page, id) => page.evaluate((id) => { const b = document.querySelector(`#shop .ware[data-id="${id}"]`); return { cls: b.className, text: b.textContent, plate: b.querySelector(".plate").textContent, nx: b.querySelector(".nx")?.textContent.trim(), note: b.dataset.note, badge: b.querySelector(".p-badge")?.textContent, step: b.querySelector(".st")?.textContent }; }, id);
 const state = (page, id) => page.evaluate((id) => { const C = __vad.CONFIG, r = __vad.run; return { gold: r.gold, owned: __vad.camp.owned(C, r, id), price: __vad.camp.priceOf(C, r, id), saved: ((s) => s && s.chars[s.current])(JSON.parse(localStorage.getItem("vienna-after-dark-run-chars"))), coins: document.getElementById("sh-coins").textContent, says: document.getElementById("sh-says").textContent }; }, id);
 const click = (page, id) => page.evaluate((id) => document.querySelector(`#shop .ware[data-id="${id}"]`).click(), id);
 
@@ -128,7 +129,7 @@ test("a buy in each group: the coins, the steps and the save go with it, the pri
       assert.equal(b.coins, String(b.gold), `${id}: the purse says so`);
       assert.equal(b.saved.gold, b.gold, `${id}: and so does the save`);
       assert.equal(b.price, Math.round(t.price * Math.pow(t.more, (a.saved.bought[id] | 0) + 1)), `${id}: the next one costs what it always did`);
-      if (!t.unit && t.shelf !== "items") assert.equal(v.on, b.owned, `${id}: the steps on its plate`);
+      if (!t.unit && t.shelf !== "items") assert.equal(v.step, `Step ${b.owned}`, `${id}: the step he is on`);
       assert.ok(flew > 0, `${id}: coins fly from the purse`);
     }
     assert.match(await page.textContent("#sh-cap"), new RegExp(`^5 of ${CONFIG.recruit.party}$`));
@@ -151,10 +152,10 @@ test("held still for those who ask for less motion: the numbers change and nothi
 });
 
 test("a refused buy says why, on the thing and in Kasimir's words, and nothing changes", async () => {
-  const party = CONFIG.recruit.party, staffMost = CONFIG.shop.upgrades.staff.most;
+  const party = CONFIG.recruit.party, whole = party - CONFIG.recruit.soldiers;
   const cases = [
     { run: RUN({ gold: 50 }), id: "staff", cls: /is-short/, plate: /82 coins short/, says: /coins|purse/i },
-    { run: RUN({ shop: { staff: staffMost }, bought: { staff: staffMost } }), id: "staff", cls: /is-done/, plate: new RegExp(`All ${staffMost} steps`), says: /last of them/ },
+    { run: RUN({ shop: { budget: whole }, bought: { budget: whole } }), id: "budget", cls: /is-done/, plate: /A whole army/, says: /whole army already/, nx: new RegExp(`^Each recruitment ${party}$`) },
     { run: RUN({ bag: { mana: 0, health: 0, grenade: 0, revive: 1 } }), id: "revive", cls: /is-done/, plate: /In your bag/, says: /bag is full/ },
     { run: RUN({ allies: soldiers(Array.from({ length: party }, () => "swordsman")), nextAlly: party + 1 }), id: "archer", cls: /is-done/, plate: /Your army is full/, says: /army/, nx: new RegExp(`${party} of ${party} walk with you`) },
     { run: RUN({ reached: 4, won: [1, 2, 3] }), id: "mage", cls: /is-locked/, plate: new RegExp(`After level ${CONFIG.shop.barracks.mage.level}`), says: /carousel/, nx: new RegExp(`Comes after level ${CONFIG.shop.barracks.mage.level}`) },

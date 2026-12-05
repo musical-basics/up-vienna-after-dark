@@ -782,8 +782,9 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 #shop .ware .nn .lab { color: #d8ddf5; font-size: inherit; font-weight: 500; opacity: 1; } #shop .ware:is(.c-brown, .c-green) .nn .lab { color: #f0dcc0; }
 #shop .ware .nn em { font-style: normal; font-weight: 700; color: #fff; } #shop .ware .nn i { font-style: normal; color: #ffe08a; } #shop .ware .nn strong { color: #8ff0b4; }
 #shop .ware .nx.why, #shop .ware .nn.why { color: #fff; font-weight: 600; }
-#shop .pp { display: inline-flex; gap: 4px; } #shop .pp i { width: 11px; height: 11px; border-radius: 50%; background: #0007; box-shadow: 0 0 0 1.5px #d9a441aa; }
-#shop .pp i.on { background: #ffd46a; box-shadow: 0 0 0 1.5px #ffe9b0, 0 0 6px #ffd46a99; } #shop .pp i.new { animation: sh-fill .5s; }
+/* the step he is on: an upgrade has no last step, so a word and a number, as a card's level, not a row of pips */
+#shop .ware .st { display: inline-block; margin-left: 6px; vertical-align: 2px; padding: 1px 8px 2px; border-radius: 999px; background: #f2b632; color: #2a1208; box-shadow: 0 0 0 1.5px #ffe1a0; font: 700 11.5px/1.2 Barlow, sans-serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+#shop .ware .st.new { animation: sh-fill .5s; }
 #shop .ware.w-row { grid-template-columns: 50px minmax(0, 1fr) auto; grid-template-areas: "ico nm plate" "ico says plate" "ico nx plate"; align-content: center; column-gap: 12px; row-gap: 2px; padding: 8px 12px 8px 10px; }
 #shop .ware.w-row .ico { grid-area: ico; width: 50px; height: 50px; align-self: center; }
 #shop .ware.w-row .nm { grid-area: nm; } #shop .ware.w-row .says { grid-area: says; } #shop .ware.w-row .nx { grid-area: nx; margin-top: 1px; }

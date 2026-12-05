@@ -5,6 +5,7 @@
 // reaches him and hits him. Pure, like core.js.
 import { rngOf, clamp } from "./core.js";
 import { firsts, wants } from "./phrases.js";
+import { stepsAt } from "./powers.js";
 
 // a phrase a unit may carry: a few single notes, no chords
 export const shortEnough = (cfg, P) => !!P && P.notes.length <= cfg.recruit.most && P.chords.every((c) => c.length === 1);
@@ -20,12 +21,12 @@ export function recruitSource(cfg, levels, level) {
 }
 
 // phrases: the ones it may use, by id; kinds: who comes, one after the other, and that is
-// how many; chant: levels of the priest's chant
+// how many; chant: steps of the priest's chant (any number: they slow the units toward a ceiling, never to a stop)
 export function createConversion({ cfg, phrases, hand = "r", seed = 1, kinds = ["swordsman", "swordsman"], chant = 0 }) {
-  const R = cfg.recruit, H = cfg.hands[hand], U = cfg.shop.upgrades.chant;
+  const R = cfg.recruit, H = cfg.hands[hand];
   const ids = Object.keys(phrases).filter((id) => shortEnough(cfg, phrases[id]));
   if (!ids.length) throw new Error("recruitment: no phrase short enough");
-  return { cfg, hand, H, phrases, ids, kinds, want: kinds.length, slow: 1 - Math.min(U.most, chant | 0) * U.gives, rng: rngOf(seed * 131 + 7), t: 0, acc: 0, phase: "ready", phaseT: 0, units: [], made: 0, wait: R.first, nextId: 1, attack: null, right: 0, wrong: 0, converted: [], priest: { z: 0.5, vz: 0 }, walk: { up: false, down: false }, edge: cfg.street.edge.any, why: null, out: [] };
+  return { cfg, hand, H, phrases, ids, kinds, want: kinds.length, slow: 1 - stepsAt(cfg, "chant", chant), rng: rngOf(seed * 131 + 7), t: 0, acc: 0, phase: "ready", phaseT: 0, units: [], made: 0, wait: R.first, nextId: 1, attack: null, right: 0, wrong: 0, converted: [], priest: { z: 0.5, vz: 0 }, walk: { up: false, down: false }, edge: cfg.street.edge.any, why: null, out: [] };
 }
 const say = (r, type, o) => r.out.push({ type, t: r.t, ...o });
 export const drainConversion = (r) => { const o = r.out; r.out = []; return o; };
