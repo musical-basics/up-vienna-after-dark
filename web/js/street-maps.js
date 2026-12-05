@@ -9,6 +9,9 @@
 //   whole for its fifteen levels.
 //   Map 6, levels 76 to 90: the small hours, in at the city gate and to and fro across the sleeping city, three times
 //   over, to the cemetery where the Skeleton Quartet plays, drawn whole for its fifteen levels.
+//   Map 7, levels 91 to 105: the last waltz, round the palaces, the concert halls and the musicians' houses to the
+//   Golden Hall where the Silent Conductor waits, over the Danube and up the river to the Blue Tower, every level a
+//   place of its own (Lionel: "Every level should be a new part of the map").
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
 // the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58; map 5: the vineyards at 65 and
 // 68, the fair at 67, the workshop at 73; map 6: every place it comes back to), as a later map would.
@@ -97,6 +100,20 @@ export const MAPS = [
     back: { 82: [1000, 328], 84: [436, 326], 85: [158, 345], 86: [150, 538], 87: [440, 522], 89: [1008, 518], 90: [1288, 532] },
     sky: ["#1f2a62", "#101645", "#060820", "#0c1234"],
     draw: drawSmallHours,
+  },
+  {
+    name: "The last waltz", short: "Round the city, up the river",
+    // one road over the whole map, every level a place of its own: along the middle, from the Hofburg's ballroom and its
+    // silver hall past the Albertina on its bastion and the opera's roof to the golden fiddler in the park (91 to 95);
+    // back along the bottom, the concert house, Schubert's and Haydn's houses, the Papageno gate, to the Golden Hall
+    // where the Silent Conductor waits (96 to 100); then over the Danube on the bridge at the right and up the river
+    // along the top, from the steamer quay past Greifenstein's rock, the gate of Krems and the apricot orchards to the
+    // Blue Tower (101 to 105)
+    at: { ballroom: [1110, 335], silverhall: [862, 372], albertina: [618, 332], operaroof: [378, 372], fiddler: [140, 338],
+      concerthouse: [150, 540], schubert: [432, 512], haydn: [716, 552], papageno: [1000, 512], goldenhall: [1290, 540],
+      steamer: [1290, 150], greifenstein: [1004, 112], krems: [718, 160], orchard: [434, 118], bluetower: [150, 162] },
+    sky: ["#2a2c6a", "#151a4c", "#070924", "#0e1338"],
+    draw: drawLastWaltz,
   },
 ];
 const LAST = MAPS.length - 1;
@@ -264,7 +281,7 @@ function weather(kind, x, y, seed, pre) {
   return s;
 }
 
-/* -------------------------------------------------------------------------------------- the six drawings -- */
+/* ------------------------------------------------------------------------------------ the seven drawings -- */
 // map 1, Claude's original: the city seen from above, blocks, a ring of streets, the river, the hills (stage 2c)
 function drawFirst() {
   let s = "";
@@ -610,6 +627,107 @@ function drawSmallHours() {
   s += graveRows(g2x, g2y + 8, 8, 4, 2) + chapel(CHAPEL[0], CHAPEL[1], 4) + quartetChairs(CHAPEL[0] - 64, CHAPEL[1] + 22) + cypress(g2x - 128, g2y - 34) + cypress(1426, 600);
   // the opera house, its curtain down: the stage house dark, the front lit
   s += palace(ox, oy + 4, 214, 98, 3, 2) + `<rect x="${ox - 34}" y="${oy - 26}" width="68" height="60" rx="4" fill="#2a2458" stroke="#0e1238" stroke-width="3" transform="rotate(3 ${ox} ${oy})"/>`;
+  return s;
+}
+
+// map 7's own landmarks, small and seen from above: the Hofburg's ballroom and silver table, the Albertina on its
+// bastion, the opera's roof with its two winged horses, the fiddler in the park, a concert hall's organ, a galleried
+// courtyard, the Golden Hall, a paddle steamer, a castle on its rock, a painted town gate, apricot trees, the blue tower
+function hofburg(x, y, rot) {
+  // the palace's ballroom, its parquet under three chandeliers, and beside it the silver hall's long table
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-84" y="-32" width="168" height="64" rx="5" fill="#e8dcc0" stroke="#0e1238" stroke-width="3"/><rect x="-74" y="-23" width="104" height="46" rx="3" fill="#a87a48"/>`;
+  for (let i = -68; i <= 24; i += 12) s += `<path d="M${i}-23l6 46" stroke="#8a5e34" stroke-width="2" opacity=".7"/>`;
+  for (const cx of [-56, -22, 12]) s += `<circle cx="${cx}" r="14" fill="#ffe9a0" opacity=".25"/><circle cx="${cx}" r="6" fill="#fff4c8" stroke="#d9a441" stroke-width="2.2"/>`;
+  s += `<rect x="38" y="-23" width="38" height="46" rx="3" fill="#2c4a46"/><rect x="51" y="-18" width="12" height="36" rx="2" fill="#f4f0e4"/>`;
+  for (let j = -12; j <= 12; j += 8) s += `<circle cx="57" cy="${j}" r="2.4" fill="#c9d2e6"/>`;
+  return s + "</g>";
+}
+function bastion(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-80 18L-58-22H58L80 18z" fill="#4a4f86" stroke="#0e1238" stroke-width="3" stroke-linejoin="round"/><rect x="-50" y="-30" width="100" height="30" rx="3" fill="#d8b878" stroke="#0e1238" stroke-width="3"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${-44 + i * 16}" y="-36" width="6" height="8" fill="#f0e6d0" stroke="#0e1238" stroke-width="1.4"/>`).join("")}<rect x="-6" y="-24" width="12" height="14" fill="#ffd77a"/><circle cy="-17" r="14" fill="#ffd77a" opacity=".18"/></g>`;
+}
+function operaRoof(x, y, rot) {
+  const horse = (hx, k) => `<g transform="translate(${hx} -4) scale(${k} 1)"><path d="M-10 6q2-12 12-12l6-6 2 6q4 2 2 8l-6 4h-14z" fill="#7a6a3a" stroke="#0e1238" stroke-width="1.8"/><path d="M-2-6l-10-10 4 12z" fill="#a8925a" stroke="#0e1238" stroke-width="1.4"/></g>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-82 24L-70-14H70L82 24z" fill="#3e7a6a" stroke="#0e1238" stroke-width="3" stroke-linejoin="round"/><path d="M-70-14H70" stroke="#86d6bf" stroke-width="3" opacity=".6"/>${[-40, 0, 40].map((cx) => `<rect x="${cx - 5}" y="2" width="10" height="12" rx="2" fill="#ffca70" opacity=".8"/>`).join("")}${horse(-56, 1)}${horse(56, -1)}</g>`;
+}
+function fiddlerPark(x, y) {
+  let s = `<ellipse cx="${x}" cy="${y}" rx="84" ry="48" fill="#1d4a3e" opacity=".9"/><ellipse cx="${x + 34}" cy="${y + 12}" rx="34" ry="16" fill="#2f5a9a"/><path d="M${x + 16} ${y + 12}h36" stroke="#8fc0f0" stroke-width="2" stroke-dasharray="8 8" opacity=".6"/>`;
+  s += tree(x - 58, y - 18, 12) + tree(x - 40, y + 26, 10) + tree(x + 64, y - 22, 11);
+  return s + `<path d="M${x - 30} ${y + 6}a18 18 0 0 1 36 0" fill="none" stroke="#f0ecf8" stroke-width="5"/><circle cx="${x - 12}" cy="${y - 2}" r="7" fill="#f2bd3f" stroke="#0e1238" stroke-width="2"/><circle cx="${x - 12}" cy="${y - 2}" r="18" fill="#ffd77a" opacity=".2"/>`;
+}
+function concertHall(x, y, rot) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-64" y="-30" width="128" height="60" rx="4" fill="#2b3680" stroke="#0e1238" stroke-width="3"/><rect x="-54" y="-22" width="108" height="16" rx="2" fill="#e8e0d0" stroke="#0e1238" stroke-width="2"/>`;
+  for (let i = -48; i <= 48; i += 8) s += `<rect x="${i - 2}" y="-21" width="4" height="${10 + (Math.abs(i) % 16 ? 3 : 0)}" fill="#c9d2e6"/>`;
+  for (let r = 0; r < 3; r++) s += `<path d="M-46 ${4 + r * 8}h92" stroke="#a8323f" stroke-width="5" stroke-dasharray="6 3" opacity=".9"/>`;
+  return s + "</g>";
+}
+function courtyard(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-56" y="-40" width="112" height="80" rx="4" fill="#b8884a" stroke="#0e1238" stroke-width="3"/><rect x="-36" y="-22" width="72" height="44" rx="2" fill="#5a4a3a"/><rect x="-36" y="-22" width="72" height="44" rx="2" fill="none" stroke="#6b4a2a" stroke-width="5" stroke-dasharray="4 4"/>${[[-26, -12], [22, 10], [-8, 14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#d84a5e"/>`).join("")}<rect x="40" y="-30" width="10" height="14" fill="#ffca70"/></g>`;
+}
+function goldenHall(x, y, rot) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-74" y="-36" width="148" height="72" rx="5" fill="#8a5a24" stroke="#0e1238" stroke-width="3"/><rect x="-62" y="-26" width="124" height="52" rx="3" fill="#f2bd3f"/>`;
+  for (let i = -54; i <= 54; i += 12) s += `<path d="M${i}-26v52" stroke="#c08a2c" stroke-width="2.4"/>`;
+  return s + `<rect x="-62" y="-26" width="124" height="52" rx="3" fill="#ffe9a0" opacity=".2"/><circle r="30" fill="#ffd77a" opacity=".16"/></g>`;
+}
+function steamerBoat(x, y, rot, k = 1) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M-62 0q4-14 20-14h82q22 0 26 14q-4 14-26 14h-82q-16 0-20-14z" fill="#f0ecf8" stroke="#0e1238" stroke-width="3"/><rect x="-36" y="-8" width="60" height="16" rx="3" fill="#2b3680"/>${[-28, -16, -4, 8].map((wx) => `<rect x="${wx}" y="-5" width="7" height="10" fill="#ffd77a"/>`).join("")}<path d="M-14-14a14 10 0 0 1 28 0zM-14 14a14 10 0 0 0 28 0z" fill="#c8323f" stroke="#0e1238" stroke-width="2"/><circle cx="36" r="8" fill="#e8e0d0" stroke="#0e1238" stroke-width="2.5"/><circle cx="36" r="3.4" fill="#2a2440"/></g>`;
+}
+function rockCastle(x, y) {
+  return hill(x, y + 8, 92, 40, "#2a3040") + `<g transform="translate(${x} ${y - 6})"><rect x="-40" y="-14" width="80" height="28" rx="3" fill="#c8c0b0" stroke="#0e1238" stroke-width="3"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${-38 + i * 14}" y="-19" width="7" height="6" fill="#e0d8c8" stroke="#0e1238" stroke-width="1.4"/>`).join("")}<circle cx="28" cy="-2" r="16" fill="#d8d0c0" stroke="#0e1238" stroke-width="3"/><circle cx="28" cy="-2" r="9" fill="#a8434e"/><path d="M28-20l9 4-9 4z" fill="#f2bd3f"/><rect x="-24" y="-4" width="10" height="10" fill="#ffd77a"/><circle cx="-19" cy="1" r="14" fill="#ffd77a" opacity=".18"/></g>`;
+}
+function townGate(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-90" y="-10" width="180" height="20" fill="#c89a5a" stroke="#0e1238" stroke-width="3"/><rect x="-26" y="-28" width="52" height="56" rx="3" fill="#e8c890" stroke="#0e1238" stroke-width="3"/><path d="M-30-28h60l-8-12h-44z" fill="#3e7a6a" stroke="#0e1238" stroke-width="2.5" stroke-linejoin="round"/><g transform="rotate(-9)"><circle cy="-4" r="13" fill="#f0e2c8" stroke="#2b5aa0" stroke-width="3"/><path d="M0-4v-9M0-4l6 4" stroke="#2a2440" stroke-width="2.4" stroke-linecap="round"/></g><rect x="-9" y="12" width="18" height="16" rx="8" fill="#ffd77a" opacity=".8"/>${[-70, -50, 50, 70].map((vx) => `<circle cx="${vx}" cy="-12" r="5" fill="#3a7a4e"/><circle cx="${vx + 3}" cy="-9" r="2.4" fill="#7a4a9a"/>`).join("")}</g>`;
+}
+function apricots(x, y, w, h, rot) {
+  const r = rngOf(x * 7 + y); let s = `<g transform="translate(${x} ${y}) rotate(${rot})">`;
+  for (let j = 0; j * 28 <= h; j++) for (let i = 0; i * 30 <= w; i++) {
+    const tx = -w / 2 + i * 30 + (j % 2) * 14, ty = -h / 2 + j * 28;
+    s += `<circle cx="${f(tx)}" cy="${f(ty)}" r="11" fill="#2a5a3a"/><circle cx="${f(tx - 3)}" cy="${f(ty - 4)}" r="5" fill="#3a7a4e"/>`;
+    for (let k = 0; k < 3; k++) s += `<circle cx="${f(tx - 6 + r() * 12)}" cy="${f(ty - 6 + r() * 12)}" r="2.6" fill="#ff9a32"/>`;
+  }
+  return s + "</g>";
+}
+function blueTower(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect x="-44" y="-10" width="70" height="26" rx="3" fill="#e8e4f0" stroke="#0e1238" stroke-width="3"/><circle cx="36" r="17" fill="#5aa0e0" stroke="#0e1238" stroke-width="3"/><circle cx="36" r="11" fill="#f0f4fa"/><circle cx="36" r="6" fill="#3a6ab8"/><path d="M36-6v-12" stroke="#f2bd3f" stroke-width="3"/><circle cx="36" cy="-20" r="3" fill="#f2bd3f"/><circle cx="36" r="30" fill="#bfe3ff" opacity=".12"/></g>`;
+}
+function ruin(x, y) {
+  return `<g transform="translate(${x} ${y})"><path d="M-30 10V-8h12v-8h10v8h8V4h10V-12h12v22z" fill="#5a5470" stroke="#0e1238" stroke-width="2.5" stroke-linejoin="round"/><rect x="-14" y="-2" width="6" height="7" fill="#1a1630"/></g>`;
+}
+
+// map 7, the last waltz, levels 91 to 105: the city's palaces and concert halls on the night of the last ball, then up
+// the Danube. Along the middle: the Hofburg's ballroom under its chandeliers and its silver table, the Albertina's
+// palace on the bastion, the opera's roof and its winged horses, the golden fiddler in the park by its pond. Along the
+// bottom: the concert house's organ and red seats, Schubert's galleried courtyard, Haydn's house with the parrot's cage,
+// the Papageno gate, the Golden Hall all in gold. The Danube runs across the map above the city, a bridge over it at the
+// right; along its far bank, the steamer at its quay, the castle on Greifenstein's rock, the painted gate of Krems with
+// its crooked clock, the apricot orchards and the blue tower at the water's edge, a castle ruin on the hill above it,
+// and the vine hills of the valley over them all
+function drawLastWaltz() {
+  const { at: A } = MAPS[6], ALL = Object.values(A);
+  const clearOf = (pad) => (x, y) => ALL.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > pad && !(Math.abs(sx - x) < 130 && y > sy + 40 && y < sy + 100));
+  const R = (id, dx, dy) => [A[id][0] + dx, A[id][1] + dy];
+  // one landmark in each gap between two stops, over the road: the Hofburg (91, 92), the Albertina (93), the opera (94),
+  // the park (95); the concert house (96), Schubert's courtyard (97), the theatre of the Papageno gate (98, 99), the Golden
+  // Hall (100); along the river the steamer, the castle, the gate, the orchards, the tower and the ruin above it
+  const HOF = [986, 292], ALB = [740, 288], OPE = [498, 300], PARK = [265, 292], CON = [291, 470], SCH = [574, 476], PAP = [858, 478], GOLD = [1145, 472];
+  const BOAT = [1166, 240], CASTLE = [1140, 60], GATE = [861, 70], ORCH = [576, 58], TOWER = [300, 262], RUIN = [270, 88];
+  const RIVER = "M-60 268C120 238 300 280 520 254S880 232 1060 258S1330 262 1500 236", BRIDGE = [1264, 252];
+  const city = near([[HOF[0], HOF[1], 100, 46], [ALB[0], ALB[1], 96, 50], [OPE[0], OPE[1], 100, 48], [PARK[0], PARK[1], 96, 58], [CON[0], CON[1], 84, 46],
+    [SCH[0], SCH[1], 72, 54], [PAP[0], PAP[1], 78, 54], [GOLD[0], GOLD[1], 92, 50], [BRIDGE[0], BRIDGE[1], 40, 70]]);
+  // the city below the river: its blocks, clear of every stop, its name and the landmarks
+  let s = blocks(97, 420, (x, y) => y > 290 && city(x, y) && clearOf(82)(x, y), ["#1d2360", "#222a68", "#191f50"], 0.26);
+  // the valley above it: the sky, stars, the vine hills along the top, a few trees between the stops
+  s += stars(105, 56, [0, -30, 1440, 70], 0.85);
+  for (const [hx, hy, rx, ry, c] of [[60, 40, 220, 80, "#1a3a40"], [330, 26, 200, 70, "#1c4044"], [600, 50, 190, 70, "#1a3a40"], [880, 30, 210, 74, "#1c4044"], [1170, 44, 200, 70, "#1a3a40"], [1420, 30, 160, 64, "#1c4044"]]) s += hill(hx, hy, rx, ry, c);
+  s += vineRows(560, 70, 150, 56, -6) + vineRows(860, 50, 140, 44, 5) + vineRows(268, 54, 130, 42, 4);
+  // the Danube, the bridge over it at the right, the steamer at its quay
+  s += water(RIVER, 46, 0.85) + canalBridge(BRIDGE[0], BRIDGE[1], 96, -81) + steamerBoat(BOAT[0], BOAT[1], -3, 0.72);
+  // up the river: the castle on its rock, the painted gate, the orchards, the blue tower, the ruin above it
+  s += rockCastle(CASTLE[0], CASTLE[1]) + townGate(GATE[0], GATE[1], 4) + apricots(ORCH[0], ORCH[1], 110, 64, -4) + blueTower(TOWER[0], TOWER[1]) + hill(RUIN[0], RUIN[1] + 8, 60, 26, "#26303e") + ruin(RUIN[0], RUIN[1]);
+  const trees = rngOf(41);
+  for (let i = 0; i < 70; i++) { const x = trees() * 1440, y = 70 + trees() * 150; if (clearOf(84)(x, y) && Math.hypot(x - CASTLE[0], y - CASTLE[1]) > 110 && Math.hypot(x - GATE[0], y - GATE[1]) > 100 && Math.hypot(x - ORCH[0], y - ORCH[1]) > 80 && Math.hypot(x - TOWER[0], y - TOWER[1]) > 60 && Math.abs(x - BOAT[0]) > 70) s += tree(x, y, 8 + trees() * 5, "#173f38", "#24584a"); }
+  // the city's landmarks, each by its stop
+  s += hofburg(HOF[0], HOF[1], -3) + bastion(ALB[0], ALB[1], -4) + operaRoof(OPE[0], OPE[1], 3) + fiddlerPark(PARK[0], PARK[1]);
+  s += concertHall(CON[0], CON[1], -3) + courtyard(SCH[0], SCH[1], 5) + theatreHouse(PAP[0], PAP[1], 4) + goldenHall(GOLD[0], GOLD[1], -2);
   return s;
 }
 

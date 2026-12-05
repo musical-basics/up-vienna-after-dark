@@ -777,12 +777,12 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #map.streets #mp-ok { gap: 8px; padding: 5px 14px 5px 5px; } #map.streets #mp-ok .nc { min-width: 44px; min-height: 42px; padding: 1px 4px; } #map.streets #mp-ok .nc canvas { height: 38px !important; width: auto !important; } #map.streets #mp-ok .nc + span { font-size: 19px; }
   #map.streets .mp-go .two { gap: 14px; font-size: 14px; }
 }
-/* upright: the map's name over the tabs, the bar below the map in two rows; the six tabs on one row on a phone 390
-   wide, on two on a narrower one */
+/* upright: the map's name over the tabs, the bar below the map in two rows; the seven tabs in two rows of four and
+   three, each as wide as the others (seven are too many for one row on a phone 390 wide) */
 @media (orientation: portrait) and (max-width: 600px) {
   #map.streets .mp-tabs { padding: 8px 8px 4px; gap: 6px 4px; }
   #map.streets .mp-mapname { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
-  #map.streets .mp-tab { padding: 4px 6px; min-height: 32px; font-size: 13px; }
+  #map.streets .mp-tab { flex: 0 0 calc((100% - 12px) / 4); justify-content: center; padding: 4px 6px; min-height: 32px; font-size: 13px; }
   #map.streets .mapbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what what" "run go"; gap: 8px 12px; padding: 10px 14px 12px; align-items: end; }
   #map.streets .mp-what { grid-area: what; } #map.streets .mp-run { grid-area: run; align-self: center; } #map.streets .mp-go { grid-area: go; }
 }
@@ -798,9 +798,10 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #map.streets .mp-mapname small { font-size: 11px; flex: none; }
   #map.streets .mp-tab { padding: 3px 6px; min-height: 30px; font-size: 13px; white-space: nowrap; flex: none; }
 }
-/* a narrower phone on its side has no room for the name and six tabs in one row: the name over them */
+/* a narrower phone on its side has no room for the name and seven tabs in one row: the name over them */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
-  #map.streets .mp-tabs { flex-wrap: wrap; row-gap: 2px; padding-top: 4px; }
+  #map.streets .mp-tabs { flex-wrap: wrap; row-gap: 2px; padding-top: 4px; column-gap: 3px; }
+  #map.streets .mp-tab { padding: 3px 5px; }
   #map.streets .mp-mapname { flex-basis: 100%; justify-content: center; margin: 0; font-size: 15px; }
 }
 
