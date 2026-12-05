@@ -221,8 +221,15 @@ export function createCampaignUI(X) {
   /* ------------------------------------------------- recruitment, a conversion -- */
   const portrait = (kind) => SHOP[kind] || SHOP.swordsman;
   U.openRecruit = (level, loose = null) => {
-    const R = loose || run(), L = levelOf(level), F = levelOf(L.recruit ? L.recruit.phrasesOf : level), kinds = camp.callers(CONFIG, level, Math.max(1, camp.places(CONFIG, R, level)));
-    const r = con.createConversion({ cfg: CONFIG, phrases: F.set, hand: F.hand, seed: (R.seed + (X.seed() || R.falls * 7)) | 0, kinds, chant: R.shop.chant | 0 });
+    const R = loose || run(), L = levelOf(level), F = con.recruitSource(CONFIG, CONFIG.levels, level) || levelOf(level), kinds = camp.callers(CONFIG, level, Math.max(1, camp.places(CONFIG, R, level)));
+    let r;
+    try { r = con.createConversion({ cfg: CONFIG, phrases: F.set, hand: F.hand, seed: (R.seed + (X.seed() || R.falls * 7)) | 0, kinds, chant: R.shop.chant | 0 }); }
+    catch (e) {
+      // never stand still on the screen before (#4009): without phrases to sing, this recruitment is passed over
+      console.warn("recruitment passed over:", e.message);
+      if (!loose) { R.todo = R.todo.filter((t) => t !== "recruit:" + level); X.saveRun(); }
+      return loose ? X.toTitle() : X.proceed();
+    }
     U.rec = { r, level, L, F, loose, run: R, done: false, paused: false, t: 0, floats: [] };
     X.leavePlay(); X.layFor(F);
     show("recruit");

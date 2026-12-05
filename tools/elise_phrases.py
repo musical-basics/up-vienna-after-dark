@@ -488,7 +488,7 @@ LEVELS = [
         "n": 5, "name": "The Mill Race", "setting": "millrace", "hand": "l", "letters": False, "pace": 1.0, "section": "B", "even": True,
         "idea": "The left hand of the F major part",
         "take": [("l", (24, 2), (32, 1), (4, 6))],
-        "recruit": {"phrasesOf": 4, "who": ["swordsman", "archer"]},
+        "recruit": {"phrasesOf": 3, "who": ["swordsman", "archer"]},  # level 3: its theme fragments are four notes or fewer (4 has none, #4009)
         "groups": [
             ("The wheel begins to turn", ["frog", "bluerat", "frog"]),
             ("Rats along the race", ["bluerat", "bluerat", "crow"]),
@@ -560,7 +560,7 @@ LEVELS = [
         "n": 10, "name": "The Last Lantern", "setting": "lastlantern", "hand": "r", "letters": False, "pace": 1.1, "section": "B", "even": True,
         "idea": "The runs, then the repeated A: right hand, then left, one switch",
         "take": [("r", (31, 1), (36, 1), (10, 14)), ("l", (61, 1), (77, 1), (10, 14))],
-        "recruit": {"phrasesOf": 4, "who": ["swordsman", "archer"]},
+        "recruit": {"phrasesOf": 3, "who": ["swordsman", "archer"]},  # level 3: its theme fragments are four notes or fewer (4 has none, #4009)
         "groups": [
             ("The last lantern is lit", ["skeleton", "frog"]),
             ("Ghosts come to its light", ["operaghost", "jack", "operaghost"]),

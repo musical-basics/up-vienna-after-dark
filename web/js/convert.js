@@ -6,11 +6,24 @@
 import { rngOf, clamp } from "./core.js";
 import { firsts, wants } from "./phrases.js";
 
+// a phrase a unit may carry: a few single notes, no chords
+export const shortEnough = (cfg, P) => !!P && P.notes.length <= cfg.recruit.most && P.chords.every((c) => c.length === 1);
+const shortIn = (cfg, F) => (F && F.set ? Object.values(F.set).filter((P) => shortEnough(cfg, P)).length : 0);
+// the level whose phrases a recruitment uses: the one its level names (recruit.phrasesOf), else the nearest level
+// before it with three or more short enough, else with one. Für Elise's 5 and 10 named level 4, whose runs are all six
+// or seven notes long, and recruitment never began: the game stood still on the cards (Lionel, #4009, Dec 5 2026)
+export function recruitSource(cfg, levels, level) {
+  const at = (n) => levels.find((l) => l.n === n), L = at(level), named = at(L && L.recruit ? L.recruit.phrasesOf : level);
+  if (shortIn(cfg, named) >= 3) return named;
+  for (const least of [3, 1]) for (let n = level; n >= 1; n--) if (shortIn(cfg, at(n)) >= least) return at(n);
+  return named;
+}
+
 // phrases: the ones it may use, by id; kinds: who comes, one after the other, and that is
 // how many; chant: levels of the priest's chant
 export function createConversion({ cfg, phrases, hand = "r", seed = 1, kinds = ["swordsman", "swordsman"], chant = 0 }) {
   const R = cfg.recruit, H = cfg.hands[hand], U = cfg.shop.upgrades.chant;
-  const ids = Object.keys(phrases).filter((id) => phrases[id].notes.length <= R.most && phrases[id].chords.every((c) => c.length === 1));
+  const ids = Object.keys(phrases).filter((id) => shortEnough(cfg, phrases[id]));
   if (!ids.length) throw new Error("recruitment: no phrase short enough");
   return { cfg, hand, H, phrases, ids, kinds, want: kinds.length, slow: 1 - Math.min(U.most, chant | 0) * U.gives, rng: rngOf(seed * 131 + 7), t: 0, acc: 0, phase: "ready", phaseT: 0, units: [], made: 0, wait: R.first, nextId: 1, attack: null, right: 0, wrong: 0, converted: [], priest: { z: 0.5, vz: 0 }, walk: { up: false, down: false }, edge: cfg.street.edge.any, why: null, out: [] };
 }

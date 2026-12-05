@@ -3097,7 +3097,7 @@
    "mana": 0.52,
    "whole": true,
    "recruit": {
-    "phrasesOf": 4,
+    "phrasesOf": 3,
     "who": [
      "swordsman",
      "archer"
@@ -7600,7 +7600,7 @@
    "mana": 0.24,
    "whole": true,
    "recruit": {
-    "phrasesOf": 4,
+    "phrasesOf": 3,
     "who": [
      "swordsman",
      "archer"
