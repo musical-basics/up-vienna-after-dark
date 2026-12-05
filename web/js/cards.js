@@ -495,7 +495,16 @@ export function createCards(cfg) {
         ys.push(c.base + 64, c.base + 128);                     // lower than its head only when there is no other room
         for (const y of ys) tryAt(x, y);
       }
-      if (!best) for (let x = c.bl; x <= c.br + 0.5; x += 12) for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) tryAt(x, y);       // anywhere free over it
+      if (!best) for (let x = c.bl; x <= c.br + 0.5; x += 12) {       // anywhere free over it
+        const cx = clamp(x, c.bl, c.br);
+        if (cx !== colX) { colX = cx; no = notFree(c, cx, taken, coming, skip, m, mt); }
+        // (down the heights, the spans not free that start above each are passed by once: one inside one is not tried)
+        let i = (no.length >> 1) - 1;
+        for (let y = c.maxY; y >= c.minY - 0.5; y -= 24) {
+          while (i >= 0 && no[2 * i] >= y) i--;
+          if (!(i >= 0 && y < no[2 * i + 1])) tryAt(x, y);
+        }
+      }
       // (loosely only if a place was turned down for that alone: else it would find none again)
       if (!best && !loose && c.now && flipped) return find(c, taken, coming, travel, true, skip, m, mt);
       return best;
