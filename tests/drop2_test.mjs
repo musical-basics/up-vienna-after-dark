@@ -110,10 +110,12 @@ test("Treasure chest schedule (2-5 level gaps), the chest's run up its ladder, a
   assert.equal(ch.coins, CONFIG.chests.base);
   for (const n of [57, 60, 64]) treasureNoteOn(ch, n);
   assert.equal(ch.coins, 2 * CONFIG.chests.base);
-  stepTreasure(ch, CONFIG.chests.time.scale + 1);
+  treasureNoteOn(ch, 61);
+  assert.equal(ch.phase, "active", "a wrong key costs nothing");
+  stepTreasure(ch, CONFIG.chests.duration + 1);
   assert.equal(ch.phase, "done");
   assert.equal(ch.why, "time");
-  assert.equal(ch.coins, 2 * CONFIG.chests.base, "time up keeps what was reached");
+  assert.equal(ch.coins, 2 * CONFIG.chests.base, "the chest's 5 s up: it pays the step reached");
 
   // Core chest touch + coin award
   const g = core.createGame({ cfg: CONFIG, level: 2, seed: 1, chest: true });
@@ -272,7 +274,7 @@ test("E2E Playwright: the maps of 105 levels, hand switch modal, Treasure Chest,
     assert.equal(chestProgress.coins, CONFIG.chests.base);
     assert.equal(chestProgress.hasSvgKeys, true);
 
-    // The next task's time runs out: the chest pays the step reached
+    // The chest's 5 s run out: it pays the step reached
     await page.waitForFunction(() => __vad.G.treasure?.phase === "done", null, { timeout: 12000 });
     const credited = await page.evaluate(() => __vad.G.game.stats.coins);
     assert.equal(credited, CONFIG.chests.base, `Coins should be credited when the run ends (${credited})`);

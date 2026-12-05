@@ -1102,7 +1102,7 @@ function frame(now) {
       const prev = G.treasure.phase;
       stepTreasure(G.treasure, raw);
       if (prev === "countdown" && G.treasure.phase === "active") sfx.wave();
-      if (prev === "active" && G.treasure.phase === "done") sfx.fizzle();
+      if (prev === "active" && G.treasure.phase === "done" && !G.treasure.step) sfx.fizzle();      // (with coins: the till's ring)
       claimChest();
       paintTreasure();
     });
@@ -1590,10 +1590,9 @@ function chestNote(p) {
   if (!ch) return;
   const r = treasureNoteOn(ch, p).result;
   if (r === "idle") { keyLit(p, "down"); return; }
-  keyLit(p, r === "wrong" ? "wrong" : r === "spare" ? "down" : "right");
+  keyLit(p, r === "miss" ? "wrong" : "right");                                       // a miss costs nothing: lit, no more
   if (r === "right") sfx.gather(ch.task.kind === "chord" ? ch.got.length : ch.i);
   if (r === "step") { sfx.climb(ch.step); ch.sparkle = ch.step; }
-  if (r === "wrong") sfx.wrong();
   claimChest();
   paintTreasure();
 }
@@ -1649,14 +1648,13 @@ function paintTreasure() {
   if (ch.phase === "countdown") {
     cnt.textContent = Math.max(1, Math.ceil(ch.countdown));
     bar.style.transform = `scaleX(${clamp(ch.countdown / ch.countdownTotal)})`;
-    next.textContent = `Play it for ${forNext}`;
+    next.textContent = `${ch.duration} seconds: play as many as you can. Each one is a step more (1x: ${chestCoins(CONFIG, 1)} coins)`;
   } else if (ch.phase === "active") {
-    cnt.textContent = ch.timeLeft > T.time - 0.5 ? `GO! (${ch.timeLeft.toFixed(1)}s)` : `${ch.timeLeft.toFixed(1)}s`;
-    bar.style.transform = `scaleX(${clamp(ch.timeLeft / T.time)})`;
-    next.textContent = ch.step ? `${ch.step}x is yours. Play it for ${forNext}` : `Play it for ${forNext}`;
+    cnt.textContent = ch.timeLeft > ch.duration - 0.5 ? `GO! (${ch.timeLeft.toFixed(1)}s)` : `${ch.timeLeft.toFixed(1)}s`;
+    bar.style.transform = `scaleX(${clamp(ch.timeLeft / ch.duration)})`;
+    next.textContent = ch.step ? `${ch.step}x is yours. Next: ${forNext}` : `Play it for ${forNext}`;
   } else {
-    const why = ch.why === "wrong" ? `Wrong note${ch.wrong != null ? `: ${nameOf(ch.wrong).replace(/-?\d+$/, "")}` : ""}` : ch.why === "all" ? "You emptied the chest!" : "Time's up!";
-    cnt.textContent = why;
+    cnt.textContent = ch.why === "all" ? "You emptied the chest!" : "Time's up!";
     bar.style.transform = "scaleX(0)";
     next.textContent = ch.step ? `The chest pays ${ch.step}x: +${ch.coins} coins` : "No coins this time. Every chest starts again at the C major chord.";
   }

@@ -5,11 +5,16 @@
 // 2. 2x coins 3. 3x coins. The first one can be C major, the next one can be A minor, the next one can be a C major
 // scale, etc."
 //
+// And, the same day: "We want to keep the same 5-second timer that we had before but now instead of showing the same
+// one, we show different ones. If you get a wrong, it's okay. It doesn't have to end immediately but the point is you
+// want to knock out as many of these chords as you can within the set time limit of 5 seconds."
+//
 // Opening a chest starts a run: one task at a time (a chord, a scale, later an arpeggio), always the same ladder from
-// the C major chord on (config.js chests.ladder), so a player learns it. Every task played right banks one step more:
-// after the first the chest holds 1x its base, after the second 2x, and so on. The run ends at the first wrong note,
-// when a task's own time runs out, or at the ladder's end; the chest pays the step reached (nothing before the first).
-// Mouse mode plays the same ladder by clicking the chest's keys, and pays the same for the same step.
+// the C major chord on (config.js chests.ladder), so a player learns it, the next one dealt the moment one is played.
+// Every task played right banks one step more: after the first the chest holds 1x its base, after the second 2x, and
+// so on. A wrong key costs nothing: it does not count. One clock for the whole chest, 5 seconds after its 3-2-1, on the
+// piano and with the mouse alike; when it is up the chest pays the step reached (nothing before the first). Mouse
+// mode plays the same ladder by clicking the chest's keys, and pays the same for the same step.
 import { rngOf } from "./core.js";
 import { isWhite } from "./phrases.js";
 
@@ -73,13 +78,6 @@ export function placeTask(T, hand = "r", keys = null) {
   return best.ns;
 }
 
-// how long a task has: a chord the time of today's shortest chest, a one-octave scale (8 notes) that of today's longest,
-// a run of n notes its share between them
-export function taskTime(cfg, kind, n) {
-  const T = (cfg.chests || cfg).time;
-  return kind === "chord" ? T.chord : T.chord + ((T.scale - T.chord) * (n - 1)) / 7;
-}
-
 const listOf = (names) => (names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 // one task of the ladder, ready to play: what it is in words (as the cards say it), its notes and their names
 export function makeTask(cfg, spec, { hand = "r", keys = null, mouse = false, index = 0 } = {}) {
@@ -93,7 +91,6 @@ export function makeTask(cfg, spec, { hand = "r", keys = null, mouse = false, in
     notes: ns.map((n) => n.midi), names,
     text: T.kind === "chord" ? ns.map((n) => n.token).join("+") + "w" : ns.map((n) => n.token + "q").join(" "),
     lesson: hand === "l" ? `Left hand: ${how[0].toLowerCase()}${how.slice(1)}` : how,
-    time: taskTime(cfg, T.kind, ns.length),
   };
 }
 
@@ -110,8 +107,8 @@ export function createTreasureRun(cfg, { control = "piano", hand = "r", keys = n
     // a chord's notes struck together (within the chest's chord window) on a piano; a mouse clicks them one by one
     together: !mouse,
     chordWindow: (C.chordWindowMs || 220) / 1000,
-    grace: (C.graceMs ?? C.chordWindowMs ?? 220) / 1000,
     countdownTotal: C.countdown,
+    duration: C.duration,   // the chest's one clock: every task is played within it
     countdown: C.countdown,
     phase: "countdown", // "countdown" -> "active" -> "done"
     step: 0,            // tasks played right: the multiplier the chest holds
@@ -121,14 +118,14 @@ export function createTreasureRun(cfg, { control = "piano", hand = "r", keys = n
     i: 0,               // the next note of a scale or an arpeggio
     got: [],            // a chord's notes so far [{ pc, t }]
     done: [],           // the keys played right in this task, to show on the chest's keyboard
-    last: null,         // the task just played: its last notes and when, struck again a moment later they do no harm
-    why: null,          // how the run ended: "wrong", "time" or "all"
-    wrong: null,        // the wrong key
+    why: null,          // how the run ended: "time", or "all" (the ladder's end)
+    wrong: null,        // the last key that did not count, lit on the chest's keyboard until the next right one
+    misses: 0,          // keys that did not count
     elapsed: 0,
     claimed: false,
   };
   ch.task = makeTask(cfg, C.ladder[0], { hand, keys: ch.keys, mouse, index: 0 });
-  ch.timeLeft = ch.task.time;
+  ch.timeLeft = ch.duration;
   ch.cfg = cfg;
   return ch;
 }
@@ -147,7 +144,7 @@ export function stepTreasure(ch, dt) {
     ch.countdown = Math.max(0, ch.countdown - dt);
     if (ch.countdown <= 0) {
       ch.phase = "active";
-      ch.timeLeft = ch.task.time;
+      ch.timeLeft = ch.duration;
     }
     return ch;
   }
@@ -156,49 +153,42 @@ export function stepTreasure(ch, dt) {
   return ch;
 }
 
-// the task is played: one step more, and the next task, with its own time
-function climb(ch, lastPcs) {
+// the task is played: one step more, and the next task at once, on the same clock
+function climb(ch) {
   ch.step++;
   ch.coins = chestCoins(ch.cfg, ch.step);
-  ch.last = { pcs: lastPcs, t: ch.elapsed };
-  ch.got = []; ch.i = 0; ch.done = [];
+  ch.got = []; ch.i = 0; ch.done = []; ch.wrong = null;
   const next = ch.task.index + 1;
   if (next >= ch.ladder) { finish(ch, "all"); return; }
   ch.task = makeTask(ch.cfg, ch.cfg.chests.ladder[next], { hand: ch.hand, keys: ch.keys, mouse: ch.mouse, index: next });
-  ch.timeLeft = ch.task.time;
 }
 
 // A key pressed during the run. Returns what it was: "right" (a note of the task), "step" (the task is played: the
-// chest climbs), "wrong" (the run is over), "spare" (no harm: the note just played struck again, or the last task's
-// notes a moment after it), or "idle" (the run is not going).
+// chest climbs, and the next is dealt), "miss" (no note the task wants now: it does not count, and costs nothing), or
+// "idle" (the run is not going). A chord's notes count together (within the chord window on a piano: struck apart, it
+// is struck again); a scale or an arpeggio goes on from the next note it still needs, whatever was struck between.
 export function treasureNoteOn(ch, midi) {
   const out = (result) => ({ result, step: ch ? ch.step : 0, coins: ch ? ch.coins : 0 });
   if (!ch || ch.phase !== "active") return out("idle");
   const T = ch.task, pc = pcOf(midi), now = ch.elapsed;
-  const spare = () => ch.last && now - ch.last.t <= ch.grace && ch.last.pcs.includes(pc);
+  const miss = () => { ch.wrong = midi; ch.misses++; return out("miss"); };
   if (T.kind === "chord") {
     const want = T.notes.map(pcOf);
-    if (!want.includes(pc)) {
-      if (spare()) return out("spare");
-      ch.wrong = midi; finish(ch, "wrong"); return out("wrong");
-    }
+    if (!want.includes(pc)) return miss();
+    ch.wrong = null;
     if (ch.together) ch.got = ch.got.filter((e) => now - e.t <= ch.chordWindow);
     const had = ch.got.find((e) => e.pc === pc);
     if (had) had.t = now; else ch.got.push({ pc, t: now });
     ch.done = T.notes.filter((n) => ch.got.some((e) => e.pc === pcOf(n)));
-    if (want.every((p) => ch.got.some((e) => e.pc === p))) { climb(ch, want); return out("step"); }
+    if (want.every((p) => ch.got.some((e) => e.pc === p))) { climb(ch); return out("step"); }
     return out("right");
   }
-  if (pc === pcOf(T.notes[ch.i])) {
-    ch.done.push(T.notes[ch.i]);
-    ch.i++;
-    if (ch.i >= T.notes.length) { climb(ch, [pc]); return out("step"); }
-    return out("right");
-  }
-  if (ch.i > 0 && pc === pcOf(T.notes[ch.i - 1])) return out("spare");
-  if (ch.i === 0 && spare()) return out("spare");
-  ch.wrong = midi; finish(ch, "wrong");
-  return out("wrong");
+  if (pc !== pcOf(T.notes[ch.i])) return miss();
+  ch.wrong = null;
+  ch.done.push(T.notes[ch.i]);
+  ch.i++;
+  if (ch.i >= T.notes.length) { climb(ch); return out("step"); }
+  return out("right");
 }
 
 // Inline SVG miniature piano with the task's keys lit, the next one of a scale brighter, those played green; it says
@@ -215,7 +205,7 @@ export function treasureKeyboardSvg(ch) {
   const name = new Map(T.notes.map((n, i) => [n, T.names[i]]));
   const played = new Set(ch.done || []);
   const next = ch.phase === "active" && T.kind !== "chord" ? T.notes[ch.i] : null;
-  const cls = (p) => `${name.has(p) ? "on" : ""} ${next === p ? "cur" : ""} ${played.has(p) ? "got" : ""} ${ch.wrong === p && ch.why === "wrong" ? "bad" : ""}`;
+  const cls = (p) => `${name.has(p) ? "on" : ""} ${next === p ? "cur" : ""} ${played.has(p) ? "got" : ""} ${ch.wrong === p ? "bad" : ""}`;
   let s = `<svg viewBox="-2 -2 ${W + 4} ${H + foot + 4}" class="tr-keys ${left ? "left" : "right"}${ch.mouse ? " click" : ""}" role="img" aria-label="${left ? "Left" : "Right"} hand keys">`;
   for (let i = 0; i < whites.length; i++) {
     const p = whites[i];

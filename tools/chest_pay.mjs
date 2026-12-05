@@ -1,13 +1,16 @@
-// What a treasure chest pays: BEFORE (main at 76695d7, one chord or scale played over and over for 5 to 8 seconds,
-// paid by the note) and NOW (a run up the ladder, web/js/treasure.js and config.js chests), for a fair and a slow
-// player, on the piano and with the mouse, next to what a level pays outside its chest.
+// What a treasure chest pays: BEFORE (main at 76695d7, before #4066: one chord or scale played over and over for 5 to 8
+// seconds, paid by the note), RUNS (c473b5c: a run up the ladder that a wrong note ended, each task on its own clock),
+// and NOW (web/js/treasure.js and config.js chests: as many tasks of the ladder as he can in the chest's 5 seconds, a
+// wrong note costing nothing), for a fair and a slow player, on the piano and with the mouse, next to what a level
+// pays outside its chest.
 //
 //   node tools/chest_pay.mjs            (--runs 20000 for more runs a player; the default is 6000)
 //
 // NOW is measured by playing the real chest code (createTreasureRun, stepTreasure, treasureNoteOn) with simulated
-// players (PLAYERS, below): each reads a new card, then plays its notes, and now and then strikes a key next to the
-// right one; a black key more often than a white one. A wrong key ends the run, as it does in the game. BEFORE is
-// the old chest's pay worked out from its rules (beforeChest): the same speeds, no wrong notes (they cost nothing then).
+// players (PLAYERS, below): each reads a new card (the first one in the 3-2-1), then plays its notes, and now and then
+// strikes a key next to the right one, a black key more often than a white one; he hears it and strikes the right
+// one (a chord, all of it again). BEFORE is the old chest's pay worked out from its rules (beforeChest): the same
+// speeds, no wrong notes (they cost nothing then either). RUNS are the numbers this file printed at c473b5c.
 // The tests import this file too.
 import fs from "node:fs";
 import path from "node:path";
@@ -74,54 +77,62 @@ export function beforeAverage(who = "fair", control = "piano") {
 }
 
 /* --------------------------------------------------------------------- now -- */
-// one run up the ladder, by a simulated player, through the real chest code
+// what c473b5c paid, as this file measured it then (fair and slow, piano and mouse: the step reached, coins a chest)
+export const RUNS = {
+  "fair piano": { step: 9.0, coins: 269 }, "slow piano": { step: 3.3, coins: 98 },
+  "fair mouse": { step: 8.9, coins: 266 }, "slow mouse": { step: 3.9, coins: 118 },
+};
+export const REACT = 0.3;   // seconds from GO to his first key: he read the first card in the 3-2-1
+
+// one chest, by a simulated player, through the real chest code: as many tasks as he plays in its 5 seconds
 export function playRun(cfg, P, { control = "piano", hand = "r", keys = null, rng = Math.random } = {}) {
   const ch = createTreasureRun(cfg, { control, hand, keys }), mouse = control === "mouse";
   stepTreasure(ch, ch.countdown + 1e-6);
-  let secs = 0;
+  let secs = 0, first = true;
   const wait = (dt) => { stepTreasure(ch, dt); secs += dt; return ch.phase === "active"; };
   const gap = () => (1 / P.notes) * (0.8 + 0.4 * rng());
   const misses = (n) => rng() < (isWhite(n) ? P.miss.white : P.miss.black);
   const near = (n, avoid) => { const c = [n - 1, n + 1, n - 2, n + 2].filter((m) => !avoid.includes(pcOf(m))); return c[Math.floor(rng() * c.length)]; };
-  // a key struck wrong: the run is over, unless it was harmless (the note just played, struck again); then the right one
-  const strike = (n, avoid) => { if (!misses(n)) { treasureNoteOn(ch, n); return true; } if (treasureNoteOn(ch, near(n, avoid)).result === "wrong") return false; treasureNoteOn(ch, n); return true; };
   while (ch.phase === "active") {
     const T = ch.task, at = T.index;
-    if (!wait(P.read * (0.7 + 0.6 * rng()))) break;
+    if (!wait(first ? REACT : P.read * (0.7 + 0.6 * rng()))) break;
+    first = false;
     if (T.kind === "chord") {
       const want = T.notes.map(pcOf);
       while (ch.phase === "active" && ch.task.index === at) {
         const order = [...T.notes].sort(() => rng() - 0.5), spread = mouse ? 0 : P.spread[0] + (P.spread[1] - P.spread[0]) * rng();
-        let ok = true;
-        for (let k = 0; k < order.length && ok; k++) {
-          if (k && !wait(mouse ? gap() : spread / (order.length - 1))) { ok = false; break; }
-          ok = strike(order[k], want);
+        for (let k = 0; k < order.length; k++) {
+          if (k && !wait(mouse ? gap() : spread / (order.length - 1))) break;
+          if (misses(order[k])) treasureNoteOn(ch, near(order[k], want));     // it does not count: the chord is not whole
+          else treasureNoteOn(ch, order[k]);
         }
-        if (!ok || ch.phase !== "active" || ch.task.index !== at) break;
-        if (!wait(0.5)) break;                         // not together: he hears it, and strikes it again
+        if (ch.phase !== "active" || ch.task.index !== at) break;
+        if (!wait(0.5)) break;                         // not whole, or not together: he hears it, and strikes it again
       }
     } else {
       for (let k = 0; k < T.notes.length && ch.phase === "active" && ch.task.index === at; k++) {
         if (k && !wait(gap())) break;
-        if (!strike(T.notes[k], [pcOf(T.notes[k])])) break;
+        while (misses(T.notes[k])) { treasureNoteOn(ch, near(T.notes[k], [pcOf(T.notes[k])])); if (!wait(gap())) break; }
+        if (ch.phase !== "active") break;
+        treasureNoteOn(ch, T.notes[k]);
       }
     }
   }
-  return { step: ch.step, coins: ch.coins, why: ch.why, secs };
+  return { step: ch.step, coins: ch.coins, why: ch.why, secs, misses: ch.misses };
 }
 
 // many runs: the average step and coins, how many reach 3x, 5x, 10x, how they end, how long they take
 export function measure(cfg, P, { control = "piano", runs = 6000, seed = 7, hands = ["r", "l"] } = {}) {
   const rng = rngOf(seed);
-  const out = { runs: 0, step: 0, coins: 0, secs: 0, at: { 3: 0, 5: 0, 10: 0 }, why: { wrong: 0, time: 0, all: 0 }, first: 0 };
+  const out = { runs: 0, step: 0, coins: 0, secs: 0, at: { 2: 0, 3: 0, 4: 0 }, why: { time: 0, all: 0 }, first: 0, misses: 0 };
   for (let i = 0; i < runs; i++) {
     const r = playRun(cfg, P, { control, hand: hands[i % hands.length], rng });
-    out.runs++; out.step += r.step; out.coins += r.coins; out.secs += r.secs; out.why[r.why]++;
-    for (const k of [3, 5, 10]) if (r.step >= k) out.at[k]++;
+    out.runs++; out.step += r.step; out.coins += r.coins; out.secs += r.secs; out.why[r.why]++; out.misses += r.misses;
+    for (const k of [2, 3, 4]) if (r.step >= k) out.at[k]++;
     if (r.step === 0) out.first++;
   }
   const n = out.runs;
-  return { step: out.step / n, coins: out.coins / n, secs: out.secs / n, at: { 3: out.at[3] / n, 5: out.at[5] / n, 10: out.at[10] / n }, why: { wrong: out.why.wrong / n, time: out.why.time / n, all: out.why.all / n }, nothing: out.first / n };
+  return { step: out.step / n, coins: out.coins / n, secs: out.secs / n, at: { 2: out.at[2] / n, 3: out.at[3] / n, 4: out.at[4] / n }, why: { time: out.why.time / n, all: out.why.all / n }, nothing: out.first / n, misses: out.misses / n };
 }
 
 /* ------------------------------------------------------------- the levels -- */
@@ -159,26 +170,27 @@ async function loadLevels(file) {
 async function main() {
   const runs = +(process.argv[process.argv.indexOf("--runs") + 1] || 0) || 6000;
   const C = CONFIG.chests, pct = (x) => `${(x * 100).toFixed(0)}%`, r0 = (x) => Math.round(x);
-  console.log("TREASURE CHESTS: before (one chord or scale over and over, paid by the note) and now (a run up the ladder)\n");
-  console.log(`Now: ${C.ladder.length} tasks, ${C.base} coins a step; a chord has ${C.time.chord}s, an 8-note scale ${C.time.scale}s, an arpeggio ${(C.time.chord + (C.time.scale - C.time.chord) * 3 / 7).toFixed(1)}s.`);
-  console.log(`Players (${runs} runs each, half right hand, half left): ${Object.entries(PLAYERS).map(([k, P]) => `${k}: reads a card in ${P.read}s, ${P.notes} notes a second, strikes ${pct(P.miss.white)} of white keys and ${pct(P.miss.black)} of black keys wrong`).join("; ")}.`);
+  console.log("TREASURE CHESTS: before #4066 (one chord or scale over and over), c473b5c (a run a wrong note ended) and now\n");
+  console.log(`Now: as many of the ladder's ${C.ladder.length} tasks as he plays in ${C.duration}s (after the 3-2-1), ${C.base} coins a step; a wrong key does not count and costs nothing.`);
+  console.log(`Players (${runs} chests each, half right hand, half left): ${Object.entries(PLAYERS).map(([k, P]) => `${k}: reads a card in ${P.read}s (the first in the 3-2-1), ${P.notes} notes a second, strikes ${pct(P.miss.white)} of white keys and ${pct(P.miss.black)} of black keys wrong`).join("; ")}.`);
   console.log(`Mouse: ${Object.entries(CLICKERS).map(([k, P]) => `${k}: ${P.read}s to read, ${P.notes} clicks a second, the same misses`).join("; ")}.\n`);
   const rows = [];
   for (const [who, control, P] of [["fair", "piano", PLAYERS.fair], ["slow", "piano", PLAYERS.slow], ["fair", "mouse", CLICKERS.fair], ["slow", "mouse", CLICKERS.slow]]) {
-    const m = measure(CONFIG, P, { control, runs }), before = beforeAverage(who, control);
-    rows.push({ who, control, m, before });
-    console.log(`${who.padEnd(4)} ${control.padEnd(5)}  reaches ${m.step.toFixed(1)}x on average (3x or more: ${pct(m.at[3])}, 5x: ${pct(m.at[5])}, 10x: ${pct(m.at[10])}; nothing: ${pct(m.nothing)}); ends by a wrong note ${pct(m.why.wrong)}, time ${pct(m.why.time)}, the ladder's end ${pct(m.why.all)}; takes ${m.secs.toFixed(0)}s`);
-    console.log(`            a chest pays ${r0(m.coins)} coins now, ${r0(before)} before (${(m.coins / before).toFixed(1)} times as much)`);
+    const m = measure(CONFIG, P, { control, runs }), before = beforeAverage(who, control), was = RUNS[`${who} ${control}`];
+    rows.push({ who, control, m, before, was });
+    console.log(`${who.padEnd(4)} ${control.padEnd(5)}  reaches ${m.step.toFixed(1)}x on average (2x or more: ${pct(m.at[2])}, 3x: ${pct(m.at[3])}, 4x: ${pct(m.at[4])}; nothing: ${pct(m.nothing)}); ${m.misses.toFixed(1)} keys a chest that did not count`);
+    console.log(`            a chest pays ${r0(m.coins)} coins now; before #4066 ${r0(before)} (${(m.coins / before).toFixed(1)} times as much); at c473b5c ${was.coins} (${was.step}x)`);
   }
   console.log("");
-  for (const [name, file] of [["Vienna", "levels.json"], ["Für Elise", "elise-levels.json"]]) {
+  for (const [name, file] of [["Vienna", "levels.json"], ["Für Elise", "elise-levels.json"], ["Feux follets", "feux-levels.json"]]) {
+    if (!fs.existsSync(path.join(ROOT, "web/data", file))) continue;
     const levels = await loadLevels(file), per = chestsPerLevel(CONFIG, levels.length);
     const avg = (xs) => xs.reduce((s, L) => s + levelCoins(CONFIG, L), 0) / xs.length + SCORE;
     const all = avg(levels), early = avg(levels.slice(0, 15)), late = avg(levels.slice(-15));
     console.log(`${name} (${levels.length} levels, a chest every ${(1 / per).toFixed(1)} levels): a level pays ${r0(all)} coins outside its chest on average (levels 1 to 15: ${r0(early)}, the last 15: ${r0(late)}; creatures' coins and ${SCORE} from the score)`);
-    for (const { who, control, m, before } of rows) {
-      const was = before * per, now = m.coins * per;
-      console.log(`  ${who} ${control.padEnd(5)}: chests add ${r0(now)} coins a level (before ${r0(was)}): ${pct((now - was) / (all + was))} more coins a level than before (levels 1 to 15: ${pct((now - was) / (early + was))}, the last 15: ${pct((now - was) / (late + was))})`);
+    for (const { who, control, m, before, was } of rows) {
+      const b = before * per, now = m.coins * per, c = was.coins * per, more = (x) => `${pct((now - x) / (all + x))} (1 to 15: ${pct((now - x) / (early + x))})`;
+      console.log(`  ${who} ${control.padEnd(5)}: chests add ${r0(now)} coins a level (before #4066 ${r0(b)}, c473b5c ${r0(c)}): against before #4066 ${more(b)} more a level; against c473b5c ${more(c)}`);
     }
   }
 }
