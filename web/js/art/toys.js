@@ -17,12 +17,13 @@ import { WIZARDS, poseWizard as poseToy } from "./toys-wizards.js";
 import { PLACES } from "./toys-places.js";
 import { createWeather } from "./toys-weather.js";
 import { createGhosts } from "./toys-ghosts.js";
+import { PLANS_G4 } from "./toys-ghosts4.js";
 import { PLANS_MB, CAST_MB, SCALE_MB, createMusicBox } from "./toys-music-box.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace, TEAM, teamTint } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_MB, ...PLANS5 };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_G4, ...PLANS_MB, ...PLANS5 };
 Object.assign(CAST, CAST_MB); Object.assign(SCALE, SCALE_MB);       // the Music Box, of Claude's Für Elise
 Object.assign(CAST, CAST5); Object.assign(SCALE, SCALE5); Object.assign(GHOSTLY, GHOSTLY5);       // the seven new bosses (toys-bosses*.js)
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
@@ -239,7 +240,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const marbleG = new T.IcosahedronGeometry(0.17, 2), marbleM = new T.MeshBasicMaterial({ color: "#fff0c0" }), shellM = outline("#ff7a1e", 0.085), shell2 = outline("#c5301a", 0.15);
   marbleG.setAttribute("sn", marbleG.attributes.normal.clone());
   const shardG = new T.OctahedronGeometry(0.15, 0); shardG.scale(2.1, 0.8, 0.8); shardG.setAttribute("sn", shardG.attributes.normal.clone());
-  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"], hymn: ["#ffffff", "#ffe9a8", "#c99a2e", "#fff3c0"], balm: ["#ffffff", "#9cf7c0", "#2a9a5a", "#b8ffd8"] };
+  const LOOK = { fire: ["#fff0c0", "#ff7a1e", "#c5301a", "#ff8a30"], ember: ["#ffe9a0", "#ffa01e", "#a8401a", "#ffa040"], frost: ["#f2fcff", "#7fd0ff", "#2f6fd0", "#8fd8ff"], lightning: ["#ffffff", "#ffe86a", "#c9a01e", "#fff2a0"], bird: ["#ffffff", "#8fe0f0", "#2f7fa8", "#aef0ff"], dart: ["#ffffff", "#8ff0b8", "#1f7a4a", "#8ff0b8"], mage: ["#ffffff", "#8ff0ff", "#2f7fa8", "#8ff0ff"], mozart: ["#ffffff", "#ffe86a", "#ff68b8", "#ffe86a"], liszt: ["#ffffff", "#fff2c0", "#b48aff", "#ffe9a0"], red: ["#ffe0d0", "#ff3a1e", "#8a0f0f", "#ff4a2a"], blue: ["#e6f4ff", "#3aa0ff", "#1a3fa0", "#4aa8ff"], purple: ["#f6e6ff", "#b05cff", "#4a1a8a", "#b86aff"], hymn: ["#ffffff", "#ffe9a8", "#c99a2e", "#fff3c0"], balm: ["#ffffff", "#9cf7c0", "#2a9a5a", "#b8ffd8"] };
   const MATS = Object.fromEntries(Object.entries(LOOK).map(([k, [a, b, d]]) => [k, [new T.MeshBasicMaterial({ color: a }), outline(b, 0.085), outline(d, 0.15)]]));
   const marbles = Array.from({ length: 12 }, () => { const g = new T.Group(); g.add(new T.Mesh(marbleG, marbleM), new T.Mesh(marbleG, shellM), new T.Mesh(marbleG, shell2)); const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: "#ff8a30", transparent: true, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(1.9, 1.9, 1); g.add(s); g.userData.s = s; g.visible = false; scene.add(g); return g; });
   // THE PRIEST'S NOTES are sung, not thrown: a note of gold light in rings of its own sound, leaving light that floats up
@@ -414,9 +415,9 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     for (const B of f.stage.bolts.values()) {
       const x = wx(B.at.x), y = B.at.h * U, z = wz(B.at.z) + (1 - (B.p || 0)) * 0.3, m = marbles[i];
       if (B.spell === "hymn" || B.spell === "balm") { sing(f, B, x, y, z, songs[n++], fireL[i++]); continue; }      // the priest's
-      const look = B.by === "bird" || B.by === "dart" || B.by === "mage" || B.by === "mozart" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird" && B.by !== "mozart"), L = LOOK[look] || LOOK.fire;
-      if (m) { m.visible = true; m.position.set(x, y, z); if (ice) m.rotation.set(f.t * 5, 0, Math.atan2((B.h1 - B.h0) * U, wx(B.x1) - wx(B.x0))); else m.rotation.set(f.t * 9, f.t * 7, 0); const s = (B.by === "bird" ? 0.5 : B.by === "dart" ? 0.62 : B.spell === "lightning" ? 0.6 : 0.82) + Math.sin(f.t * 30 + B.id) * 0.1; m.scale.setScalar(s); if (m.userData.look !== look + ice) { m.userData.look = look + ice; const M3 = MATS[look] || MATS.fire; m.children.slice(0, 3).forEach((o, k) => { o.material = M3[k]; o.geometry = ice ? shardG : marbleG; }); m.userData.s.material.color.set(L[3]); } }
-      const little = B.by === "dart" ? 0 : B.by === "bird" ? 1 : 3;
+      const look = B.by === "bird" || B.by === "dart" || B.by === "mage" || B.by === "mozart" || B.by === "liszt" ? B.by : B.fire || B.spell || "fire", ice = B.by === "dart" || (B.spell === "frost" && B.by !== "bird" && B.by !== "mozart"), L = LOOK[look] || LOOK.fire;
+      if (m) { m.visible = true; m.position.set(x, y, z); if (ice) m.rotation.set(f.t * 5, 0, Math.atan2((B.h1 - B.h0) * U, wx(B.x1) - wx(B.x0))); else m.rotation.set(f.t * 9, f.t * 7, 0); const s = (B.by === "bird" || B.by === "liszt" ? 0.5 : B.by === "dart" ? 0.62 : B.spell === "lightning" ? 0.6 : 0.82) + Math.sin(f.t * 30 + B.id) * 0.1; m.scale.setScalar(s); if (m.userData.look !== look + ice) { m.userData.look = look + ice; const M3 = MATS[look] || MATS.fire; m.children.slice(0, 3).forEach((o, k) => { o.material = M3[k]; o.geometry = ice ? shardG : marbleG; }); m.userData.s.material.color.set(L[3]); } }
+      const little = B.by === "dart" ? 0 : B.by === "bird" || B.by === "liszt" ? 1 : 3;
       if (m) m.userData.s.visible = little > 0;
       if (fireL[i]) fireL[i].color.set(L[3]);
       if (fireL[i]) { fireL[i].position.set(x, y + 0.1, z + 0.7); fireL[i].intensity = (little ? 7 : 0) * clamp((B.p || 0) * 3); }
@@ -548,7 +549,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   }
   const magic = createMagic({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wx, wz, dotTex, glowM, marbleG, project, view: () => view, RIM, PLANS, LANES, cam, fireL, GOLDG: () => GOLD });
   const things = createBossThings({ scene, cfg, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wave: (...a) => magic.wave(...a), wx, wz, dotTex, glowM, LANES, FIG });
-  const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG });
+  const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG, wx, wz, U, LANES, burst: (...a) => burst(...a), flash: (...a) => flash(...a) });
   const musicBox = createMusicBox({ scene, dust, wx, wz, LANES });
   const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });

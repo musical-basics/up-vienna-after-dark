@@ -4,7 +4,7 @@ import { PI, TAU, smooth, clamp, lerp, hash } from "./kit.js";
 const walkLegs = (J, q, k = 0.8) => { J.legL.rotation.z = Math.sin(q) * k; J.legR.rotation.z = -Math.sin(q) * k; };
 const rest = (j) => j.userData.rest;
 export const SCALE2 = { snowman: 1.04, frog: 1.16, skeleton: 1.02, hedge: 1.02, operaghost: 1.06, baron: 1.22, king: 1.16, mage: 1.12, wildmage: 1.12, cannon: 1.12, wildcannon: 1.12 };
-export const GHOSTLY = { operaghost: 0.9, beethoven: 0.82, mozart: 0.84 };
+export const GHOSTLY = { operaghost: 0.9, beethoven: 0.82, mozart: 0.84, chopin: 0.8, liszt: 0.84, bach: 0.86, rachmaninoff: 0.84 };
 export const CAST2 = {
   snowman(a, t, J, f, M) {
     const q = a.walk, w = a.wind, s = a.strike, tt = f.t;

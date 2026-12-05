@@ -137,7 +137,7 @@ export function createStage() {
       live.add(b.id);
       let B = S.bolts.get(b.id);
       const a = S.actors.get(b.target);
-      if (!B) { const al = b.by === "dart" || b.by === "mage" ? S.actors.get(b.from) : null, s = b.by === "bird" ? { x: g.friends.bird.x + g.friends.bird.face * 20, z: g.friends.bird.z, h: 128 } : b.by === "mozart" ? { x: b.x0, z: b.z0, h: 165 } : al ? { x: al.x + al.face * 46, z: al.z, h: al.tall * 0.72 } : S.staff(); B = { id: b.id, by: b.by, fire: b.fire, spell: b.spell || "fire", x0: s.x, z0: s.z, h0: s.h, trail: [], x1: b.x0 + 300, z1: 0.5, h1: 60, born: S.t }; S.bolts.set(b.id, B); }
+      if (!B) { const al = b.by === "dart" || b.by === "mage" ? S.actors.get(b.from) : null, s = b.by === "bird" ? { x: g.friends.bird.x + g.friends.bird.face * 20, z: g.friends.bird.z, h: 128 } : b.by === "mozart" ? { x: b.x0, z: b.z0, h: 165 } : b.by === "liszt" ? { x: b.x0, z: b.z0, h: b.h0 ?? 200 } : al ? { x: al.x + al.face * 46, z: al.z, h: al.tall * 0.72 } : S.staff(); B = { id: b.id, by: b.by, fire: b.fire, spell: b.spell || "fire", x0: s.x, z0: s.z, h0: s.h, trail: [], x1: b.x0 + 300, z1: 0.5, h1: 60, born: S.t }; S.bolts.set(b.id, B); }
       if (a) { B.x1 = a.x; B.z1 = a.z; B.h1 = a.y + a.tall * 0.52; }
       else if (b.by === "stray") { B.x1 = b.x1; B.z1 = b.z1; B.h1 = 6; }
       else if (b.by === "aim") { B.x1 = b.x1; B.z1 = b.z1; B.h1 = b.h1 ?? 56; }
@@ -156,7 +156,8 @@ export function createStage() {
       case "fire": w.cast = 1; break;
       case "right": w.gather = 1; break;
       case "wrong": S.wrongT = 0; S.wrongPhrase = ev.phrase; break;
-      case "hit": if (a && ev.by !== "dart" && ev.by !== "mage") { a.hurt = ev.spell === "hymn" ? 0.4 : 1; S.float(ev.spell === "hymn" ? "+" + num(ev.n) : num(ev.n), a.x + (ev.bolt % 3 - 1) * 20, a.z, a.y + a.tall * 0.8, { kind: ev.by === "fire" ? "hit" : "help", col: ev.by === "mozart" ? "#ffe86a" : ev.by === "bird" ? "#aef0ff" : ev.by === "dart" ? "#8ff0b8" : ev.spell === "hymn" ? "#fff3c0" : { red: "#ff8a6a", blue: "#8fd0ff", purple: "#d9a6ff" }[ev.fire] || { frost: "#bfe9ff", lightning: "#fff2a0" }[ev.spell] }); if (ev.by === "fire" && ev.spell !== "hymn") S.shake = Math.max(S.shake, 0.16); } break;
+      case "hit": if (a && ev.by === "liszt") { a.hurt = 1; break; }      // (his little bells: the harm says how much)
+        if (a && ev.by !== "dart" && ev.by !== "mage") { a.hurt = ev.spell === "hymn" ? 0.4 : 1; S.float(ev.spell === "hymn" ? "+" + num(ev.n) : num(ev.n), a.x + (ev.bolt % 3 - 1) * 20, a.z, a.y + a.tall * 0.8, { kind: ev.by === "fire" ? "hit" : "help", col: ev.by === "mozart" ? "#ffe86a" : ev.by === "bird" ? "#aef0ff" : ev.by === "dart" ? "#8ff0b8" : ev.spell === "hymn" ? "#fff3c0" : { red: "#ff8a6a", blue: "#8fd0ff", purple: "#d9a6ff" }[ev.fire] || { frost: "#bfe9ff", lightning: "#fff2a0" }[ev.spell] }); if (ev.by === "fire" && ev.spell !== "hymn") S.shake = Math.max(S.shake, 0.16); } break;
       case "harm": if (a && ev.by !== "fire" && ev.by !== "bird") { a.hurt = ev.by === "burn" ? Math.max(a.hurt, 0.4) : 1; S.float(num(ev.n), a.x + ((a.id * 7) % 3 - 1) * 16, a.z, a.y + a.tall * 0.8, { kind: ev.by === "sword" ? "sword" : "help", col: { ally: "#8ff0b8", convert: "#ffe9a8", cat: "#dfe6f4", cloud: "#bfd6ff", star: "#fff2a0", grenade: "#ffb06a", splash: "#ffb06a", burn: "#ff8a5a", leap: "#fff2a0", mage: "#8ff0ff", cork: "#ffd27a", ghost: "#cfe0ff" }[ev.by] }); } break;
       case "kill": if (a && a.K.grand) { a.dead = 0; a.deadBy = ev.by; a.deadDir = Math.sign(a.x - w.x) || 1; S.shake = 1.1; } else if (a) { a.dead = 0; S.float(KO[(a.id * 7) % KO.length], a.x, a.z, a.y + a.tall * 0.9, { kind: "ko", life: 1.1, col: a.K.col }); a.deadBy = ev.by; a.deadDir = Math.sign(a.x - w.x) || 1; S.shake = Math.max(S.shake, a.tall > 100 ? 0.5 : 0.26); } break;
       case "slash": w.slash = 0; break;
@@ -165,7 +166,11 @@ export function createStage() {
       case "allydart": case "allystar": case "allyshot": if (al) al.strike = 1; break;
       case "heap": if (a) { a.hurt = 1; a.heapT = 0; S.float("Poof!", ev.x, ev.z, ev.y + a.tall * 0.9, { kind: "ko", life: 1, col: "#dff0ff" }); } break;
       case "again": if (a) S.float("Again!", a.x, a.z, a.y + a.tall, { kind: "take", life: 1.2, col: "#bfe0ff" }); break;
-      case "ghost": S.float({ beethoven: "Beethoven's ghost!", mozart: "Mozart's ghost!" }[ev.who] || "", w.x, w.z, w.tall * 1.2, { kind: "level", life: 2, col: "#cfe0ff" }); w.up = 1; w.cast = 1; break;
+      case "ghost": S.float(g.cfg.ghosts[ev.who] ? g.cfg.ghosts[ev.who].name + "!" : "", w.x, w.z, w.tall * 1.2, { kind: "level", life: 2, col: "#cfe0ff" }); w.up = 1; w.cast = 1; break;
+      case "nocturne": if (ev.n >= 0.5) S.float("+" + Math.round(ev.n) + " HP", w.x, w.z, w.tall * 1.12, { kind: "heal", life: 1.2 }); break;
+      case "organ": S.shake = Math.max(S.shake, 0.7); break;
+      case "voice": S.shake = Math.max(S.shake, 0.45); break;
+      case "bellstroke": S.shake = Math.max(S.shake, ev.n === ev.of ? 1.6 : 1.1); break;
       case "knock": S.shake = 1.5; break;
       case "ghostheal": w.up = 1; if (ev.n >= 0.5) S.float("+" + Math.round(ev.n) + " HP", w.x, w.z, w.tall * 1.12, { kind: "heal", life: 1.6 }); if (ev.mana >= 0.5) S.float("+" + Math.round(ev.mana) + " MP", w.x + 24, w.z, w.tall * 0.94, { kind: "clean", life: 1.5, col: "#9fe8ff" }); break;
       case "mozart": S.shake = Math.max(S.shake, 0.25); break;
@@ -184,7 +189,7 @@ export function createStage() {
       case "call": if (al) { al.strike = 1; al.turned = Math.max(al.turned || 0, 0.6); } w.cast = 1; break;      // (set on; it heals nothing)
       case "allyleap": case "dive": if (al) al.strike = 1; break;
       case "gonehome": S.actors.delete(ev.ally); break;
-      case "heal": if (al) { al.heal = 1; if (ev.n >= 0.5) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.5 }); } break;
+      case "heal": if (al) { al.heal = 1; if (ev.n >= 0.5 && !ev.soft) S.float("+" + num(ev.n), al.x, al.z, (al.y || 0) + al.tall * 1.1, { kind: "heal", life: 1.5 }); } break;
       case "zap": { const c = S.cloudAt(); S.zaps.push({ x0: c.x, z0: c.z, h0: c.h - 14, x1: ev.x, z1: ev.z, h1: (a ? a.y + a.tall * 0.5 : 40), t: 0, life: 0.28, seed: ev.enemy, col: "#cfe0ff" }); if (a) a.hurt = 1; } break;
       case "leap": { const b = S.actors.get(ev.to); if (a && b) { S.zaps.push({ x0: a.x, z0: a.z, h0: a.y + a.tall * 0.5, x1: b.x, z1: b.z, h1: b.y + b.tall * 0.5, t: 0, life: 0.24, seed: ev.to, col: "#fff2a0" }); b.hurt = 1; } } break;
       case "boss-land": S.shake = 1.2; break;
