@@ -5,7 +5,7 @@
 // before. Merged into toys-places.js.
 import { T, Solid, weld } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
-import { GOLD, LIT, OFF, CREAM, YELLOW, crown, orb, rock, sided, pane, parkTree, clipped, urn, figure, balustrade, toyGroup, keepTint, nearTile, put, gravel } from "./toys-places8.js";
+import { GOLD, LIT, OFF, YELLOW, crown, orb, rock, sided, parkTree, clipped, urn, figure, balustrade, nearTile, put, gravel } from "./toys-places8.js";
 
 const WHITE = "#f2ede4", RED = "#9a2234";
 // a column with its base and capital
