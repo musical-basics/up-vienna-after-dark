@@ -3,6 +3,7 @@
 import { T, Solid, weld, toon, outline, glowMat, sprite } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
 import { puff, oak, willow } from "./toys-woods-kit.js";
+import { burstsBehind } from "./toys-places9.js";
 
 const GOLD = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e";
 const SIL = ["#dfe5ee", "#c4ccd8", "#eef2f8"], VER = "#e6bc5c", BRONZE = ["#7a5a32", "#94703e", "#b89050"];
@@ -129,8 +130,9 @@ function pegasus(s, x, y, z, f) {
 
 export const PLACES5 = {
   /* --------------------------------------------------- 91: The Hofburg Ballroom */
+  // a room: the fireworks of 91 open beyond its high windows, not over the dance floor (dry: toys-weather.js keptOutside)
   ballroom: {
-    fog: "#2a2448", ground: "#d8b890", sky: [[0, "#18142e"], [0.5, "#262046"], [1, "#382c56"]], halo: "#ffe2a8", inside: true, ledge: ["#efe6d6", "#dccfb8", "#c8607a"],
+    fog: "#2a2448", ground: "#d8b890", sky: [[0, "#18142e"], [0.5, "#262046"], [1, "#382c56"]], halo: "#ffe2a8", inside: true, dry: true, ledge: ["#efe6d6", "#dccfb8", "#c8607a"],
     // a gilt candelabrum on a tall stand, five candles
     lamp(s, x, z) {
       s.lathe(GOLD, [[0.001, 0], [0.26, 0], [0.2, 0.06], [0.08, 0.14], [0.05, 0.5], [0.09, 0.56], [0.04, 0.62], [0.001, 0.62]], { p: [x, 0, z], seg: 12 });
@@ -194,14 +196,18 @@ export const PLACES5 = {
         for (let x = a + 0.5; x < b - 0.3; x += 1.1) { s.cyl("#3a2a2a", [x, y, zb + 0.24], [x, y + 0.7, zb + 0.24], 0.015, 0.015, { seg: 4 }); s.box("#3a2a2a", x, y + 0.74, zb + 0.24, 0.3, 0.22, 0.02, { r: [-0.3, 0, 0] }); s.box("#fff6e0", x, y + 0.76, zb + 0.26, 0.24, 0.16, 0.01, { r: [-0.3, 0, 0] }); }
       }
     },
-    // the three chandeliers over the dance floor, swaying a very little
+    // the three chandeliers over the dance floor, swaying a very little; and the fireworks outside, in the high windows
+    // (build: one in every bay, every 2.2 from 1.1, the glass from 4.8 up) and in the tall mirrors below them, which
+    // face the windows on the garden side
     live(group) {
       const c = chandelier(), mats = [toon({ color: "#e6dcd8" }), outline("#1a1028", 0.024), glowMat()], geo = weld(c.l), gl = weld(c.glow), gs = [];
       for (const [x, y, k] of [[8.4, 4.6, 0.8], [13.2, 4.9, 1.0], [18.0, 4.6, 0.8]]) {
         const g = new T.Group(); g.add(new T.Mesh(geo, mats[0]), new T.Mesh(geo, mats[1]), new T.Mesh(gl, mats[2]));
         g.position.set(x, y, -3.3); g.scale.setScalar(k); g.userData.x = x; group.add(g); gs.push(g);
       }
-      return (f, cx, LEN) => { for (const g of gs) { g.position.x = near(cx, LEN, g.userData.x); g.rotation.z = Math.sin(f.t * 0.7 + g.userData.x) * 0.03; g.rotation.y = f.t * 0.05 + g.userData.x; } };
+      const bays = (y0, y1) => Array.from({ length: 12 }, (_, i) => [1.1 + i * 2.2, y0, y1]);
+      const fire = burstsBehind(group, bays(4.6, 6.1), -6.8), seen = burstsBehind(group, bays(1.95, 3.65), -6.765, 12);
+      return (f, cx, LEN) => { for (const g of gs) { g.position.x = near(cx, LEN, g.userData.x); g.rotation.z = Math.sin(f.t * 0.7 + g.userData.x) * 0.03; g.rotation.y = f.t * 0.05 + g.userData.x; } fire(f, cx, LEN); seen(f, cx, LEN); };
     },
   },
 

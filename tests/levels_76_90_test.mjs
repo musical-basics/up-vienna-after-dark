@@ -159,8 +159,9 @@ test("the halls of 76 to 90 keep their weather outside: nothing falls or bursts 
     assert.ok(keptOutside(id, true), `${n}: ${id} keeps its weather outside`);
     if (w !== "dark") assert.equal(typeof PLACES[id].live, "function", `${n}: its ${w} is drawn at its windows`);
   }
-  // and only these: a hall of another map keeps its weather as it was, and an open place has nothing to keep out
-  for (const id of ["ridinghall", "opera", "organloft", "theatre", "orangery", "lusthaus"]) assert.equal(keptOutside(id, !!PLACES[id].inside), false, id);
+  // and only these of map 6: a hall of another map keeps its weather as it was (but the rooms of 25, 91 and 96, which keep
+  // their fireworks outside now too, tests/levels_31_45_test.mjs), and an open place has nothing to keep out
+  for (const id of ["ridinghall", "opera", "theatre", "orangery", "lusthaus"]) assert.equal(keptOutside(id, !!PLACES[id].inside), false, id);
 });
 
 test("a soldier recruited every fifth level as the game does it (80, 85, 90), not the plan's own list, each with phrases short enough", () => {

@@ -2,8 +2,11 @@
 // The Papageno Gate and The Golden Hall. Merged into toys-places.js.
 import { T, Solid, weld, toon, outline } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
+import { burstsBehind } from "./toys-places9.js";
 
 const GOLD = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e";
+// the concert house's tall windows, between its pilasters
+const WINDOWS = [[1.5, 5.3], [5.9, 9.7], [10.3, 14.1], [14.7, 18.1]];
 // a small round thing, far cheaper than a whole ball
 const BEAD = new T.SphereGeometry(1, 10, 7);
 const bead = (s, col, x, y, z, r, o = {}) => s.add(BEAD, col, { p: [x, y, z], s: Array.isArray(r) ? r : [r, r, r], ...o });
@@ -58,8 +61,9 @@ const follow = (g, x0) => (cx, LEN) => { g.position.x = Math.round((cx - x0) / L
 
 export const PLACES6 = {
   /* --------------------------------------------------- 96: The Concert House */
+  // a room: the fireworks of 96 open beyond its tall windows, not over the stalls (dry: toys-weather.js keptOutside)
   concerthouse: {
-    fog: "#14283a", ground: "#a8947a", sky: [[0, "#081420"], [0.5, "#0f2232"], [1, "#183044"]], halo: "#ffe2b0", inside: true, hung: true, ledge: ["#5e4636", "#7a5a42", "#dccdae"],
+    fog: "#14283a", ground: "#a8947a", sky: [[0, "#081420"], [0.5, "#0f2232"], [1, "#183044"]], halo: "#ffe2b0", inside: true, dry: true, hung: true, ledge: ["#5e4636", "#7a5a42", "#dccdae"],
     lamp(s, x, z) { pendant(s, x, z, "#c8b888", "#d8c08a", "#fff2d0"); },
     build(s, pl, q, { L, under }) {
       const OX = 21.3, IVORY = "#dccfb2", TEAL = "#3e5c68";
@@ -72,12 +76,14 @@ export const PLACES6 = {
         s.box(mix(IVORY, "#ffffff", 0.2), px, 5.96, -6.32, 0.8, 0.22, 0.3);
         s.box(mix(IVORY, "#000000", 0.12), px, 0.2, -6.32, 0.78, 0.4, 0.3);
       }
-      // tall framed panels between them
-      for (const [a, b] of [[1.5, 5.3], [5.9, 9.7], [10.3, 14.1], [14.7, 18.1]]) {
+      // tall windows between them on the night outside, ivory bars across the glass
+      for (const [a, b] of WINDOWS) {
         const m = (a + b) / 2, w = b - a - 0.5;
         s.box(IVORY, m, 2.75, -6.56, w + 0.14, 2.4, 0.04);
-        s.box(TEAL, m, 2.75, -6.52, w, 2.26, 0.04);
-        s.box(GOLD, m, 3.6, -6.49, w * 0.4, 0.05, 0.02);
+        s.box("#1c2a4a", m, 2.75, -6.52, w, 2.26, 0.04);
+        for (const d of [-w / 4, 0, w / 4]) s.box(IVORY, m + d, 2.75, -6.47, 0.05, 2.26, 0.02);
+        s.box(IVORY, m, 2.2, -6.47, w, 0.05, 0.02);
+        s.box(GOLD, m, 3.6, -6.47, w, 0.05, 0.02);
       }
       // the gallery at the back: an ivory parapet on gilt brackets, red seats and a few listeners behind it
       for (const [a, b] of [[0, 18.0], [24.6, L]]) {
@@ -132,8 +138,9 @@ export const PLACES6 = {
       slab(a - 0.05, b + 0.05, y, C[1], 0.1);
       if (l.h === 2) for (let x = a + 0.3; x < b - 0.2; x += 0.5) { s.box("#8e2433", x, y + 0.2, zb + 0.12, 0.34, 0.3, 0.07); s.box("#6a1a26", x, y + 0.08, zb + 0.26, 0.34, 0.06, 0.22); }
     },
-    // glints running over the organ's pipes
+    // glints running over the organ's pipes; and the fireworks outside, in the tall windows (two to a window)
     live(group) {
+      const fire = burstsBehind(group, WINDOWS.flatMap(([a, b]) => [[a + (b - a) * 0.3, 1.62, 3.88], [a + (b - a) * 0.7, 1.62, 3.88]]), -6.49);
       const geo = new T.OctahedronGeometry(1, 0), mat = new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), g = new T.Group(), dots = [];
       for (let i = 0; i < 9; i++) {
         const m = new T.Mesh(geo, mat), px = 21.3 + (i - 4) * 0.24, h = 3.3 - Math.abs(i - 4) * 0.16;
@@ -145,6 +152,7 @@ export const PLACES6 = {
       return (f, cx, LEN) => {
         at(cx, LEN);
         for (let i = 0; i < dots.length; i++) { const k = Math.max(0, Math.sin(f.t * 1.3 - i * 0.7)); dots[i].scale.setScalar(0.001 + Math.pow(k, 12) * 0.07); }
+        fire(f, cx, LEN);
       };
     },
   },

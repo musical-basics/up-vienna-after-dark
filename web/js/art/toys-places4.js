@@ -3,6 +3,7 @@
 // and Scarecrow Citadel. Merged into toys-places.js.
 import { T, Solid, weld, toon, outline } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
+import { burstsBehind, burstOf, tiles3 } from "./toys-places9.js";
 
 const GOLD = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e", SNOW = ["#e9f1ff", "#d6e4fb", "#f6faff"];
 const icicles = (s, q, a, b, y, z) => {
@@ -70,8 +71,9 @@ export const PLACES4 = {
   },
 
   /* --------------------------------------------------- 25: The Grand Organ Loft */
+  // a room: the fireworks of 25 open beyond its rose windows, not in the loft (dry: toys-weather.js keptOutside)
   organloft: {
-    fog: "#241438", ground: "#7e6878", sky: [[0, "#120822"], [0.5, "#201038"], [1, "#341a4c"]], halo: "#ffd288", inside: true, hung: true, ledge: ["#543442", "#684252", "#d8a852"],
+    fog: "#241438", ground: "#7e6878", sky: [[0, "#120822"], [0.5, "#201038"], [1, "#341a4c"]], halo: "#ffd288", inside: true, dry: true, hung: true, ledge: ["#543442", "#684252", "#d8a852"],
     build(s, pl, q, { L, under }) {
       // carved dark cathedral walls & soaring pipe-organ bays
       s.box("#2e1a2e", L / 2, 3.8, -6.5, L, 7.6, 0.35);
@@ -119,10 +121,20 @@ export const PLACES4 = {
       const g = new T.Group();
       g.add(new T.Mesh(weld(m.glow), new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })));
       group.add(g);
+      // the fireworks outside, seen through the rose windows (build: every 6.6 from 5.5, round 4.6 high): each burst
+      // lights the glass in its own colour for a moment, its sparks behind the tracery
+      const ROSES = [5.5, 12.1, 18.7, 25.3], fire = burstsBehind(group, ROSES.map((x) => [x, 3.55, 5.65]), -6.185);
+      const glass = new T.InstancedMesh(new T.CircleGeometry(1.13, 24), new T.MeshBasicMaterial({ toneMapped: false }), ROSES.length * 3), base = new T.Color("#ff9e6a"), C = new T.Color(), M = new T.Matrix4();
+      glass.frustumCulled = false; group.add(glass);
       return (f, cx, LEN) => {
         g.position.x = Math.floor(cx / LEN) * LEN;
         const sc = 0.92 + Math.sin(f.t * 2.1) * 0.12;
         g.scale.set(1, sc, 1);
+        fire(f, cx, LEN);
+        if (!(glass.visible = f.weather === "fireworks")) return;
+        const x0 = tiles3(cx, LEN);
+        ROSES.forEach((x, i) => { const b = burstOf(i, f.t); C.copy(base).lerp(b.col, b.on ? (1 - b.k) * 0.8 : 0); for (let c = 0; c < 3; c++) { glass.setMatrixAt(i * 3 + c, M.makeTranslation(x0 + c * LEN + x, 4.6, -6.195)); glass.setColorAt(i * 3 + c, C); } });
+        glass.instanceMatrix.needsUpdate = true; glass.instanceColor.needsUpdate = true;
       };
     },
   },
