@@ -132,8 +132,11 @@ should be a new part of the map." From the approved 500-level plan, re-placed to
   railway's loop, the big wheel, the Augarten's alleys over the canal, the river, the zoo's paddocks, the Gloriette's
   hill, the palace with its parterre and orangery, the cemetery's church. Fifteen stops, fifteen places, on the same
   road as before (`web/js/street-maps.js`).
+- Like every place, each is freed when he has left it (`toys.js` `free`, all but the one before); freeing now also lets
+  go of a place's instanced meshes (the halls' weather at their windows).
 - Tests: `tests/levels_76_90_test.mjs` (each place its own and no other level's, built and pictured, standing where
-  its level stood before, under 25 MB; the map's fifteen places).
+  its level stood before, under 25 MB; the halls; through 76 to 90 and back, never more than two places built; the
+  map's fifteen places).
 
 ## Every character has 30% less health (2026-12-04)
 
