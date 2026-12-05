@@ -124,6 +124,10 @@ const THINGS = {
   woodcutter: ["crate", "lantern", "barrel", "cat"], mistystair: ["lantern", "urn", "cat", "lantern"], lastlantern: ["lantern", "lantern", "cat", "pot"], musicbox: ["balloon", "lantern", "cat", "balloon"],
   foxglove: ["basket", "lantern", "cat", "pot"], badgersett: ["sack", "lantern", "cat", "basket"], hollowoak: ["lantern", "cat", "basket", "lantern"], tarn: ["lantern", "barrel", "cat", "pot"],
   stones: ["lantern", "urn", "cat", "urn"], kiln: ["sack", "barrel", "lantern", "cat"], ropebridge: ["crate", "lantern", "sack", "cat"], frosthollow: ["lantern", "crate", "cat", "pot"], cuckoo: ["gear", "lantern", "cat", "gear"],
+  // levels 91 to 105 (map 7)
+  ballroom: ["chair", "urn", "lantern", "chair", "cat"], silverhall: ["urn", "chair", "lantern", "urn", "cat"], albertina: ["urn", "lantern", "crate", "pot", "cat"], operaroof: ["chimney", "lantern", "cat", "chimney", "pot"], fiddler: ["pot", "lantern", "urn", "balloon", "cat"],
+  concerthouse: ["paper", "chair", "lantern", "paper", "cat"], schubert: ["pot", "barrel", "lantern", "basket", "cat"], haydn: ["paper", "chair", "lantern", "gear", "cat"], papageno: ["paper", "lantern", "balloon", "crate", "cat"], goldenhall: ["chair", "urn", "lantern", "paper", "cat"],
+  steamer: ["crate", "barrel", "sack", "lantern", "cat"], greifenstein: ["barrel", "lantern", "crate", "urn", "cat"], krems: ["barrel", "basket", "lantern", "pot", "cat"], orchard: ["basket", "crate", "lantern", "sack", "cat"], bluetower: ["lantern", "urn", "pot", "basket", "cat"],
 };
 // the bosses of Claude's Für Elise: a giant music box (bosses/music-box.js, toys-music-box.js), and a cuckoo clock (bosses/cuckoo.js, toys-cuckoo.js)
 KIND.musicbox = { col: "#ffc2e0", deep: "#9a3a6c", rgb: "255,194,224", tall: 470 * FIG, wide: 330 * FIG, grand: true };
@@ -138,6 +142,7 @@ export function propsOf(place) {
   const q = maker({
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
+    ballroom: 263, silverhall: 269, albertina: 271, operaroof: 277, fiddler: 281, concerthouse: 283, schubert: 293, haydn: 307, papageno: 311, goldenhall: 313, steamer: 317, greifenstein: 331, krems: 337, orchard: 347, bluetower: 349,
   }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place] || []) {

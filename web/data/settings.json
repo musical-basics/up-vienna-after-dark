@@ -51,6 +51,21 @@
     "kiln": { "name": "The Charcoal Kiln", "music": "alley.mp3", "borrowed": "alley" },
     "ropebridge": { "name": "The Rope Bridge", "music": "gate.mp3", "borrowed": "gate" },
     "frosthollow": { "name": "Frost Hollow", "music": "snow.mp3", "borrowed": "snow" },
-    "cuckoo": { "name": "Cuckoo Clock Glade", "music": "rooftops.mp3", "borrowed": "rooftops" }
+    "cuckoo": { "name": "Cuckoo Clock Glade", "music": "rooftops.mp3", "borrowed": "rooftops" },
+    "ballroom": { "name": "The Hofburg Ballroom", "music": "maze.mp3", "borrowed": "maze" },
+    "silverhall": { "name": "The Court Silver Hall", "music": "kaffeehaus.mp3", "borrowed": "kaffeehaus" },
+    "albertina": { "name": "The Albertina Bastion", "music": "gate.mp3", "borrowed": "gate" },
+    "operaroof": { "name": "The Opera Roof", "music": "rooftops.mp3", "borrowed": "rooftops" },
+    "fiddler": { "name": "The Golden Fiddler", "music": "street.mp3", "borrowed": "street" },
+    "concerthouse": { "name": "The Concert House", "music": "clocktower.mp3", "borrowed": "clocktower" },
+    "schubert": { "name": "Schubert's Birth House", "music": "alley.mp3", "borrowed": "alley" },
+    "haydn": { "name": "Haydn's House", "music": "workshop.mp3", "borrowed": "workshop" },
+    "papageno": { "name": "The Papageno Gate", "music": "fair.mp3", "borrowed": "fair" },
+    "goldenhall": { "name": "The Golden Hall", "music": "opera.mp3", "borrowed": "opera" },
+    "steamer": { "name": "The Steamer Quay", "music": "river.mp3", "borrowed": "river" },
+    "greifenstein": { "name": "Greifenstein Rock", "music": "cemetery.mp3", "borrowed": "cemetery" },
+    "krems": { "name": "The Krems Gate", "music": "market.mp3", "borrowed": "market" },
+    "orchard": { "name": "The Apricot Orchards", "music": "vineyard.mp3", "borrowed": "vineyard" },
+    "bluetower": { "name": "The Blue Tower", "music": "snow.mp3", "borrowed": "snow" }
   }
 }

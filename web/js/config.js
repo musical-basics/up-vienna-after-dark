@@ -341,6 +341,10 @@ export const CONFIG = {
     woodcutter: [40, 980, 1680, 2540], mistystair: [80, 900, 1760, 2520], lastlantern: [60, 920, 1720, 2560], musicbox: [120, 1000, 1760, 2560],
     foxglove: [60, 960, 1740, 2540], badgersett: [40, 920, 1780, 2560], hollowoak: [80, 980, 1700, 2520], tarn: [60, 900, 1760, 2560],      // beyond the clearing
     stones: [40, 940, 1720, 2540], kiln: [80, 960, 1760, 2560], ropebridge: [60, 920, 1700, 2540], frosthollow: [40, 980, 1760, 2560], cuckoo: [120, 1000, 1760, 2560],
+    // levels 91 to 105 (map 7, the last waltz): every level a place of its own
+    ballroom: [80, 900, 1740, 2540], silverhall: [60, 870, 1740, 2540], albertina: [60, 960, 1740, 2560], operaroof: [80, 990, 1730, 2560], fiddler: [80, 920, 1770, 2540],
+    concerthouse: [60, 900, 1710, 2540], schubert: [80, 920, 1740, 2540], haydn: [80, 930, 1740, 2520], papageno: [80, 920, 1750, 2540], goldenhall: [60, 900, 1660, 2500],
+    steamer: [80, 910, 1730, 2540], greifenstein: [60, 940, 1760, 2560], krems: [80, 910, 1730, 2540], orchard: [60, 950, 1780, 2580], bluetower: [80, 930, 1750, 2540],
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -751,6 +755,66 @@ export const CONFIG = {
       cuckoo: [              // the glade's edge: carved blocks, a stack of two
         { x0: 200, x1: 700, h: 1, down: "steps" },
         { x0: 1900, x1: 2460, h: 1, down: "steps" }, { x0: 2020, x1: 2340, h: 2, down: "ladder" } ],
+      ballroom: [            // levels 91 to 105, map 7: the ballroom's gilt balconies and the musicians' gallery
+        { x0: 200, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 660, h: 2, down: "ladder" },
+        { x0: 1060, x1: 1600, h: 1, down: "steps" }, { x0: 1160, x1: 1500, h: 2, down: "steps" },
+        { x0: 1880, x1: 2440, h: 1, down: "steps" } ],
+      silverhall: [          // sideboards, and the dais at the long table's head
+        { x0: 180, x1: 740, h: 1, down: "steps" },
+        { x0: 1000, x1: 1640, h: 1, down: "ladder" }, { x0: 1120, x1: 1520, h: 2, down: "ladder" },
+        { x0: 1860, x1: 2420, h: 1, down: "steps" }, { x0: 1980, x1: 2300, h: 2, down: "ladder" } ],
+      albertina: [           // the bastion's ramparts and the palace terrace on top
+        { x0: 160, x1: 820, h: 1, down: "steps" }, { x0: 280, x1: 700, h: 2, down: "steps" },
+        { x0: 1100, x1: 1620, h: 1, down: "steps" },
+        { x0: 1880, x1: 2460, h: 1, down: "plank" }, { x0: 2000, x1: 2360, h: 2, down: "ladder" } ],
+      operaroof: [           // the opera's roof ridges and its cornice
+        { x0: 200, x1: 860, h: 1, down: "ladder" }, { x0: 340, x1: 760, h: 2, down: "ladder" },
+        { x0: 1120, x1: 1600, h: 1, down: "plank" },
+        { x0: 1860, x1: 2480, h: 1, down: "ladder" }, { x0: 2000, x1: 2380, h: 2, down: "ladder" } ],
+      fiddler: [             // the park's terraces and the steps of the marble arch
+        { x0: 220, x1: 800, h: 1, down: "steps" },
+        { x0: 1040, x1: 1640, h: 1, down: "steps" }, { x0: 1160, x1: 1520, h: 2, down: "steps" },
+        { x0: 1900, x1: 2440, h: 1, down: "steps" }, { x0: 2020, x1: 2320, h: 2, down: "ladder" } ],
+      concerthouse: [        // the choir's tiers and the organ gallery
+        { x0: 180, x1: 780, h: 1, down: "steps" }, { x0: 280, x1: 700, h: 2, down: "steps" },
+        { x0: 1020, x1: 1580, h: 1, down: "ladder" }, { x0: 1120, x1: 1480, h: 2, down: "ladder" },
+        { x0: 1840, x1: 2420, h: 1, down: "steps" } ],
+      schubert: [            // the wooden galleries round the courtyard
+        { x0: 200, x1: 760, h: 1, down: "ladder" }, { x0: 300, x1: 700, h: 2, down: "ladder" },
+        { x0: 1080, x1: 1620, h: 1, down: "ladder" },
+        { x0: 1860, x1: 2440, h: 1, down: "ladder" }, { x0: 1960, x1: 2360, h: 2, down: "ladder" } ],
+      haydn: [               // the music room's cabinets, the tiled stove
+        { x0: 220, x1: 760, h: 1, down: "steps" }, { x0: 320, x1: 660, h: 2, down: "ladder" },
+        { x0: 1100, x1: 1600, h: 1, down: "plank" },
+        { x0: 1880, x1: 2420, h: 1, down: "steps" }, { x0: 1980, x1: 2320, h: 2, down: "ladder" } ],
+      papageno: [            // the theatre's steps and the balcony over its gate
+        { x0: 200, x1: 780, h: 1, down: "steps" },
+        { x0: 1060, x1: 1620, h: 1, down: "steps" }, { x0: 1140, x1: 1540, h: 2, down: "ladder" },
+        { x0: 1880, x1: 2440, h: 1, down: "steps" }, { x0: 2000, x1: 2340, h: 2, down: "ladder" } ],
+      goldenhall: [          // the balcony the golden maidens hold up, one above the other
+        { x0: 180, x1: 800, h: 1, down: "steps" }, { x0: 240, x1: 740, h: 2, down: "ladder" },
+        { x0: 1020, x1: 1560, h: 1, down: "steps" }, { x0: 1080, x1: 1500, h: 2, down: "ladder" },
+        { x0: 1780, x1: 2400, h: 1, down: "steps" }, { x0: 1840, x1: 2340, h: 2, down: "ladder" } ],
+      steamer: [             // the quay's landing stages and the steamer's gangway
+        { x0: 220, x1: 780, h: 1, down: "plank" },
+        { x0: 1040, x1: 1600, h: 1, down: "steps" }, { x0: 1140, x1: 1500, h: 2, down: "ladder" },
+        { x0: 1860, x1: 2420, h: 1, down: "plank" }, { x0: 1980, x1: 2320, h: 2, down: "ladder" } ],
+      greifenstein: [        // shelves of the rock, the castle's wall above them
+        { x0: 180, x1: 760, h: 1, down: "steps" }, { x0: 300, x1: 680, h: 2, down: "steps" },
+        { x0: 1120, x1: 1640, h: 1, down: "steps" },
+        { x0: 1880, x1: 2460, h: 1, down: "steps" }, { x0: 2000, x1: 2360, h: 2, down: "ladder" } ],
+      krems: [               // the town wall, the wine press's loft
+        { x0: 200, x1: 760, h: 1, down: "steps" },
+        { x0: 1060, x1: 1600, h: 1, down: "ladder" }, { x0: 1160, x1: 1500, h: 2, down: "ladder" },
+        { x0: 1860, x1: 2420, h: 1, down: "steps" }, { x0: 1980, x1: 2320, h: 2, down: "ladder" } ],
+      orchard: [             // terraces among the apricot trees, a picking platform
+        { x0: 160, x1: 800, h: 1, down: "steps" }, { x0: 320, x1: 700, h: 2, down: "ladder" },
+        { x0: 1100, x1: 1660, h: 1, down: "plank" },
+        { x0: 1900, x1: 2480, h: 1, down: "steps" }, { x0: 2040, x1: 2380, h: 2, down: "ladder" } ],
+      bluetower: [           // the abbey's terraces over the water
+        { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 680, h: 2, down: "steps" },
+        { x0: 1080, x1: 1620, h: 1, down: "steps" },
+        { x0: 1880, x1: 2440, h: 1, down: "steps" }, { x0: 1980, x1: 2340, h: 2, down: "ladder" } ],
     },
   },
 
@@ -808,6 +872,8 @@ export const CONFIG = {
       205, 205, 210, 200, 210, 200, 215, 215, 205, 310,
       220, 210, 220, 215, 225, 225, 225, 220, 225, 320,
       220, 215, 215, 210, 215, 220, 220, 225, 215, 330,
+      225, 220, 225, 220, 230, 225, 230, 225, 230, 340,
+      230, 225, 230, 235, 230,
     ],  // a quick evening, in seconds, for the bar on the score
   },
 

@@ -163,5 +163,17 @@ export const NUMBERS = {
     { keep: 470, speed: 48, bpm: 120, act: ["cue", "horde", "cue", "hold"], pause: 0.45, rest: 0.8, take: 1.6,
       cue: { count: 4, lines: 2, blast: { speed: 960, hit: 18, depth: 0.15, life: 1100 } },
       horde: { n: 2, most: 3 }, hold: { time: 2.2 } },
-  ], horde: "operaghost" },
+  ], horde: "operaghost", levels: {
+    // level 100, the Golden Hall: more than the Skeleton Quartet of level 90 to wear down; a quicker tempo (less time
+    // to step off a line he counts in), three of the house at a time from the start and a third cue before he rests,
+    // and shorter pauses (less time open); in his second phase two lines every cue and four of the house at most
+    100: { hp: 4200, exp: 920, coins: [66, 66], phases: [
+      { keep: 470, speed: 44, bpm: 108, act: ["cue", "horde", "cue", "hold", "cue", "rest"], pause: 0.55, rest: 0.9, take: 1.6,
+        cue: { count: 4, lines: 1, blast: { speed: 940, hit: 18, depth: 0.15, life: 1100 } },
+        horde: { n: 3, most: 3 }, hold: { time: 2.2 } },
+      { keep: 460, speed: 52, bpm: 132, act: ["cue", "horde", "cue", "hold", "cue"], pause: 0.4, rest: 0.7, take: 1.6,
+        cue: { count: 4, lines: 2, blast: { speed: 1000, hit: 18, depth: 0.15, life: 1100 } },
+        horde: { n: 3, most: 4 }, hold: { time: 1.8 } },
+    ] },
+  } },
 };
