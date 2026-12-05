@@ -45,7 +45,9 @@ export const CONFIG = {
 
   /* --------------------------------------------------------------- the wizard */
   wizard: {
-    hp: 100,              // health, refilled after every level
+    hp: 70,               // health at character level 1, refilled after every level: Edward's, and each wizard's own hp
+                          // below is a share of it (Lionel, 2026-12-04: every character 30% less, it was 100). What a
+                          // character level adds is exp.hp, a share of this base, so it is cut with it
     speed: 235,           // walking, while a moving key is held: the ONE number a pair of shoes raises
     depthSpeed: 0.95,     // walking up and down the street, in streets a second (0 the far edge, 1 the near one); raised by the same shoes
     range: 0.45,          // how far the staff reaches, as a share of the screen at zoom 1
@@ -675,7 +677,11 @@ export const CONFIG = {
   exp: {
     spread: 0.15,         // either way
     first: 45, more: 25,  // to the second level, and how much more for every one after
-    hp: 4, mana: 1,       // what a level gives
+    // what a level gives. hp: a share of the character's own base health (wizard.hp times his hp), the same share
+    // every level, never compounding: Edward's 70 gains 2.8 a level, Madame Holunder's 56 gains 2.24 (Lionel,
+    // 2026-12-04: "their increase in health should be a percentage-based increase for each level gained"; it was a
+    // flat 4, whoever he was). mana: an amount
+    hp: 0.04, mana: 1,
   },
   coins: {
     near: 82,             // this close on the ground, a coin jumps to him

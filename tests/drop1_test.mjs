@@ -404,7 +404,9 @@ test("Gaining a wizard level immediately restores health and mana to full post-l
 
   assert.ok(lvlEv, "Killing enemy past XP threshold must emit levelup event");
   assert.equal(g.wizard.level, startLevel + 1);
-  assert.equal(g.wizard.maxHp, startMaxHp + CONFIG.exp.hp);
+  // a level adds a share of his base (config exp.hp; Lionel, 2026-12-04), as a fight begun at the next level has it
+  assert.equal(g.wizard.maxHp, startMaxHp + core.healthAt(CONFIG, g.P.life, startLevel + 1) - core.healthAt(CONFIG, g.P.life, startLevel));
+  assert.ok(g.wizard.maxHp > startMaxHp, "and more health");
   assert.equal(g.wizard.maxMana, startMaxMana + CONFIG.exp.mana);
   assert.equal(g.wizard.hp, g.wizard.maxHp, "Health must regen to full updated maxHp on level-up");
   assert.equal(g.wizard.mana, g.wizard.maxMana, "Mana must regen to full updated maxMana on level-up");
