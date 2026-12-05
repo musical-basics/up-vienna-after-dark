@@ -83,13 +83,30 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     places.set(p, o);
     return o;
   }
-  let sky = null;                                            // the level's weather
+  // a place he has left is freed, all but the one he was in last (a quick replay keeps it), so what the places take
+  // stays about one place's however many places a sitting goes through (every level from 91 on is a place of its
+  // own, and one place's street is tens of MB): its geometry, its own materials and its ground and sky; not what
+  // every place shares
+  const shared = new Set([mat.town, mat.townInk, glowM]);
+  function free(p) {
+    const o = places.get(p);
+    if (!o) return;
+    places.delete(p); scene.remove(o.g);
+    const geos = new Set(), mats = new Set();
+    o.g.traverse((m) => { if (m.geometry) geos.add(m.geometry); for (const x of [].concat(m.material || [])) if (!shared.has(x)) mats.add(x); });
+    for (const g of geos) g.dispose();
+    for (const x of mats) { for (const v of Object.values(x)) if (v && v.isTexture && v !== dotTex) v.dispose(); x.dispose(); }
+    o.tex.dispose(); o.sky.dispose();
+  }
+  let sky = null, now = null, before = null;                 // the level's weather; the place he is in, the one before
   function use(p) {
     const req = p;
     p = resolvePlace(p);
     place = p;
+    if (p !== now) { before = now; now = p; }
     const cached = places.has(p);
     const o = build(p);
+    for (const k of [...places.keys()]) if (k !== p && k !== before) free(k);
     for (const [k, q] of places) q.g.visible = k === p;
     scene.background = o.sky;
     scene.fog = new T.Fog(o.fog, 24, 62);
@@ -644,6 +661,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   return {
     n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } for (const s of gather) s.material.color.set(D === PRIEST ? "#fff3c0" : "#ffb347"); }, toyLook, boltLooks: () => ({ marbles: marbles.filter((m) => m.visible).length, notes: songs.filter((o) => o.visible).length }), shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), snap: (cv, o) => shop.snap(cv, o), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
     enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); things.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    built: () => [...places.keys()], memory: () => ({ ...R.info.memory }),        // the places built and kept, what the GPU holds (tests)
     dispose() { gl.removeEventListener("webglcontextlost", onLost); gl.removeEventListener("webglcontextrestored", onRestored); R.dispose(); },
   };
 }
