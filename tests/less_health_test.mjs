@@ -108,9 +108,11 @@ test("what is not his base is as it was: the Stout heart card, the shop, the hea
     assert.equal(P.life, CONFIG.wizards[w].hp, "P.life is his own hp alone: no card or shop share in it");
     assert.equal(healthOf(w, lv, { cards: { health: k } }) - healthOf(w, lv), 20 * k, `${CONFIG.wizards[w].name} at level ${lv}, Stout heart ${k}: +${20 * k}`);
   }
-  // the shop: nothing on its shelves gives health, so all of it at its most changes none
-  const all = Object.fromEntries(Object.entries(CONFIG.shop.upgrades).map(([id, U]) => [id, U.most]));
-  for (const w of WIZARDS) assert.equal(healthOf(w, 30, { shop: all }), healthOf(w, 30), `${CONFIG.wizards[w].name}: the shop's upgrades give no health`);
+  // the shop: nothing on its shelves gives health, so every upgrade bought 20 times (no upgrade has a last step) changes
+  // none; its shield is a share of every blow, a bonus of its own, not his base
+  const all = Object.fromEntries(Object.keys(CONFIG.shop.upgrades).map((id) => [id, 20]));
+  assert.ok(powersOf(CONFIG, {}, 0, null, 1, all).shield > powersOf(CONFIG, {}, 0, null, 1, {}).shield, "(the steps are bought: the shield grows)");
+  for (const w of WIZARDS) for (const lv of LEVELS) assert.equal(healthOf(w, lv, { shop: all }), healthOf(w, lv), `${CONFIG.wizards[w].name} at level ${lv}: the shop's upgrades give no health`);
   // the health potion: half of whatever his health is, as before (a share, so it is cut with him)
   assert.equal(CONFIG.shop.items.health.share, 0.5);
   const g = core.createGame({ cfg: CFG, level: 3, seed: 1, xp: { level: 20, have: 0 }, bag: { health: 1 } });
