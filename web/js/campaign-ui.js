@@ -115,7 +115,9 @@ export function createCampaignUI(X) {
     const L = levelOf(U.mapSel) || CONFIG.levels[0], H = CONFIG.hands[L.hand], best = r.best[L.n];
     $("mp-hand").textContent = L.stop ? `Boss stop, ${H.name.toLowerCase()}, ${beaten(r, L.n) ? "beaten" : `as strong as level ${L.strength}`}` : `Level ${L.n}, ${H.name.toLowerCase()}${L.boss ? ", with a boss" : ""}`;
     $("mp-name").textContent = L.name;
-    $("mp-notes").innerHTML = `${esc(((L.names && L.names.length ? L.names : L.idea ? [L.idea] : [])).slice(0, 4).join(" · "))}${best ? `<br><small>Best: ${Math.round(best.acc * 100)}% right</small>` : ""}`;
+    // every level is one hand at a time, so a piece's "hands together" is dropped here as on its cards
+    const pieces = [...new Set((L.names && L.names.length ? L.names : L.idea ? [L.idea] : []).map((s) => s.replace(/,\s*(both hands|hands together)(?=[:,]|$)/gi, "")))];
+    $("mp-notes").innerHTML = `${esc(pieces.slice(0, 4).join(" · "))}${best ? `<br><small>Best: ${Math.round(best.acc * 100)}% right</small>` : ""}`;
     $("mp-line").innerHTML = `<b>${esc(CONFIG.wizards[r.wizard].name)}</b>, level ${r.xp.level} <span>${r.gold} coins</span>${r.allies.length ? `<span class="al">${r.allies.length > CONFIG.allies.chips ? `${r.allies.length} soldiers` : r.allies.map((a) => esc(a.name)).join(", ")}</span>` : ""}${r.staff ? `<span>staff +${r.staff}</span>` : ""}`;
     $("mp-cards").innerHTML = kitRow(r.cards) || `<em>No cards yet: three to choose from after every level</em>`;
     noteInto($("mp-note"), goNote(L.hand), L.hand, 54);
