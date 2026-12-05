@@ -22,13 +22,10 @@ const read = (p) => JSON.parse(fs.readFileSync(path.join(WEB, p), "utf8"));
 const partials = read("attack/partials.json"), settings = settingsOf(read("data/settings.json"));
 const levelsOf = (file) => compileLevels(CONFIG, read(`data/${file}`), partials, settings);
 const C = CONFIG.chests;
-const pcOf = (m) => ((m % 12) + 12) % 12;
 // a run past its 3-2-1
 const go = (o = {}) => { const ch = createTreasureRun(CONFIG, o); stepTreasure(ch, ch.countdown + 1e-6); return ch; };
 // the task in hand, played right: a chord's notes together, a scale's or an arpeggio's one by one
 const playTask = (ch) => { for (const n of [...ch.task.notes]) { treasureNoteOn(ch, n); stepTreasure(ch, 0.05); } };
-// a key whose letter the task in hand does not want next
-const wrongKey = (ch) => { const want = ch.task.kind === "chord" ? ch.task.notes.map(pcOf) : [pcOf(ch.task.notes[ch.i])]; return [61, 62, 63, 66, 68, 70].find((m) => !want.includes(pcOf(m))); };
 
 test("The ladder starts at the C major chord, the A minor chord, the C major scale, and every chest starts at the top", () => {
   assert.deepEqual(C.ladder.slice(0, 12), [
@@ -62,69 +59,70 @@ test("The ladder starts at the C major chord, the A minor chord, the C major sca
   assert.equal(go({ control: "mouse" }).task.label, "C major chord");
 });
 
-test("Every task played right raises the chest one step: 1x, 2x, 3x the base; a wrong note ends the run and pays the step reached", () => {
+test("Every task played right raises the chest one step: 1x, 2x, 3x the base, and the next is dealt at once; a wrong key costs nothing", () => {
   const ch = go();
   assert.equal(ch.step, 0); assert.equal(ch.coins, 0);
   const coins = [];
   for (let i = 0; i < 5; i++) {
     const before = ch.task.index;
-    const results = ch.task.notes.map((n) => { const r = treasureNoteOn(ch, n).result; stepTreasure(ch, 0.05); return r; });
+    const results = ch.task.notes.map((n) => treasureNoteOn(ch, n).result);
     assert.equal(results.at(-1), "step", `task ${before + 1}: its last note climbs`);
     assert.ok(results.slice(0, -1).every((r) => r === "right"));
-    assert.equal(ch.task.index, before + 1, "and the next task is dealt");
+    assert.equal(ch.task.index, before + 1, "and the next task is dealt at once");
     coins.push(ch.coins);
   }
   assert.deepEqual(coins, [1, 2, 3, 4, 5].map((k) => k * C.base));
   assert.equal(chestCoins(CONFIG, 3), 3 * C.base);
-  // the sixth (E minor chord) begun, then a wrong key: the run is over at 5x
-  treasureNoteOn(ch, ch.task.notes[0]);
-  assert.equal(treasureNoteOn(ch, wrongKey(ch)).result, "wrong");
-  assert.equal(ch.phase, "done"); assert.equal(ch.why, "wrong"); assert.equal(ch.step, 5); assert.equal(ch.coins, 5 * C.base);
-  assert.equal(treasureNoteOn(ch, 60).result, "idle", "nothing counts after it");
-  // a miss in the middle of a scale pays the step before it
+  // a wrong key in a chord: it does not count, the chord is still to play, nothing is lost
+  assert.equal(ch.task.label, "E minor chord");
+  assert.equal(treasureNoteOn(ch, 61).result, "miss");
+  assert.equal(ch.phase, "active"); assert.equal(ch.step, 5); assert.equal(ch.coins, 5 * C.base);
+  assert.match(treasureKeyboardSvg(ch), /class="tb[^"]*bad[^"]*" data-p="61"/, "the key is lit as not counting");
+  for (const n of ch.task.notes) treasureNoteOn(ch, n);
+  assert.equal(ch.step, 6);
+  // in a scale he goes on from the next note he still needs, whatever was struck between
   const s = go(); playTask(s); playTask(s);
-  for (const n of s.task.notes.slice(0, 4)) treasureNoteOn(s, n);
-  assert.equal(treasureNoteOn(s, 61).result, "wrong");
-  assert.equal(s.coins, 2 * C.base);
-  // nothing if he misses the very first
+  assert.equal(s.task.label, "C major scale");
+  for (const n of [60, 62, 64, 65]) treasureNoteOn(s, n);
+  assert.deepEqual([61, 66, 65, 60].map((n) => treasureNoteOn(s, n).result), ["miss", "miss", "miss", "miss"]);
+  assert.equal(s.i, 4, "still G next");
+  for (const n of [67, 69, 71]) assert.equal(treasureNoteOn(s, n).result, "right");
+  assert.equal(treasureNoteOn(s, 72).result, "step");
+  assert.equal(s.coins, 3 * C.base);
+  // a wrong key first of all: nothing lost either
   const z = go();
-  treasureNoteOn(z, 62);
-  assert.equal(z.phase, "done"); assert.equal(z.coins, 0);
-  // no harm: the note just played struck again, or the last chord's notes a moment after it
-  const h = go(); playTask(h);
-  assert.equal(treasureNoteOn(h, 67).result, "spare", "G of the C major chord, a moment late");
-  stepTreasure(h, 0.5);
-  assert.equal(treasureNoteOn(h, 67).result, "wrong", "but not after a moment: G is no note of A minor");
-  const k = go(); playTask(k); playTask(k);
-  treasureNoteOn(k, 60); treasureNoteOn(k, 62);
-  assert.equal(treasureNoteOn(k, 62).result, "spare", "D struck twice in the scale");
-  assert.equal(treasureNoteOn(k, 64).result, "right");
+  assert.equal(treasureNoteOn(z, 62).result, "miss");
+  for (const n of [60, 64, 67]) treasureNoteOn(z, n);
+  assert.equal(z.step, 1);
 });
 
-test("Each task has its own time, a chord 5 s and a one-octave scale 8 s; when it runs out the run ends and pays the step reached", () => {
-  assert.equal(makeTask(CONFIG, "C major chord").time, C.time.chord);
-  assert.equal(makeTask(CONFIG, "C major scale").time, C.time.scale);
-  const arp = makeTask(CONFIG, "C major arpeggio").time;
-  assert.ok(arp > C.time.chord && arp < C.time.scale, `an arpeggio's 4 notes, between them (${arp})`);
-  assert.deepEqual([C.time.chord, C.time.scale], [5, 8], "from today's chest times, 5 to 8 seconds");
-  const ch = createTreasureRun(CONFIG);
-  assert.equal(ch.phase, "countdown");
-  stepTreasure(ch, C.countdown - 0.01);
-  assert.equal(treasureNoteOn(ch, 60).result, "idle", "nothing counts in the 3-2-1");
-  stepTreasure(ch, 0.02);
-  assert.equal(ch.phase, "active");
-  playTask(ch);
-  stepTreasure(ch, C.time.chord - 0.5);
-  for (const n of ch.task.notes) treasureNoteOn(ch, n);
-  assert.equal(ch.task.label, "C major scale");
-  assert.equal(ch.timeLeft, C.time.scale, "a new task, a new clock");
-  stepTreasure(ch, C.time.scale - 0.01);
-  assert.equal(ch.phase, "active");
-  stepTreasure(ch, 0.02);
-  assert.equal(ch.phase, "done"); assert.equal(ch.why, "time"); assert.equal(ch.coins, 2 * C.base);
-  const late = go();
-  stepTreasure(late, C.time.chord + 0.01);
-  assert.equal(late.why, "time"); assert.equal(late.coins, 0);
+test("One clock for the whole chest: 5 seconds after its 3-2-1, on the piano and with the mouse; when it is up the chest pays the step reached", () => {
+  assert.equal(C.duration, 5, "the old chest's 5 seconds");
+  for (const control of ["piano", "mouse"]) {
+    const ch = createTreasureRun(CONFIG, { control });
+    assert.equal(ch.duration, 5);
+    assert.equal(ch.phase, "countdown");
+    assert.equal(ch.task.label, "C major chord", "the first card is there to read in the 3-2-1");
+    stepTreasure(ch, C.countdown - 0.01);
+    assert.equal(treasureNoteOn(ch, 60).result, "idle", "nothing counts in the 3-2-1");
+    stepTreasure(ch, 0.02);
+    assert.equal(ch.phase, "active"); assert.equal(ch.timeLeft, 5);
+    for (const n of [60, 64, 67]) { treasureNoteOn(ch, n); stepTreasure(ch, 0.1); }
+    assert.equal(ch.step, 1);
+    assert.ok(Math.abs(ch.timeLeft - (5 - 0.3)) < 1e-9, "the next task runs on the same clock");
+    for (const n of [57, 60, 64]) { treasureNoteOn(ch, n); stepTreasure(ch, 0.1); }
+    assert.equal(ch.step, 2);
+    stepTreasure(ch, ch.timeLeft - 0.01);
+    assert.equal(ch.phase, "active");
+    treasureNoteOn(ch, 60);
+    stepTreasure(ch, 0.02);
+    assert.equal(ch.phase, "done"); assert.equal(ch.why, "time"); assert.equal(ch.coins, 2 * C.base, `${control}: 2x when the 5 s are up`);
+    assert.equal(treasureNoteOn(ch, 62).result, "idle", "nothing counts after it");
+  }
+  const none = go();
+  treasureNoteOn(none, 61); treasureNoteOn(none, 60);
+  stepTreasure(none, 5.01);
+  assert.equal(none.why, "time"); assert.equal(none.coins, 0, "nothing if he finished none");
 });
 
 test("On a piano a chord's notes go together, within the chest's chord window; the mouse clicks them one by one", () => {
@@ -134,16 +132,18 @@ test("On a piano a chord's notes go together, within the chest's chord window; t
   stepTreasure(ch, 0.3);
   treasureNoteOn(ch, 64); stepTreasure(ch, 0.05); treasureNoteOn(ch, 67);
   assert.equal(ch.step, 0, "C a third of a second before E and G: not together");
-  assert.equal(ch.phase, "active", "and no wrong note: he may strike it again");
+  assert.equal(ch.phase, "active", "he may strike it again");
   stepTreasure(ch, 0.05);
   assert.equal(treasureNoteOn(ch, 48).result, "step", "C again, in another octave, with E and G still down");
   // all three in a fifth of a second, in any order and any octave
   assert.equal(ch.task.label, "A minor chord");
   treasureNoteOn(ch, 64); stepTreasure(ch, 0.1); treasureNoteOn(ch, 45); stepTreasure(ch, 0.1);
   assert.equal(treasureNoteOn(ch, 72).result, "step");
-  // a key of no chord note ends it
+  // a key of no chord note does not count, and spoils nothing that is down
   const w = go(); treasureNoteOn(w, 60);
-  assert.equal(treasureNoteOn(w, 65).result, "wrong");
+  assert.equal(treasureNoteOn(w, 65).result, "miss");
+  treasureNoteOn(w, 64);
+  assert.equal(treasureNoteOn(w, 67).result, "step");
   // the mouse: a click a second, still the chord
   const m = go({ control: "mouse" });
   for (const n of [67, 60, 64]) { treasureNoteOn(m, n); stepTreasure(m, 1); }
@@ -183,29 +183,31 @@ test("Left-hand chests sit in the bass (at or below G4), right-hand ones at or a
   assert.equal(lh.step, 1);
 });
 
-test("Mouse mode pays what the piano pays for the same step, and a fair player climbs about as far with either", () => {
+test("Mouse mode pays what the piano pays for the same step", () => {
   for (let k = 0; k <= 8; k++) {
     const coins = ["piano", "mouse"].map((control) => {
       const ch = go({ control });
       for (let i = 0; i < k; i++) playTask(ch);
-      stepTreasure(ch, 0.3);
-      treasureNoteOn(ch, wrongKey(ch));
+      stepTreasure(ch, 5);
       return ch.coins;
     });
     assert.deepEqual(coins, [k * C.base, k * C.base], `step ${k}`);
   }
-  const piano = measure(CONFIG, PLAYERS.fair, { runs: 1500 }), mouse = measure(CONFIG, CLICKERS.fair, { control: "mouse", runs: 1500 });
-  assert.ok(Math.abs(piano.coins - mouse.coins) / piano.coins <= 0.15, `fair piano ${piano.coins.toFixed(0)}, fair mouse ${mouse.coins.toFixed(0)}`);
 });
 
-test("The base is what a fair player's chest paid before; a fair player climbs further than a slow one", () => {
+test("Every chest pays more than before #4066 to anyone who plays a chord; a fair player knocks out more than a slow one", () => {
   const before = beforeAverage("fair", "piano");
   assert.ok(Math.abs(C.base - before) / before <= 0.1, `base ${C.base} against the old chest's ${before.toFixed(1)}`);
   assert.ok(Math.abs(beforeAverage("fair", "mouse") - 18) <= 1, "the old mouse chest paid 18 (tools/chest_pay.mjs at 76695d7)");
-  const fair = measure(CONFIG, PLAYERS.fair, { runs: 1500 }), slow = measure(CONFIG, PLAYERS.slow, { runs: 1500 });
-  assert.ok(fair.step > slow.step + 2, `fair ${fair.step.toFixed(1)}x, slow ${slow.step.toFixed(1)}x`);
-  assert.ok(fair.step > 3 && fair.at[3] > 0.6, "a fair player now reaches 3x more often than not");
-  assert.ok(fair.why.all < 0.02, "and hardly ever the ladder's end");
+  for (const [who, control, P] of [["fair", "piano", PLAYERS.fair], ["slow", "piano", PLAYERS.slow], ["fair", "mouse", CLICKERS.fair], ["slow", "mouse", CLICKERS.slow]]) {
+    const m = measure(CONFIG, P, { control, runs: 1000 });
+    assert.ok(m.coins > beforeAverage(who, control), `${who} ${control}: ${m.coins.toFixed(0)} against ${beforeAverage(who, control).toFixed(0)} before`);
+    assert.ok(m.nothing < 0.02, `${who} ${control}: hardly anyone finishes none`);
+  }
+  const fair = measure(CONFIG, PLAYERS.fair, { runs: 1000 }), slow = measure(CONFIG, PLAYERS.slow, { runs: 1000 });
+  assert.ok(fair.step > slow.step + 0.5, `fair ${fair.step.toFixed(1)}x, slow ${slow.step.toFixed(1)}x`);
+  assert.ok(fair.at[3] > 0.6, "a fair player plays the two chords and the C major scale in the 5 seconds");
+  assert.equal(fair.why.all, 0, "and never the ladder's end");
 });
 
 /* --------------------------------------------------------------------- in the game -- */
@@ -272,11 +274,15 @@ test("In the game: the chest's run in Vienna and Für Elise, on the piano and wi
       s = await look(page);
       assert.equal(s.label, "C major scale"); assert.equal(s.rate, "2x"); assert.equal(s.coins, 2 * C.base);
       assert.match(s.steps, /^1x\+ 2x\+ 3x\?/);
-      // a wrong note: the chest pays 2x into the level's coins
+      // a wrong note does not count and costs nothing; the chest's one clock runs on
       await page.evaluate(() => { window.__vad.press(61, 0.7, "midi"); window.__vad.lift(61); });
-      await page.waitForFunction(() => window.__vad.G.treasure?.phase === "done");
       s = await look(page);
-      assert.equal(s.why, "wrong"); assert.equal(s.gold, 2 * C.base);
+      assert.equal(s.phase, "active"); assert.equal(s.coins, 2 * C.base);
+      assert.match(await page.textContent("#tr-count"), /^(GO! \()?[0-5]\.\ds\)?$/, "the seconds left of the chest's 5");
+      // when the 5 s are up the chest pays 2x into the level's coins
+      await page.waitForFunction(() => window.__vad.G.treasure?.phase === "done", null, { timeout: 7000 });
+      s = await look(page);
+      assert.equal(s.why, "time"); assert.equal(s.gold, 2 * C.base);
       assert.match(await page.textContent("#tr-next"), new RegExp(`2x: \\+${2 * C.base} coins`));
       await page.waitForFunction(() => !window.__vad.G.treasure, null, { timeout: 6000 });
       assert.equal(await page.evaluate(() => window.__vad.G.frozen), false, "the level goes on");
@@ -292,7 +298,7 @@ test("In the game: the chest's run in Vienna and Für Elise, on the piano and wi
       assert.match(t.tag, /Left hand/);
       await play(page);
       assert.equal((await look(page)).step, 1);
-      // time runs out on the A minor chord: the chest pays 1x
+      // the 5 s run out on the A minor chord: the chest pays 1x
       await page.waitForFunction(() => window.__vad.G.treasure?.phase === "done", null, { timeout: 9000 });
       const s = await look(page);
       assert.equal(s.why, "time"); assert.equal(s.gold, C.base);
@@ -310,7 +316,10 @@ test("In the game: the chest's run in Vienna and Für Elise, on the piano and wi
       assert.equal(s.step, 2); assert.equal(s.label, "C major scale");
       await page.click(`#tr-board [data-p="61"]`);
       s = await look(page);
-      assert.equal(s.why, "wrong"); assert.equal(s.gold, 2 * C.base, "as the piano pays for 2x");
+      assert.equal(s.phase, "active", "a wrong click costs nothing");
+      await page.waitForFunction(() => window.__vad.G.treasure?.phase === "done", null, { timeout: 7000 });
+      s = await look(page);
+      assert.equal(s.why, "time"); assert.equal(s.gold, 2 * C.base, "as the piano pays for 2x");
       await page.click("#tr-go");
       assert.equal(await page.evaluate(() => !!window.__vad.G.treasure), false);
       await context.close();

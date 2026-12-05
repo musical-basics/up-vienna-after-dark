@@ -109,34 +109,38 @@ Dark."
   the slow one (a key every 0.6 s) wins all of them too, with 79% and 73% left, the least on Heron Pool (6).
 - Tests: `tests/feux_test.mjs`, `tests/feux_score_test.mjs`; the hand range and recruitment tests read the marsh too.
 
-## A treasure chest is a run of chords and scales, a step more coins for each (2026-12-05)
+## A treasure chest is 5 seconds of chords and scales, a step more coins for each (2026-12-05)
 
 Lionel: "instead of having the one with one piece of sheet music appear, it should be like you have different scales
-and different chords appear. Every one increases with every successful play. 1. 1x coins 2. 2x coins 3. 3x coins"
+and different chords appear. Every one increases with every successful play. 1. 1x coins 2. 2x coins 3. 3x coins", and
+then: "We want to keep the same 5-second timer that we had before but now instead of showing the same one, we show
+different ones. If you get a wrong, it's okay. It doesn't have to end immediately but the point is you want to knock
+out as many of these chords as you can within the set time limit of 5 seconds."
 
-- **The run** (`web/js/treasure.js`, `config.js` `chests`): after the 3-2-1 the chest deals one task at a time, a card
-  with its name over its music ("C major chord", "A minor scale") and its keys lit, always the same ladder from the top:
-  C major chord, A minor chord, C major scale, A minor scale (natural), then G and E minor, F and D minor, D and B minor,
-  B flat and G minor, the arpeggios of C, A minor, G, E minor, F and D minor, then A, E flat, E and A flat with their
-  minors and arpeggios: 54 tasks. Every task played right banks a step: 1x the base (30 coins, what a fair player's
-  chest paid before) after the first, 2x after the second, and so on. The first wrong key ends it, and so does a task's
-  time running out (a chord 5 s, a one-octave scale 8 s, an arpeggio 6.3 s: today's 5 to 8 s); the chest pays the step
-  reached, nothing before the first.
-- **Notes**: a chord's notes together on a piano, within 220 ms (the old chest's window); a scale's in order, one octave
-  up. Letters count in any octave, so a left-hand chest takes right-hand notes too. The note just played struck again,
-  and the last task's notes a moment after it, do no harm; nor do the moving, menu, potion and grenade keys. Each task
-  lies in its hand's reach (left at or below G4, right at or above G3), in the octave the level plays.
+- **The run** (`web/js/treasure.js`, `config.js` `chests`): one clock for the whole chest, 5 seconds after its 3-2-1
+  (the first card is there to read in the 3-2-1), on the piano and with the mouse alike. The chest deals one task at a
+  time, a card with its name over its music ("C major chord", "A minor scale") and its keys lit, the next the moment
+  one is played, always the same ladder from the top: C major chord, A minor chord, C major scale, A minor scale
+  (natural), then G and E minor, F and D minor, on round the circle of fifths with arpeggios later (54 tasks). Every
+  task played right banks a step: 1x the base (30 coins) after the first, 2x after the second, and so on. When the 5
+  seconds are up the chest pays the step reached, nothing if none was played.
+- **Notes**: a wrong key never ends the run and costs nothing; it does not count (its key is lit red on the chest). A
+  chord's notes count together on a piano, within 220 ms (struck apart, strike it again); a scale goes on from the
+  next note it still needs. Letters count in any octave, so a left-hand chest takes right-hand notes too; the moving,
+  menu, potion and grenade keys do nothing. Each task lies in its hand's reach (left at or below G4, right at or above
+  G3), in the octave the level plays.
 - **Mouse mode** plays the same ladder by clicking the chest's keys, a chord's notes one by one, and pays the same for
-  the same step.
+  the same step; a click on them fires no bolt.
 - **The look**: the multiplier on the chest grows (0x, 1x, 2x...), a row of steps under it (banked gold, the one being
   played for outlined) sparkles as a step is banked, with three rising bells a half step higher each step
-  (`sfx.climb`). The chest's other sounds are as they were.
-- **What it pays** (`node tools/chest_pay.mjs`, simulated players on the real chest code). The fair player (reads a card
-  in 0.8 s, 3.5 notes a second, strikes 2% of white keys and 6% of black keys wrong) reaches 9x on average: 269 coins a
-  chest, 29 before. The slow one (1.6 s, 2 notes a second, 5% and 12% wrong) reaches 3.3x: 98 coins, 14 before. With the
-  mouse, 8.9x (266) and 3.9x (118). A chest comes every 3.5 levels: for the fair player chests now add 76 coins a level
-  (8 before), 11% more coins a level over Vienna's 105 (53% more in levels 1 to 15, 5% in the last 15) and 54% more in
-  Für Elise. There is no cap but the ladder's end, which no test player reached.
+  (`sfx.climb`); the bar is the chest's 5 seconds.
+- **What it pays** (`node tools/chest_pay.mjs`, simulated players on the real chest code; the first card read in the
+  3-2-1, every other in 0.8 s or 1.6 s). The fair player (3.5 notes a second, 2% of white and 6% of black keys wrong)
+  plays the two chords and the C major scale: 3.0x on average, 89 coins a chest (29 before #4066, 269 with c473b5c's
+  runs). The slow one (2 notes a second) plays the two chords: 1.9x, 58 coins (14 before). With the mouse (2.5 and 1.5
+  clicks a second) 2.0x, 60 coins (18 before) and 1.5x, 46 (11 before): the 8-note scale does not fit in 5 seconds of
+  clicking. A chest comes every 3.5 levels: for the fair player chests add 25 coins a level (8 before #4066, 76 with
+  the runs), 3% more coins a level over Vienna's 105 (13% in levels 1 to 15), 13% in Für Elise, 18% in Feux follets.
 - Tests: `tests/chests_test.mjs`, `tests/drop2_test.mjs`.
 
 ## Levels 91 to 105, every level a place of its own (2026-12-05)

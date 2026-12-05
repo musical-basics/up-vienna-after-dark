@@ -902,14 +902,14 @@ export const CONFIG = {
     gapMin: 2,            // chest spawns every 2 to 5 levels per run
     gapMax: 5,
     countdown: 3,         // 3 -> 2 -> 1 -> GO!
-    // A chest is a run of tasks, one at a time, always this ladder from the top (treasure.js). Every task played right
-    // banks one step more: 1x the base after the first, 2x after the second, and so on; the run ends at the first wrong
-    // note, when a task's time runs out, or at the ladder's end, and pays the step reached (Lionel, Dec 5 2026).
+    // A chest is a run of tasks, one at a time, always this ladder from the top (treasure.js), the next dealt the
+    // moment one is played. Every task played right banks one step more: 1x the base after the first, 2x after the
+    // second, and so on; a wrong key does not count and costs nothing. When the chest's 5 seconds are up it pays the
+    // step reached (Lionel, Dec 5 2026: "knock out as many of these chords as you can within the set time limit of 5
+    // seconds").
+    duration: 5,          // seconds, after the 3-2-1, for the whole run: the old chest's, on the piano and with the mouse
     base: 30,             // coins a step: what a fair player's chest paid before (29 on average, tools/chest_pay.mjs)
-    time: { chord: 5, scale: 8 },   // seconds a task has: a chord 5 (today's shortest chest), a one-octave scale (8 notes)
-                          // 8 (today's longest), a run of n notes its share between them (an arpeggio, 4 notes: 6.3)
     chordWindowMs: 220,   // a chord's notes struck within this of each other are together (on a piano; a mouse clicks them)
-    graceMs: 220,         // the last task's notes struck again this soon after it do no harm
     // the ladder: the key of C and its minor, then G and E minor, F and D minor (each: the two chords, then the two
     // scales), then on round the circle of fifths, with the arpeggios of the keys met so far between them. A minor
     // scale is the natural minor. Labelled as the cards label their music
