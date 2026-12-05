@@ -963,3 +963,17 @@ export const CONFIG = {
     hintKills: 3,         // level 1: the on-screen key to press glows until this many are beaten
   },
 };
+
+// map 6's places (levels 76 to 90, the Prater and Schonbrunn, toys-places8.js and 9) stand on the ledges and by the
+// lamps of the place each level was played in before, as narrow as it was: the creatures come the same way, the lamps
+// of a power cut give the same mana, and the level plays as it did, among things of its own
+export const STANDS_ON = {
+  lusthaus: "gate", chestnuts: "market", liliput: "workshop", ghosttrain: "clocktower", augarten: "maze",
+  hietzing: "alley", zoo: "gate", obelisk: "cemetery", ruin: "clocktower", neptune: "market",
+  coaches: "alley", orangery: "gate", courttheatre: "opera", mirrorroom: "market", composers: "cemetery",
+};
+for (const [id, was] of Object.entries(STANDS_ON)) {
+  CONFIG.ledges.places[id] = CONFIG.ledges.places[was];
+  CONFIG.lamps[id] = CONFIG.lamps[was];
+  if (CONFIG.street.edge[was]) CONFIG.street.edge[id] = CONFIG.street.edge[was];
+}

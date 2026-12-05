@@ -106,6 +106,29 @@ Base, and this is, of course, base level for the mana cost of the fireball."
 - Tests: `tests/harder_hits_test.mjs` (both factors, every blow and every boss, and the test players on 1 to 50), and
   the balance tests of 51 to 90 say what holds now.
 
+## Levels 76 to 90 each have a place of their own: map 6 is the Prater and Schonbrunn (2026-12-05)
+
+Lionel: "levels 76 to 90 repeat the same zones compared to before. We really need to have different zones. Every level
+should be a new part of the map." From the approved 500-level plan, re-placed together with the new 91 to 105.
+
+- **The places** (`web/js/art/toys-places8.js`, `toys-places9.js`, each with its own landmark in the lamplit toy style):
+  76 The Lusthaus, 77 The Chestnut Avenue, 78 The Liliput Railway (its little train runs past), 79 The Prater Ghost
+  Train (skeletons on springs), 80 The Augarten Hedges, 81 The Hietzing Pavilion, 82 The Imperial Zoo (the giraffe
+  nods), 83 The Obelisk Fountain, 84 The Make-believe Ruin, 85 The Neptune Fountain, 86 The Golden Coaches, 87 The
+  Orangery, 88 The Court Theatre, 89 The Mirror Room, 90 The Composers' Graves. No other level is set in any of them.
+  Each place's geometry (what `chunk(place)` builds) is 6 to 22 MB, under the median place's.
+- **What did not change:** the levels' numbers, music, phrases, hands, waves, creatures, bosses (the Countess still
+  ends 80, the Quartet 90), recruits and the background track each played. Each new place stands on the ledges and by
+  the lamps of the place its level was played in before, as narrow (`config.js` `STANDS_ON`), so every level plays
+  exactly as it did. Saved runs are kept by number: a run with 80 won opens 81 on map 6, now the Hietzing Pavilion.
+  The waves' names were rewritten for the new places (a rain on the drawbridge was no longer at a drawbridge).
+- **Map 6** keeps its name, "The small hours", and is redrawn as the Prater and Schonbrunn: the avenue, the little
+  railway's loop, the big wheel, the Augarten's alleys over the canal, the river, the zoo's paddocks, the Gloriette's
+  hill, the palace with its parterre and orangery, the cemetery's church. Fifteen stops, fifteen places, on the same
+  road as before (`web/js/street-maps.js`).
+- Tests: `tests/levels_76_90_test.mjs` (each place its own and no other level's, built and pictured, standing where
+  its level stood before, under 25 MB; the map's fifteen places).
+
 ## Every character has 30% less health (2026-12-04)
 
 Lionel: "Reduce the base health of every character by 30%, including reducing their base by 30%. That will affect all

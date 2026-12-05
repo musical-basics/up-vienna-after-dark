@@ -31526,8 +31526,8 @@
     },
     {
       "n": 76,
-      "name": "The gate in the rain",
-      "setting": "gate",
+      "name": "The Lusthaus",
+      "setting": "lusthaus",
       "hand": "r",
       "weather": "rain",
       "idea": "Mozart's Rondo alla Turca and his Sonata in C, C major in tenths, the G arpeggio over two octaves, Clementi's Sonatina",
@@ -31587,7 +31587,7 @@
       },
       "waves": [
         {
-          "name": "Rain on the drawbridge",
+          "name": "Rain on the pavilion",
           "foes": [
             {
               "kind": "scarecrow",
@@ -31747,7 +31747,7 @@
           ]
         },
         {
-          "name": "The guards march in step",
+          "name": "The riders turn for home",
           "foes": [
             {
               "kind": "crow",
@@ -31916,7 +31916,7 @@
           ]
         },
         {
-          "name": "Through the gate at a run",
+          "name": "Up the steps at a run",
           "foes": [
             {
               "kind": "crow",
@@ -32097,8 +32097,8 @@
     },
     {
       "n": 77,
-      "name": "Snow on the market",
-      "setting": "market",
+      "name": "The Chestnut Avenue",
+      "setting": "chestnuts",
       "hand": "r",
       "weather": "snow",
       "idea": "The Entertainer, C major in tenths, the Rondo alla Turca, Mozart's Sonata in C, the G arpeggio over two octaves",
@@ -32159,7 +32159,7 @@
       },
       "waves": [
         {
-          "name": "Snow on the awnings",
+          "name": "Snow on the chestnuts",
           "foes": [
             {
               "kind": "hedgehog",
@@ -32310,7 +32310,7 @@
           ]
         },
         {
-          "name": "Every lantern swinging",
+          "name": "Every lamp in a line",
           "foes": [
             {
               "kind": "crow",
@@ -32470,7 +32470,7 @@
           ]
         },
         {
-          "name": "The last stall shuts",
+          "name": "The roaster banks his fire",
           "foes": [
             {
               "kind": "scarecrow",
@@ -32651,8 +32651,8 @@
     },
     {
       "n": 78,
-      "name": "The workshop alight",
-      "setting": "workshop",
+      "name": "The Liliput Railway",
+      "setting": "liliput",
       "hand": "l",
       "weather": "fireworks",
       "idea": "Left hand: Clementi's Sonatina, Hanon No. 1, the C arpeggio over two octaves, the Rondo alla Turca, C in tenths; then the right hand",
@@ -32726,7 +32726,7 @@
       },
       "waves": [
         {
-          "name": "Sparks over the bench",
+          "name": "Sparks from the funnel",
           "foes": [
             {
               "kind": "soldier",
@@ -32877,7 +32877,7 @@
           ]
         },
         {
-          "name": "The toys march out",
+          "name": "All aboard",
           "foes": [
             {
               "kind": "jack",
@@ -33037,7 +33037,7 @@
           ]
         },
         {
-          "name": "The right hand winds them up",
+          "name": "The right hand stokes the fire",
           "foes": [
             {
               "kind": "soldier",
@@ -33218,8 +33218,8 @@
     },
     {
       "n": 79,
-      "name": "The clock tower in fog",
-      "setting": "clocktower",
+      "name": "The Prater Ghost Train",
+      "setting": "ghosttrain",
       "hand": "r",
       "weather": "fog",
       "idea": "Syncopated sixteenths, Bach's Toccata in D minor, Hanon No. 2, the Rondo alla Turca, C in tenths",
@@ -33285,7 +33285,7 @@
       },
       "waves": [
         {
-          "name": "Fog in the bell loft",
+          "name": "Fog at the skull's door",
           "foes": [
             {
               "kind": "bat",
@@ -33445,7 +33445,7 @@
           ]
         },
         {
-          "name": "Every wheel turning",
+          "name": "Every skeleton springs",
           "foes": [
             {
               "kind": "jack",
@@ -33614,7 +33614,7 @@
           ]
         },
         {
-          "name": "A quarter past nothing",
+          "name": "The car goes in alone",
           "foes": [
             {
               "kind": "bat",
@@ -33804,8 +33804,8 @@
     },
     {
       "n": 80,
-      "name": "The hedges close in",
-      "setting": "maze",
+      "name": "The Augarten Hedges",
+      "setting": "augarten",
       "hand": "r",
       "weather": "dark",
       "idea": "The Countess of the Maze: Mozart's scale runs and his run in K. 545, C in tenths, the Passacaglia, Bach's Toccata",
@@ -33871,7 +33871,7 @@
       },
       "waves": [
         {
-          "name": "Lamps out in the hedges",
+          "name": "Lamps out in the alleys",
           "foes": [
             {
               "kind": "hedgehog",
@@ -34195,8 +34195,8 @@
     },
     {
       "n": 81,
-      "name": "Fog in the alley",
-      "setting": "alley",
+      "name": "The Hietzing Pavilion",
+      "setting": "hietzing",
       "hand": "r",
       "weather": "fog",
       "idea": "The G7 arpeggio over two octaves, the Passacaglia, Hanon No. 2, the scale runs of K. 545, syncopated sixteenths",
@@ -34266,7 +34266,7 @@
       },
       "waves": [
         {
-          "name": "Fog between the walls",
+          "name": "Fog on the line",
           "foes": [
             {
               "kind": "jack",
@@ -34758,8 +34758,8 @@
     },
     {
       "n": 82,
-      "name": "The gate in the dark",
-      "setting": "gate",
+      "name": "The Imperial Zoo",
+      "setting": "zoo",
       "hand": "l",
       "weather": "dark",
       "idea": "Left hand: the Rondo alla Turca, ii V I in C, the run of K. 545, the C arpeggio over two octaves, its scale runs; then the right hand",
@@ -34805,7 +34805,7 @@
       },
       "waves": [
         {
-          "name": "The watch is asleep",
+          "name": "The keepers are asleep",
           "foes": [
             {
               "kind": "scarecrow",
@@ -34965,7 +34965,7 @@
           ]
         },
         {
-          "name": "Torches out on the wall",
+          "name": "Eyes in every paddock",
           "foes": [
             {
               "kind": "skeleton",
@@ -35134,7 +35134,7 @@
           ]
         },
         {
-          "name": "The right hand takes the gate",
+          "name": "The right hand at feeding time",
           "foes": [
             {
               "kind": "crow",
@@ -35315,8 +35315,8 @@
     },
     {
       "n": 83,
-      "name": "Snow among the graves",
-      "setting": "cemetery",
+      "name": "The Obelisk Fountain",
+      "setting": "obelisk",
       "hand": "r",
       "weather": "snow",
       "idea": "Beethoven's Pathétique, the Passacaglia, Bach's Toccata, the broken chords of K. 545, the G7 arpeggio over two octaves",
@@ -35376,7 +35376,7 @@
       },
       "waves": [
         {
-          "name": "Snow on the angels",
+          "name": "Snow on the tortoises",
           "foes": [
             {
               "kind": "bat",
@@ -35687,7 +35687,7 @@
           ]
         },
         {
-          "name": "Every stone has a bow",
+          "name": "Ice in the grotto",
           "foes": [
             {
               "kind": "mouse",
@@ -35859,8 +35859,8 @@
     },
     {
       "n": 84,
-      "name": "Rain on the clock face",
-      "setting": "clocktower",
+      "name": "The Make-believe Ruin",
+      "setting": "ruin",
       "hand": "r",
       "weather": "rain",
       "idea": "Syncopated sixteenths, a trill with its termination, the broken chords of K. 545, ii V I in C, the Pathétique",
@@ -35926,7 +35926,7 @@
       },
       "waves": [
         {
-          "name": "Rain in the works",
+          "name": "Rain in the broken arch",
           "foes": [
             {
               "kind": "bat",
@@ -36086,7 +36086,7 @@
           ]
         },
         {
-          "name": "The bells ring wrong",
+          "name": "Ivy on every column",
           "foes": [
             {
               "kind": "jack",
@@ -36255,7 +36255,7 @@
           ]
         },
         {
-          "name": "Half past again",
+          "name": "Older than it looks",
           "foes": [
             {
               "kind": "crow",
@@ -36445,8 +36445,8 @@
     },
     {
       "n": 85,
-      "name": "Fog over the stalls",
-      "setting": "market",
+      "name": "The Neptune Fountain",
+      "setting": "neptune",
       "hand": "r",
       "weather": "fog",
       "idea": "Brahms's Hungarian Dance No. 5, the Rondo alla Turca in octaves, a trill, the Pathétique, the broken chords of K. 545",
@@ -36502,7 +36502,7 @@
       },
       "waves": [
         {
-          "name": "Fog among the stalls",
+          "name": "Fog over the basin",
           "foes": [
             {
               "kind": "hedgehog",
@@ -36653,7 +36653,7 @@
           ]
         },
         {
-          "name": "A dance in the aisles",
+          "name": "A dance on the rim",
           "foes": [
             {
               "kind": "scarecrow",
@@ -36813,7 +36813,7 @@
           ]
         },
         {
-          "name": "Everything must go",
+          "name": "The sea horses rear",
           "foes": [
             {
               "kind": "crow",
@@ -37001,8 +37001,8 @@
     },
     {
       "n": 86,
-      "name": "Sparks in the alley",
-      "setting": "alley",
+      "name": "The Golden Coaches",
+      "setting": "coaches",
       "hand": "l",
       "weather": "fireworks",
       "idea": "Left hand: ii V I in C, the Hungarian Dance, the run of K. 545, Hanon No. 2, the Pathétique; then the right hand",
@@ -37058,7 +37058,7 @@
       },
       "waves": [
         {
-          "name": "Sparks on the cobbles",
+          "name": "Sparks on the gilt",
           "foes": [
             {
               "kind": "jack",
@@ -37209,7 +37209,7 @@
           ]
         },
         {
-          "name": "A box in every doorway",
+          "name": "A box in every coach",
           "foes": [
             {
               "kind": "skeleton",
@@ -37369,7 +37369,7 @@
           ]
         },
         {
-          "name": "The right hand lights the lamp",
+          "name": "The right hand takes the reins",
           "foes": [
             {
               "kind": "mouse",
@@ -37550,8 +37550,8 @@
     },
     {
       "n": 87,
-      "name": "The gate under snow",
-      "setting": "gate",
+      "name": "The Orangery",
+      "setting": "orangery",
       "hand": "r",
       "weather": "snow",
       "idea": "The Rondo alla Turca in octaves, A harmonic minor over two octaves, Bach's Invention No. 1, the B diminished seventh, the Hungarian Dance",
@@ -37625,7 +37625,7 @@
       },
       "waves": [
         {
-          "name": "Snow on the towers",
+          "name": "Snow on the tall windows",
           "foes": [
             {
               "kind": "scarecrow",
@@ -37767,7 +37767,7 @@
           ]
         },
         {
-          "name": "The guards in greatcoats",
+          "name": "The lemons are counted",
           "foes": [
             {
               "kind": "mouse",
@@ -37918,7 +37918,7 @@
           ]
         },
         {
-          "name": "Out through the gate",
+          "name": "Out into the cold",
           "foes": [
             {
               "kind": "crow",
@@ -38081,8 +38081,8 @@
     },
     {
       "n": 88,
-      "name": "The opera, curtain down",
-      "setting": "opera",
+      "name": "The Court Theatre",
+      "setting": "courttheatre",
       "hand": "r",
       "weather": "dark",
       "idea": "Mozart's Sonata in A minor, Bach's Invention No. 1, A harmonic minor over two octaves, the B diminished seventh, the Turca in octaves",
@@ -38151,7 +38151,7 @@
       },
       "waves": [
         {
-          "name": "The curtain comes down",
+          "name": "The gold curtain stays down",
           "foes": [
             {
               "kind": "operaghost",
@@ -38643,8 +38643,8 @@
     },
     {
       "n": 89,
-      "name": "Rain on the stalls",
-      "setting": "market",
+      "name": "The Mirror Room",
+      "setting": "mirrorroom",
       "hand": "l",
       "weather": "rain",
       "idea": "Left hand: the Hungarian Dance, Mozart's Sonata in A minor, Bach's Invention No. 1, the broken chords of K. 545, ii V I; then the right hand",
@@ -38707,7 +38707,7 @@
       },
       "waves": [
         {
-          "name": "Rain on the awnings",
+          "name": "Rain on the windows",
           "foes": [
             {
               "kind": "hedgehog",
@@ -38867,7 +38867,7 @@
           ]
         },
         {
-          "name": "Barrels in the gutter",
+          "name": "Every mirror has a twin",
           "foes": [
             {
               "kind": "scarecrow",
@@ -39036,7 +39036,7 @@
           ]
         },
         {
-          "name": "The right hand counts the coins",
+          "name": "The right hand takes a bow",
           "foes": [
             {
               "kind": "crow",
@@ -39217,8 +39217,8 @@
     },
     {
       "n": 90,
-      "name": "Again, from the top",
-      "setting": "cemetery",
+      "name": "The Composers' Graves",
+      "setting": "composers",
       "hand": "r",
       "weather": "fog",
       "idea": "The Skeleton Quartet: Bach's Invention No. 13, A harmonic minor over two octaves, the Pathétique, chromatic octaves, Bach's Badinerie",
@@ -39274,7 +39274,7 @@
       },
       "waves": [
         {
-          "name": "Fog over the chapel",
+          "name": "Fog over the graves",
           "foes": [
             {
               "kind": "skeleton",

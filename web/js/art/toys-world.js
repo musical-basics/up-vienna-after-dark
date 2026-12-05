@@ -41,6 +41,7 @@ const tree = (s, q, x, z, h, col) => { s.cyl("#4a2f2a", [x, 0, z], [x, h * 0.3, 
 export function chunk(place) {
   place = resolvePlace(place);
   const s = new Solid(), pl = new Solid(), L = LEN, q = maker({
+    lusthaus: 353, chestnuts: 359, liliput: 367, ghosttrain: 373, augarten: 379, hietzing: 383, zoo: 389, obelisk: 397, ruin: 401, neptune: 409, coaches: 419, orangery: 421, courttheatre: 431, mirrorroom: 433, composers: 439,
     street: 9, gate: 31, vineyard: 57, alley: 83, market: 23, kaffeehaus: 47, fair: 61, workshop: 73, rooftops: 91, clocktower: 107, snow: 127, river: 139, cemetery: 151, maze: 163, opera: 173,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     ballroom: 263, silverhall: 269, albertina: 271, operaroof: 277, fiddler: 281, concerthouse: 283, schubert: 293, haydn: 307, papageno: 311, goldenhall: 313, steamer: 317, greifenstein: 331, krems: 337, orchard: 347, bluetower: 349,

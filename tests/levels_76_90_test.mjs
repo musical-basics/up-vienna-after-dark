@@ -1,11 +1,14 @@
-// Levels 76 to 90 (docs/vienna-after-dark/levels100.json in the monorepo, the approved plan): each is the plan's place,
-// hand and phrases, with its place's own music; a soldier is recruited every fifth level as the game does it (80, 85,
+// Levels 76 to 90 (docs/vienna-after-dark/levels100.json in the monorepo, the approved plan): each is the plan's hand
+// and phrases, with the music it was made with; a soldier is recruited every fifth level as the game does it (80, 85,
 // 90); level 80 is the Countess of the Maze and level 90 the Skeleton Quartet, each as a level's own boss, stronger than
 // at their boss stops, and the stops are as they were; a fair player wins every one of them, a slower one most, and finds
 // them harder than 61 to 75; 76 opens after 75 and all fifteen are on map 6, a map of their own, each with a stop of its
-// own, the places he comes back to too. In the browser each of them loads and plays its phrases without an error on a
-// computer and on a phone, and the Countess and the Quartet come in at the end of 80 and 90 and are beaten. (Every
-// level's name, 1 to 90, fitting the phone's title bar is tests/levels_51_60_test.mjs.)
+// own. In the browser each of them loads and plays its phrases without an error on a computer and on a phone, and the
+// Countess and the Quartet come in at the end of 80 and 90 and are beaten. (Every level's name, 1 to 90, fitting the
+// phone's title bar is tests/levels_51_60_test.mjs.)
+// Re-placed (the 500-level plan, Lionel: "every level should be a new part of the map"): each of 76 to 90 is a place of
+// its own in the Prater and Schonbrunn (toys-places8.js, toys-places9.js), no other level's, standing on the ledges and
+// by the lamps of the place it was played in before, so it plays exactly as it did, with the same background track.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -20,6 +23,7 @@ import { better } from "../web/js/saves.js";
 import { MAPS, mapOf, stopsOf, drawMap } from "../web/js/street-maps.js";
 import { settingsOf } from "../web/js/levels.js";
 import { loadVienna, playLevel, levelReport, kitFor } from "../tools/level_balance.mjs";
+import { STANDS_ON } from "../web/js/config.js";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,23 +39,24 @@ const OPTS = { campaign: "vienna", control: "piano", difficulty: "normal", fire:
 const NEW = Array.from({ length: 15 }, (_, i) => 76 + i);
 const upTo = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-// the plan, as approved: place, hand, boss, and the phrases (partials) each level is made of
+// the plan, as approved: place, hand, boss, and the phrases (partials) each level is made of; and the place it was played
+// in before it was given one of its own (whose ledges, lamps and music it keeps)
 const PLAN = {
-  76: ["gate", "r", null, ["tune-turca-both", "scale-C-tenths", "arp-G-2oct", "tune-k545-opening", "tune-clementi-both"]],
-  77: ["market", "r", null, ["tune-entertainer", "scale-C-tenths", "tune-turca-both", "tune-k545-opening", "arp-G-2oct"]],
-  78: ["workshop", "l", null, ["tune-clementi-both", "hanon-1", "arp-C-2oct-lh", "tune-turca-both", "scale-C-tenths"]],
-  79: ["clocktower", "r", null, ["syncopated-sixteenths", "tune-toccata", "hanon-2", "tune-turca-both", "scale-C-tenths"]],
-  80: ["maze", "r", "countess", ["tune-k545-scales", "scale-C-tenths", "tune-k545-run", "tune-passacaglia", "tune-toccata"]],
-  81: ["alley", "r", null, ["dom7-arp-G-2oct", "tune-passacaglia", "hanon-2", "tune-k545-scales", "syncopated-sixteenths"]],
-  82: ["gate", "l", null, ["tune-turca-both", "ii-V-I-C", "tune-k545-run", "arp-C-2oct-lh", "tune-k545-scales"]],
-  83: ["cemetery", "r", null, ["tune-pathetique-rondo", "tune-passacaglia", "tune-toccata", "tune-k545-broken", "dom7-arp-G-2oct"]],
-  84: ["clocktower", "r", null, ["syncopated-sixteenths", "trill-termination", "tune-k545-broken", "ii-V-I-C", "tune-pathetique-rondo"]],
-  85: ["market", "r", null, ["tune-hungarian-5", "tune-turca-octaves", "trill-termination", "tune-pathetique-rondo", "tune-k545-broken"]],
-  86: ["alley", "l", null, ["ii-V-I-C", "tune-hungarian-5", "tune-k545-run", "hanon-2", "tune-pathetique-rondo"]],
-  87: ["gate", "r", null, ["tune-turca-octaves", "scale-Am-harm-2oct", "tune-invention-1", "dim7-arp-B", "tune-hungarian-5"]],
-  88: ["opera", "r", null, ["tune-k310", "tune-invention-1", "scale-Am-harm-2oct", "dim7-arp-B", "tune-turca-octaves"]],
-  89: ["market", "l", null, ["tune-hungarian-5", "tune-k310", "tune-invention-1", "tune-k545-broken", "ii-V-I-C"]],
-  90: ["cemetery", "r", "quartet", ["tune-invention-13", "scale-Am-harm-2oct", "tune-pathetique-rondo", "chromatic-octaves", "tune-badinerie"]],
+  76: ["lusthaus", "r", null, ["tune-turca-both", "scale-C-tenths", "arp-G-2oct", "tune-k545-opening", "tune-clementi-both"], "gate", "The Lusthaus"],
+  77: ["chestnuts", "r", null, ["tune-entertainer", "scale-C-tenths", "tune-turca-both", "tune-k545-opening", "arp-G-2oct"], "market", "The Chestnut Avenue"],
+  78: ["liliput", "l", null, ["tune-clementi-both", "hanon-1", "arp-C-2oct-lh", "tune-turca-both", "scale-C-tenths"], "workshop", "The Liliput Railway"],
+  79: ["ghosttrain", "r", null, ["syncopated-sixteenths", "tune-toccata", "hanon-2", "tune-turca-both", "scale-C-tenths"], "clocktower", "The Prater Ghost Train"],
+  80: ["augarten", "r", "countess", ["tune-k545-scales", "scale-C-tenths", "tune-k545-run", "tune-passacaglia", "tune-toccata"], "maze", "The Augarten Hedges"],
+  81: ["hietzing", "r", null, ["dom7-arp-G-2oct", "tune-passacaglia", "hanon-2", "tune-k545-scales", "syncopated-sixteenths"], "alley", "The Hietzing Pavilion"],
+  82: ["zoo", "l", null, ["tune-turca-both", "ii-V-I-C", "tune-k545-run", "arp-C-2oct-lh", "tune-k545-scales"], "gate", "The Imperial Zoo"],
+  83: ["obelisk", "r", null, ["tune-pathetique-rondo", "tune-passacaglia", "tune-toccata", "tune-k545-broken", "dom7-arp-G-2oct"], "cemetery", "The Obelisk Fountain"],
+  84: ["ruin", "r", null, ["syncopated-sixteenths", "trill-termination", "tune-k545-broken", "ii-V-I-C", "tune-pathetique-rondo"], "clocktower", "The Make-believe Ruin"],
+  85: ["neptune", "r", null, ["tune-hungarian-5", "tune-turca-octaves", "trill-termination", "tune-pathetique-rondo", "tune-k545-broken"], "market", "The Neptune Fountain"],
+  86: ["coaches", "l", null, ["ii-V-I-C", "tune-hungarian-5", "tune-k545-run", "hanon-2", "tune-pathetique-rondo"], "alley", "The Golden Coaches"],
+  87: ["orangery", "r", null, ["tune-turca-octaves", "scale-Am-harm-2oct", "tune-invention-1", "dim7-arp-B", "tune-hungarian-5"], "gate", "The Orangery"],
+  88: ["courttheatre", "r", null, ["tune-k310", "tune-invention-1", "scale-Am-harm-2oct", "dim7-arp-B", "tune-turca-octaves"], "opera", "The Court Theatre"],
+  89: ["mirrorroom", "l", null, ["tune-hungarian-5", "tune-k310", "tune-invention-1", "tune-k545-broken", "ii-V-I-C"], "market", "The Mirror Room"],
+  90: ["composers", "r", "quartet", ["tune-invention-13", "scale-Am-harm-2oct", "tune-pathetique-rondo", "chromatic-octaves", "tune-badinerie"], "cemetery", "The Composers' Graves"],
 };
 const bossOf = (L) => L.waves[L.waves.length - 1].foes.find((f) => CFG.enemies[f.kind].boss)?.kind || null;
 const foesOf = (L) => L.waves.reduce((s, w) => s + w.foes.length, 0);
@@ -63,15 +68,16 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
   const names = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.name));
   const tracks = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.music));
   for (const n of NEW) {
-    const L = levelOf(n), raw = rawOf(n), [place, hand, boss, uses] = PLAN[n];
+    const L = levelOf(n), raw = rawOf(n), [place, hand, boss, uses, was, name] = PLAN[n];
     assert.equal(L.setting, place, `${n}: its place`);
+    assert.equal(L.name, name, `${n}: its name`);
     assert.equal(L.hand, hand, `${n}: its hand`);
     assert.equal(bossOf(L), boss, `${n}: its boss`);
     assert.ok(!names.has(L.name), `${n}: a name of its own (${L.name})`); names.add(L.name);
     assert.ok(L.weather && /^(rain|fog|snow|dark|fireworks)$/.test(L.weather), `${n}: weather (${L.weather})`);
-    // no new music: the place's own track, the one its earlier levels play
-    assert.ok(tracks.has(L.music) && fs.existsSync(path.join(WEB, L.music)), `${n}: its place's own music, already there (${L.music})`);
-    assert.equal(L.music, CFG.levels.find((l) => l.setting === place).music, `${n}: the same track as the place's first level`);
+    // no new music: the track it played before it had a place of its own, the one the earlier levels of that place play
+    assert.ok(tracks.has(L.music) && fs.existsSync(path.join(WEB, L.music)), `${n}: music already there (${L.music})`);
+    assert.equal(L.music, CFG.levels.find((l) => l.setting === was).music, `${n}: the same track as before, ${was}'s`);
     for (const s of [L.name, raw.idea || "", ...(raw.names || []), ...L.waves.map((w) => w.name)]) assert.ok(!s.includes("\u2014"), `${n}: no em dashes`);
     // every phrase is cut from one of the plan's, and every one of the plan's is played
     const from = new Set(Object.values(raw.phrases).map((p) => (typeof p === "string" ? p : p.from)));
@@ -109,6 +115,35 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
   // the deep growth goes on: every creature has a fifth more health again, the bosses too
   assert.equal(CFG.grow.deep.from, 51); assert.equal(CFG.grow.deep.hp, 0.2);
   for (const n of NEW) assert.equal(core.deepOf(CFG, levelOf(n)), 1.2, `${n}: as deep as 51 to 75`);
+});
+
+test("each of 76 to 90 is a place of its own, no other level's, built in the toy town, and plays as it did", async () => {
+  const all = CFG.levels.concat(CFG.stops);
+  const { PLACES } = await import("../web/js/art/toys-places.js");
+  const { PLACE } = await import("../web/js/icons.js");
+  const { chunk } = await import("../web/js/art/toys-world.js");
+  const bytes = (g) => (g ? Object.values(g.attributes).reduce((s, a) => s + a.array.byteLength, 0) : 0);
+  const seen = new Set();
+  for (const n of NEW) {
+    const L = levelOf(n), [place, , , , was] = PLAN[n];
+    // its own: no other level of the campaign (or boss stop) is set there, and no two of these share one
+    assert.deepEqual(all.filter((l) => l.setting === place).map((l) => l.n), [n], `${n}: ${place} is its place alone`);
+    assert.ok(!seen.has(place), `${n}: ${place} not used twice`); seen.add(place);
+    assert.equal(L.place, place, `${n}: played in its own place, not the street`);
+    // made: drawn in the toy town, a picture on the map, named, with music
+    assert.ok(PLACES[place] && PLACES[place].build && PLACES[place].ledge_, `${n}: ${place} is built`);
+    assert.ok(PLACE[place], `${n}: ${place} has its picture on the map`);
+    assert.equal(SETTINGS[place].name, L.name, `${n}: the place's name is the level's`);
+    // it plays as it did: the ledges the creatures walk, the lamps of a power cut, the width of the street, the music
+    assert.equal(STANDS_ON[place], was, `${n}: stands where ${was} did`);
+    assert.deepEqual(CFG.ledges.places[place], CFG.ledges.places[was], `${n}: ${was}'s ledges`);
+    assert.deepEqual(CFG.lamps[place], CFG.lamps[was], `${n}: ${was}'s lamps`);
+    assert.deepEqual(CFG.street.edge[place] || CFG.street.edge.any, CFG.street.edge[was] || CFG.street.edge.any, `${n}: as narrow as ${was}`);
+    assert.equal(SETTINGS[place].music, SETTINGS[was].music, `${n}: ${was}'s music`);
+    // and modest: what the town is made of for it (chunk, as the game builds it) under 25 MB, the median place's size
+    const c = chunk(place), mb = (bytes(c.solid) + bytes(c.plain) + bytes(c.glow)) / 1048576;
+    assert.ok(mb < 25, `${n}: ${place} is ${mb.toFixed(1)} MB of geometry`);
+  }
 });
 
 test("a soldier recruited every fifth level as the game does it (80, 85, 90), not the plan's own list, each with phrases short enough", () => {
@@ -261,27 +296,21 @@ test("76 opens after 75, a run kept from before 76 was made finds it open, 90 op
 });
 
 /* ----------------------------------------------------------------------------------------- map 6 -- */
-test("map 6 is one road over the whole map: a stop of its own for every level of 76 to 90, the places he comes back to too, spread evenly", () => {
+test("map 6 is one road over the whole map, the Prater and Schonbrunn: a stop of its own and a place of its own for every level of 76 to 90, spread evenly", () => {
   assert.ok(MAPS.length >= 6, "map 7 after it (tests/levels_91_105_test.mjs)");
   assert.equal(MAPS[5].name, "The small hours");
-  assert.equal(MAPS[5].short, "From the gate to the graves");
+  assert.equal(MAPS[5].short, "The Prater and Schönbrunn");
   for (const n of NEW) assert.equal(mapOf(n), 5, `level ${n} is on map 6`);
   assert.equal(mapOf(75), 4, "75 is still map 5's last");
   const stops = stopsOf(5, CFG.levels), mains = stops.filter((st) => st.L);
   assert.equal(stops.length, mains.length, "no level still to come on map 6");
   assert.deepEqual(mains.map((st) => st.n), NEW, "fifteen stops, in the order of the road");
   assert.ok(mains.every((st) => !st.again.length), "no level is a lamp on another's rim");
-  // every place is drawn for these levels from the start: none of them borrowed from another map's places
-  assert.deepEqual(Object.keys(MAPS[5].at).sort(), [...new Set(NEW.map((n) => levelOf(n).setting))].sort());
-  // the gates, the markets, the clock towers, the alleys and the cemeteries come back, each time with a stop of its own,
-  // far from the others of its place
-  const by = {};
-  for (const st of mains) (by[st.id] ||= []).push(st);
-  assert.deepEqual(Object.fromEntries(Object.entries(by).filter(([, a]) => a.length > 1).map(([id, a]) => [id, a.map((st) => st.n)])),
-    { gate: [76, 82, 87], market: [77, 85, 89], clocktower: [79, 84], alley: [81, 86], cemetery: [83, 90] });
-  for (const a of Object.values(by)) for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
-    assert.ok(Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y) > 250, `${a[j].n} has its own stop, away from ${a[i].n}`);
-  }
+  // every place is drawn for these levels, fifteen places for fifteen levels, none of another map's; no place comes back
+  assert.deepEqual(Object.keys(MAPS[5].at).sort(), NEW.map((n) => PLAN[n][0]).sort());
+  assert.equal(new Set(mains.map((st) => st.id)).size, 15, "fifteen places");
+  assert.ok(!MAPS[5].back, "no level comes back to a place on map 6");
+  for (let p = 0; p < 5; p++) for (const id of Object.keys(MAPS[5].at)) assert.ok(!MAPS[p].at[id], `${id} is map 6's own, not on map ${p + 1}`);
   // one road to and fro: along the top left to right (76 to 80), back along the middle (81 to 85), along the bottom (86
   // to 90)
   const row = (a, b) => mains.filter((st) => st.n >= a && st.n <= b);
@@ -297,10 +326,11 @@ test("map 6 is one road over the whole map: a stop of its own for every level of
   const label = (n) => svg0.match(new RegExp(`<g class="pl [^"]*" data-n="${n}"[^>]*>(?:(?!<g class="pl ).)*?<text class="nm"[^>]*>([^<]*)</text>`))?.[1];
   const nameOf = (id) => SETTINGS[id].name.replace(/^The /, "").replace(/^./, (c) => c.toUpperCase());
   for (const st of mains) assert.equal(label(st.n), nameOf(st.id), `${st.n}: its place's name`);
-  for (const [id, a] of Object.entries(by)) if (a.length > 1) assert.equal(svg0.split(`>${nameOf(id)}<`).length - 1, a.length, `${id}: its name at every stop`);
+  for (const st of mains) assert.equal(svg0.split(`>${nameOf(st.id)}<`).length - 1, 1, `${st.id}: its name once`);
   assert.ok(!svg0.includes("\u2014"), "no em dashes on the map");
-  // picking a level he comes back to picks that stop alone, lit, with the hat over it: 82, not the gates of 76 or 87
-  for (const [sel, others] of [[82, [76, 87]], [87, [76, 82]], [76, [82, 87]], [85, [77, 89]], [89, [77, 85]], [84, [79]], [86, [81]], [90, [83]]]) {
+  // picking a level picks its stop alone, lit, with the hat over it
+  for (const sel of NEW) {
+    const others = NEW.filter((n) => n !== sel);
     const svg = drawMap(5, { r: { reached: 90, won: upTo(1, 89) }, sel, levels: CFG.levels, settings: SETTINGS });
     const at = (n) => svg.match(new RegExp(`<g class="pl [^"]*" data-n="${n}"[^>]*transform="translate\\(([-\\d.]+) ([-\\d.]+)\\)"`));
     assert.match(at(sel)[0], /\bsel\b/, `${sel} picked`);
