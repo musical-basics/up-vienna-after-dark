@@ -219,10 +219,14 @@ export function createCampaignUI(X) {
     X.letGo(); U.ghost = { who, at: performance.now() };
     show("ghost");
     $("gw-face").innerHTML = GHOST[who]; $("gw-head").textContent = K.name;
-    // two come along at a time (campaign.js along): with him, or waiting to be picked in the shop
-    const on = camp.along(CONFIG, run()), along = on.includes(who), names = on.map((k) => CONFIG.ghosts[k].short).join(" and ");
-    const come = along ? (on.length > 1 ? `He comes along with you, and so does ${CONFIG.ghosts[on.find((k) => k !== who)].short}. Kasimir Kreisel's shop has more of him.` : "He comes along with you. Kasimir Kreisel's shop has more of him.")
-      : `Two ghosts come along at a time, and yours are ${names}. To take him instead, pick him in Kasimir Kreisel's shop.`;
+    // two come along at a time, first on the left (campaign.js along): he comes along, and if both places were taken the
+    // first went home for him and the second moved over (run.went); or, given a run from before with both places taken
+    // (revive), he waits at home until he is picked in the shop
+    const r = run(), on = camp.along(CONFIG, r), S = (k) => CONFIG.ghosts[k].short, other = on.find((k) => k !== who), out = r.went && r.went[who];
+    const come = !on.includes(who) ? (on.length > 1 ? `Two ghosts come along at a time, and yours are ${S(on[0])} and ${S(on[1])}, so he waits at home for now. Pick him in Kasimir Kreisel's shop and he comes along: ${S(on[0])} goes home, and ${S(on[1])} moves over to the left.` : "To take him along, pick him in Kasimir Kreisel's shop.")
+      : out && CONFIG.ghosts[out] && !on.includes(out) && other ? `He comes along with you: ${S(out)} goes home, ${S(other)} moves over to the left, and ${K.short} takes the right. To bring ${S(out)} back, pick him in Kasimir Kreisel's shop.`
+      : other ? `He comes along with you, and so does ${S(other)}. Kasimir Kreisel's shop has more of him.`
+      : "He comes along with you. Kasimir Kreisel's shop has more of him.";
     $("gw-lead").innerHTML = `He was watching, and he liked it. Play his notes and he comes: <b>${K.says.charAt(0).toLowerCase() + K.says.slice(1)}</b>. Then he rests ${K.again} seconds before he comes again: his portrait counts them down, and shows his notes. While somebody near begins on the same note, he waits. ${come}`;
     engrave(p).then((e) => $("gw-notes").replaceChildren(X.notesOn(e, 92)));
     sfx.ghost(); (HELLO[who] || HELLO.mozart)();
@@ -238,7 +242,12 @@ export function createCampaignUI(X) {
     bach: () => later(900, () => sfx.pipes(0)),
     rachmaninoff: () => { for (let i = 0; i < 3; i++) later(900 + i * 900, () => sfx.greatbell(i)); },
   };
-  U.goGhost = () => { const o = U.ghost; if (!o || performance.now() - o.at < 500) return; U.ghost = null; const r = run(); r.todo = r.todo.filter((t) => t !== "ghost:" + o.who); X.saveRun(); X.proceed(); };
+  U.goGhost = () => {
+    const o = U.ghost; if (!o || performance.now() - o.at < 500) return; U.ghost = null;
+    const r = run(); r.todo = r.todo.filter((t) => t !== "ghost:" + o.who);
+    if (r.went) { delete r.went[o.who]; if (!Object.keys(r.went).length) delete r.went; }      // (said: his screen is seen)
+    X.saveRun(); X.proceed();
+  };
   /* ------------------------------------------------- recruitment, a conversion -- */
   const portrait = (kind) => SHOP[kind] || SHOP.swordsman;
   U.openRecruit = (level, loose = null) => {
@@ -340,7 +349,10 @@ export function createCampaignUI(X) {
   // (its snap), and what is bought flies into it. Upright on a phone: the mirror first, then the bag, then the rest in one
   // column. What things cost, their steps and limits, and why one cannot be bought are campaign.js's; this is their face
   const SAYS = { hello: ["Everything in here winds up. Most of it winds down again, too.", "Mind the train. It does not mind you.", "Coins, please. Buttons I have enough of."], buy: ["A fine piece. It squeaks, but only on Thursdays.", "Wound and oiled. Off it goes!", "You will not regret it before level ten."], coins: ["Not for that many coins, my dear.", "Come back with a heavier purse."], full: ["Your bag is full of those."], all: ["Every recruitment brings you a whole army already."], party: ["That is an army already. Any more and they would trip over one another."], unit: ["There you are. He does as he is told, mostly.", "Feed him, oil him, and he will not leave your side."], level: ["Those came in on the carousel. Stop it, and they are yours."], ghost: ["He is not mine to sell. Win him first, then come back."],
-    along: ["He will come along. Mind your manners around him.", "Off he goes with you. Ghosts travel light."], stays: ["He will wait here with me. I will dust him."], swap: ["One goes, one comes. They will not mind. They are ghosts."] };
+    along: ["He will come along. Mind your manners around him.", "Off he goes with you. Ghosts travel light."],
+    // (a pick on the bench: who went home, who moved over; see the ghosts' bench)
+    swap: ["{out} goes home for a rest, and {up} moves over to the left. They will not mind. They are ghosts.", "One goes, one comes: {out} goes home, and {up} moves over to the left."],
+    moved: ["{up} moves over to the left, and he takes the right. Ghosts are not fussy."], same: ["He is coming along already. He would not miss it."] };
   const pickOf = (l) => l[Math.floor(Math.random() * l.length)];
   // the groups, as they read; a ware config.js adds later goes where its shelf says (kit)
   const KIT = { hands: ["staff", "sword", "shield"], charms: ["purse", "chant", "heal"], ghosts: ["beethoven", "mozart", "chopin", "liszt", "bach", "rachmaninoff"], bag: ["health", "mana", "grenade", "revive"], army: ["budget", "swordsman", "archer", "knight", "mage", "cannon"] };
@@ -455,9 +467,12 @@ export function createCampaignUI(X) {
   }
   /* --------------------------------------------- the ghosts' bench: two come along -- */
   // Every ghost on a bench at the top of his shelf: those he has won lit (the two who come along in gold, marked with
-  // their place), the others dimmed with the level they come with. A tap or a ghost's key (camp.PICK_KEYS) takes one
-  // along into a free place, or sends one who was along home; with both places taken, the shop asks in the page who
-  // stays home. Under the bench the two places: each one's steps, a free place, or the next ghost to be won, dimmed
+  // their place: Along 1 is the first, on the left in a level), the others dimmed with the level they come with. A tap or
+  // a ghost's key (camp.PICK_KEYS) takes one along as one just won comes (campaign.js takeAlong): into a free place, or,
+  // with both places taken, the first goes home, the second moves over to the left and he takes the right. Nobody is
+  // asked who stays home (Lionel, 2026-12-05: "That way you don't have to actually choose which one comes out"). The
+  // first, picked, goes to the right; the second, picked, stays where he is. Under the bench the two places, first to
+  // last: each one's steps, a free place, or the next ghost to be won, dimmed
   const ghostsOf = (ids) => ids.map((id) => camp.thing(CONFIG, id).ghost).filter((who, i, l) => who && l.indexOf(who) === i);
   const idOf = (who) => kit().ghosts.find((id) => camp.thing(CONFIG, id).ghost === who) || who;
   function places(ids) {
@@ -477,49 +492,15 @@ export function createCampaignUI(X) {
   }
   const chip = (who) => document.querySelector(`#sh-ghosts .gb[data-pick="${who}"]`);
   U.pickGhost = (who) => {
-    if (U.picking) return;
-    const r = run(), res = camp.takeAlong(CONFIG, r, who);
+    const r = run(), was = camp.along(CONFIG, r), res = camp.takeAlong(CONFIG, r, who), S = (k) => (k ? CONFIG.ghosts[k].short : "");
     if (res === "ghost") { sfx.refuse(); X.shopMood("no"); say("ghost"); again(chip(who), "no"); X.nav().refresh(chip(who)); return; }
-    if (res === "full") return askPick(who);
-    X.saveRun(); sfx.tick(); say(res === "home" ? "stays" : "along");
-    U.fresh = res === "along" ? idOf(who) : null; paintShop(); U.fresh = null;
-    X.nav().refresh(chip(who)); again(chip(who), "bought");
-  };
-  // both places are taken: who stays home? In the page, never a browser dialog. His own button (he stays home himself)
-  // changes nothing, and the highlight starts there
-  const shelves = () => $("sh-shelves");
-  function askPick(who) {
-    const r = run(), on = camp.along(CONFIG, r), K = CONFIG.ghosts[who];
-    U.picking = who;
-    $("sh-pick-t").textContent = `Only ${["", "one", "two", "three"][CONFIG.along] || CONFIG.along} come along. Who stays home?`;
-    $("sh-pick-l").textContent = `${K.short} can take the place of one of them.`;
-    $("sh-pick-go").innerHTML = [...on, who].map((w) => { const key = camp.PICK_KEYS[w], me = w === who; return `<button type="button" class="pk${me ? " keep" : ""}" data-out="${w}"${key ? ` data-note="${key}"` : ""}><span class="gb-face">${GHOST[w] || ""}</span><b>${esc(CONFIG.ghosts[w].short)} stays home</b><small>${me ? "Nothing changes" : `${esc(K.short)} comes instead`}</small>${key ? `<kbd class="p-badge">${nameOf(key)}</kbd>` : ""}</button>`; }).join("");
-    for (const b of $("sh-pick-go").querySelectorAll(".pk")) b.onclick = () => U.choosePick(b.dataset.out);
-    $("sh-pick").hidden = false;
-    shelves().setAttribute("data-nonav", ""); shelves().inert = true;
-    X.nav().refresh($("sh-pick-go").querySelector(".keep"));
-    sfx.tick();
-  }
-  U.closePick = (quiet = false) => {
-    const who = U.picking;
-    if (!who) return false;
-    U.picking = null;
-    $("sh-pick").hidden = true;
-    shelves().removeAttribute("data-nonav"); shelves().inert = false;
-    if (!quiet) { sfx.tick(); X.nav().refresh(chip(who)); }
-    return true;
-  };
-  U.choosePick = (out) => {
-    const who = U.picking;
-    if (!who) return;
-    if (out === who || !camp.swapAlong(CONFIG, run(), out, who)) return U.closePick();
-    U.closePick(true);
-    X.saveRun(); sfx.tick(); say("swap");
+    sfx.tick(); say(res, { out: S(was[0]), up: S(res === "swap" ? was[1] : was.find((k) => k !== who)) });
+    if (res === "same") { X.nav().refresh(chip(who)); return; }
+    X.saveRun();
     U.fresh = idOf(who); paintShop(); U.fresh = null;
     X.nav().refresh(chip(who)); again(chip(who), "bought");
   };
   U.openShop = (then) => {
-    U.closePick(true);
     U.shopThen = then || (() => U.openMap()); U.shopAt = null; U.fresh = null;
     X.leavePlay(); show("shop"); X.startGalop();
     $("sh-shelves").scrollTop = 0;
@@ -529,7 +510,8 @@ export function createCampaignUI(X) {
     if (!U.kas) X.snap?.($("sh-kas"), { kind: "keeper", done: (ok) => { if (ok) { U.kas = true; $("sh-kas-w").classList.add("drawn"); } } });
     X.nav().refresh($("sh-out"));
   };
-  function say(kind) { const el = $("sh-says"); el.textContent = pickOf(SAYS[kind] || SAYS.coins); again(el, "pop"); }
+  // ({name} in his words: o's)
+  function say(kind, o = {}) { const el = $("sh-says"); el.textContent = pickOf(SAYS[kind] || SAYS.coins).replace(/\{(\w+)\}/g, (m, k) => o[k] || m); again(el, "pop"); }
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const again = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   U.buy = (id) => {
@@ -578,7 +560,7 @@ export function createCampaignUI(X) {
     const me = (U.counting = {}), t0 = performance.now(), step = (t) => { if (U.counting !== me) return; const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1 && $("shop").classList.contains("show")) requestAnimationFrame(step); else el.textContent = run().gold; };
     requestAnimationFrame(step);
   }
-  U.leaveShop = () => { U.closePick(true); const t = U.shopThen; U.shopThen = null; (t || (() => U.openMap()))(); };
+  U.leaveShop = () => { const t = U.shopThen; U.shopThen = null; (t || (() => U.openMap()))(); };
   U.clearShop = () => { U.shopThen = null; };
   return U;
 }

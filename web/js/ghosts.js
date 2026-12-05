@@ -10,8 +10,9 @@ import { pop } from "./boss.js";
 
 export const isGhost = (id) => typeof id === "string" && id.startsWith("ghost:");
 export const whoOf = (id) => id.slice(6);
-// used: he was called and rests; wait: the seconds before he can be called again, of: out of how many
-export function makeGhosts(g, won) { const out = {}; for (const who of Object.keys(g.cfg.ghosts)) if (won && won[who] && g.phrases["ghost:" + who]) out[who] = { used: false, wait: 0, of: 0 }; return out; }
+// used: he was called and rests; wait: the seconds before he can be called again, of: out of how many. In the order he
+// was given them (campaign.js alongOf: the first along on the left of the screen, the second on the right)
+export function makeGhosts(g, won) { const out = {}; for (const who of Object.keys(won || {})) if (won[who] && g.cfg.ghosts[who] && g.phrases["ghost:" + who]) out[who] = { used: false, wait: 0, of: 0 }; return out; }
 // his numbers in this level: config.ghosts, and what his steps in the shop make of them
 export const ghostK = (g, who) => ({ ...g.cfg.ghosts[who], ...(g.P.ghosts && g.P.ghosts[who]) });
 // the notes something on the screen begins with, or is met with, just now

@@ -241,7 +241,6 @@ const SCREEN_BACK = {
   recruit: () => UI.leaveRecruit(),
 };
 function back() {
-  if (G.screen === "shop" && UI.closePick?.()) return true;                          // the shop's question who stays home: closed, nothing changes
   const next = transitionOnBack({ screen: G.screen, pause: G.pauseState });
   switch (next.action) {
     case "open-pause": pause(next.pause); return true;

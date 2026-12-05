@@ -35,6 +35,25 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## The two ghosts along are a queue: nobody is asked who stays home (2026-12-05)
+
+Lionel: "If you get a new composer like Chopin, it swaps out Beethoven first. Mozart becomes number one and Chopin
+becomes number two ... That way you don't have to actually choose which one comes out."
+
+- `run.along` is first to last, and that is the order everywhere: the portraits in a level (first on the left),
+  "Along 1" and "Along 2" on the shop's bench, his left and right shoulder in the mirror (`ghosts.js` `makeGhosts` keeps
+  the order it is given; it used to sort them by level).
+- **A ghost won** (`campaign.js` `afterLevel`, `joinAlong`) comes along at once: into a free place on the right, or,
+  with both places taken, the first goes home, the second moves over to the left and he takes the right. Who went home
+  is kept in `run.went` until his screen is seen, so the screen says it ("Beethoven goes home, Mozart moves over to the
+  left, and Chopin takes the right").
+- **A pick on the bench** (`takeAlong`) does the same, with no question (the "Who stays home?" dialog is gone). Picking
+  the first moves him to the right; picking the second changes nothing.
+- **Runs from before** keep their two in the order stored. Ghosts given on load (`revive`, `owed`) still take only a free
+  place: four given at once would otherwise send home, unseen, the two a returning player had along. Their screens say
+  how to take them along in the shop.
+- Test: `tests/four_ghosts_test.mjs`.
+
 ## Levels 31 to 45 each have a place of their own: map 3 is the Ring (2026-12-05)
 
 Lionel: "Every level should be a new part of the map." The next map of the approved 500-level plan to be re-placed:

@@ -2,6 +2,10 @@
 // active at one time and you set this in the shop". Each new ghost is won from a boss (40, 50, 60, 70) and does a thing
 // of his own; two of the ghosts he has won come along into a level, picked on a bench in Kasimir Kreisel's shop; a run
 // that is past their levels already is given them when it is read, with each one's screen once.
+// Lionel, 2026-12-05: "when you switch out a composer it should just pick the first composer that you have, like the
+// composer on the left side ... If you get a new composer like Chopin, it swaps out Beethoven first. Mozart becomes number
+// one and Chopin becomes number two ... That way you don't have to actually choose which one comes out." The two places
+// are a queue: one won or picked takes the second place, the first goes home, the second moves over to the left.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -54,20 +58,34 @@ test("each new ghost is won from the boss of his level, and only there", () => {
   assert.deepEqual(Object.keys(run.ghosts).sort(), [...ALL].sort());
 });
 
-test("one just won takes a free place along; with both taken he waits at home, and his screen says how to pick him", () => {
+test("one just won comes along at once: a free place on the right, or the first goes home and the second moves over", () => {
   const run = camp.newRun(4);
-  for (let n = 1; n <= 39; n++) won(run, n);
-  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "mozart"], "the first two come along as they are won");
-  won(run, 40);
+  for (let n = 1; n <= 29; n++) won(run, n);
+  assert.deepEqual(camp.along(CONFIG, run), ["beethoven"], "Beethoven, the first");
+  won(run, 30);
+  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "mozart"], "Mozart takes the free place, on the right");
+  assert.equal(run.went, undefined, "nobody went home for him");
+  for (let n = 31; n <= 40; n++) won(run, n);
   assert.ok(run.ghosts.chopin, "Chopin is his");
-  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "mozart"], "both places were taken: Chopin waits at home");
-  assert.equal(camp.takeAlong(CONFIG, run, "mozart"), "home");
-  for (let n = 41; n <= 50; n++) won(run, n);
-  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "liszt"], "Liszt, won with a place free, takes it");
-  // the screen's words for each case (campaign-ui.js openGhost)
+  assert.deepEqual(camp.along(CONFIG, run), ["mozart", "chopin"], "Chopin: Beethoven goes home, Mozart is number one, Chopin number two");
+  assert.deepEqual(run.went, { chopin: "beethoven" }, "his screen can say who went home");
+  won(run, 40);
+  assert.deepEqual(camp.along(CONFIG, run), ["mozart", "chopin"], "40 won again: nobody new, nothing moves");
+  // Lionel's own example: then Rachmaninoff (Liszt and Bach not won here)
+  for (let n = 41; n <= 70; n++) if (n !== 50 && n !== 60) won(run, n);
+  assert.deepEqual(camp.along(CONFIG, run), ["chopin", "rachmaninoff"], "Rachmaninoff: Mozart goes home, Chopin number one, Rachmaninoff number two");
+  assert.equal(run.went.rachmaninoff, "mozart");
+  assert.equal(run.todo[0], "ghost:rachmaninoff", "his screen first; nobody is asked anything");
+  // a campaign won level by level: always the last two won
+  const all = camp.newRun(9);
+  const seen = [];
+  for (let n = 1; n <= 75; n++) { won(all, n); seen.push(camp.along(CONFIG, all).join("+")); }
+  assert.deepEqual([...new Set(seen)].filter(Boolean), ["beethoven", "beethoven+mozart", "mozart+chopin", "chopin+liszt", "liszt+bach", "bach+rachmaninoff"]);
+  // his screen's words for each case (campaign-ui.js openGhost; in the page: the browser tests below)
   const ui = fs.readFileSync(path.join(WEB, "js/campaign-ui.js"), "utf8");
-  assert.match(ui, /To take him instead, pick him in Kasimir Kreisel's shop\./);
+  assert.match(ui, /He comes along with you: \$\{S\(out\)\} goes home, \$\{S\(other\)\} moves over to the left, and \$\{K\.short\} takes the right\./);
   assert.match(ui, /He comes along with you, and so does /);
+  assert.doesNotMatch(ui, /Who stays home|To take him instead/, "nobody is asked who stays home");
 });
 
 /* ------------------------------------------------------------------ their notes -- */
@@ -219,17 +237,15 @@ test("each is called by his own notes too, in either hand", () => {
 test("only the two who come along are in a level: their portraits, their notes", () => {
   const run = camp.newRun(5);
   for (let n = 1; n <= 75; n++) won(run, n);
-  assert.equal(camp.takeAlong(CONFIG, run, "beethoven"), "home");
-  assert.equal(camp.takeAlong(CONFIG, run, "mozart"), "home");
-  assert.equal(camp.takeAlong(CONFIG, run, "bach"), "along");
-  assert.equal(camp.takeAlong(CONFIG, run, "chopin"), "along");
-  assert.deepEqual(camp.alongOf(CONFIG, run), { bach: true, chopin: true });
+  assert.deepEqual(camp.along(CONFIG, run), ["bach", "rachmaninoff"]);
+  assert.equal(camp.takeAlong(CONFIG, run, "chopin"), "swap");
+  assert.deepEqual(camp.alongOf(CONFIG, run), { rachmaninoff: true, chopin: true });
   const g = core.createGame({ cfg: CONFIG, level: 76, seed: 3, control: "piano", ghosts: camp.alongOf(CONFIG, run) });
-  assert.deepEqual(Object.keys(g.ghosts).sort(), ["bach", "chopin"]);
+  assert.deepEqual(Object.keys(g.ghosts), ["rachmaninoff", "chopin"], "in their order, not their levels': Rachmaninoff first, on the left");
   step(g, 2);
   for (const e of g.enemies) e.x = g.wizard.x + 9000;
   step(g, 0.1);
-  assert.deepEqual(core.ghosts ? core.ghosts(g).map((o) => o.who).sort() : Object.keys(g.ghosts).sort(), ["bach", "chopin"]);
+  assert.deepEqual(core.ghosts(g).map((o) => o.who), ["rachmaninoff", "chopin"], "the portraits, left to right");
   // Liszt's notes call nobody: he is at home
   const P = g.phrases["ghost:liszt"];
   let came = false;
@@ -243,23 +259,30 @@ test("only the two who come along are in a level: their portraits, their notes",
   assert.equal(core.createGame({ cfg: CONFIG, level: 76, seed: 3, shop: run.shop, ghosts: { liszt: true } }).P.ghosts.liszt.damage, CONFIG.shop.upgrades.liszt.damage[0], "and they are his when he comes along");
 });
 
-test("the bench: a free place, a third pick asks who stays home, a swap, a ghost not won", () => {
+test("the bench: a pick goes second and the first goes home, no question; the first picked goes second; a free place; a ghost not won", () => {
   const run = camp.newRun(6);
   for (let n = 1; n <= 55; n++) won(run, n);
-  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "mozart"]);
-  assert.equal(camp.takeAlong(CONFIG, run, "liszt"), "full", "both places taken: the shop asks");
-  assert.deepEqual(camp.along(CONFIG, run), ["beethoven", "mozart"], "and nothing changed yet");
-  assert.equal(camp.swapAlong(CONFIG, run, "beethoven", "liszt"), true);
-  assert.deepEqual(camp.along(CONFIG, run), ["liszt", "mozart"], "Liszt in Beethoven's place");
-  assert.equal(camp.swapAlong(CONFIG, run, "chopin", "beethoven"), false, "Chopin was not along");
+  run.along = ["beethoven", "mozart"];                      // (as a run kept from before has them)
+  const went = copy(run.went);
+  assert.equal(camp.takeAlong(CONFIG, run, "chopin"), "swap", "both places taken: nobody is asked");
+  assert.deepEqual(camp.along(CONFIG, run), ["mozart", "chopin"], "Beethoven goes home, Mozart moves over, Chopin second");
+  assert.equal(camp.takeAlong(CONFIG, run, "mozart"), "moved", "the first, picked");
+  assert.deepEqual(camp.along(CONFIG, run), ["chopin", "mozart"], "goes second: the bench can still put them in order");
+  assert.equal(camp.takeAlong(CONFIG, run, "mozart"), "same", "the second, picked");
+  assert.deepEqual(camp.along(CONFIG, run), ["chopin", "mozart"], "nothing changes");
   assert.equal(camp.takeAlong(CONFIG, run, "bach"), "ghost", "Bach is not won yet");
-  assert.equal(camp.swapAlong(CONFIG, run, "mozart", "bach"), false);
-  assert.equal(camp.takeAlong(CONFIG, run, "mozart"), "home");
-  assert.deepEqual(camp.along(CONFIG, run), ["liszt"]);
+  assert.deepEqual(camp.along(CONFIG, run), ["chopin", "mozart"]);
+  assert.equal(camp.takeAlong(CONFIG, run, "beethoven"), "swap", "one at home comes back the same way");
+  assert.deepEqual(camp.along(CONFIG, run), ["mozart", "beethoven"]);
+  assert.deepEqual(run.went, went, "a pick on the bench has no screen to say it");
+  // a free place (a run from before that sent one home): he takes it, on the right, and nobody goes
+  run.along = ["liszt"];
   assert.equal(camp.takeAlong(CONFIG, run, "chopin"), "along");
   assert.deepEqual(camp.along(CONFIG, run), ["liszt", "chopin"]);
-  // read again, it is the same
-  assert.deepEqual(camp.revive(copy(run), CONFIG).along, ["liszt", "chopin"]);
+  assert.equal(camp.takeAlong(CONFIG, run, "liszt"), "moved");
+  assert.deepEqual(camp.along(CONFIG, run), ["chopin", "liszt"]);
+  // read again, it is the same, in the same order
+  assert.deepEqual(camp.revive(copy(run), CONFIG).along, ["chopin", "liszt"]);
 });
 
 /* ------------------------------------------------------------ a run from before -- */
@@ -285,7 +308,7 @@ const OLD = () => ({
 test("a run from before, past level 75: all four are given him, each screen once, in the order of their levels, and nothing is lost", () => {
   const old = OLD(), r = camp.revive(copy(old), CONFIG);
   assert.deepEqual(Object.keys(r.ghosts).sort(), [...ALL].sort(), "all six are his");
-  assert.deepEqual(r.along, ["beethoven", "mozart"], "the two he had come along, as before");
+  assert.deepEqual(r.along, ["beethoven", "mozart"], "the two he had come along, as before: ghosts given on load do not push them home");
   assert.deepEqual(r.todo, NEW.map((w) => "ghost:" + w), "each one's screen, Chopin first");
   // nothing of the run is lost or changed but what it is given
   for (const [k, v] of Object.entries(old)) {
@@ -318,6 +341,18 @@ test("a run from before, part way: only the ghosts of levels it has won; the Fü
   // only Beethoven, before Mozart: Chopin takes the free place
   const one = camp.revive({ ...OLD(), ghosts: { beethoven: true }, won: Array.from({ length: 45 }, (_, i) => i + 1).filter((n) => n !== 30), reached: 46 }, CONFIG);
   assert.deepEqual(one.along, ["beethoven", "chopin"]);
+  // a free place and three owed: the first owed takes it, the others wait at home; nobody already along moves
+  const free = camp.revive({ ...OLD(), along: ["mozart"] }, CONFIG);
+  assert.deepEqual(free.along, ["mozart", "chopin"]);
+  // two along in the order the old question left them (Liszt took Beethoven's place, the first): kept as they are,
+  // Liszt first, on the left
+  const asked = camp.revive({ ...OLD(), ghosts: Object.fromEntries(ALL.map((w) => [w, true])), along: ["liszt", "mozart"] }, CONFIG);
+  assert.deepEqual(asked.along, ["liszt", "mozart"]);
+  assert.deepEqual(Object.keys(core.createGame({ cfg: CONFIG, level: 76, seed: 3, ghosts: camp.alongOf(CONFIG, asked) }).ghosts), ["liszt", "mozart"]);
+  // and the next ghost he wins from now on goes through the queue: Liszt home, Mozart first
+  const later = camp.revive({ ...OLD(), ghosts: { beethoven: true, mozart: true, chopin: true, liszt: true }, along: ["liszt", "mozart"], won: Array.from({ length: 59 }, (_, i) => i + 1), reached: 60 }, CONFIG);
+  won(later, 60);
+  assert.deepEqual(later.along, ["mozart", "bach"]);
   // the forest of Für Elise: its own stops, none of them a ghost's level
   CONFIG.levels = ELISE;
   try {
@@ -362,16 +397,25 @@ const shop = (page) => page.evaluate(async () => { __vad.toTitle(); __vad.UI.ope
 const bench = (page) => page.evaluate(() => ({
   chips: Object.fromEntries([...document.querySelectorAll("#sh-ghosts .gb")].map((b) => [b.dataset.pick, { cls: b.className.replace(/\s*navon/, ""), tag: b.querySelector("small").textContent, note: b.dataset.note || null, pressed: b.getAttribute("aria-pressed") }])),
   places: [...document.querySelectorAll("#sh-ghosts > .ware, #sh-ghosts > .sh-free")].map((el) => el.dataset.id || "free"),
+  mirror: [...document.querySelectorAll("#sh-on .sg")].map((el) => `${el.dataset.ghost || "free"}:${el.classList.contains("l") ? "l" : "r"}`),
   along: __vad.camp.along(__vad.CONFIG, __vad.run),
   saved: JSON.parse(localStorage.getItem("vienna-after-dark-run-chars")).chars,
-  asking: !document.getElementById("sh-pick").hidden,
-  lit: document.querySelector("#shop .navon")?.dataset.out || document.querySelector("#shop .navon")?.dataset.pick || document.querySelector("#shop .navon")?.dataset.id || null,
+  asking: !!document.querySelector("#sh-pick, .sh-pick, #shop [role=alertdialog]"),
+  says: document.getElementById("sh-says").textContent,
+  lit: document.querySelector("#shop .navon")?.dataset.pick || document.querySelector("#shop .navon")?.dataset.id || null,
   screen: __vad.G.screen,
 }));
 const midi = (page, p) => page.evaluate((p) => { __vad.press(p, 0.7, "midi"); __vad.lift(p); }, p);
-const ask = (page) => page.evaluate(() => ({ title: document.getElementById("sh-pick-t").textContent, line: document.getElementById("sh-pick-l").textContent, buttons: [...document.querySelectorAll("#sh-pick-go .pk")].map((b) => ({ out: b.dataset.out, text: b.querySelector("b").textContent, note: b.dataset.note })) }));
+// the two along, as the bench, the places under it and the mirror show them, first to last
+function shows(b, two, what) {
+  assert.deepEqual(b.along, two, what);
+  for (const w of ALL) if (b.chips[w].note) assert.equal(b.chips[w].tag, two.includes(w) ? `Along ${two.indexOf(w) + 1}` : "At home", `${what}: ${w}'s tag`);
+  assert.deepEqual(b.places, two, `${what}: the places under the bench`);
+  assert.deepEqual(b.mirror, [`${two[0]}:l`, `${two[1]}:r`], `${what}: the mirror, first at his left`);
+  assert.equal(b.asking, false, `${what}: nobody asks who stays home`);
+}
 
-test("the shop's bench: six ghosts, two along; a tap, a ghost's key, a third pick asked in the page; saved for this character only", async () => {
+test("the shop's bench: a pick comes second and the first goes home, by a tap or his key, no question; saved for this character only", async () => {
   const holunder = { ...ALLSIX({ wizard: 2, along: ["liszt", "bach"] }) };
   const { page, errors, dialogs, context } = await open(store(ALLSIX(), holunder));
   try {
@@ -381,68 +425,51 @@ test("the shop's bench: six ghosts, two along; a tap, a ghost's key, a third pic
     for (const w of ALL) {
       const on = w === "beethoven" || w === "mozart";
       assert.match(b.chips[w].cls, on ? /\bon\b/ : /\bhome\b/, `${w}: ${b.chips[w].cls}`);
-      assert.equal(b.chips[w].tag, on ? `Along ${w === "beethoven" ? 1 : 2}` : "At home");
       assert.equal(b.chips[w].note, String(camp.PICK_KEYS[w]), `${w} wears his key`);
     }
-    assert.deepEqual(b.places, ["beethoven", "mozart"], "under the bench, the steps of the two along");
-    // a tap on one at home with both places taken: who stays home? in the page
+    shows(b, ["beethoven", "mozart"], "to begin");
+    // a tap on one at home with both places taken: Beethoven goes home, Mozart moves over, Chopin second
     await page.click('#sh-ghosts .gb[data-pick="chopin"]');
     await page.waitForTimeout(150);
     b = await bench(page);
-    assert.equal(b.asking, true, "the question is in the page");
-    assert.equal(b.lit, "chopin", "the highlight starts on 'nothing changes'");
-    const q = await ask(page);
-    assert.equal(q.title, "Only two come along. Who stays home?");
-    assert.deepEqual(q.buttons.map((x) => x.out), ["beethoven", "mozart", "chopin"]);
-    assert.deepEqual(q.buttons.map((x) => x.note), ["beethoven", "mozart", "chopin"].map((w) => String(camp.PICK_KEYS[w])));
-    assert.equal(await page.evaluate(() => document.getElementById("sh-shelves").inert), true, "the shelves wait behind it");
-    await page.click('#sh-pick-go .pk[data-out="mozart"]');
-    await page.waitForTimeout(150);
-    b = await bench(page);
-    assert.equal(b.asking, false);
-    assert.deepEqual(b.along, ["beethoven", "chopin"], "Chopin in Mozart's place");
-    assert.deepEqual(b.places, ["beethoven", "chopin"]);
-    assert.match(b.chips.mozart.cls, /\bhome\b/);
-    assert.deepEqual(b.saved.edward.along, ["beethoven", "chopin"], "saved");
+    shows(b, ["mozart", "chopin"], "Chopin tapped");
+    assert.match(b.chips.beethoven.cls, /\bhome\b/);
+    assert.match(b.says, /Beethoven goes home/, `Kasimir says what happened: ${b.says}`);
+    assert.match(b.says, /Mozart moves over to the left/);
+    assert.equal(b.lit, "chopin", "the highlight stays on him");
+    assert.deepEqual(b.saved.edward.along, ["mozart", "chopin"], "saved");
     assert.deepEqual(b.saved.holunder.along, ["liszt", "bach"], "Holunder's own two are his");
-    // by the piano: Liszt's key asks; Escape (or the menu key) leaves it, nothing changes, still in the shop
+    // by the piano: Liszt's key, the same
     await midi(page, camp.PICK_KEYS.liszt);
     await page.waitForTimeout(150);
-    assert.equal((await bench(page)).asking, true);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(200);
     b = await bench(page);
-    assert.equal(b.asking, false); assert.equal(b.screen, "shop", "not the pause menu");
-    assert.deepEqual(b.along, ["beethoven", "chopin"]);
-    assert.equal(b.lit, "liszt", "the highlight is back on Liszt");
-    await midi(page, camp.PICK_KEYS.liszt);
-    await page.waitForTimeout(150);
-    await midi(page, camp.PICK_KEYS.chopin);              // his own key, Liszt's question: Chopin stays home
+    shows(b, ["chopin", "liszt"], "Liszt's key");
+    assert.equal(b.screen, "shop");
+    // the first, tapped, goes second; the second, tapped, stays
+    await page.click('#sh-ghosts .gb[data-pick="chopin"]');
     await page.waitForTimeout(150);
     b = await bench(page);
-    assert.deepEqual(b.along, ["beethoven", "liszt"]);
-    // the keyboard: the highlight on 'nothing changes', Enter, and nothing changes
-    await midi(page, camp.PICK_KEYS.bach);
+    shows(b, ["liszt", "chopin"], "Chopin, the first, tapped");
+    assert.match(b.says, /Liszt moves over to the left/);
+    await midi(page, camp.PICK_KEYS.chopin);
     await page.waitForTimeout(150);
+    b = await bench(page);
+    shows(b, ["liszt", "chopin"], "Chopin, the second, by his key: nothing changes");
+    assert.match(b.says, /coming along already/);
+    // the keyboard: the highlight on a ghost at home, Enter
+    await page.evaluate(() => __vad.nav.refresh(document.querySelector('#sh-ghosts .gb[data-pick="rachmaninoff"]')));
     await page.keyboard.press("Enter");
     await page.waitForTimeout(150);
     b = await bench(page);
-    assert.equal(b.asking, false); assert.deepEqual(b.along, ["beethoven", "liszt"]);
-    // one along, tapped, goes home: a free place; the next tap fills it without a question
-    await page.click('#sh-ghosts .gb[data-pick="beethoven"]');
-    await page.waitForTimeout(150);
-    b = await bench(page);
-    assert.deepEqual(b.along, ["liszt"]); assert.deepEqual(b.places, ["liszt", "free"]);
-    await midi(page, camp.PICK_KEYS.rachmaninoff);
-    await page.waitForTimeout(150);
-    b = await bench(page);
-    assert.equal(b.asking, false); assert.deepEqual(b.along, ["liszt", "rachmaninoff"]);
-    // into a level: only those two, their portraits and their notes
+    shows(b, ["chopin", "rachmaninoff"], "Rachmaninoff by Enter");
+    assert.deepEqual(b.saved.edward.along, ["chopin", "rachmaninoff"]);
+    // into a level: only those two, their portraits and their notes, the first on the left
     await page.evaluate(() => { __vad.opt.taught = { r: true, l: true }; __vad.play(76); });
     await page.waitForFunction(() => __vad.G.game && document.querySelectorAll("#ghosts .gh").length > 0, null, { timeout: 30000 });
-    const lvl = await page.evaluate(() => ({ ghosts: Object.keys(__vad.G.game.ghosts), faces: [...document.querySelectorAll("#ghosts .gh")].map((d) => d.dataset.who) }));
-    assert.deepEqual(lvl.ghosts.sort(), ["liszt", "rachmaninoff"]);
-    assert.deepEqual(lvl.faces.sort(), ["liszt", "rachmaninoff"]);
+    const lvl = await page.evaluate(() => ({ ghosts: Object.keys(__vad.G.game.ghosts), faces: [...document.querySelectorAll("#ghosts .gh")].map((d) => [d.dataset.who, d.getBoundingClientRect().left]) }));
+    assert.deepEqual(lvl.ghosts, ["chopin", "rachmaninoff"]);
+    assert.deepEqual(lvl.faces.map(([w]) => w), ["chopin", "rachmaninoff"]);
+    assert.ok(lvl.faces[0][1] < lvl.faces[1][1], "Chopin's portrait left of Rachmaninoff's");
     assert.deepEqual(dialogs, [], "no browser dialogs");
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
@@ -459,17 +486,17 @@ test("a ghost not won yet stands dimmed with his level, and a tap only says why"
     await page.click('#sh-ghosts .gb[data-pick="bach"]');
     await page.waitForTimeout(150);
     b = await bench(page);
-    assert.equal(b.asking, false); assert.deepEqual(b.along, ["chopin", "liszt"]);
-    assert.match(await page.evaluate(() => document.getElementById("sh-says").textContent), /Win him first/);
+    shows(b, ["chopin", "liszt"], "Bach tapped");
+    assert.match(b.says, /Win him first/);
     assert.deepEqual(dialogs, []); assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
 
-test("an upright phone: the bench, the question and its answers inside the screen, by touch", async () => {
+test("an upright phone: the bench inside the screen, by touch", async () => {
   const { page, errors, dialogs, context } = await open(store(ALLSIX()), PHONE);
   try {
     await shop(page);
-    const inside = () => page.evaluate(() => { const W = innerWidth, H = innerHeight; return [...document.querySelectorAll("#sh-ghosts .gb, #sh-pick:not([hidden]) .pk, #sh-pick:not([hidden]) .sh-pick-box")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -0.5 || r.right > W + 0.5 || (el.closest("#sh-pick") && (r.top < -0.5 || r.bottom > H + 0.5))); }).map((el) => el.dataset.pick || el.dataset.out || el.className); });
+    const inside = () => page.evaluate(() => { const W = innerWidth; return [...document.querySelectorAll("#sh-ghosts .gb, #sh-ghosts > .ware")].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.left < -0.5 || r.right > W + 0.5); }).map((el) => el.dataset.pick || el.dataset.id || el.className); });
     assert.deepEqual(await inside(), []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
     // no chip's words cut off
@@ -477,12 +504,42 @@ test("an upright phone: the bench, the question and its answers inside the scree
     assert.deepEqual(cut, [], "every name and tag fits");
     await page.tap('#sh-ghosts .gb[data-pick="bach"]');
     await page.waitForTimeout(200);
-    assert.equal((await bench(page)).asking, true);
+    shows(await bench(page), ["mozart", "bach"], "Bach tapped");
     assert.deepEqual(await inside(), []);
-    await page.tap('#sh-pick-go .pk[data-out="beethoven"]');
-    await page.waitForTimeout(200);
-    const b = await bench(page);
-    assert.deepEqual(b.along, ["bach", "mozart"]);
+    assert.deepEqual(dialogs, []); assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test("a ghost won with both places taken: his screen says who went home and who moved over, and the level shows them so", async () => {
+  // a run at level 40 with Beethoven and Mozart along, as a campaign has them there
+  const r = { ...OLD(), won: Array.from({ length: 39 }, (_, i) => i + 1), reached: 40, best: {}, along: ["beethoven", "mozart"], todo: [] };
+  const { page, errors, dialogs, context } = await open(store(r));
+  try {
+    await page.evaluate(() => { const r = __vad.run; __vad.camp.afterLevel(__vad.CONFIG, r, 40, { won: true, xp: { ...r.xp }, allies: r.allies, staff: r.staff, gold: { total: 10 }, accuracy: 0.9, time: 100 }); __vad.run = r; __vad.proceed(); });
+    await page.waitForFunction(() => __vad.G.screen === "ghost", null, { timeout: 10000 });
+    const s = await page.evaluate(() => ({ head: document.getElementById("gw-head").textContent, lead: document.getElementById("gw-lead").textContent, saved: JSON.parse(localStorage.getItem("vienna-after-dark-run-chars")).chars.edward }));
+    assert.equal(s.head, CONFIG.ghosts.chopin.name);
+    assert.match(s.lead, /He comes along with you: Beethoven goes home, Mozart moves over to the left, and Chopin takes the right\. To bring Beethoven back, pick him in Kasimir Kreisel's shop\./);
+    assert.doesNotMatch(s.lead, /—|–/, "no dashes");
+    assert.deepEqual(s.saved.along, ["mozart", "chopin"], "saved as it happened");
+    // read again before the screen is passed (a reload): the same words
+    await page.reload();
+    await page.waitForFunction(() => window.__vad?.ready, null, { timeout: 60000 });
+    await page.evaluate(() => __vad.go());
+    await page.waitForFunction(() => __vad.G.screen === "ghost", null, { timeout: 10000 });
+    assert.match(await page.evaluate(() => document.getElementById("gw-lead").textContent), /Beethoven goes home, Mozart moves over to the left, and Chopin takes the right\./);
+    await page.waitForTimeout(600);
+    await page.click("#gw-go");
+    await page.waitForFunction(() => __vad.G.screen !== "ghost", null, { timeout: 10000 });
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("vienna-after-dark-run-chars")).chars.edward);
+    assert.equal(saved.went, undefined, "said once, then forgotten");
+    assert.deepEqual(saved.along, ["mozart", "chopin"]);
+    // the next level: Mozart's portrait on the left, Chopin's on the right
+    await page.evaluate(() => { __vad.opt.taught = { r: true, l: true }; __vad.play(41); });
+    await page.waitForFunction(() => __vad.G.game && document.querySelectorAll("#ghosts .gh").length > 0, null, { timeout: 30000 });
+    const faces = await page.evaluate(() => [...document.querySelectorAll("#ghosts .gh")].map((d) => [d.dataset.who, d.getBoundingClientRect().left]));
+    assert.deepEqual(faces.map(([w]) => w), ["mozart", "chopin"]);
+    assert.ok(faces[0][1] < faces[1][1]);
     assert.deepEqual(dialogs, []); assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
@@ -496,7 +553,7 @@ test("his run from before, in the page: each new ghost's screen once, in turn, a
       await page.waitForFunction(() => __vad.G.screen === "ghost", null, { timeout: 10000 });
       const s = await page.evaluate(() => ({ head: document.getElementById("gw-head").textContent, lead: document.getElementById("gw-lead").textContent }));
       seen.push(s.head);
-      assert.match(s.lead, /Two ghosts come along at a time, and yours are Beethoven and Mozart\. To take him instead, pick him in Kasimir Kreisel's shop\./);
+      assert.match(s.lead, /Two ghosts come along at a time, and yours are Beethoven and Mozart, so he waits at home for now\. Pick him in Kasimir Kreisel's shop and he comes along: Beethoven goes home, and Mozart moves over to the left\./);
       await page.waitForTimeout(600);
       await page.click("#gw-go");
       await page.waitForFunction((h) => __vad.G.screen !== "ghost" || document.getElementById("gw-head").textContent !== h, s.head, { timeout: 10000 });

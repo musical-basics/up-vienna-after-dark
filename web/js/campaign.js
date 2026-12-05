@@ -57,11 +57,14 @@ export function revive(data, cfg, campaign) {
   if (r.cards.fairy) { r.cards.bird = r.cards.fairy; delete r.cards.fairy; }      // the lamp fairy became a bird of tin
   for (const id of Object.keys(r.offers)) r.offers[id] = r.offers[id].map((c) => (c === "fairy" ? "bird" : c));
   r.bag = { ...fresh.bag, ...r.bag }; r.shop = { ...r.shop }; r.bought = { ...r.bought }; r.ghosts = Object.fromEntries(Object.keys(cfg.ghosts).filter((k) => r.ghosts && r.ghosts[k]).map((k) => [k, true]));
-  // the two who come along: a run from before there were more than two has every ghost it won (Beethoven and Mozart)
+  // the two who come along, first to last as the run stored them: a run from before there were more than two has every
+  // ghost it won (Beethoven and Mozart)
   r.along = along(cfg, r);
   // a ghost who came after the run was past his level (config.ghosts owed): his, and his screen first, as if his level had
-  // just been won (afterLevel), in the order of their levels; he takes a free place along if there is one. Only what the
-  // run itself says it won counts, and only a level of these streets (not a stop in the forest of another campaign)
+  // just been won (afterLevel), in the order of their levels; he takes a free place along if there is one. Unlike one won
+  // in a level, he does not push the first one home: four given at once would send home the two a returning player
+  // took along, without his seeing it. Only what the run itself says it won counts, and only a level of these streets
+  // (not a stop in the forest of another campaign)
   const owed = Object.keys(cfg.ghosts).filter((who) => { const K = cfg.ghosts[who]; return K.owed && !r.ghosts[who] && r.won.includes(K.level) && cfg.levels.some((l) => l.n === K.level && !l.section); }).sort((a, b) => cfg.ghosts[a].level - cfg.ghosts[b].level);
   for (const who of owed) { r.ghosts[who] = true; if (r.along.length < cfg.along) r.along = [...r.along, who]; }
   if (owed.length) r.todo = [...owed.filter((who) => !r.todo.includes("ghost:" + who)).map((who) => "ghost:" + who), ...r.todo];
@@ -170,7 +173,12 @@ export function afterLevel(cfg, run, level, s) {
   if (!b || s.accuracy > b.acc) run.best[level] = { acc: s.accuracy, time: s.time };
   run.todo = run.todo.filter((t) => !/^(cards|recruit):/.test(t));
   // a ghost is won on the streets; the forest (a level that plays a part of Für Elise, its section) has none, at 20 either
-  if (!L.section) for (const [who, K] of Object.entries(cfg.ghosts)) if (K.level === level && !run.ghosts[who]) { run.ghosts[who] = true; run.todo.unshift("ghost:" + who); fillAlong(cfg, run, who); }
+  // (and comes along at once: campaign.js joinAlong; who went home for him is his screen's to say, run.went)
+  if (!L.section) for (const [who, K] of Object.entries(cfg.ghosts)) if (K.level === level && !run.ghosts[who]) {
+    run.ghosts[who] = true; run.todo.unshift("ghost:" + who);
+    const out = joinAlong(cfg, run, who);
+    if (out) run.went = { ...run.went, [who]: out };
+  }
   if (first) { run.won.push(level); run.todo.push("cards:" + level); offer(cfg, run, level); }
   if (next) run.reached = Math.max(run.reached, next.n);
   if (L.recruit && places(cfg, run, level) > 0) run.todo.push("recruit:" + level);
@@ -205,40 +213,34 @@ export function enlist(cfg, run, level, kinds) {
 }
 
 /* ------------------------------------------------------------------- the ghosts -- */
-// Two of the ghosts he has won come with him into a level (cfg.along), in two places he fills in the shop; the others
-// wait at home. run.along: their names, in the order of the places. A run that has never said (it is from before) takes
-// the first he won, in the order of their levels
+// Two of the ghosts he has won come with him into a level (cfg.along); the others wait at home. run.along: their names,
+// first to last, and that is how they stand everywhere: on the left of the screen in a level, Along 1 in the shop, at
+// his left shoulder in the mirror. A run that has never said (it is from before) takes the first he won, in the order
+// of their levels. The places are a queue (Lionel, 2026-12-05: "it swaps out Beethoven first. Mozart becomes number one
+// and Chopin becomes number two"): one who joins takes the last place, and when every place is taken the first goes
+// home and the others move up one. Nobody is asked who stays home
 export function along(cfg, run) {
   const won = (who) => !!(run.ghosts && run.ghosts[who] && cfg.ghosts[who]);
   const l = Array.isArray(run.along) ? run.along : Object.keys(cfg.ghosts);
   return [...new Set(l)].filter(won).slice(0, cfg.along);
 }
-// for the level: { who: true } for those who come along, as createGame takes them
+// for the level: { who: true } for those who come along, first to last, as createGame takes them
 export const alongOf = (cfg, run) => Object.fromEntries(along(cfg, run).map((who) => [who, true]));
-// one just won: into a free place, if there is one
-export function fillAlong(cfg, run, who) {
-  const now = along(cfg, run);
-  if (now.includes(who) || now.length >= cfg.along) { run.along = now; return false; }
+// he joins at the end of the queue (one along already moves there from his place); the one who went home, or null
+export function joinAlong(cfg, run, who) {
+  const now = along(cfg, run).filter((k) => k !== who), out = now.length >= cfg.along ? now.shift() : null;
   run.along = [...now, who];
-  return true;
+  return out;
 }
-// a ghost picked in the shop: "home" (he was along, he stays at home now), "along" (he takes a free place), "full" (both
-// places are taken: the shop asks who stays home, and swapAlong does it), or why not ("ghost": he is not won)
+// a ghost picked on the shop's bench: "along" (he takes a free place), "swap" (both places were taken: the first went
+// home, the second moved up, he is second now), "moved" (he was first: now he is last, the newest), "same" (he is the
+// last already: nothing changes), or why not ("ghost": he is not won)
 export function takeAlong(cfg, run, who) {
   if (!cfg.ghosts[who] || !(run.ghosts && run.ghosts[who])) return "ghost";
-  const now = along(cfg, run);
-  if (now.includes(who)) { run.along = now.filter((k) => k !== who); return "home"; }
-  if (now.length >= cfg.along) { run.along = now; return "full"; }
-  run.along = [...now, who];
-  return "along";
-}
-// he takes the place of one who was along; false when that cannot be
-export function swapAlong(cfg, run, out, who) {
-  const now = along(cfg, run), i = now.indexOf(out);
-  if (i < 0 || now.includes(who) || !cfg.ghosts[who] || !(run.ghosts && run.ghosts[who])) return false;
-  now[i] = who;
-  run.along = now;
-  return true;
+  const now = along(cfg, run), i = now.indexOf(who);
+  if (i >= 0 && i === now.length - 1) { run.along = now; return "same"; }
+  const out = joinAlong(cfg, run, who);
+  return i >= 0 ? "moved" : out ? "swap" : "along";
 }
 
 /* --------------------------------------------------------------------- the shop -- */
@@ -308,8 +310,8 @@ export function shopKeys(cfg, hand = "r") {
   const h = hand === "l" ? "l" : "r", H = cfg.hands[h];
   return { ...SHOP_KEYS.both, ...SHOP_KEYS[h], health: H.health, mana: H.mana, grenade: H.grenade };
 }
-// the keys that pick who comes along on the ghosts' bench (and answer the question who stays home): six black keys in a
-// row from F sharp 5 up, the same in either hand, none a ware's, a moving key, a menu key or middle C
+// the keys that pick who comes along on the ghosts' bench: six black keys in a row from F sharp 5 up, the same in either
+// hand, none a ware's, a moving key, a menu key or middle C
 export const PICK_KEYS = { beethoven: 78, mozart: 80, chopin: 82, liszt: 85, bach: 87, rachmaninoff: 90 };
 // what everything there is would cost: once each item, every upgrade to step shop.first (3, where the steps used to
 // end; past it they have no end); soldiers apart. Finite, whatever is added to the shelves
