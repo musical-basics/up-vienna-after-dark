@@ -537,11 +537,14 @@ export const CONFIG = {
       // one more soldier a recruitment at every step, until a recruitment brings a whole army (recruit.party): no step
       // after that is sold, and no recruitment ever takes the army past its limit (campaign.js soldiersOf, places)
       budget:    { name: "Bigger barracks", price: 95, more: 1.55, gives: 1, says: "One more soldier in every recruitment" },
-      swordsman: { name: "Swordsman", price: 100, more: 1, most: 99, unit: "swordsman", says: "Joins you at once" },
-      archer:    { name: "Flute archer", price: 125, more: 1, most: 99, unit: "archer", says: "Shoots darts from afar" },
-      knight:    { name: "Knight", price: 175, more: 1, most: 99, unit: "knight", says: "Charges through a whole line" },
-      mage:      { name: "Mage", price: 200, more: 1, most: 99, unit: "mage", level: 20, says: "His stars slow a whole crowd" },
-      cannon:    { name: "Cannon", price: 250, more: 1, most: 99, unit: "cannon", level: 20, says: "Corks, with a bang" },
+      // a soldier bought costs 15% more each time, as the potions do (Lionel, 2026-12-05: "The soldiers should also go
+      // up in price as you buy more of them, just like the potions"); each kind counts its own (run.bought, campaign.js
+      // priceOf), and recruits who join for free leave the price where it was
+      swordsman: { name: "Swordsman", price: 100, more: 1.15, most: 99, unit: "swordsman", says: "Joins you at once" },
+      archer:    { name: "Flute archer", price: 125, more: 1.15, most: 99, unit: "archer", says: "Shoots darts from afar" },
+      knight:    { name: "Knight", price: 175, more: 1.15, most: 99, unit: "knight", says: "Charges through a whole line" },
+      mage:      { name: "Mage", price: 200, more: 1.15, most: 99, unit: "mage", level: 20, says: "His stars slow a whole crowd" },
+      cannon:    { name: "Cannon", price: 250, more: 1.15, most: 99, unit: "cannon", level: 20, says: "Corks, with a bang" },
     },
   },
 
