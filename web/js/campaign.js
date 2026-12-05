@@ -225,7 +225,6 @@ export function refused(cfg, run, id) {
   if (!t) return "nothing";
   if (t.level && !run.won.includes(t.level)) return "level";
   if (t.ghost && !(run.ghosts && run.ghosts[t.ghost])) return "ghost";      // a ghost's steps: not before he has that ghost
-  if (t.ghost && !along(cfg, run).includes(t.ghost)) return "home";           // nor while he waits at home
   if (t.unit) return run.allies.length >= cfg.recruit.party ? "party" : run.gold < priceOf(cfg, run, id) ? "coins" : null;
   if (t.shelf === "items" && owned(cfg, run, id) >= t.most) return "full";
   if (id === "budget" && soldiersOf(cfg, run) >= cfg.recruit.party) return "all";

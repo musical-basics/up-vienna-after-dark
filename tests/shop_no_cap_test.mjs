@@ -190,7 +190,8 @@ test("the priest's chant at any step slows the recruits, never to a stop, and a 
 /* ------------------------------------------------------------------------------------- saves -- */
 test("an old save with three steps of everything loads as it was, keeps them in a new campaign, and buys step 4", () => {
   const ids = UPGRADES(CONFIG), three = Object.fromEntries(ids.map((id) => [id, 3]));
-  const old = { ...camp.newRun(42), won: Array.from({ length: 30 }, (_, i) => i + 1), reached: 31, gold: 5000, shop: { ...three, boots: 2 }, bought: { ...three }, ghosts: { beethoven: true, mozart: true } };
+  // (every ghost there is won, so that each one's steps are for sale: four_ghosts_test has a run as it was before them)
+  const old = { ...camp.newRun(42), won: Array.from({ length: 30 }, (_, i) => i + 1), reached: 31, gold: 5000, shop: { ...three, boots: 2 }, bought: { ...three }, ghosts: Object.fromEntries(Object.keys(CONFIG.ghosts).map((k) => [k, true])) };
   const back = camp.revive(JSON.parse(JSON.stringify(old)), CONFIG);
   assert.deepEqual(back.shop, old.shop, "every step kept (and what the shop no longer sells left alone)");
   assert.deepEqual(back.bought, old.bought);
@@ -217,7 +218,7 @@ test("an old save with three steps of everything loads as it was, keeps them in 
   // the shop's whole price: once each item, every upgrade to step 3, as it was (soldiers apart)
   const was = Object.values(CONFIG.shop.items).reduce((s, t) => s + t.price, 0) + ids.reduce((s, id) => { const t = camp.thing(CONFIG, id); return s + [0, 1, 2].reduce((a, k) => a + oldPrice(t, k), 0); }, 0);
   assert.equal(camp.everything(CONFIG), was);
-  assert.equal(camp.everything(CONFIG), 3475);
+  assert.equal(camp.everything(CONFIG), 6249);      // 3475, and Chopin's, Liszt's, Bach's and Rachmaninoff's steps (2774)
 });
 
 /* --------------------------------------------------------------------------- 20 steps in a fight -- */
