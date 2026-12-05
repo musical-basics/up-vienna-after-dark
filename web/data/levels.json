@@ -40753,7 +40753,7 @@
       "hand": "r",
       "weather": "rain",
       "idea": "Octave tremolo, the Flight of the Bumblebee, the Rondo alla Turca in thirds, the Canon in D in its variation, Bach's Prelude in C minor",
-      "pace": 1.68,
+      "pace": 1.66,
       "names": [
         "Octave tremolo",
         "Flight of the Bumblebee",
@@ -41349,7 +41349,7 @@
       "hand": "r",
       "weather": "snow",
       "idea": "C major in octaves, the Rondo alla Turca in thirds, the Flight of the Bumblebee, octave tremolo, the Canon in D in its variation",
-      "pace": 1.68,
+      "pace": 1.62,
       "names": [
         "C major in octaves",
         "Rondo alla Turca, the 3rds",
@@ -41456,12 +41456,12 @@
               ]
             },
             {
-              "kind": "mouse",
+              "kind": "jack",
               "at": 1416,
               "notes": [
                 "thr3",
-                "bee8",
-                "trem6"
+                "trem",
+                "thr6"
               ]
             },
             {
@@ -41520,12 +41520,12 @@
               ]
             },
             {
-              "kind": "bat",
+              "kind": "mouse",
               "at": 2417,
               "notes": [
-                "oct4",
+                "oct2",
                 "can3",
-                "bee"
+                "thr6"
               ]
             },
             {
@@ -41547,7 +41547,7 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "jack",
               "at": 1120,
               "notes": [
                 "oct",
@@ -41598,11 +41598,11 @@
               ]
             },
             {
-              "kind": "mouse",
+              "kind": "jack",
               "at": 1080,
               "notes": [
-                "bee4",
-                "can7",
+                "oct-hi",
+                "can",
                 "oct2"
               ]
             },
@@ -41625,11 +41625,11 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "mouse",
               "at": 1586,
               "notes": [
-                "bee",
-                "bee8",
+                "thr6",
+                "trem6",
                 "thr3"
               ]
             },
@@ -41643,7 +41643,7 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "jack",
               "at": 794,
               "up": 2,
               "notes": [
@@ -41662,11 +41662,11 @@
               ]
             },
             {
-              "kind": "bat",
+              "kind": "mouse",
               "at": 2081,
               "notes": [
-                "oct4",
-                "thr",
+                "oct2",
+                "oct-hi",
                 "trem6"
               ]
             },
@@ -41707,7 +41707,7 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "bat",
               "at": 2884,
               "notes": [
                 "oct4",
@@ -41748,16 +41748,16 @@
           "name": "Over the gutters",
           "foes": [
             {
-              "kind": "mouse",
+              "kind": "jack",
               "at": 871,
               "notes": [
+                "bee",
                 "thr6",
-                "bee4",
                 "oct2"
               ]
             },
             {
-              "kind": "crow",
+              "kind": "jack",
               "at": 980,
               "up": 1,
               "notes": [
@@ -41858,7 +41858,7 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "bat",
               "at": 2500,
               "notes": [
                 "can7",
@@ -41894,11 +41894,11 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "mouse",
               "at": 3168,
               "notes": [
-                "trem",
                 "bee8",
+                "trem6",
                 "thr3"
               ]
             },
@@ -44270,7 +44270,7 @@
       "hand": "r",
       "weather": "snow",
       "idea": "Octave tremolo, Chopin's Études Op. 25 No. 6, Op. 10 No. 1, Op. 25 No. 4 and Op. 10 No. 8",
-      "pace": 1.72,
+      "pace": 1.68,
       "names": [
         "Octave tremolo",
         "Étude Op. 25 No. 6",
@@ -45329,7 +45329,7 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "soldier",
               "at": 1182,
               "notes": [
                 "bee4",
@@ -45365,7 +45365,7 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "crow",
               "at": 903,
               "up": 2,
               "notes": [
@@ -45375,11 +45375,11 @@
               ]
             },
             {
-              "kind": "bluerat",
+              "kind": "frog",
               "at": 1818,
               "notes": [
-                "run8",
-                "moon4",
+                "run",
+                "e108",
                 "e108-4"
               ]
             },
@@ -45402,12 +45402,12 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "mouse",
               "at": 2314,
               "notes": [
-                "bee8",
+                "bee4",
                 "run4",
-                "moon"
+                "e108"
               ]
             },
             {
@@ -45429,29 +45429,29 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "mummy",
               "at": 1120,
               "notes": [
-                "bee8",
+                "e108",
                 "run",
-                "moon4"
-              ]
-            },
-            {
-              "kind": "mummy",
-              "at": 1260,
-              "notes": [
-                "run",
-                "moon",
                 "bee8"
               ]
             },
             {
               "kind": "soldier",
+              "at": 1260,
+              "notes": [
+                "bee",
+                "e108",
+                "bee4"
+              ]
+            },
+            {
+              "kind": "bigmummy",
               "at": 1400,
               "notes": [
                 "bee",
-                "run4",
+                "run",
                 "trem10"
               ]
             }
@@ -45462,166 +45462,166 @@
           "foes": [
             {
               "kind": "crow",
-              "at": 851,
+              "at": 897,
               "notes": [
-                "run8",
-                "bee",
-                "run4"
+                "moon",
+                "trem6",
+                "bee8"
               ]
             },
             {
-              "kind": "frog",
-              "at": 904,
+              "kind": "crow",
+              "at": 1044,
               "up": 1,
               "notes": [
-                "moon8",
-                "bee",
-                "run4"
+                "bee8",
+                "moon",
+                "moon4"
               ]
             },
             {
               "kind": "mouse",
-              "at": 996,
+              "at": 1057,
               "notes": [
+                "trem10",
                 "run4",
-                "bee4",
-                "trem10"
+                "trem6"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1145,
+              "at": 1197,
               "notes": [
-                "moon8",
+                "run",
                 "bee8",
                 "bee"
               ]
             },
             {
               "kind": "soldier",
-              "at": 1299,
+              "at": 1363,
               "notes": [
+                "run8",
                 "bee4",
-                "trem",
-                "bee8"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1446,
-              "notes": [
-                "run4",
-                "run",
-                "run8"
+                "run"
               ]
             },
             {
               "kind": "bluerat",
-              "at": 1614,
+              "at": 1546,
               "notes": [
+                "trem6",
                 "bee4",
-                "moon4",
-                "trem10"
+                "bee8"
               ]
             },
             {
-              "kind": "crow",
-              "at": 1005,
+              "kind": "frog",
+              "at": 1710,
+              "notes": [
+                "trem10",
+                "moon4",
+                "run"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 949,
               "up": 2,
               "notes": [
-                "run",
-                "bee4",
-                "bee8"
+                "trem6",
+                "bee8",
+                "bee4"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 1756,
+              "at": 1888,
               "notes": [
-                "bee",
-                "run8",
-                "bee8"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1934,
-              "notes": [
-                "moon",
-                "bee4",
-                "trem10"
-              ]
-            },
-            {
-              "kind": "soldier",
-              "at": 2088,
-              "notes": [
-                "run4",
-                "moon8",
-                "bee"
-              ]
-            },
-            {
-              "kind": "mummy",
-              "at": 2249,
-              "notes": [
-                "trem10",
+                "bee8",
                 "trem",
-                "bee"
+                "run"
               ]
             },
             {
-              "kind": "crow",
-              "at": 2406,
+              "kind": "mouse",
+              "at": 2048,
               "notes": [
-                "e108",
-                "bee4",
-                "trem"
-              ]
-            },
-            {
-              "kind": "bigmummy",
-              "at": 2573,
-              "notes": [
-                "trem10",
-                "bee",
-                "moon"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 2719,
-              "notes": [
-                "bee",
-                "trem10",
+                "e108-4",
+                "moon8",
                 "run4"
               ]
             },
             {
-              "kind": "mummy",
-              "at": 1120,
+              "kind": "soldier",
+              "at": 2236,
               "notes": [
-                "trem10",
                 "bee8",
-                "bee"
+                "moon4",
+                "trem"
               ]
             },
             {
-              "kind": "soldier",
-              "at": 1260,
+              "kind": "mummy",
+              "at": 2406,
               "notes": [
-                "moon8",
-                "moon4",
-                "bee"
+                "bee",
+                "trem10",
+                "trem"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 2576,
+              "notes": [
+                "e108-4",
+                "trem",
+                "run8"
               ]
             },
             {
               "kind": "bigmummy",
+              "at": 2752,
+              "notes": [
+                "moon",
+                "bee8",
+                "trem"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 2934,
+              "notes": [
+                "e108",
+                "run4",
+                "moon4"
+              ]
+            },
+            {
+              "kind": "soldier",
+              "at": 1120,
+              "notes": [
+                "run4",
+                "run",
+                "moon8"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1260,
+              "notes": [
+                "bee",
+                "trem10",
+                "moon8"
+              ]
+            },
+            {
+              "kind": "jack",
               "at": 1400,
               "notes": [
-                "moon8",
-                "moon",
-                "run8"
+                "moon4",
+                "e108",
+                "run"
               ]
             }
           ]
@@ -45639,13 +45639,13 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "bluerat",
               "at": 831,
               "up": 1,
               "notes": [
-                "moon8",
+                "bee4",
                 "e108-4",
-                "moon"
+                "e108"
               ]
             },
             {
@@ -45658,20 +45658,20 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "bluerat",
               "at": 1204,
               "notes": [
-                "moon8",
+                "moon4",
                 "trem6",
-                "trem"
+                "trem10"
               ]
             },
             {
-              "kind": "bluerat",
+              "kind": "frog",
               "at": 1354,
               "notes": [
-                "bee8",
-                "run4",
+                "bee",
+                "trem10",
                 "bee4"
               ]
             },
@@ -45722,7 +45722,7 @@
               ]
             },
             {
-              "kind": "crow",
+              "kind": "jack",
               "at": 2218,
               "notes": [
                 "moon8",
@@ -45740,12 +45740,12 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "bluerat",
               "at": 2540,
               "notes": [
                 "trem6",
-                "run8",
-                "moon"
+                "bee4",
+                "e108"
               ]
             },
             {
@@ -45776,7 +45776,7 @@
               ]
             },
             {
-              "kind": "frog",
+              "kind": "soldier",
               "at": 3203,
               "notes": [
                 "run",
@@ -45785,25 +45785,25 @@
               ]
             },
             {
-              "kind": "soldier",
+              "kind": "bigmummy",
               "at": 1120,
               "notes": [
-                "e108-4",
+                "moon",
                 "run8",
-                "moon"
+                "trem10"
               ]
             },
             {
-              "kind": "bigmummy",
+              "kind": "jack",
               "at": 1260,
               "notes": [
-                "trem",
                 "trem10",
-                "bee8"
+                "run4",
+                "run"
               ]
             },
             {
-              "kind": "crow",
+              "kind": "frog",
               "at": 1400,
               "notes": [
                 "trem",
@@ -47648,7 +47648,7 @@
           "name": "Fog on the water",
           "foes": [
             {
-              "kind": "frog",
+              "kind": "bat",
               "at": 876,
               "notes": [
                 "oct4",
@@ -47667,44 +47667,44 @@
               ]
             },
             {
-              "kind": "skeleton",
+              "kind": "frog",
               "at": 1065,
               "notes": [
-                "oct4",
-                "rev",
-                "thr6"
+                "thr6",
+                "moon",
+                "thr3"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 1248,
+              "at": 1214,
               "notes": [
-                "thr",
-                "rev8",
-                "thr6"
+                "oct4",
+                "moon",
+                "rev8"
               ]
             },
             {
               "kind": "mouse",
-              "at": 1415,
+              "at": 1379,
               "notes": [
-                "moon",
-                "e254-4",
+                "thr6",
+                "moon4",
                 "thr3"
               ]
             },
             {
               "kind": "mummy",
-              "at": 1593,
+              "at": 1557,
               "notes": [
-                "oct4",
-                "rev8",
-                "thr"
+                "moon",
+                "thr",
+                "rev8"
               ]
             },
             {
-              "kind": "frog",
-              "at": 1734,
+              "kind": "skeleton",
+              "at": 1723,
               "notes": [
                 "thr3",
                 "moon",
@@ -47723,7 +47723,7 @@
             },
             {
               "kind": "bluerat",
-              "at": 1919,
+              "at": 1908,
               "notes": [
                 "rev4",
                 "thr6",
@@ -47731,75 +47731,75 @@
               ]
             },
             {
-              "kind": "skeleton",
-              "at": 2078,
+              "kind": "jack",
+              "at": 2067,
               "notes": [
-                "rev-b",
+                "thr3",
                 "thr6",
-                "moon"
+                "thr"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 2258,
+              "at": 2229,
               "notes": [
-                "rev-b",
-                "rev",
-                "oct"
+                "moon",
+                "thr",
+                "rev"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 2411,
+              "at": 2417,
               "notes": [
-                "thr",
-                "moon",
-                "rev8"
+                "rev",
+                "e254-4",
+                "moon"
               ]
             },
             {
-              "kind": "frog",
-              "at": 2561,
+              "kind": "mouse",
+              "at": 2569,
               "notes": [
+                "rev4",
                 "thr6",
-                "thr",
                 "rev-m4"
               ]
             },
             {
               "kind": "mummy",
-              "at": 2723,
+              "at": 2714,
               "notes": [
+                "oct4",
                 "oct",
-                "moon",
-                "rev-b"
+                "e254"
               ]
             },
             {
               "kind": "skeleton",
               "at": 1120,
               "notes": [
-                "rev-b",
-                "thr",
-                "thr6"
+                "oct",
+                "thr3",
+                "rev-b"
               ]
             },
             {
               "kind": "mummy",
               "at": 1260,
               "notes": [
-                "oct4",
-                "rev8",
-                "oct"
+                "moon",
+                "thr",
+                "e254"
               ]
             },
             {
               "kind": "operaghost",
               "at": 1400,
               "notes": [
-                "thr6",
-                "thr",
-                "moon4"
+                "oct",
+                "e254",
+                "moon"
               ]
             }
           ]
@@ -47808,158 +47808,158 @@
           "name": "Bells in the blue tower",
           "foes": [
             {
-              "kind": "skeleton",
-              "at": 848,
+              "kind": "frog",
+              "at": 854,
               "notes": [
-                "thr3",
-                "e254",
-                "rev"
+                "moon",
+                "rev4",
+                "rev-b"
               ]
             },
             {
               "kind": "mouse",
-              "at": 806,
+              "at": 1062,
               "up": 1,
               "notes": [
                 "rev4",
                 "rev-b",
-                "rev-m4"
+                "moon4"
               ]
             },
             {
               "kind": "mouse",
-              "at": 1017,
+              "at": 1028,
               "notes": [
-                "moon4",
-                "thr3",
-                "rev8"
-              ]
-            },
-            {
-              "kind": "mummy",
-              "at": 1190,
-              "notes": [
-                "oct",
-                "moon",
-                "rev8"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 1363,
-              "notes": [
-                "e254",
-                "moon",
-                "thr3"
-              ]
-            },
-            {
-              "kind": "bat",
-              "at": 1551,
-              "notes": [
-                "moon",
-                "rev8",
-                "rev-m4"
-              ]
-            },
-            {
-              "kind": "bluerat",
-              "at": 1697,
-              "notes": [
-                "e254-4",
-                "rev-b",
-                "rev4"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 885,
-              "up": 2,
-              "notes": [
-                "oct",
+                "rev-m4",
                 "rev4",
-                "thr6"
-              ]
-            },
-            {
-              "kind": "bigmummy",
-              "at": 1870,
-              "notes": [
-                "thr",
-                "oct4",
-                "rev"
-              ]
-            },
-            {
-              "kind": "operaghost",
-              "at": 2041,
-              "notes": [
-                "rev-b",
-                "oct",
-                "moon"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 2227,
-              "notes": [
-                "oct",
-                "rev-b",
-                "rev-m4"
-              ]
-            },
-            {
-              "kind": "mummy",
-              "at": 2373,
-              "notes": [
-                "oct",
-                "oct4",
-                "thr6"
-              ]
-            },
-            {
-              "kind": "bat",
-              "at": 2554,
-              "notes": [
-                "thr",
-                "moon4",
                 "oct4"
               ]
             },
             {
-              "kind": "bigmummy",
-              "at": 2740,
+              "kind": "mummy",
+              "at": 1206,
               "notes": [
+                "moon",
                 "oct",
-                "e254",
-                "rev"
+                "rev8"
               ]
             },
             {
               "kind": "skeleton",
-              "at": 2887,
+              "at": 1347,
               "notes": [
-                "rev-m4",
+                "oct4",
                 "moon",
                 "thr"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 1491,
+              "notes": [
+                "rev-b",
+                "thr3",
+                "rev"
+              ]
+            },
+            {
+              "kind": "bluerat",
+              "at": 1670,
+              "notes": [
+                "rev8",
+                "thr3",
+                "rev4"
+              ]
+            },
+            {
+              "kind": "jack",
+              "at": 974,
+              "up": 2,
+              "notes": [
+                "rev-m4",
+                "oct",
+                "rev-b"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 1845,
+              "notes": [
+                "rev-b",
+                "moon",
+                "oct4"
+              ]
+            },
+            {
+              "kind": "operaghost",
+              "at": 1986,
+              "notes": [
+                "e254",
+                "oct4",
+                "thr"
+              ]
+            },
+            {
+              "kind": "mouse",
+              "at": 2146,
+              "notes": [
+                "rev-b",
+                "thr3",
+                "rev-m4"
+              ]
+            },
+            {
+              "kind": "mummy",
+              "at": 2318,
+              "notes": [
+                "rev-b",
+                "moon",
+                "thr6"
+              ]
+            },
+            {
+              "kind": "bat",
+              "at": 2483,
+              "notes": [
+                "moon",
+                "thr3",
+                "e254"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2633,
+              "notes": [
+                "oct",
+                "thr",
+                "oct4"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2797,
+              "notes": [
+                "moon4",
+                "oct",
+                "e254"
               ]
             },
             {
               "kind": "mummy",
               "at": 1120,
               "notes": [
-                "e254",
-                "oct4",
-                "thr"
+                "rev8",
+                "thr",
+                "moon"
               ]
             },
             {
               "kind": "operaghost",
               "at": 1260,
               "notes": [
-                "e254",
+                "e254-4",
                 "rev-b",
-                "moon"
+                "thr"
               ]
             },
             {
@@ -47967,8 +47967,8 @@
               "at": 1400,
               "notes": [
                 "rev",
-                "rev-b",
-                "oct"
+                "e254",
+                "oct4"
               ]
             }
           ]
@@ -47978,26 +47978,26 @@
           "foes": [
             {
               "kind": "mouse",
-              "at": 874,
+              "at": 850,
               "notes": [
-                "rev-m4",
                 "e254",
-                "moon4"
+                "moon4",
+                "rev-m4"
               ]
             },
             {
-              "kind": "frog",
-              "at": 1001,
+              "kind": "jack",
+              "at": 893,
               "up": 1,
               "notes": [
-                "oct4",
-                "oct",
-                "moon4"
+                "moon",
+                "e254-4",
+                "e254"
               ]
             },
             {
-              "kind": "frog",
-              "at": 1032,
+              "kind": "skeleton",
+              "at": 1023,
               "notes": [
                 "moon4",
                 "thr",
@@ -48006,7 +48006,7 @@
             },
             {
               "kind": "bat",
-              "at": 1214,
+              "at": 1205,
               "notes": [
                 "e254",
                 "thr",
@@ -48015,7 +48015,7 @@
             },
             {
               "kind": "bluerat",
-              "at": 1393,
+              "at": 1384,
               "notes": [
                 "thr3",
                 "rev-m4",
@@ -48023,90 +48023,90 @@
               ]
             },
             {
-              "kind": "skeleton",
-              "at": 1554,
+              "kind": "jack",
+              "at": 1545,
               "notes": [
-                "thr6",
-                "rev",
-                "oct4"
+                "oct4",
+                "moon",
+                "e254-4"
               ]
             },
             {
               "kind": "bigmummy",
-              "at": 1718,
+              "at": 1689,
               "notes": [
                 "rev8",
-                "moon",
-                "oct4"
+                "rev",
+                "thr6"
               ]
             },
             {
               "kind": "bat",
-              "at": 874,
+              "at": 897,
               "up": 2,
               "notes": [
+                "e254",
                 "rev",
-                "rev-m4",
-                "rev-b"
+                "rev-m4"
               ]
             },
             {
-              "kind": "frog",
-              "at": 1877,
+              "kind": "mouse",
+              "at": 1861,
               "notes": [
                 "rev4",
-                "moon",
+                "rev-m4",
                 "thr6"
               ]
             },
             {
               "kind": "mummy",
-              "at": 2020,
+              "at": 2028,
               "notes": [
-                "rev8",
                 "e254",
-                "moon"
+                "oct4",
+                "rev"
               ]
             },
             {
               "kind": "bat",
-              "at": 2182,
+              "at": 2204,
               "notes": [
                 "moon4",
+                "oct",
+                "moon"
+              ]
+            },
+            {
+              "kind": "bigmummy",
+              "at": 2374,
+              "notes": [
+                "moon",
                 "thr6",
                 "oct"
               ]
             },
             {
-              "kind": "bigmummy",
-              "at": 2337,
-              "notes": [
-                "moon",
-                "rev",
-                "thr"
-              ]
-            },
-            {
               "kind": "skeleton",
-              "at": 2515,
+              "at": 2563,
               "notes": [
-                "thr3",
-                "oct",
-                "oct4"
-              ]
-            },
-            {
-              "kind": "frog",
-              "at": 2693,
-              "notes": [
-                "oct",
-                "e254-4",
-                "thr6"
+                "oct4",
+                "rev8",
+                "moon"
               ]
             },
             {
               "kind": "bat",
-              "at": 2849,
+              "at": 2750,
+              "notes": [
+                "moon",
+                "e254-4",
+                "oct"
+              ]
+            },
+            {
+              "kind": "skeleton",
+              "at": 2902,
               "notes": [
                 "rev-m4",
                 "oct",
@@ -48114,21 +48114,21 @@
               ]
             },
             {
-              "kind": "skeleton",
-              "at": 3009,
+              "kind": "frog",
+              "at": 3062,
               "notes": [
+                "oct",
                 "moon",
-                "oct4",
-                "rev"
+                "moon4"
               ]
             },
             {
               "kind": "operaghost",
-              "at": 3181,
+              "at": 3240,
               "notes": [
-                "thr3",
-                "thr",
-                "rev8"
+                "rev",
+                "oct4",
+                "e254"
               ]
             },
             {
@@ -48136,25 +48136,25 @@
               "at": 1120,
               "notes": [
                 "e254",
-                "moon4",
-                "thr"
+                "thr",
+                "moon"
               ]
             },
             {
               "kind": "bigmummy",
               "at": 1260,
               "notes": [
+                "rev-b",
                 "e254",
-                "thr6",
-                "rev"
+                "oct"
               ]
             },
             {
               "kind": "frog",
               "at": 1400,
               "notes": [
-                "thr",
-                "e254-4",
+                "oct",
+                "rev4",
                 "thr6"
               ]
             }
