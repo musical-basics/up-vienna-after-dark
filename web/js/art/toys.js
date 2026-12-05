@@ -21,15 +21,17 @@ import { PLANS_G4 } from "./toys-ghosts4.js";
 import { PLANS_MB, CAST_MB, SCALE_MB, createMusicBox } from "./toys-music-box.js";
 import { PLANS_CK, CAST_CK, SCALE_CK, createCuckoo } from "./toys-cuckoo.js";
 import { PLANS_W, CAST_W, SCALE_W, GHOSTLY_W, createMarshBosses } from "./toys-marsh-figures.js";
+import { PLANS7, CAST7, SCALE7, GHOSTLY7, TURN7, createDanubeThings } from "./toys-bosses-danube.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace, TEAM, teamTint } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_G4, ...PLANS_MB, ...PLANS_CK, ...PLANS5, ...PLANS_W };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_G4, ...PLANS_MB, ...PLANS_CK, ...PLANS5, ...PLANS_W, ...PLANS7 };
 Object.assign(CAST, CAST_MB); Object.assign(SCALE, SCALE_MB);       // the Music Box, of Claude's Für Elise
 Object.assign(CAST, CAST_CK); Object.assign(SCALE, SCALE_CK);       // and its Cuckoo Clock
 Object.assign(CAST, CAST5); Object.assign(SCALE, SCALE5); Object.assign(GHOSTLY, GHOSTLY5);       // the seven new bosses (toys-bosses*.js)
 Object.assign(CAST, CAST_W); Object.assign(SCALE, SCALE_W); Object.assign(GHOSTLY, GHOSTLY_W);     // the night marsh's wisps, of Feux follets
+Object.assign(CAST, CAST7); Object.assign(SCALE, SCALE7); Object.assign(GHOSTLY, GHOSTLY7);       // down the Danube: the Toll Knight, the Lake Serpent
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
   let D_ = wizard === 8 ? PRIEST : WIZARDS[wizard] || WIZARDS[1];      // (8: the priest, who is not one of the seven)
@@ -193,7 +195,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     t.root.scale.setScalar(K * FIG * Math.max(0.01, born));
     t.body.color.setScalar(1 - a.calm * 0.55);              // waiting its turn: quieter
     if (a.slow > 0.02) { t.body.color.r *= 1 - a.slow * 0.5; t.body.color.g *= 1 - a.slow * 0.14; t.body.color.b *= 1 + a.slow * 0.3; }
-    const turn = TURN5[a.kind] ?? (a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8), yaw = a.face > 0 ? -turn : -PI + turn;
+    const turn = TURN5[a.kind] ?? TURN7[a.kind] ?? (a.kind === "bellringer" || a.kind === "king" ? 0.62 : a.kind === "baron" ? 0.36 : /horse|knight/.test(a.kind) ? 0.5 : 0.8), yaw = a.face > 0 ? -turn : -PI + turn;
     t.yaw = t.yaw == null ? yaw : t.yaw + (yaw - t.yaw) * Math.min(1, f.dt * 10);
     t.root.rotation.set(0, t.yaw, 0);
     if (J.key) J.key.rotation.x = -a.walk * 1.4 - tt * 1.5;
@@ -403,6 +405,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     guard("cuckoo", () => cuckooThings.draw(f));
     guard("marsh", () => marshThings.draw(f));
     guard("bossThings", () => things.draw(f));
+    guard("danubeThings", () => danubeThings.draw(f));
     guard("ghosts", () => ghosts.draw(f));
     guard("weather", () => weather.draw(f, cx));
     guard("pieces", () => {
@@ -576,6 +579,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const musicBox = createMusicBox({ scene, dust, wx, wz, LANES });
   const cuckooThings = createCuckoo({ scene, dust, wx, wz, LANES });
   const marshThings = createMarshBosses({ scene, dust, wx, wz, LANES });
+  const danubeThings = createDanubeThings({ scene, dust, burst: (...a) => burst(...a), flash: (...a) => flash(...a), wave: (...a) => magic.wave(...a), wx, wz, dotTex, glowM, LANES });
   const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });
   const gallery = createGallery({ R, glowM, dotTex, view: () => view });
@@ -586,6 +590,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     magic.event(ev, f);
     ghosts.event(ev, f);
     things.event(ev, f);
+    danubeThings.event(ev, f);
     if (ev.type === "allydown") { const al = f.stage.actors.get(ev.ally); if (al) breakUp(al); }
     if (ev.type === "converted") { const al = f.stage.actors.get(ev.ally); if (al) { const x = wx(al.x), y = (al.y + al.tall * 0.5) * U, z = wz(al.z) + 0.2; flash(x, y, z, 2.4, "#fff3c0"); flash(x, y, z, 1.5, TEAM.rim); burst(x, y, z, 44, ["#ffffff", "#fff3c0", TEAM.rim, "#8ff0b8"], 4.2, { g: -1.4, s: 0.34 }); } }      // gold as it turns, green as it joins
     if (ev.type === "unconvertible" && a) burst(wx(a.x), (a.y + a.tall * 0.6) * U, wz(a.z) + 0.3, 14, ["#c8c8d8", "#8a8aa0"], 1.6, { g: 1 });
@@ -664,7 +669,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
 
   return {
     n: 3, name: "Lamplit Toys", usesGL: true, loot: true, setWizard(k) { const D = k === 8 ? PRIEST : WIZARDS[k] || WIZARDS[1]; if (D !== D_) { D_ = D; drop("wizard"); } for (const s of gather) s.material.color.set(D === PRIEST ? "#fff3c0" : "#ffb347"); }, toyLook, boltLooks: () => ({ marbles: marbles.filter((m) => m.visible).length, notes: songs.filter((o) => o.visible).length }), shop: (c, f) => shop.draw(c, f), shopMood: (k) => shop.mood(k), snap: (cv, o) => shop.snap(cv, o), ink, letterFont: '700 SIZEpx Cinzel, serif', project, unproject, draw, event, thread, plate, strip, chip, floatText, mote, resize,
-    enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); things.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
+    enter(p, w = null) { place = resolvePlace(p); sky = w; use(place); ghosts.clear(); P.a.length = 0; for (const o of pieces) scene.remove(o.j); pieces.length = 0; for (const id of [...toys.keys()]) drop(id); magic.leave(); things.leave(); danubeThings.leave(); }, leave() {}, gallery: (c, f) => gallery.draw(c, f), galleryHit: (x, y) => gallery.hit(x, y),
     built: () => [...places.keys()], memory: () => ({ ...R.info.memory }),        // the places built and kept, what the GPU holds (tests)
     dispose() { gl.removeEventListener("webglcontextlost", onLost); gl.removeEventListener("webglcontextrestored", onRestored); R.dispose(); },
   };

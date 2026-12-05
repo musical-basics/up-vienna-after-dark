@@ -7,6 +7,7 @@
 // are in bosses/numbers.js and merged in here (enemies and boss).
 import { FOES, NUMBERS } from "./bosses/numbers.js";
 import { LAMPS_M, LEDGES_M } from "./marsh.js";
+import { LAMPS_D, LEDGES_D } from "./danube.js";
 
 export const CONFIG = {
   /* ---------------------------------------------------------------- the clock */
@@ -395,6 +396,7 @@ export const CONFIG = {
     concerthouse: [60, 900, 1710, 2540], schubert: [80, 920, 1740, 2540], haydn: [80, 930, 1740, 2520], papageno: [80, 920, 1750, 2540], goldenhall: [60, 900, 1660, 2500],
     steamer: [80, 910, 1730, 2540], greifenstein: [60, 940, 1760, 2560], krems: [80, 910, 1730, 2540], orchard: [60, 950, 1780, 2580], bluetower: [80, 930, 1750, 2540],
     ...LAMPS_M,       // Feux follets' night marsh (marsh.js): lanterns on poles, clear of the ledges
+    ...LAMPS_D,       // levels 106 to 120, down the Danube (danube.js): every level a place of its own
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -878,6 +880,7 @@ export const CONFIG = {
         { x0: 1080, x1: 1620, h: 1, down: "steps" },
         { x0: 1880, x1: 2440, h: 1, down: "steps" }, { x0: 1980, x1: 2340, h: 2, down: "ladder" } ],
       ...LEDGES_M,           // Feux follets' night marsh (marsh.js): boardwalks on stilts, peat banks, huts' roofs
+      ...LEDGES_D,           // levels 106 to 120, down the Danube (danube.js): terraces, landing stages, a theatre's boxes
     },
   },
 
@@ -937,6 +940,8 @@ export const CONFIG = {
       220, 215, 215, 210, 215, 220, 220, 225, 215, 330,
       225, 220, 225, 220, 230, 225, 230, 225, 230, 340,
       230, 225, 230, 235, 230,
+      235, 230, 235, 230, 350, 235, 230, 240, 235, 240,
+      240, 235, 240, 240, 360,
     ],  // a quick evening, in seconds, for the bar on the score
   },
 

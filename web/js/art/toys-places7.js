@@ -12,7 +12,7 @@ const pebble = (s, q, col, x, y, z, r) => s.add(chip, col, { p: [x, y, z], s: [r
 
 // the Danube a little way off: the water, its ripples and the moon on it, the far bank's hills, and the lights of
 // its villages at their feet
-function danube(s, q, L, { z0, z1 = -24, W, hills, lights = 10, x0 = 0, x1 = L }) {
+export function danube(s, q, L, { z0, z1 = -24, W, hills, lights = 10, x0 = 0, x1 = L }) {
   const w = x1 - x0;
   s.box(W[0], (x0 + x1) / 2, 0.016, (z0 + z1) / 2, w + 0.04, 0.03, z0 - z1);
   for (let k = 0; k < 40; k++) s.box(W[1 + (k % 2)], x0 + q() * w, 0.034, z0 - 0.3 - q() * (z0 - z1 - 3), 0.5 + q() * 1.5, 0.01, 0.06);
@@ -21,12 +21,12 @@ function danube(s, q, L, { z0, z1 = -24, W, hills, lights = 10, x0 = 0, x1 = L }
   for (let k = 0; k < lights; k++) { const x = q() * L, y = 0.2 + q() * 0.7; s.box(LIT[k % 3], x, y, z1 - 0.6 - q() * 1.5, 0.16, 0.2, 0.04, { glow: true }); if (q() < 0.4) s.box(LIT[(k + 1) % 3], x + 0.3, y + 0.1, z1 - 0.8, 0.14, 0.18, 0.04, { glow: true }); }
 }
 // a fir standing on a slope, its foot at y
-function firAt(s, x, y, z, h, col) {
+export function firAt(s, x, y, z, h, col) {
   s.cyl(BARK, [x, y, z], [x, y + h * 0.25, z], 0.09, 0.07, { seg: 6 });
   for (let i = 0; i < 3; i++) s.cone(mix(col, "#ffffff", i * 0.04), [x, y + h * (0.16 + i * 0.22), z], [x, y + h * (0.58 + i * 0.2), z], (0.7 - i * 0.17) * h * 0.34, { seg: 8 });
 }
 // a vine along a wall: a crooked stem, a garland of leaves under the eaves, grapes hanging from it
-function vine(s, q, x0, x1, y, z, grapes = "#6a3a7a") {
+export function vine(s, q, x0, x1, y, z, grapes = "#6a3a7a") {
   s.cyl("#4a3026", [x0, 0, z], [x0 + 0.08, y, z], 0.05, 0.035, { seg: 6 });
   for (let x = x0; x < x1; x += 0.2) s.add(chip, ["#3f7a3e", "#4f8a44", "#356a38"][Math.floor(q() * 3)], { p: [x, y + (q() - 0.5) * 0.14, z + 0.04], s: [0.14, 0.1, 0.06], r: [q() * 3, q() * 3, 0] });
   for (let x = x0 + 0.3; x < x1 - 0.1; x += 0.55 + q() * 0.3) for (let j = 0; j < 4; j++) dot(s, grapes, x + (j === 3 ? 0 : (j - 1) * 0.05), y - 0.1 - (j === 3 ? 0.08 : 0), z + 0.08, 0.045);

@@ -42,6 +42,7 @@ export const CREATURE_FAMILIES = Object.freeze({
   soldier: "clockwork", jack: "clockwork", cup: "clockwork",
   bellringer: "boss", baron: "boss", king: "boss",
   governess: "boss", snowmummy: "boss", ferryman: "boss", waiter: "boss", countess: "boss", quartet: "boss", conductor: "boss",
+  tollknight: "boss", serpent: "boss",     // down the Danube
   musicbox: "boss", cuckoo: "boss",       // Claude's Für Elise
   wisp: "spooky", lantern: "boss", candle: "boss", wheel: "boss", queen: "boss", greatwisp: "boss",        // Feux follets' night marsh
 });

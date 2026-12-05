@@ -21,6 +21,9 @@ export const FOES = {
   countess: { name: "The Countess of the Maze", hp: 420, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 70 },
   quartet: { name: "The Skeleton Quartet", hp: 440, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 110 },
   conductor: { name: "The Silent Conductor", hp: 420, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 300, coins: [22, 22], boss: true, body: 60 },
+  // down the Danube (map 8): each a numbered level's own boss and nowhere else, so their numbers are that level's
+  tollknight: { name: "The Toll Knight", hp: 4800, speed: 0, reach: 120, hit: 16, every: 3, windup: 0.9, depth: 0.1, exp: 1000, coins: [72, 72], boss: true, body: 80 },
+  serpent: { name: "The Lake Serpent", hp: 5400, speed: 0, reach: 130, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 1080, coins: [78, 78], boss: true, body: 100 },
 };
 
 export const NUMBERS = {
@@ -178,4 +181,35 @@ export const NUMBERS = {
         horde: { n: 3, most: 4 }, hold: { time: 1.6 } },
     ] },
   } },
+  // the Toll Knight, level 110 (Aggstein Castle): more to wear down than the Silent Conductor of 100 and harder blows.
+  // toll: three coins rolled at you (n, `apart` behind one another), each with its note; all three paid and he counts
+  // them for `count` seconds, open (take); short, and his lance comes next. lance: a line marked for `windup`, then he
+  // rides it past you (speed, past); lines: in his second phase back along a second, `turn` after. bar: his toll bar
+  // down across the street behind you (from) and on at `speed`, raised only where it is `wide`; n: 2, one from in front
+  tollknight: { phases: [
+    { keep: 470, speed: 46, act: ["toll", "bar", "lance", "toll", "lance", "rest"], pause: 0.55, rest: 0.9, take: 1.7,
+      toll: { windup: 0.7, n: 3, apart: 50, count: 2.0, coin: { speed: 230, hit: 15, depth: 0.12, life: 1300 } },
+      lance: { windup: 1.0, speed: 820, past: 330, depth: 0.16, hit: 19, lines: 1, turn: 0.6 },
+      bar: { windup: 0.9, from: 400, past: 520, speed: 290, wide: 0.22, thick: 34, hit: 18, n: 1 } },
+    { keep: 460, speed: 54, act: ["toll", "lance", "bar", "toll", "lance", "bar"], pause: 0.45, rest: 0.8, take: 1.7,
+      toll: { windup: 0.6, n: 4, apart: 45, count: 1.6, coin: { speed: 245, hit: 15, depth: 0.12, life: 1300 } },
+      lance: { windup: 0.95, speed: 860, past: 330, depth: 0.16, hit: 19, lines: 2, turn: 0.55 },
+      bar: { windup: 0.85, from: 400, past: 520, speed: 300, wide: 0.21, thick: 34, hit: 18, n: 2 } },
+  ] },
+  // the Lake Serpent, level 120 (the Lake Castle): more again than the Toll Knight. rise: it dives, and its coils come up
+  // through the planks on marked rings (n of them, `gap` apart in time, `apart` along the street), one where you stand;
+  // wake: its paddle wheels send a wake along your line (lines: two in its second phase); fish: so many painted fish,
+  // each with its note, swaying; steam: it stops for `time` and blows off steam, open (take)
+  serpent: { phases: [
+    { keep: 480, speed: 40, act: ["rise", "fish", "wake", "rise", "steam", "fish", "wake", "rest"], pause: 0.55, rest: 0.9, take: 1.7,
+      rise: { windup: 1.05, n: 2, gap: 0.35, apart: 130, near: 110, depth: 0.19, hit: 20 },
+      wake: { windup: 1.0, lines: 1, gap: 0.6, wave: { speed: 700, hit: 19, depth: 0.15, life: 1100 } },
+      fish: { windup: 0.8, n: 3, one: { speed: 215, hit: 15, depth: 0.12, life: 1250, sway: 0.13 } },
+      steam: { time: 2.3 } },
+    { keep: 470, speed: 48, act: ["rise", "wake", "fish", "rise", "wake", "steam"], pause: 0.45, rest: 0.8, take: 1.7,
+      rise: { windup: 0.95, n: 3, gap: 0.3, apart: 130, near: 110, depth: 0.19, hit: 20 },
+      wake: { windup: 0.92, lines: 2, gap: 0.7, wave: { speed: 740, hit: 19, depth: 0.15, life: 1100 } },
+      fish: { windup: 0.72, n: 4, one: { speed: 235, hit: 15, depth: 0.12, life: 1250, sway: 0.15 } },
+      steam: { time: 1.8 } },
+  ] },
 };

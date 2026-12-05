@@ -12,6 +12,8 @@ export const WORDS = {
   countess: { enter: "The hedges bow to her", tip: "A hedge comes on: <span>find where it bows</span> and stand there. Play a rose's note", rage: ["Close the gates", "Hedges from both sides"], end: "Her garden lets you go" },
   quartet: { enter: "They are tuning up", tip: "Off the cello's line, out of the bass's circles. <span>Hit them while they argue</span>", rage: ["Double time", "Two of them at once"], end: "The last chord, at last" },
   conductor: { enter: "Three taps on the stand", tip: "He counts your line in: <span>leave it before the last beat</span>. Hit him while he <span>holds a pause</span>", rage: ["Faster", "Two lines at once"], end: "The house is quiet" },
+  tollknight: { enter: "A toll bar across the road", tip: "<span>Play all three coins</span> to pay, then hit him while he counts. Off his lance's line", rage: ["The toll is doubled", "There and back"], end: "His visor rattles shut for good" },
+  serpent: { enter: "Ripples under the bridge", tip: "Out of the rings, off the wake. <span>Play a fish's note</span>. Hit it while it <span>blows off steam</span>", rage: ["Full steam ahead", "Two wakes at once"], end: "It sinks with a last hoot" },
 };
 export const MINE = new Set(Object.keys(BOSSES));
 
@@ -45,6 +47,16 @@ const SOUND = {
     "boss-enter": (s) => s.bow(0), "boss-land": (s) => s.bones(0), "boss-pull": (s, ev, p) => (/bass/.test(ev.what) ? s.thump(0.6) : s.bow(p)),
     bell: (s, ev, p) => s.stroke(p), "boss-play": (s, ev, p) => (ev.who === "bass" ? s.thump(0.8) : ev.who === "cello" ? s.bow(p) : s.stroke(p)),
     "boss-argue": (s) => s.bones(0), "boss-rage": (s) => { s.bow(0); s.bones(0); }, kill: (s) => { s.bones(0); s.bow(0); },
+  },
+  tollknight: {
+    "boss-enter": (s) => { s.clank(0); s.rattle(); }, "boss-land": (s) => { s.thump(1.0); s.clank(0); }, "boss-pull": (s, ev, p) => (ev.what === "lance" ? s.whip(p) : ev.what === "bar" ? s.knock(1, 2) : s.ding(p)),
+    bell: (s, ev, p) => s.pop(p), "boss-toll": (s) => s.ding(0.3), "boss-paid": (s, ev) => (ev.paid >= ev.of ? s.twinkle(0) : s.clank(0)), "boss-charge": (s, ev, p) => { s.roll(p); s.whip(p); },
+    "boss-ram": (s) => s.thump(0.9), "boss-rage": (s) => { s.clank(0); s.thump(1.2); }, kill: (s) => { s.clank(0); s.rattle(); s.sparkle(); },
+  },
+  serpent: {
+    "boss-enter": (s) => s.splash(0), "boss-land": (s, ev, p) => s.splash(p), "boss-pull": (s, ev, p) => (ev.what === "rise" ? s.woo(p) : ev.what === "wake" ? s.splash(p) : s.puff(p)),
+    bell: (s, ev, p) => s.pop(p), "boss-rise": (s, ev, p) => { s.splash(p); s.thump(1.1); }, "boss-wake": (s, ev, p) => s.splash(p), "boss-steam": (s) => s.brass(0),
+    "boss-rage": (s) => { s.brass(0); s.splash(0); }, kill: (s) => { s.brass(0); s.splash(0); s.sparkle(); },
   },
   conductor: {
     "boss-enter": () => {}, "boss-land": () => {}, "boss-pull": (s) => s.tick(), bell: () => {},

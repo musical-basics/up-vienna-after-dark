@@ -646,7 +646,7 @@ function beginLevel(level, opts = {}) {
   hud(true);
 }
 // the two looks that were not chosen know only the first five
-const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy" };
+const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy", tollknight: "bigmummy", serpent: "bigmummy" };
 function pause(nextPause) {
   if (G.screen !== "play" && G.screen !== "shop") return;
   if (G.screen === "shop") G.shopAt = nav.at;                                         // the settings over the shop: back to where he was

@@ -1,6 +1,7 @@
 // What the three art directions share: sums, colours, and who is how tall.
 import { CONFIG } from "../config.js";
 import { THINGS_M, SEEDS_M } from "../marsh.js";
+import { THINGS_D, SEEDS_D } from "../danube.js";
 export const PI = Math.PI, TAU = PI * 2;
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -54,9 +55,12 @@ export const KIND = {
   countess: { col: "#7fe08a", deep: "#1f6a3a", rgb: "127,224,138", tall: 500, wide: 300 },
   quartet: { col: "#f2e6c8", deep: "#8a744a", rgb: "242,230,200", tall: 420, wide: 360 },
   conductor: { col: "#d0c4ff", deep: "#3a2f7a", rgb: "208,196,255", tall: 480, wide: 240 },
+  // down the Danube's two (bosses/tollknight.js, serpent.js; art/toys-bosses-danube.js)
+  tollknight: { col: "#d8dcea", deep: "#4a4e6a", rgb: "216,220,234", tall: 500, wide: 320 },
+  serpent: { col: "#5ac88a", deep: "#1f5a3a", rgb: "90,200,138", tall: 480, wide: 420 },
 };
 for (const k of Object.values(KIND)) { k.tall *= FIG; k.wide *= FIG; }
-for (const k of ["bellringer", "baron", "king", "governess", "snowmummy", "ferryman", "waiter", "countess", "quartet", "conductor"]) KIND[k].grand = true;
+for (const k of ["bellringer", "baron", "king", "governess", "snowmummy", "ferryman", "waiter", "countess", "quartet", "conductor", "tollknight", "serpent"]) KIND[k].grand = true;
 export const WIZ = { tall: 252 * FIG, scale: 1.14 * FIG, fig: FIG, staffH: 140 * FIG, staffX: 94 * FIG };
 
 // HIS SIDE'S COLOUR: the green his soldiers wear, their outline, their cards and chips. A creature the priest converts
@@ -140,6 +144,8 @@ const THINGS = {
 };
 // Feux follets' night marsh (marsh.js): what lies on its ledges
 Object.assign(THINGS, THINGS_M);
+// and down the Danube, levels 106 to 120 (danube.js)
+Object.assign(THINGS, THINGS_D);
 // the bosses of Claude's Für Elise: a giant music box (bosses/music-box.js, toys-music-box.js), and a cuckoo clock (bosses/cuckoo.js, toys-cuckoo.js)
 KIND.musicbox = { col: "#ffc2e0", deep: "#9a3a6c", rgb: "255,194,224", tall: 470 * FIG, wide: 330 * FIG, grand: true };
 KIND.cuckoo = { col: "#ffd8a0", deep: "#6a3a1c", rgb: "255,216,160", tall: 560 * FIG, wide: 300 * FIG, grand: true };
@@ -163,7 +169,7 @@ export function propsOf(place) {
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     ballroom: 263, silverhall: 269, albertina: 271, operaroof: 277, fiddler: 281, concerthouse: 283, schubert: 293, haydn: 307, papageno: 311, goldenhall: 313, steamer: 317, greifenstein: 331, krems: 337, orchard: 347, bluetower: 349,
-    ...SEEDS_M,
+    ...SEEDS_M, ...SEEDS_D,
   }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place] || []) {

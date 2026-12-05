@@ -16,6 +16,9 @@ import { PLACES7, GROUND7 } from "./toys-places7.js";
 import { PLACES_W, GROUND_W } from "./toys-woods.js";
 import { PLACES_M, GROUND_M } from "./toys-marsh.js";
 import { PLACES_M2, GROUND_M2 } from "./toys-marsh2.js";
+import { PLACES_D2, GROUND_D2 } from "./toys-danube2.js";
+import { PLACES_D3, GROUND_D3 } from "./toys-danube3.js";
+import { PLACES_D4, GROUND_D4 } from "./toys-danube4.js";
 
 const GOLD = "#f2bd3f", LIT = ["#ffd27a", "#ffbf5e", "#ffe0a0"], OFF = "#12142e", WOOD = "#7a5030", DARK = "#4a3040";
 const stripes = (s, cols, a, b, y, z, d, drop = 0.16, n0) => { const n = n0 || Math.max(4, Math.round((b - a) / 0.28)), w = (b - a) / n; for (let i = 0; i < n; i++) { const x = a + (i + 0.5) * w; s.box(cols[i % cols.length], x, y, z, w, 0.05, d, { r: [0.16, 0, 0] }); s.box(cols[i % cols.length], x, y - drop * 0.5 - d * 0.08, z + d / 2, w, drop, 0.04); } };
@@ -231,3 +234,4 @@ Object.assign(PLACES, PLACES2, PLACES3, PLACES4, PLACES5, PLACES6, PLACES7, PLAC
 Object.assign(GROUND, GROUND2, GROUND3, GROUND4, GROUND5, GROUND6, GROUND7, GROUND_W);
 Object.assign(PLACES, PLACES_M); Object.assign(GROUND, GROUND_M);       // Feux follets' night marsh (toys-marsh*.js)
 Object.assign(PLACES, PLACES_M2); Object.assign(GROUND, GROUND_M2);     // and its maps 2 to 4
+Object.assign(PLACES, PLACES_D2, PLACES_D3, PLACES_D4); Object.assign(GROUND, GROUND_D2, GROUND_D3, GROUND_D4);       // down the Danube, levels 106 to 120

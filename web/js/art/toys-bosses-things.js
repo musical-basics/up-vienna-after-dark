@@ -54,7 +54,7 @@ export function createBossThings({ scene, cfg, dust, burst, flash, wave, wx, wz,
   const lanes = P(12, () => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), laneM()); m.rotation.x = -PI / 2; m.position.y = 0.025; m.renderOrder = 1; m.visible = false; scene.add(m); return m; });
   const spots = P(8, () => { const g = new T.Group(), mk = (geo, col, o) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: col, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -PI / 2; m.renderOrder = 1; g.add(m); return m; };
     g.userData = { fill: mk(new T.CircleGeometry(1, 44), "#ff3a1e", 0.3), ring: mk(new T.RingGeometry(0.9, 1, 44), "#ffd24a", 1), close: mk(new T.RingGeometry(0.93, 1, 44), "#ffffff", 1) }; g.visible = false; scene.add(g); return g; });
-  const COL = { lesson: "#ff5a4a", serve: "#ff9a3c", tray: "#ff4a3a", roll: "#ff4a3a", lamp: "#ffd27a", cello: "#ff9a3c", cue: "#c98bff", snowball: "#bfe8ff", bass: "#ff9a3c", rap: "#ff4a3a", cone: "#ffb04a" };
+  const COL = { lesson: "#ff5a4a", serve: "#ff9a3c", tray: "#ff4a3a", roll: "#ff4a3a", lamp: "#ffd27a", cello: "#ff9a3c", cue: "#c98bff", snowball: "#bfe8ff", bass: "#ff9a3c", rap: "#ff4a3a", cone: "#ffb04a", lance: "#ff6a3a", wake: "#6ac8ff", ripple: "#6ac8ff" };
   function lane(Z, f) {
     const m = lanes.next(); if (!m) return;
     const k = 1 - clamp(Z.t / (Z.of || 1)), a = Math.min(1, 0.35 + k * 0.65) * (Z.t < 0.3 ? 0.75 + Math.sin(f.t * 40) * 0.25 : 1);
@@ -65,7 +65,7 @@ export function createBossThings({ scene, cfg, dust, burst, flash, wave, wx, wz,
     const g = spots.next(); if (!g) return;
     const k = 1 - clamp(Z.t / (Z.of || 1)), D = g.userData;
     g.position.set(wx(Z.x), 0.03, wz(Z.z)); g.scale.set(Z.near * U, 1, Z.depth * LANES);
-    D.fill.material.opacity = 0.18 + k * 0.22 + (Z.t < 0.3 ? Math.sin(f.t * 40) * 0.1 : 0); D.fill.material.color.set(Z.kind === "snowball" ? "#5ab8ff" : "#ff3a1e");
+    D.fill.material.opacity = 0.18 + k * 0.22 + (Z.t < 0.3 ? Math.sin(f.t * 40) * 0.1 : 0); D.fill.material.color.set(Z.kind === "snowball" || Z.kind === "ripple" ? "#5ab8ff" : "#ff3a1e");
     D.ring.material.color.set(COL[Z.kind] || "#ffd24a"); D.close.scale.setScalar(Math.max(0.05, 2.2 - k * 1.2));
   }
 
