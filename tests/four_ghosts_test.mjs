@@ -236,10 +236,11 @@ test("only the two who come along are in a level: their portraits, their notes",
   for (const n of P.notes) { core.keyDown(g, n); step(g, 0.05, (ev) => { if (ev.some((e) => e.type === "ghost")) came = true; }); core.keyUp(g, n); step(g, 0.05); }
   assert.equal(came, false, "a ghost at home does not come");
   assert.equal(g.haunts.length, 0);
-  // the shop: his steps are not for sale while he is at home
+  // the shop: the steps of one at home are his to keep (the shelf shows those of the two along: the bench test below)
   run.gold = 99999;
-  assert.equal(camp.refused(CONFIG, run, "liszt"), "home");
   assert.equal(camp.refused(CONFIG, run, "bach"), null);
+  assert.ok(camp.buy(CONFIG, run, "liszt"));
+  assert.equal(core.createGame({ cfg: CONFIG, level: 76, seed: 3, shop: run.shop, ghosts: { liszt: true } }).P.ghosts.liszt.damage, CONFIG.shop.upgrades.liszt.damage[0], "and they are his when he comes along");
 });
 
 test("the bench: a free place, a third pick asks who stays home, a swap, a ghost not won", () => {
@@ -295,7 +296,7 @@ test("a run from before, past level 75: all four are given him, each screen once
   // his steps for Beethoven and Mozart are still his, and still on sale for them only
   assert.equal(r.shop.beethoven, 3); assert.equal(r.shop.mozart, 2);
   r.gold = 99999;
-  assert.equal(camp.refused(CONFIG, r, "chopin"), "home", "Chopin's steps wait until he comes along");
+  assert.equal(camp.refused(CONFIG, r, "chopin"), null, "Chopin's steps are for sale");
   // read again (every page load does): nothing more, nothing twice
   const again = camp.revive(copy(r), CONFIG);
   assert.deepEqual(again, r, "a second reading changes nothing");
