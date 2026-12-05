@@ -42,16 +42,16 @@ async function startServer(port) {
   throw new Error("Static server failed to start");
 }
 
-test("All 75 levels compile and every referenced audio track and sample exists in web/", () => {
+test("All 90 levels compile and every referenced audio track and sample exists in web/", () => {
   const partials = JSON.parse(fs.readFileSync(path.join(WEB, "attack/partials.json"), "utf8"));
   const levelsData = JSON.parse(fs.readFileSync(path.join(WEB, "data/levels.json"), "utf8"));
   const settingsData = JSON.parse(fs.readFileSync(path.join(WEB, "data/settings.json"), "utf8"));
   const settings = settingsOf(settingsData);
   const compiled = compileLevels(CONFIG, levelsData, partials, settings);
 
-  assert.equal(compiled.length, 75, "expected 75 compiled levels");
+  assert.equal(compiled.length, 90, "expected 90 compiled levels");
   const tracks = new Set(compiled.map((l) => l.music).filter(Boolean));
-  assert.equal(tracks.size, 15, "expected 15 distinct place music tracks across 75 levels");
+  assert.equal(tracks.size, 15, "expected 15 distinct place music tracks across 90 levels");
   for (const rel of tracks) {
     assert.ok(fs.existsSync(path.join(WEB, rel)), `missing level music file: ${rel}`);
   }
@@ -107,7 +107,7 @@ test("Public build blocks ?level=11&kit=1 skip-ahead, shows credits, and plays l
     assert.deepEqual(pubErrors, [], `Public page errors: ${pubErrors.join("; ")}`);
     await ctxPub.close();
 
-    // 2. Local verification of 75 levels compiled & level 1 playing cleanly
+    // 2. Local verification of 90 levels compiled & level 1 playing cleanly
     const ctxLoc = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const locPage = await ctxLoc.newPage();
     const locErrors = [];
@@ -118,7 +118,7 @@ test("Public build blocks ?level=11&kit=1 skip-ahead, shows credits, and plays l
     await locPage.goto(url);
     await locPage.waitForFunction(() => window.__vad && window.__vad.ready, null, { timeout: 30000 });
     const levelCount = await locPage.evaluate(() => __vad.CONFIG.levels.length);
-    assert.equal(levelCount, 75);
+    assert.equal(levelCount, 90);
 
     await locPage.evaluate(() => {
       __vad.opt.taught.r = true;

@@ -195,7 +195,7 @@ export const CONFIG = {
   // too: his numbers in bosses/numbers.js times the same; the boss stops are as strong as level 16 and stay as they
   // were). No card has a last level (2026-12-04), so a deck goes on growing past level 50, where it used to stop when
   // the cards ran out. 0.2: the most the slow test player (tests/levels_61_75_test.mjs) still wins every one of 61 to
-  // 75 with, on every seed; 0.25 and more, he falls on level 73
+  // 75 with, on every seed; 0.25 and more, he falls on level 73. 76 to 90 were made at 0.2 (tests/levels_76_90_test.mjs)
   grow: { hp: 0.04, hit: 0.02, from: 10, late: { hp: 0.02, hit: 0.09 }, deep: { from: 51, hp: 0.2 } },
 
   /* ----------------------------------------------------------- the Bellringer */
@@ -679,7 +679,8 @@ export const CONFIG = {
       185, 185, 190, 185, 195, 190, 195, 190, 200, 280,
       195, 200, 200, 195, 205, 200, 210, 205, 210, 300,
       205, 205, 210, 200, 210, 200, 215, 215, 205, 310,
-      220, 210, 220, 215, 225,
+      220, 210, 220, 215, 225, 225, 225, 220, 225, 320,
+      220, 215, 215, 210, 215, 220, 220, 225, 215, 330,
     ],  // a quick evening, in seconds, for the bar on the score
   },
 

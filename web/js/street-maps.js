@@ -7,9 +7,11 @@
 //   village, over the hills of the Vienna Woods and down to the river, drawn whole for its fifteen levels.
 //   Map 5, levels 61 to 75: midnight in the city, down from the vineyards and round to the maze at its heart, drawn
 //   whole for its fifteen levels.
+//   Map 6, levels 76 to 90: the small hours, in at the city gate and to and fro across the sleeping city, three times
+//   over, to the cemetery where the Skeleton Quartet plays, drawn whole for its fifteen levels.
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
 // the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58; map 5: the vineyards at 65 and
-// 68, the fair at 67, the workshop at 73), as a later map would.
+// 68, the fair at 67, the workshop at 73; map 6: every place it comes back to), as a later map would.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
 import { isStop, stopAt, stopMarks } from "./boss-stops.js";
@@ -26,7 +28,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const f = (v) => Math.round(v * 10) / 10;
 const rngOf = (seed) => { let q = seed; return () => (q = (q * 16807) % 2147483647) / 2147483647; };
 
-/* ------------------------------------------------------------------------------------- the five maps -- */
+/* -------------------------------------------------------------------------------------- the six maps -- */
 export const MAPS = [
   {
     name: "Vienna by night", short: "Through the city",
@@ -78,6 +80,23 @@ export const MAPS = [
     back: { 65: [1290, 150], 67: [1282, 535], 68: [1010, 515], 73: [450, 330] },
     sky: ["#262f6c", "#131a4a", "#080b26", "#10163c"],
     draw: drawMidnight,
+  },
+  {
+    name: "The small hours", short: "From the gate to the graves",
+    // one road over the whole map, to and fro across the city three times, three stops to every fifth of its width:
+    // along the top, in at the city gate in the rain, past the night market, the toymaker's yard and the clock tower to
+    // the palace garden maze (76 to 80); back along the middle, through the dark alley, out at a second gate in the old
+    // wall, past the cemetery, the church clock and the market by the wall (81 to 85); and along the bottom, from the
+    // alley by the wall through the gate under snow, past the opera with its curtain down and the market in the rain, to
+    // the chapel where the Skeleton Quartet plays among the graves (86 to 90)
+    at: { gate: [140, 150], market: [420, 118], workshop: [705, 158], clocktower: [985, 112], maze: [1288, 150], alley: [1276, 350],
+      cemetery: [716, 350], opera: [728, 540] },
+    // every place he comes back to on this map has a stop of its own, with its name and picture: the gates in the old
+    // wall (82, 87), the church clock (84), the markets by the wall and in the rain (85, 89), the alley at the far end
+    // (86), the chapel's graves (90)
+    back: { 82: [1000, 328], 84: [436, 326], 85: [158, 345], 86: [150, 538], 87: [440, 522], 89: [1008, 518], 90: [1288, 532] },
+    sky: ["#1f2a62", "#101645", "#060820", "#0c1234"],
+    draw: drawSmallHours,
   },
 ];
 const LAST = MAPS.length - 1;
@@ -245,7 +264,7 @@ function weather(kind, x, y, seed, pre) {
   return s;
 }
 
-/* ------------------------------------------------------------------------------------- the five drawings -- */
+/* -------------------------------------------------------------------------------------- the six drawings -- */
 // map 1, Claude's original: the city seen from above, blocks, a ring of streets, the river, the hills (stage 2c)
 function drawFirst() {
   let s = "";
@@ -525,6 +544,72 @@ function drawMidnight() {
   s += midnightClock(CLOCK[0], CLOCK[1], 30);
   // the palace garden maze at the heart, an avenue of trees either side of it
   s += hedgeMaze(zx, zy, 250, 180) + treesAlong(line(840, 250, 840, 420, 4), 9) + treesAlong(line(1132, 250, 1132, 420, 4), 9);
+  return s;
+}
+
+// map 6's own landmarks: a gate in the old wall between its two towers, a market square, a clock tower whose clock
+// says the hour, a chapel, and four chairs set out for a quartet
+function gateInWall(x, y, rot, len = 150) {
+  // a stretch of stone wall, its battlements along both edges, ending in a square bastion
+  const seg = (a, b) => { let w = `<rect x="${a}" y="-12" width="${b - a}" height="24" fill="#4a4f86" stroke="#0e1238" stroke-width="3"/><path d="M${a + 4} 0H${b - 4}" stroke="#3a3f74" stroke-width="2"/>`; for (let k = a + 5; k < b - 8; k += 14) w += `<rect x="${k}" y="-17" width="8" height="7" fill="#6a70a8" stroke="#0e1238" stroke-width="1.6"/><rect x="${k}" y="10" width="8" height="7" fill="#6a70a8" stroke="#0e1238" stroke-width="1.6"/>`; return w; };
+  const bastion = (bx) => `<rect x="${bx - 15}" y="-17" width="30" height="34" rx="2" fill="#555a94" stroke="#0e1238" stroke-width="3"/><rect x="${bx - 8}" y="-10" width="16" height="20" fill="#3a3f74"/>`;
+  // the two round towers by the gate, their red roofs seen from above
+  const tw = (tx) => `<circle cx="${tx}" r="20" fill="#4a4f86" stroke="#0e1238" stroke-width="3"/><circle cx="${tx}" r="13" fill="#a8434e"/><path d="M${tx} -13V13M${tx - 13} 0H${tx + 13}" stroke="#7a2a36" stroke-width="1.6"/><circle cx="${f(tx - 4.5)}" cy="-4.5" r="3.6" fill="#e07a84"/>`;
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><g transform="translate(4 5)" opacity=".55"><rect x="${-len - 15}" y="-17" width="${2 * len + 30}" height="34" fill="#060820"/></g>${seg(-len, -80)}${seg(80, len)}${bastion(-len)}${bastion(len)}${tw(-80)}${tw(80)}</g>`;
+}
+function marketSquare(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-128" y="-84" width="256" height="160" rx="16" fill="#2a2f6c" opacity=".8"/><rect x="-128" y="-84" width="256" height="160" rx="16" fill="none" stroke="#3c4488" stroke-width="2" stroke-dasharray="6 7"/></g>` + stalls(x - 84, y - 62, 3, rot - 4) + stalls(x + 86, y - 56, 3, rot + 6);
+}
+function clockTower(x, y, r, hour) {
+  const a = (hour / 12) * Math.PI * 2 - Math.PI / 2, m = -Math.PI / 2;
+  let s = `<rect x="${x - r - 12}" y="${y - r - 12}" width="${2 * r + 24}" height="${2 * r + 24}" rx="4" fill="#3a3478" stroke="#0e1238" stroke-width="3" transform="rotate(8 ${x} ${y})"/><circle cx="${x}" cy="${y}" r="${r + 26}" fill="#ffcf7a" opacity=".08"/><circle cx="${x}" cy="${y}" r="${r + 4}" fill="#2b3680" stroke="#0e1238" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f0e2c8"/>`;
+  for (let i = 0; i < 12; i++) { const t = (i / 12) * Math.PI * 2; s += `<path d="M${f(x + Math.cos(t) * r * 0.78)} ${f(y + Math.sin(t) * r * 0.78)}L${f(x + Math.cos(t) * r * 0.92)} ${f(y + Math.sin(t) * r * 0.92)}" stroke="#2a2440" stroke-width="${i % 3 ? 2 : 3.4}"/>`; }
+  return s + `<path d="M${x} ${y}L${f(x + Math.cos(a) * r * 0.5)} ${f(y + Math.sin(a) * r * 0.5)}M${x} ${y}L${f(x + Math.cos(m) * r * 0.74)} ${f(y + Math.sin(m) * r * 0.74)}" stroke="#2a2440" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="3.4" fill="#c8415a"/>`;
+}
+function chapel(x, y, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-26" y="-40" width="52" height="80" rx="3" fill="#3a3f7a" stroke="#0e1238" stroke-width="3"/><path d="M0-40V40" stroke="#4e5496" stroke-width="3"/><path d="M-30-40l30-22 30 22z" fill="#4a4f86" stroke="#0e1238" stroke-width="3" stroke-linejoin="round"/><path d="M0-58v-16M-6-68h12" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>${windows(-20, 16, -30, 12, 0.8)}${windows(-20, 16, 22, 12, 0.6)}</g>`;
+}
+function quartetChairs(x, y) {
+  let s = `<circle cx="${x}" cy="${y}" r="16" fill="#ffcf7a" opacity=".16"/><circle cx="${x}" cy="${y}" r="3" fill="#ffd77a"/>`;
+  for (let i = 0; i < 4; i++) { const t = Math.PI * (0.15 + i * 0.233), cx = x + Math.cos(t) * 34, cy = y + Math.sin(t) * 26; s += `<rect x="${f(cx - 6)}" y="${f(cy - 6)}" width="12" height="12" rx="2" fill="#6b4a2a" stroke="#0e1238" stroke-width="2"/><path d="M${f(cx - (cx - x) * 0.45 - 5)} ${f(cy - (cy - y) * 0.45)}h10" stroke="#c9cff0" stroke-width="2.4" stroke-linecap="round"/>`; }
+  return s;
+}
+
+// map 6, the small hours, levels 76 to 90: three in the morning and the city asleep, the clocks saying so. The road goes
+// to and fro across the city three times. Along the top: in at the city gate in the rain, past the night market and the
+// toymaker's yard, the clock tower at three, to the palace garden maze; back along the middle: the dark alley, a gate in
+// the old wall, the cemetery, the church clock at four, the market by the wall; along the bottom: the alley by the wall,
+// the gate under snow, the opera with its curtain down, the market in the rain, and the chapel among the graves where
+// four chairs are set out for the Skeleton Quartet. A thin moon going down over it all
+function drawSmallHours() {
+  const { at: A, back: B } = MAPS[5], ALL = [...Object.values(A), ...Object.values(B)];
+  // clear of every stop and of the name under it
+  const clearOf = (pad) => (x, y) => ALL.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > pad && !(Math.abs(sx - x) < 120 && y > sy + 40 && y < sy + 100));
+  const [m1x, m1y] = A.market, [m2x, m2y] = B[85], [m3x, m3y] = B[89], [wx, wy] = A.workshop, [c1x, c1y] = A.clocktower, [c2x, c2y] = B[84];
+  const [zx, zy] = A.maze, [a1x, a1y] = A.alley, [a2x, a2y] = B[86], [g1x, g1y] = A.cemetery, [g2x, g2y] = B[90], [ox, oy] = A.opera;
+  const CLOCK1 = [c1x + 106, c1y - 64], CLOCK2 = [c2x + 104, c2y - 72], CHAPEL = [g2x + 104, g2y - 92], MOON = [845, 40];
+  const open = near([[m1x, m1y - 4, 140, 92], [m2x, m2y - 4, 140, 92], [m3x, m3y - 4, 140, 92], [wx - 20, wy, 120, 64], [CLOCK1[0], CLOCK1[1], 52, 52], [CLOCK2[0], CLOCK2[1], 52, 52],
+    [zx, zy, 146, 112], [g1x, g1y + 8, 128, 76], [g2x, g2y + 8, 128, 76], [CHAPEL[0], CHAPEL[1], 44, 74], [ox, oy, 126, 70], [MOON[0], MOON[1], 50, 50]]);
+  let s = blocks(76, 360, (x, y) => open(x, y) && clearOf(80)(x, y), ["#1b2158", "#202862", "#171d4c"], 0.22);
+  // the sky: stars along the top, a thin old moon going down
+  s += stars(91, 64, [0, -30, 1440, 64], 0.9) + `<circle cx="${MOON[0]}" cy="${MOON[1]}" r="40" fill="#fff2c0" opacity=".06"/><path d="M${MOON[0] + 8} ${MOON[1] - 20}a21 21 0 1 0 0 40 16 16 0 1 1 0-40z" fill="#fff2c0" opacity=".9"/>`;
+  // the old wall, and the road through it at three gates, each between its two towers
+  s += gateInWall(A.gate[0], A.gate[1], -20) + gateInWall(B[82][0], B[82][1], -20, 128) + gateInWall(B[87][0], B[87][1], -20, 128);
+  // the market squares, their stalls out
+  s += marketSquare(m1x, m1y, 0) + marketSquare(m2x, m2y, 2) + marketSquare(m3x, m3y, -2);
+  // the toymaker's yard
+  s += workshopYard(wx, wy);
+  // the clock tower at three, the church clock at four
+  s += clockTower(CLOCK1[0], CLOCK1[1], 26, 3) + clockTower(CLOCK2[0], CLOCK2[1], 24, 4);
+  // the palace garden maze, clipped yews at its corners
+  s += hedgeMaze(zx, zy, 236, 168) + [[-136, -96], [136, -96], [-136, 96], [136, 96]].map(([dx, dy]) => tree(zx + dx, zy + dy, 9)).join("");
+  // the dark alleys
+  s += alleyway(a1x, a1y, 6) + alleyway(a2x, a2y, -6);
+  // the cemetery, its rows and cypresses; and the graves by the chapel, four chairs set out before its door
+  s += graveRows(g1x, g1y + 8, 8, 4, -2) + cypress(g1x - 124, g1y - 40) + cypress(g1x + 124, g1y - 36);
+  s += graveRows(g2x, g2y + 8, 8, 4, 2) + chapel(CHAPEL[0], CHAPEL[1], 4) + quartetChairs(CHAPEL[0] - 64, CHAPEL[1] + 22) + cypress(g2x - 128, g2y - 34) + cypress(1426, 600);
+  // the opera house, its curtain down: the stage house dark, the front lit
+  s += palace(ox, oy + 4, 214, 98, 3, 2) + `<rect x="${ox - 34}" y="${oy - 26}" width="68" height="60" rx="4" fill="#2a2458" stroke="#0e1238" stroke-width="3" transform="rotate(3 ${ox} ${oy})"/>`;
   return s;
 }
 

@@ -112,7 +112,7 @@ longer than just one note."
   of scales and broken chords on white keys, right hand G3 to F5, left hand G2 to G4 (within the keys on the screen).
 - How many notes: one fewer than the level's usual enemy card in that hand (the median, each creature's music counted
   as often as it may carry it), at least 2 and at most 4 (`levels.js` `healLength`, `usualOf`). In Vienna that is 2
-  notes in 41 level-hands, 3 in 19 and 4 in 32 (levels 51 to 75 all 4); levels 11 to 50 are 18 at 3 and 27 at 2, the
+  notes in 41 level-hands, 3 in 19 and 4 in 51 (levels 51 to 90 all 4); levels 11 to 50 are 18 at 3 and 27 at 2, the
   2 where the usual card there is 3 notes. Für Elise: 2 in 2, 3 in 1, 4 in 11. Where the usual card is 2 notes or 1
   (levels 1, 5, 6, 8, 9) they are 2.
 - The passages come in turn (`core.js` `greenFor`). A passage never begins on a note any enemy's music begins with, a

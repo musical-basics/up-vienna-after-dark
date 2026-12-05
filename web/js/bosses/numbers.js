@@ -99,7 +99,8 @@ export const NUMBERS = {
   // the Countess of the Maze: hedge, a wall of hedge grows behind you (from, windup) and comes on at `speed`; where it
   // bows to her there is a way through (gap, as wide as `wide`) and it
   // withers `past` beyond where you stood; n: 2, one from behind and one from in front.
-  // roses: so many, swaying
+  // roses: so many, swaying.
+  // These are her boss stop's numbers (as strong as level 16); levels: as the Ferryman's, where she is a level's own boss
   countess: { phases: [
     { keep: 470, speed: 44, act: ["hedge", "roses", "hedge", "rest"], pause: 0.8, rest: 1.2,
       hedge: { windup: 1.1, from: 400, past: 520, speed: 250, wide: 0.26, thick: 34, hit: 17, n: 1 },
@@ -107,10 +108,23 @@ export const NUMBERS = {
     { keep: 460, speed: 52, act: ["hedge", "roses", "hedge", "roses", "rest"], pause: 0.6, rest: 1.0,
       hedge: { windup: 1.0, from: 400, past: 520, speed: 270, wide: 0.24, thick: 34, hit: 17, n: 2 },
       roses: { windup: 0.8, n: 3, rose: { speed: 230, hit: 14, depth: 0.12, life: 1200, sway: 0.12 } } },
-  ] },
+  ], levels: {
+    // level 80, the hedges close in: more than the Phantom Waiter of level 70 to wear down, three roses from the start
+    // and roses between every two walls, her walls grown sooner and coming on quicker; in her second phase a wall from
+    // in front as well as behind, and a narrower way through
+    80: { hp: 2600, exp: 760, coins: [54, 54], phases: [
+      { keep: 460, speed: 50, act: ["hedge", "roses", "hedge", "roses", "rest"], pause: 0.7, rest: 1.1,
+        hedge: { windup: 1.0, from: 400, past: 520, speed: 265, wide: 0.25, thick: 34, hit: 17, n: 1 },
+        roses: { windup: 0.82, n: 3, rose: { speed: 220, hit: 14, depth: 0.12, life: 1200, sway: 0.11 } } },
+      { keep: 450, speed: 58, act: ["hedge", "roses", "hedge", "roses", "hedge", "rest"], pause: 0.55, rest: 0.9,
+        hedge: { windup: 0.92, from: 400, past: 520, speed: 285, wide: 0.23, thick: 34, hit: 17, n: 2 },
+        roses: { windup: 0.72, n: 3, rose: { speed: 245, hit: 14, depth: 0.12, life: 1200, sway: 0.13 } } },
+    ] },
+  } },
   // the Skeleton Quartet: four players, one health. violin: bow strokes aimed at you; viola: notes that sway; cello: a
   // long low note along your line; bass: thumps on marked spots. Two at once in the second phase. argue: between
-  // pieces they argue for `argue` seconds, and are open
+  // pieces they argue for `argue` seconds, and are open.
+  // These are their boss stop's numbers (as strong as level 16); levels: as the Ferryman's, where they are a level's own boss
   quartet: { phases: [
     { keep: 480, speed: 30, act: ["violin", "cello", "argue", "viola", "bass", "argue"], pause: 0.6, argue: 2.6, take: 1.6,
       violin: { windup: 0.85, n: 2, stroke: { speed: 290, hit: 14, depth: 0.12, life: 1100 } },
@@ -122,7 +136,23 @@ export const NUMBERS = {
       viola: { windup: 0.8, n: 2, note: { speed: 210, hit: 14, depth: 0.12, life: 1200, sway: 0.14 } },
       cello: { windup: 1.1, wave: { speed: 640, hit: 17, depth: 0.15, life: 1100 } },
       bass: { windup: 1.0, n: 2, near: 105, depth: 0.19, hit: 18 } },
-  ] },
+  ], levels: {
+    // level 90, again from the top: more than the Countess of level 80 to wear down; three bow strokes and three notes
+    // at a time from the start, the viola and the bass together, every part wound up sooner and played quicker, and
+    // shorter quarrels (less time open); in their second phase a third piece, the cello and the bass at once
+    90: { hp: 3400, exp: 840, coins: [60, 60], phases: [
+      { keep: 470, speed: 34, act: ["violin", "cello", "argue", "viola+bass", "argue"], pause: 0.55, argue: 2.1, take: 1.6,
+        violin: { windup: 0.78, n: 3, stroke: { speed: 310, hit: 14, depth: 0.12, life: 1100 } },
+        viola: { windup: 0.78, n: 3, note: { speed: 205, hit: 14, depth: 0.12, life: 1200, sway: 0.14 } },
+        cello: { windup: 1.0, wave: { speed: 660, hit: 17, depth: 0.15, life: 1100 } },
+        bass: { windup: 0.92, n: 2, near: 105, depth: 0.19, hit: 18 } },
+      { keep: 460, speed: 40, act: ["violin+cello", "argue", "viola+bass", "cello+bass", "argue"], pause: 0.5, argue: 1.6, take: 1.6,
+        violin: { windup: 0.72, n: 3, stroke: { speed: 330, hit: 14, depth: 0.12, life: 1100 } },
+        viola: { windup: 0.72, n: 3, note: { speed: 225, hit: 14, depth: 0.12, life: 1200, sway: 0.15 } },
+        cello: { windup: 1.0, wave: { speed: 680, hit: 17, depth: 0.15, life: 1100 } },
+        bass: { windup: 0.92, n: 2, near: 105, depth: 0.19, hit: 18 } },
+    ] },
+  } },
   // the Silent Conductor: he beats time at `bpm`. cue: he points at your line and counts it in (count beats), and on
   // the last the whole house plays it (blast); lines: two at once in the second phase. horde: so many of the opera's own come on (most at a
   // time). hold: he holds a pause for `time`, arms up, and is open

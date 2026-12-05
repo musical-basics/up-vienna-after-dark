@@ -53,8 +53,8 @@ function stepSecs(g, secs) {
   for (let i = 0; i < frames; i++) core.step(g, 1 / 60);
 }
 
-test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-75", () => {
-  assert.equal(CONFIG.levels.length, 75);
+test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-90", () => {
+  assert.equal(CONFIG.levels.length, 90);
   const first30 = CONFIG.levels.filter((l) => l.n <= 30).map((l) => l.place);
   assert.equal(first30.length, 30);
   assert.equal(new Set(first30).size, 30, "Expected 30 distinct unique places across levels 1-30");
@@ -155,12 +155,12 @@ test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, m
     }
 
     // 2. The street maps, one per fifteen levels: each draws its fifteen stops, none on top of another
-    for (const [sel, first] of [[8, 1], [20, 16], [38, 31], [50, 46], [70, 61]]) {
+    for (const [sel, first] of [[8, 1], [20, 16], [38, 31], [50, 46], [70, 61], [85, 76]]) {
       await page.evaluate((n) => {
         const r = __vad.run;
-        r.reached = 70;
-        r.won = Array.from({ length: 69 }, (_, i) => i + 1);
-        r.mapPage = 4;
+        r.reached = 85;
+        r.won = Array.from({ length: 84 }, (_, i) => i + 1);
+        r.mapPage = 5;
         __vad.UI.openMap(n);
       }, sel);
       await page.waitForSelector("#map.show #map-sheet .mp-scroll .pl", { timeout: 10000 });
@@ -180,7 +180,8 @@ test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, m
         return { plCount: pls.length, lvCount: document.querySelectorAll("#map-sheet .lv").length, minDist };
       });
       // every level has a stop of its own: on map 4 too, where 53 comes back to the city gate and 58 to the fair, and on
-      // map 5, where 65 and 68 come back to the vineyards, 67 to the fair and 73 to the workshop
+      // map 5, where 65 and 68 come back to the vineyards, 67 to the fair and 73 to the workshop, and on map 6, where every
+      // place comes back with a stop of its own
       const again = 0;
       assert.equal(mapStats.plCount + mapStats.lvCount, 15, `The map holding level ${sel} must draw its 15 stops`);
       assert.equal(mapStats.lvCount, again, `${again} places played again on the map holding level ${sel}`);
