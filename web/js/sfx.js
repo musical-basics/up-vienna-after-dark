@@ -43,7 +43,7 @@ export const CREATURE_FAMILIES = Object.freeze({
   bellringer: "boss", baron: "boss", king: "boss",
   governess: "boss", snowmummy: "boss", ferryman: "boss", waiter: "boss", countess: "boss", quartet: "boss", conductor: "boss",
   musicbox: "boss", cuckoo: "boss",       // Claude's Für Elise
-  wisp: "spooky", lantern: "boss",        // Feux follets' night marsh
+  wisp: "spooky", lantern: "boss", candle: "boss", wheel: "boss", queen: "boss", greatwisp: "boss",        // Feux follets' night marsh
 });
 
 export function voiceProfileFor(kind = "") {

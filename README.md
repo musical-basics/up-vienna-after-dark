@@ -115,7 +115,7 @@ an increase in damage of, let's just say, 20% or an increase in the range by 10%
   is dealt exactly what it was dealt before. All three campaigns share the cards.
 - Test: `tests/grenade_cards_test.mjs`; `tests/cards_no_cap_test.mjs` deals with grenades and without.
 
-## Feux follets, a piece campaign on the night marsh (2026-12-05, levels 1 to 15)
+## Feux follets, a piece campaign on the night marsh (2026-12-05, levels 1 to 50)
 
 Lionel: "okay let's go ahead and build 50 levels for this piece and put it into a new piece campaign into Vienna After
 Dark."
@@ -130,22 +130,31 @@ Dark."
   plays, how long, which creatures carry them). Never edited by hand: `tests/feux_score_test.mjs` runs the tool again
   and checks every note against the score.
 - 1 to 15, the marsh edge: one hand at a time, the right hand in 11 of the 15; three or four notes at first and slowly,
-  single notes until the first boss, the first double notes at 11. Recruitment after 5, 10 and 15.
+  single notes until the first boss, the first double notes at 11. Recruitment after every fifth level, 5 to 50.
+- 16 to 50, the deep fen, the drowned country and the wisps' heart: still one hand at a time (the right hand in 39 of
+  the 50), the phrases growing from a bar to whole passages, and the double-note chromatic runs (bars 18 to 41, 92 to
+  101) coming back longer each time until The Last Island (49) plays four of them through.
 - Every level is a place of its own (`marsh.js`; drawn in `art/toys-marsh.js` from one marsh kit, `art/toys-marsh-kit.js`,
   and a landmark each): The Bog Gate, Reed Bed Path, The Boardwalk, Cattail Creek, The Peat Cuttings, Heron Pool, The
   Lantern Ferry, Toad Hollow, The Rush Hut, The Wisp Hollow, The Eel Weir, Osier Island, The Stilt Mill, Moss Hummocks,
-  The Firefly Fair. Each under 25 MB of geometry, freed when left; the music is the existing track nearest in mood
-  (`settings.json`, `borrowed`).
+  The Firefly Fair; and 16 to 50 in `art/toys-marsh2.js`, from The Sunken Chapel to The Heart of the Lights. Each under
+  25 MB of geometry, freed when left; the music is the existing track nearest in mood (`settings.json`, `borrowed`).
 - The marsh's own creature, the will-o'-the-wisp (`config.enemies.wisp`, `art/toys-marsh-figures.js`): a little flame
   with a face that floats, goes out, and lights again nearer.
 - 10, The Wisp Hollow: the Hollow Lantern (`bosses/wisp.js`, `config.boss.lantern`), an old tin lantern on a heron's
   legs with a wisp for its face. It plays as the Music Box does, a bar at a time, a hand at a time; it sends sparks
-  rolling along the ground (step off their line) and stamps at whoever comes near. `bosses/wisp.js` also has what the
-  later marsh bosses add: embers on marked rings, going out and lighting again on the other side, little wisps called in.
+  rolling along the ground (step off their line) and stamps at whoever comes near.
+- The later bosses (`bosses/wisp.js`, `config.boss.candle/wheel/queen/greatwisp`), each with more health, harder hits,
+  more sparks and more of the marsh's own moves: 20, the Fen Candle (The Wax Mere), embers falling on marked rings; 30,
+  the Wisp Wheel (The Drowned Mill), embers and going out to light again on the other side; 40, the Lantern Queen (The
+  Lantern Court), embers and little wisps called in; 50, the Great Wisp (The Heart of the Lights), all three.
 - The marsh map (`feux.js`, `feux-map.js`; a book of `piece-map.js`, as Für Elise's forest map is now too): four pages,
-  1 to 15, 16 to 30, 31 to 45 and 46 to 50, their tabs in one row on a phone.
-- Balance: the fair test player wins all fifteen on every seed, 93% of his health left on 1 to 10 and 82% on 11 to 15;
-  the slow one (a key every 0.6 s) wins all of them too, with 79% and 73% left, the least on Heron Pool (6).
+  1 to 15 (The Marsh Edge), 16 to 30 (The Deep Fen), 31 to 45 (The Drowned Country) and 46 to 50 (The Wisps' Heart),
+  their tabs in one row on a phone.
+- Balance (`node tools/level_balance.mjs 1 50 --seeds 4 --feux`): the fair test player wins all fifty on every seed;
+  health left 93%, 82%, 84%, 74% and 79% by tens. The bosses hurt even him, more each time: 100% left on the Hollow
+  Lantern, 93% on the Fen Candle, 78% on the Wisp Wheel, 67% on the Lantern Queen, 40% on the Great Wisp (6 seeds). The
+  slow one (a key every 0.6 s) wins 199 of 200 (one seed of Kingfisher Bank, 43, lost), and the Great Wisp 4 times in 6.
 - Tests: `tests/feux_test.mjs`, `tests/feux_score_test.mjs`; the hand range and recruitment tests read the marsh too.
 
 ## A treasure chest is a run of chords and scales, a step more coins for each (2026-12-05)

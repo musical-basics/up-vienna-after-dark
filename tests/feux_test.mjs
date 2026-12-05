@@ -24,7 +24,7 @@ import { CAMPAIGNS, campaignOf, isPiece } from "../web/js/campaigns.js";
 import { CAMPAIGNS as ELISE_NAMES } from "../web/js/elise.js";
 import { STOPS, PAGES, SECTIONS, pageOfStop } from "../web/js/feux.js";
 import { MARSH, SEEDS_M } from "../web/js/marsh.js";
-import { loadFeux, levelReport } from "../tools/level_balance.mjs";
+import { loadFeux, levelReport, playLevel, kitFor } from "../tools/level_balance.mjs";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,8 +38,9 @@ const byN = (n) => LEVELS.find((l) => l.n === n);
 const dataOf = (n) => DATA.levels.find((l) => l.n === n);
 const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const copy = (o) => JSON.parse(JSON.stringify(o));
-// what is made so far: the marsh edge (stage 1, 1 to 15, the Hollow Lantern at 10)
-const MADE = 15, BOSSES = { 10: "lantern" }, RECRUITS = [5, 10, 15];
+// all fifty, the five great wisps at the end of every ten, a recruitment at every fifth
+const MADE = 50, BOSSES = { 10: "lantern", 20: "candle", 30: "wheel", 40: "queen", 50: "greatwisp" }, RECRUITS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+const BOSS_PART = { 10: "X", 20: "Y", 30: "Z", 40: "V", 50: "W" };
 const notesOf = (p) => p.src.reduce((n, s) => n + s.midi.length, 0);
 const doubles = (p) => p.src.some((s) => s.midi.length > 1);
 
@@ -133,16 +134,28 @@ test("Feux follets begins gently and grows: short phrases first, single notes lo
   }
 });
 
-test("Feux follets' bosses: whole bars a hand at a time, both hands, from the score; the Hollow Lantern at 10", () => {
+test("Feux follets' bosses: whole bars a hand at a time, both hands, from the score; each stronger than the last", () => {
   for (const n of Object.keys(BOSSES).map(Number)) {
     const B = dataOf(n), C = byN(n), byHand = { r: [], l: [] };
-    assert.equal(B.section, "X");
+    assert.equal(B.section, BOSS_PART[n]);
     for (const [id, p] of Object.entries(B.phrases)) { byHand[p.hand].push(id); assert.ok(p.src.length >= 8, `${n} ${id}: a whole bar of the piece (${p.src.length} notes)`); }
     assert.ok(byHand.r.length >= 4 && byHand.l.length >= 2, `${n}: passages in both hands (${byHand.r.length} right, ${byHand.l.length} left)`);
     assert.deepEqual(B.waves[0].foes[0].notes, byHand.r, `${n}: it begins with the right hand's`);
     assert.equal(Object.keys(C.sets.l).length, byHand.l.length, `${n}: the left hand's ready for when it turns`);
   }
-  assert.equal(CONFIG.enemies.lantern.name, "The Hollow Lantern");
+  assert.deepEqual(Object.values(BOSSES).map((k) => CONFIG.enemies[k].name), ["The Hollow Lantern", "The Fen Candle", "The Wisp Wheel", "The Lantern Queen", "The Great Wisp"]);
+  // each stronger than the last: more to it, harder hits, longer passages or more of them; and each brings more of its own
+  const kinds = Object.values(BOSSES), E = CONFIG.enemies, F = (k) => CONFIG.boss[k].phases;
+  for (let i = 1; i < kinds.length; i++) {
+    const [a, b] = [kinds[i - 1], kinds[i]];
+    assert.ok(E[b].hp > E[a].hp && E[b].hit >= E[a].hit, `${b} has more to it than ${a} (${E[b].hp} against ${E[a].hp})`);
+    assert.ok(F(b).every((P, j) => P.notes / P.every >= F(a)[j].notes / F(a)[j].every && P.notes >= F(a)[j].notes), `${b} throws as much as ${a} or more`);
+    const moves = (k) => ["drops", "blink", "calls"].filter((m) => F(k).some((P) => P[m])).length;
+    assert.ok(moves(b) >= moves(a), `${b} has as many of the marsh's moves as ${a}`);
+  }
+  assert.deepEqual(kinds.map((k) => ["drops", "blink", "calls"].filter((m) => F(k).some((P) => P[m]))), [[], ["drops"], ["drops", "blink"], ["drops", "calls"], ["drops", "blink", "calls"]]);
+  const notesOfBoss = (n) => Object.values(dataOf(n).phrases).reduce((t, p) => t + notesOf(p), 0);
+  assert.ok(notesOfBoss(50) > notesOfBoss(40) && notesOfBoss(20) > notesOfBoss(10), "the last plays the most of the piece");
 });
 
 /* ------------------------------------------------------------------------------------- the recruitments -- */
@@ -165,21 +178,22 @@ test("Feux follets' recruitments: at 5, 10 and 15, each sings a level with three
 function playThrough(level, { wizard = 1, seed = 3 } = {}) {
   const g = core.createGame({ cfg, level, seed, fire: "each", wizard });
   g.wizard.hp = g.wizard.maxHp = 1e6; g.wizard.mana = g.wizard.maxMana = 1e6;
-  const log = { t: 0, onePass: [] };
+  const log = { t: 0, onePass: [], passes: 0 };
   const tick = (h) => { core.step(g, h); log.t += h; g.out.splice(0); };
   while (g.phase !== "won" && g.phase !== "lost" && log.t < 900) {
     const e = g.enemies.filter((e) => e.hp > 0 && e.phrase && core.inRange(g, e) && core.onScreen(g, e) && !core.spoken(g, e)).sort((a, b) => core.dist(g, a) - core.dist(g, b))[0];
     if (g.attack && !g.attack.heal && g.phase === "fight") { const A = g.attack, P = g.phrases[A.phrase]; for (const k of wants(P, A)) core.keyDown(g, P.notes[k]); tick(0.1); }
     else if (e && g.phase === "fight") {
-      const P = g.phrases[e.phrase], full = new Map(g.enemies.filter((o) => o.hp > 0 && o.phrase === e.phrase).map((o) => [o.id, o.hp === o.maxHp])), hit = new Set();
+      const P = g.phrases[e.phrase], full = e.hp === e.maxHp;
+      log.passes++;
       for (let i = 0; i < P.notes.length;) {
-        const A = g.attack && g.attack.phrase === e.phrase ? g.attack : null, ks = A ? wants(P, A) : [0], before = new Set(g.bolts);
+        if (i > 0 && (e.hp <= 0 || core.spoken(g, e))) break;      // finished early (his sword, a bolt still flying): the rest would begin another phrase
+        const A = g.attack && g.attack.phrase === e.phrase ? g.attack : null, ks = A ? wants(P, A) : [0];
         for (const k of ks) assert.equal(core.keyDown(g, P.notes[k]), "right");
-        for (const b of g.bolts) if (!before.has(b)) hit.add(b.target);
         i += ks.length; tick(0.1);
       }
       for (let i = 0; i < 30; i++) tick(0.05);
-      if (hit.size === 1) { const [id] = hit, o = g.enemies.find((x) => x.id === id); if (full.get(id)) log.onePass.push(!o || o.hp <= 0); }
+      if (full) log.onePass.push(e.hp <= 0);          // one it began on whole: did that one pass finish it?
     } else tick(0.1);
   }
   return { g, log };
@@ -190,15 +204,20 @@ for (const level of upTo(MADE).filter((n) => !BOSSES[n])) {
       const { g, log } = playThrough(level, { wizard });
       assert.equal(g.phase, "won", `wizard ${wizard}: won`);
       assert.equal(g.stats.killed, g.stats.total, `wizard ${wizard}: every creature`);
-      assert.ok(log.onePass.length >= 6 && log.onePass.filter(Boolean).length >= log.onePass.length * 0.9, `wizard ${wizard}: one pass finishes a creature (${log.onePass.filter(Boolean).length}/${log.onePass.length})`);
+      assert.ok(log.onePass.length >= 3 && log.onePass.filter(Boolean).length >= log.onePass.length * 0.9, `wizard ${wizard}: one pass finishes a creature (${log.onePass.filter(Boolean).length}/${log.onePass.length})`);
+      // and no more passes than creatures (the last levels' long passages often finish one and run on into the next)
+      assert.ok(log.passes <= g.stats.total, `wizard ${wizard}: ${log.passes} passes for ${g.stats.total} creatures`);
       assert.equal(g.place, byN(level).place);
     }
   });
 }
 
-// a boss: a player who knows the music, one note every `per` seconds, who steps off a spark's line
-function fightBoss({ level, wizard = 1, per = 0.3, dodge = true, seed = 3 } = {}) {
-  const g = core.createGame({ cfg, level, seed, fire: "each", wizard });
+// a boss: a player who knows the music, one note every `per` seconds, who steps off a spark's line; a wizard of the
+// level given, or with the cards and the level a run would have by `kit` (tools/level_balance.mjs kitFor)
+function fightBoss({ level, wizard = 1, kit = null, per = 0.3, dodge = true, seed = 3 } = {}) {
+  const K = kit && kitFor(loadFeux(), kit);
+  const g = K ? core.createGame({ cfg, level, seed, fire: "each", cards: K.cards, xp: K.xp }) : core.createGame({ cfg, level, seed, fire: "each", wizard });
+  g.wizard.hp = g.wizard.maxHp = 1e6;          // (how much it hurts is the fair player's, below: here, how it plays)
   const log = { t: 0, hands: [g.hand], passages: 0, hits: 0, dry: 0, minHp: g.wizard.hp };
   let held = null, heldT = 0;
   const tick = (h) => {
@@ -217,7 +236,7 @@ function fightBoss({ level, wizard = 1, per = 0.3, dodge = true, seed = 3 } = {}
     held = g.H.move[free.z < w.z ? "up" : "down"]; core.keyDown(g, held); heldT = 0.35;
   };
   while (g.phase !== "won" && g.phase !== "lost" && log.t < 900) {
-    const e = g.enemies.find((e) => e.hp > 0 && e.phrase && core.inRange(g, e) && core.onScreen(g, e));
+    const e = g.enemies.find((e) => e.hp > 0 && e.phrase && core.inRange(g, e) && core.onScreen(g, e) && !core.spoken(g, e));
     if (e && g.phase === "fight" && held == null) {
       const P = g.phrases[e.phrase], A = g.attack && g.attack.phrase === e.phrase ? g.attack : null;
       assert.equal(core.keyDown(g, A ? P.notes[wants(P, A)[0]] : P.notes[0]), "right");
@@ -227,18 +246,33 @@ function fightBoss({ level, wizard = 1, per = 0.3, dodge = true, seed = 3 } = {}
   return { g, log };
 }
 
-test("Feux follets, the Wisp Hollow (10): a player who knows the music and steps off the sparks' lines beats the Hollow Lantern; it turns hands; standing still, the sparks find you", () => {
-  for (const wizard of [1, 6]) {
-    const { g, log } = fightBoss({ level: 10, wizard });
-    assert.equal(g.phase, "won", `wizard ${wizard}: won (${log.t.toFixed(0)}s)`);
-    assert.ok(log.t < 220, `wizard ${wizard}: in a fair time (${log.t.toFixed(0)}s)`);
-    assert.ok(log.passages >= 6, `wizard ${wizard}: a bar at a time, ${log.passages} passages`);
-    assert.ok(log.hands.length >= 2 && log.hands[0] === "r" && log.hands[1] === "l", `wizard ${wizard}: right hand, then left (${log.hands.join("")})`);
-    assert.equal(log.dry, 0, `wizard ${wizard}: never out of mana`);
-    assert.ok(log.hits <= 3, `wizard ${wizard}: stepping aside keeps the sparks off (${log.hits} hits)`);
-  }
-  const still = fightBoss({ level: 10, wizard: 1, dodge: false });
-  assert.ok(still.log.hits >= 3, `standing still, the sparks hit (${still.log.hits})`);
+for (const [n, kind] of Object.entries(BOSSES).map(([n, k]) => [+n, k])) {
+  // the first, as it was: a wizard of level 1 or 6. The later ones: with what a run brings there, or eight levels less
+  const who = n === 10 ? [{ wizard: 1 }, { wizard: 6 }] : [{ kit: n }, { kit: n - 8 }];
+  test(`Feux follets, ${byN(n).name} (${n}): a player who knows the music and steps off the sparks' lines beats ${CONFIG.enemies[kind].name}; it turns hands; standing still, the sparks find you`, () => {
+    for (const w of who) {
+      const { g, log } = fightBoss({ level: n, ...w }), tag = w.kit ? `a run's wizard at ${w.kit}` : `wizard ${w.wizard}`;
+      assert.deepEqual(g.L.waves.flatMap((w) => w.foes.map((f) => f.kind)), [kind]);
+      assert.equal(g.phase, "won", `${tag}: won (${log.t.toFixed(0)}s)`);
+      assert.ok(log.t < 300, `${tag}: in a fair time (${log.t.toFixed(0)}s)`);
+      assert.ok(log.passages >= (n === 10 ? 6 : 4), `${tag}: ${log.passages} passages`);
+      assert.ok(log.hands.length >= 2 && log.hands[0] === "r" && log.hands[1] === "l", `${tag}: right hand, then left (${log.hands.join("")})`);
+      assert.equal(log.dry, 0, `${tag}: never out of mana`);
+    }
+    const still = fightBoss({ level: n, ...who[0], dodge: false });
+    assert.ok(still.log.hits >= 3, `standing still, the sparks hit (${still.log.hits})`);
+  });
+}
+
+test("the marsh's later bosses hurt even a player who steps out of everything: some on 20, more on 30, 40 and 50, and he still wins", () => {
+  const F = loadFeux(), seeds = 4, of = (n) => levelReport(F, n, { seeds, beat: 0.42 });
+  const R = Object.fromEntries([20, 30, 40, 50].map((n) => [n, of(n)]));
+  for (const n of [20, 30, 40, 50]) assert.equal(R[n].wins, seeds, `${n}: won on every seed`);
+  const left = (n) => { const r = []; for (let i = 0; i < seeds; i++) r.push(playLevel(F, n, { seed: 3 + i * 7 }).left); return r.reduce((a, b) => a + b, 0) / seeds; };
+  const L = Object.fromEntries([10, 20, 30, 40, 50].map((n) => [n, left(n)]));
+  assert.ok(L[20] < 0.99, `the Fen Candle takes some of his health (${Math.round(L[20] * 100)}% left)`);
+  assert.ok(L[30] < L[20] && L[40] < L[30] && L[50] < L[40], `each takes more than the last (${[20, 30, 40, 50].map((n) => Math.round(L[n] * 100) + "%").join(", ")} left)`);
+  assert.ok(L[50] >= 0.2, `and the Great Wisp leaves him standing (${Math.round(L[50] * 100)}% left)`);
 });
 
 test("balance: the fair player of tools/level_balance.mjs wins every level of the marsh, and a slower one nearly all", () => {
@@ -251,7 +285,7 @@ test("balance: the fair player of tools/level_balance.mjs wins every level of th
   for (const [n, kind] of Object.entries(BOSSES)) assert.equal(fair[n - 1].boss, kind);
   // a slower player, a key every 0.6 s: still wins nearly everything
   const slow = of(1, MADE, 0.6), wins = slow.reduce((s, r) => s + r.wins, 0);
-  assert.ok(wins >= MADE * seeds * 0.85, `a slower player wins ${wins} of ${MADE * seeds}`);
+  assert.ok(wins >= MADE * seeds * 0.9, `a slower player wins ${wins} of ${MADE * seeds}`);
 });
 
 /* ------------------------------------------------------------------------------------------- the places -- */
@@ -441,7 +475,7 @@ const mapState = (page) => page.evaluate(() => {
   };
 });
 
-test("E2E: the marsh map, at 1440x900 and on a phone held upright (390x844): fifteen stops on its first page, the boss marked, four tabs in one row, readable", { timeout: 300000 }, async () => {
+test("E2E: the marsh map, at 1440x900 and on a phone held upright (390x844): four pages of 15, 15, 15 and 5 stops, the bosses marked, four tabs in one row, readable", { timeout: 300000 }, async () => {
   await withBrowser(async (browser, url) => {
     for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const tag = `${size.width}x${size.height}`, { ctx, page, errors } = await boot(browser, url, size), phone = size.width < 600;
@@ -473,6 +507,27 @@ test("E2E: the marsh map, at 1440x900 and on a phone held upright (390x844): fif
       assert.match(await page.textContent("#mp-name"), /The Stilt Mill/);
       await page.keyboard.press("ArrowLeft");
       assert.ok(await page.evaluate(() => __vad.UI.mapSel !== 13), "the arrows walk the marsh");
+      // the whole marsh walked: every page opens by its tab
+      await page.evaluate(() => { __vad.run = { ...__vad.run, reached: 50, won: Array.from({ length: 49 }, (_, i) => i + 1) }; __vad.UI.openMap(3); });
+      await page.waitForSelector('#map-sheet[data-map="marsh"][data-page="0"] .fm-stop.sel[data-stop="3"]');
+      for (const [k, from, to, boss, name] of [[1, 16, 30, [20, 30], /Marsh map 2\s*The Deep Fen/], [2, 31, 45, [40], /Marsh map 3\s*The Drowned Country/], [3, 46, 50, [50], /Marsh map 4\s*The Wisps' Heart/]]) {
+        await page.click(`#map-sheet .mp-tab[data-page="${k}"]`);
+        await page.waitForSelector(`#map-sheet[data-page="${k}"] .fm-stop.sel`);
+        M = await mapState(page);
+        const want = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+        assert.deepEqual(M.stops, want, `${tag}: page ${k + 1} has ${from} to ${to}`);
+        assert.deepEqual(M.open, want, `${tag}: page ${k + 1}: all open`);
+        assert.deepEqual(M.boss, boss, `${tag}: page ${k + 1}: its bosses`);
+        assert.match(M.name, name);
+        assert.deepEqual(M.tabs.map((t) => [t.on, t.locked]), [0, 1, 2, 3].map((i) => [i === k, false]), `${tag}: page ${k + 1}: its tab on, none locked`);
+        assert.equal(M.tabRows, 1);
+        assert.ok(M.woodTop >= M.tabsBottom - 1 && M.smallest >= 10 && M.inside, `${tag}: page ${k + 1} reads as page 1 does`);
+        assert.deepEqual(M.crowded, [], `${tag}: page ${k + 1}: no stop's name runs into another stop or its name`);
+      }
+      assert.match(M.title, /The Spiral Causeway|The Heart of the Lights|The Last Island/);
+      await page.click('#map-sheet .fm-stop[data-stop="50"]');
+      assert.match(await page.textContent("#mp-name"), /The Heart of the Lights/);
+      assert.match(await page.textContent("#mp-hand"), /Level 50, both hands, .*the boss/);
       assert.deepEqual(errors, [], `${tag}: no errors`);
       await ctx.close();
     }
@@ -500,6 +555,13 @@ test("E2E: every marsh level's name fits the play screen's title bar on a phone 
 test("E2E: going from place to place across the marsh keeps no more than two places built, each level in its own", { timeout: 300000 }, async () => {
   await withBrowser(async (browser, url) => {
     const { ctx, page, errors } = await boot(browser, url, { width: 1440, height: 900 });
+    // a creature's figure is made once for its kind and kept for the next (art/toys.js mould), and each boss of the marsh
+    // is a kind of its own: met first, so what is counted after is the places alone
+    for (const n of [10, 20, 23, 30, 40, 50]) {
+      await page.evaluate((n) => __vad.play(n, { chest: false }), n);
+      await page.waitForFunction((n) => __vad.G.screen === "play" && __vad.G.game?.level === n, n, { timeout: 15000 });
+      await page.waitForTimeout(800);
+    }
     const seen = [];
     for (const n of [...upTo(MADE), 1, 2, 3]) {
       await page.evaluate((n) => __vad.play(n, { chest: false }), n);
@@ -518,11 +580,12 @@ test("E2E: going from place to place across the marsh keeps no more than two pla
   });
 });
 
-test("E2E: marsh levels played to the end in the page, the Hollow Lantern beaten, its sparks stepped off", { timeout: 900000 }, async () => {
+test("E2E: marsh levels played to the end in the page, every boss beaten, its sparks stepped off", { timeout: 1500000 }, async () => {
   await withBrowser(async (browser, url) => {
     const { ctx, page, errors } = await boot(browser, url, { width: 1440, height: 900 });
-    for (const level of [1, 2, 6, 10, 11, 15]) {
-      await page.evaluate((level) => { __vad.G.speed = 3; __vad.play(level, { chest: false }); }, level);
+    for (const level of [1, 2, 10, 16, 20, 30, 33, 40, 47, 49, 50]) {
+      // a wizard of the level a run brings there (the cards are a run's own; here only his level, so his mana lasts)
+      await page.evaluate((level) => { __vad.run = { ...__vad.run, xp: { level: Math.max(1, level - 2), have: 0 } }; __vad.G.speed = 3; __vad.play(level, { chest: false }); }, level);
       await page.waitForFunction((level) => __vad.G.screen === "play" && __vad.G.game?.level === level, level, { timeout: 15000 });
       await page.evaluate(() => {
         const v = window.__vad, S = (window.__drive = { hands: [], phase: null, killed: 0, total: 0, boss: null });

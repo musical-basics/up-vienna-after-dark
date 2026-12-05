@@ -146,6 +146,10 @@ KIND.cuckoo = { col: "#ffd8a0", deep: "#6a3a1c", rgb: "255,216,160", tall: 560 *
 // and of Feux follets: the little will-o'-the-wisp (toys-marsh-figures.js), and the great wisps who are its bosses
 KIND.wisp = { col: "#b8ffd0", deep: "#2a8a6a", rgb: "184,255,208", tall: 150 * FIG, wide: 96 * FIG };
 KIND.lantern = { col: "#d8ffb0", deep: "#4a6a2a", rgb: "216,255,176", tall: 500 * FIG, wide: 260 * FIG, grand: true };
+KIND.candle = { col: "#fff2b0", deep: "#8a6a2a", rgb: "255,242,176", tall: 480 * FIG, wide: 260 * FIG, grand: true };
+KIND.wheel = { col: "#c8ffd8", deep: "#3a6a4a", rgb: "200,255,216", tall: 440 * FIG, wide: 420 * FIG, grand: true };
+KIND.queen = { col: "#ffd8f0", deep: "#6a3a6a", rgb: "255,216,240", tall: 520 * FIG, wide: 280 * FIG, grand: true };
+KIND.greatwisp = { col: "#b8ffd0", deep: "#2a8a6a", rgb: "184,255,208", tall: 520 * FIG, wide: 320 * FIG, grand: true };
 export const resolvePlace = (place) => {
   if (place && CONFIG.ledges?.places?.[place] && CONFIG.lamps?.[place]) return place;
   if (place && place !== "street") console.error(`Unknown place "${place}", falling back to "street"`);

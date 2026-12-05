@@ -191,6 +191,11 @@ export const CONFIG = {
     // Music Box does, a bar at a time, each with more of its own. lantern: the Hollow Lantern, level 10
     wisp:      { name: "Will-o'-the-wisp", hp: 10, speed: 52, reach: 78, hit: 7, every: 2.4, windup: 0.45, depth: 0.3, exp: 17, coins: [2, 3], float: { height: 58, bob: 14, glide: 470 }, blink: { every: 3.0, time: 0.55, far: 140, side: 0.4 } },
     lantern:   { name: "The Hollow Lantern", hp: 900, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 380, coins: [28, 28], boss: true, body: 80 },
+    // and the four after it, each stronger: the Fen Candle (20), the Wisp Wheel (30), the Lantern Queen (40), the Great Wisp (50)
+    candle:    { name: "The Fen Candle", hp: 1500, speed: 0, reach: 120, hit: 16, every: 3, windup: 0.9, depth: 0.1, exp: 460, coins: [32, 32], boss: true, body: 80 },
+    wheel:     { name: "The Wisp Wheel", hp: 3200, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 540, coins: [36, 36], boss: true, body: 90 },
+    queen:     { name: "The Lantern Queen", hp: 4200, speed: 0, reach: 120, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 620, coins: [40, 40], boss: true, body: 80 },
+    greatwisp: { name: "The Great Wisp", hp: 6000, speed: 0, reach: 130, hit: 19, every: 3, windup: 0.9, depth: 0.1, exp: 760, coins: [48, 48], boss: true, body: 90 },
     operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
     baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
     king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
@@ -254,6 +259,34 @@ export const CONFIG = {
     lantern: { every: [4, 5], rest: 2.2, snap: { near: 150, depth: 0.3, windup: 0.7, every: 2.4, hit: 15 }, phases: [
       { keep: 520, speed: 40, every: 3.8, windup: 1.15, notes: 1, spread: 0.3, most: 3, note: { speed: 230, hit: 12, depth: 0.12, life: 1250 } },
       { keep: 500, speed: 50, every: 3.2, windup: 0.95, notes: 2, spread: 0.3, most: 4, note: { speed: 270, hit: 12, depth: 0.12, life: 1250 } },
+    ] },
+    // the Fen Candle (20): its wax drips, and where a drop will fall a ring is marked round you (drops)
+    candle: { every: [3, 4], rest: 2.0, snap: { near: 150, depth: 0.3, windup: 0.65, every: 2.2, hit: 16 }, phases: [
+      { keep: 520, speed: 44, every: 3.0, windup: 1.0, notes: 1, spread: 0.3, most: 3, note: { speed: 280, hit: 13, depth: 0.12, life: 1250 },
+        drops: { first: 4.0, every: 5.0, n: 2, mark: 0.95, near: 95, depth: 0.17, apart: 190, hit: 13 } },
+      { keep: 500, speed: 54, every: 2.6, windup: 0.9, notes: 2, spread: 0.3, most: 4, note: { speed: 320, hit: 13, depth: 0.12, life: 1250 },
+        drops: { first: 3.0, every: 4.2, n: 3, mark: 0.85, near: 95, depth: 0.17, apart: 190, hit: 14 } },
+    ] },
+    // the Wisp Wheel (30): drops too, and it goes out and lights again on the other side of you (blink)
+    wheel: { every: [3, 4], rest: 1.9, snap: { near: 160, depth: 0.32, windup: 0.6, every: 2.0, hit: 17 }, phases: [
+      { keep: 520, speed: 48, every: 3.2, windup: 0.95, notes: 2, spread: 0.3, most: 4, note: { speed: 290, hit: 14, depth: 0.12, life: 1250 },
+        drops: { first: 4.5, every: 5.0, n: 2, mark: 0.85, near: 95, depth: 0.17, apart: 180, hit: 14 }, blink: { every: 9, time: 1.1, side: 0.85 } },
+      { keep: 500, speed: 58, every: 2.7, windup: 0.85, notes: 3, spread: 0.34, most: 6, note: { speed: 330, hit: 14, depth: 0.12, life: 1250 },
+        drops: { first: 3.0, every: 4.0, n: 3, mark: 0.8, near: 95, depth: 0.17, apart: 180, hit: 15 }, blink: { every: 7, time: 0.9, side: 0.8 } },
+    ] },
+    // the Lantern Queen (40): drops, and little wisps called to her, each singing a note of its own (calls)
+    queen: { every: [3, 4], rest: 1.8, snap: { near: 160, depth: 0.32, windup: 0.6, every: 2.0, hit: 18 }, phases: [
+      { keep: 520, speed: 50, every: 3.0, windup: 0.9, notes: 2, spread: 0.3, most: 4, note: { speed: 310, hit: 15, depth: 0.12, life: 1250 },
+        drops: { first: 5.0, every: 5.0, n: 2, mark: 0.8, near: 95, depth: 0.17, apart: 180, hit: 15 }, calls: { first: 6, every: 10, n: 2, most: 3 } },
+      { keep: 500, speed: 60, every: 2.6, windup: 0.8, notes: 3, spread: 0.3, most: 5, note: { speed: 340, hit: 15, depth: 0.12, life: 1250 },
+        drops: { first: 3.0, every: 4.0, n: 3, mark: 0.75, near: 95, depth: 0.17, apart: 180, hit: 16 }, calls: { first: 3, every: 8, n: 2, most: 4 } },
+    ] },
+    // the Great Wisp (50): all of it, more often
+    greatwisp: { every: [3, 4], rest: 1.7, snap: { near: 170, depth: 0.34, windup: 0.55, every: 1.9, hit: 19 }, phases: [
+      { keep: 520, speed: 52, every: 2.8, windup: 0.85, notes: 2, spread: 0.3, most: 5, note: { speed: 330, hit: 14, depth: 0.12, life: 1250 },
+        drops: { first: 4.0, every: 4.5, n: 3, mark: 0.8, near: 95, depth: 0.17, apart: 170, hit: 16 }, blink: { every: 9, time: 1.0, side: 0.85 }, calls: { first: 7, every: 11, n: 2, most: 3 } },
+      { keep: 500, speed: 62, every: 2.6, windup: 0.75, notes: 3, spread: 0.32, most: 6, note: { speed: 360, hit: 13, depth: 0.12, life: 1250 },
+        drops: { first: 2.5, every: 3.6, n: 3, mark: 0.72, near: 100, depth: 0.17, apart: 170, hit: 17 }, blink: { every: 7, time: 0.8, side: 0.8 }, calls: { first: 3, every: 8, n: 3, most: 4 } },
     ] },
     cuckoo: { every: [3, 4], rest: 2.0, snap: { near: 150, depth: 0.3, windup: 0.65, every: 2.2, hit: 16 }, phases: [
       { keep: 520, speed: 44, every: 3.5, windup: 1.05, notes: 1, spread: 0.3, most: 3, note: { speed: 260, hit: 13, depth: 0.12, life: 1250 },

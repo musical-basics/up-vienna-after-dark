@@ -11,7 +11,7 @@ import { say, clamp, alive, gainNotes, spawnOne, widthOf } from "../core.js";
 import * as box from "./music-box.js";
 import { warn, unwarn, strike, grown, rate } from "./kit.js";
 
-export const KINDS = ["lantern"];
+export const KINDS = ["lantern", "candle", "wheel", "queen", "greatwisp"];
 const C_ = (g, e) => g.cfg.boss[e.kind];
 const F_ = (g, e) => C_(g, e).phases[e.boss.phase - 1];
 
@@ -114,6 +114,30 @@ export const WORDS = {
     tip: "A bar at a time, out of order. <span>Step off the line</span> a spark rolls along",
     rage: ["The lantern flares", "Two sparks at a time"],
     end: "It gutters, and goes out",
+  },
+  candle: {
+    enter: "Something tall is burning on the water",
+    tip: "A bar at a time. <span>Step off the line</span>, and <span>out of the ring</span> where its wax will fall",
+    rage: ["The candle roars up", "Two sparks, and more wax"],
+    end: "It burns down to nothing",
+  },
+  wheel: {
+    enter: "The mill's wheel comes rolling",
+    tip: "A bar at a time. It goes out, and <span>lights again on your other side</span>",
+    rage: ["The wheel spins faster", "Three sparks at a time"],
+    end: "It rolls into the mere, and sinks",
+  },
+  queen: {
+    enter: "The court bows: the Lantern Queen",
+    tip: "A bar at a time. <span>Play a little wisp's note</span> before it reaches you",
+    rage: ["Her crown flares", "Three sparks, and more of hers"],
+    end: "Her lanterns go out one by one",
+  },
+  greatwisp: {
+    enter: "Every light in the marsh is turning toward you",
+    tip: "Everything at once: <span>step off the lines, out of the rings</span>, and sing to the little ones",
+    rage: ["The Great Wisp blazes", "All of the marsh's light at once"],
+    end: "The lights go home",
   },
 };
 // game.js asks here first: true when the event was a marsh boss's and has been heard

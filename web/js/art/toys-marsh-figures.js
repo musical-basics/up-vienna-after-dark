@@ -6,10 +6,10 @@
 import { T, Solid, weld, toon, outline } from "./toys-kit.js";
 import { eyes, BLACK, WHITE } from "./toys-figures.js";
 import { TAU, PI, clamp, smooth } from "./kit.js";
-import { KINDS } from "../bosses/wisp.js";
 
 const MINT = "#8affc0", PALE = "#d8ffe4", CORE = "#f4fff0", DEEPG = "#2a8a6a";
 const TIN = "#3a404c", TIN2 = "#565e6e", BRASS = "#c8a050", REED = "#2c3328", MOSS = "#4f7a3a";
+const TALLOW = "#f2ead2", TALLOW2 = "#e4d8b8", MILLW = "#6a4a2e", MILLW2 = "#5a3e26", IRONW = "#2a2a34", GOWN = "#2a3a4a", GOWN2 = "#3a4a5a", REEDQ = "#6a7a4a";
 
 // a flame: a teardrop that leans back as it goes up (x forward, y up)
 const flame = (s, col, k, o = {}) => s.lathe(col, [[0.001, -0.3 * k], [0.2 * k, -0.24 * k], [0.3 * k, -0.04 * k], [0.29 * k, 0.16 * k], [0.2 * k, 0.38 * k], [0.09 * k, 0.58 * k], [0.001, 0.72 * k]], { seg: 20, ...o });
@@ -80,6 +80,89 @@ export const PLANS_W = {
     } },
     // the ring on top it hung from, once
     ring: { at: [0, 2.6, 0], parent: "body", make(s) { s.ring(TIN2, 0, 0.26, 0, 0.26, 0.04, { r: [0, 0, 0] }); s.ball(BRASS, 0, 0, 0, 0.06); } },
+  },  // THE FEN CANDLE (level 20): a stub of tallow as tall as a house, run with drips, standing in a brass dish shaped
+  // like a lily pad; its flame is a wisp with a face, and where its wax falls a ring is marked
+  candle: {
+    dish: { at: [0, 0.12, 0], make(s) {
+      s.cyl(BRASS, [0, -0.08, 0], [0, 0.1, 0], 1.15, 1.05, { seg: 16 });
+      s.cyl("#3f7a44", [0, 0.1, 0], [0, 0.14, 0], 1.18, 1.18, { seg: 16 }); s.box("#1e3a24", 0.95, 0.13, 0, 0.5, 0.05, 0.12, { r: [0, 0.2, 0] });
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; s.cyl("#2f6a3c", [Math.cos(a) * 0.3, 0.15, Math.sin(a) * 0.3], [Math.cos(a) * 1.05, 0.15, Math.sin(a) * 1.05], 0.02, 0.02, { seg: 4 }); }
+      s.ring(BRASS, 0, 0.1, 0, 1.12, 0.05, { r: [PI / 2, 0, 0] });
+    } },
+    body: { at: [0, 0.26, 0], parent: "dish", make(s) {
+      s.cyl(TALLOW, [0, 0, 0], [0, 2.3, 0], 0.62, 0.66, { seg: 14 });
+      s.cyl(TALLOW2, [0, 2.28, 0], [0, 2.36, 0], 0.5, 0.6, { seg: 14 });
+      for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + 0.3, len = 0.4 + ((i * 7) % 5) * 0.22; s.pill(i % 2 ? TALLOW2 : TALLOW, [Math.cos(a) * 0.62, 2.3, Math.sin(a) * 0.62], [Math.cos(a) * 0.66, 2.3 - len, Math.sin(a) * 0.66], 0.08); s.ball(TALLOW, Math.cos(a) * 0.67, 2.3 - len, Math.sin(a) * 0.67, 0.1); }
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; s.add(new T.IcosahedronGeometry(1, 0), TALLOW2, { p: [Math.cos(a) * 0.8, 0.05, Math.sin(a) * 0.8], s: [0.24, 0.1, 0.2] }); }
+      s.cyl("#2a2018", [0, 2.34, 0], [0, 2.62, 0], 0.04, 0.03, { seg: 5 });
+    } },
+    flame: { at: [0, 3.0, 0], parent: "body", make(s) {
+      flame(s, "#fff2b0", 1.25, { glow: true });
+      s.ball("#ffffff", 0.14, -0.16, 0, [0.22, 0.2, 0.26], { glow: true });
+      for (const k of [-1, 1]) { s.ball(BLACK, 0.3, 0.14, 0.14 * k, [0.05, 0.11, 0.08]); s.ball(WHITE, 0.34, 0.19, 0.12 * k, [0.02, 0.03, 0.03]); }
+      s.tube(DEEPG, [[0.32, -0.1, 0.1], [0.36, -0.16, 0], [0.32, -0.1, -0.1]], 0.02, { seg: 8 });
+    } },
+    licks: { at: [0, 3.86, 0], parent: "body", make(s) { lick(s, "#fff2b0", 0, 0, 0, 0.5, 0.14, 0.2, { glow: true }); lick(s, "#ffe6a0", 0.06, -0.1, 0.12, 0.3, 0.08, -0.3, { glow: true }); } },
+  },
+  // THE WISP WHEEL (level 30): the drowned mill's own wheel, come out of the water to roll about the marsh, a little
+  // light riding in every bucket and a great wisp's face in its hub
+  wheel: {
+    wheel: { at: [0, 2.0, 0], make(s) {
+      for (const z of [-0.42, 0.42]) { s.ring(MILLW, 0, 0, z, 1.85, 0.1, {}); s.ring(MILLW2, 0, 0, z, 0.55, 0.08, {}); }
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU, c = Math.cos(a), si = Math.sin(a);
+        for (const z of [-0.42, 0.42]) s.cyl(MILLW2, [c * 0.55, si * 0.55, z], [c * 1.82, si * 1.82, z], 0.05, 0.05, { seg: 5 });
+        s.box(MILLW, c * 1.95, si * 1.95, 0, 0.36, 0.06, 1.0, { r: [0, 0, a] });
+        s.add(new T.IcosahedronGeometry(1, 0), i % 3 ? "#c8ffd8" : "#fff2b0", { p: [c * 1.65, si * 1.65, 0], s: [0.11, 0.13, 0.11], glow: true });
+      }
+      s.cyl(IRONW, [0, 0, -0.7], [0, 0, 0.7], 0.14, 0.14, { seg: 10 });
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; s.add(new T.IcosahedronGeometry(1, 0), MOSS, { p: [Math.cos(a) * 1.8, Math.sin(a) * 1.8, 0.45], s: [0.16, 0.08, 0.1] }); }
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.4; s.cyl("#4f7a44", [Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0.3], [Math.cos(a) * 2.0, Math.sin(a) * 1.9 - 0.4, 0.3], 0.015, 0.01, { seg: 3 }); }
+    } },
+    hub: { at: [0, 2.0, 0], make(s) {
+      s.ball("#b8ffd0", 0, 0, 0, [0.5, 0.5, 0.36], { glow: true });
+      for (const k of [-1, 1]) { s.ball(BLACK, 0.24, 0.12, 0.17 * k, [0.06, 0.12, 0.09]); s.ball(WHITE, 0.29, 0.17, 0.15 * k, [0.02, 0.03, 0.03]); }
+      s.ball(DEEPG, 0.3, -0.16, 0, [0.04, 0.07, 0.12]);
+    } },
+  },
+  // THE LANTERN QUEEN (level 40): a lady of the marsh in a gown of reeds and mist, her head a lantern with a wisp in it,
+  // a crown of little flames; on her long arms two lanterns on chains, and the little wisps come when she calls
+  queen: {
+    gown: { at: [0, 0, 0], make(s) {
+      s.lathe(GOWN, [[0.001, 0], [1.1, 0], [1.05, 0.2], [0.8, 0.9], [0.5, 1.8], [0.36, 2.5], [0.001, 2.6]], { seg: 16 });
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; s.cone(i % 2 ? REEDQ : GOWN2, [Math.cos(a) * 1.0, 0.05, Math.sin(a) * 1.0], [Math.cos(a) * 0.5, 1.7 + (i % 3) * 0.2, Math.sin(a) * 0.5], 0.07, { seg: 3 }); }
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.2; s.add(new T.IcosahedronGeometry(1, 0), "#d8ffe0", { p: [Math.cos(a) * 1.08, 0.18, Math.sin(a) * 1.08], s: [0.07, 0.09, 0.07], glow: true }); }
+    } },
+    body: { at: [0, 2.5, 0], make(s) {
+      s.lathe(GOWN2, [[0.001, 0], [0.38, 0], [0.42, 0.4], [0.34, 0.8], [0.22, 1.0], [0.001, 1.02]], { seg: 14 });
+      s.ring(BRASS, 0, 0.6, 0, 0.36, 0.035, { r: [PI / 2, 0, 0] }); for (const k of [-1, 1]) s.ball(GOWN, 0, 0.92, 0.3 * k, [0.18, 0.12, 0.18]);
+    } },
+    head: { at: [0, 3.55, 0], make(s) {
+      s.cyl(IRONW, [0, -0.05, 0], [0, 0.0, 0], 0.32, 0.36, { seg: 8 });
+      for (const x of [-0.26, 0.26]) for (const z of [-0.26, 0.26]) s.cyl(IRONW, [x, 0, z], [x * 0.9, 0.7, z * 0.9], 0.03, 0.03, { seg: 4 });
+      flame(s, "#d8ffe0", 0.62, { glow: true, p: [0, 0.3, 0] });
+      for (const k of [-1, 1]) s.ball(BLACK, 0.2, 0.42, 0.09 * k, [0.035, 0.07, 0.05]);
+      s.ball(DEEPG, 0.2, 0.26, 0, [0.03, 0.03, 0.06]);
+      s.cone(IRONW, [0, 0.7, 0], [0, 0.9, 0], 0.38, { seg: 8 });
+    } },
+    crown: { at: [0, 4.5, 0], make(s) { s.ring(BRASS, 0, 0, 0, 0.3, 0.04, { r: [PI / 2, 0, 0] }); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; lick(s, i % 2 ? "#ffd8f0" : "#d8ffe0", Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3, 0.3, 0.06, 0, { glow: true }); } } },
+    armF: { at: [0.05, 3.3, 0.36], make(s) { s.tube(GOWN2, [[0, 0, 0], [0.4, -0.3, 0.2], [0.8, -0.1, 0.25]], 0.07, { seg: 8 }); s.cyl(IRONW, [0.82, -0.12, 0.25], [0.82, -0.6, 0.25], 0.012, 0.012, { seg: 4 }); s.box("#ffd8f0", 0.82, -0.75, 0.25, 0.18, 0.24, 0.18, { glow: true }); s.cone(IRONW, [0.82, -0.62, 0.25], [0.82, -0.5, 0.25], 0.14, { seg: 4 }); } },
+    armB: { at: [0.05, 3.3, -0.36], make(s) { s.tube(GOWN2, [[0, 0, 0], [0.35, -0.35, -0.2], [0.7, -0.2, -0.25]], 0.07, { seg: 8 }); s.cyl(IRONW, [0.72, -0.22, -0.25], [0.72, -0.7, -0.25], 0.012, 0.012, { seg: 4 }); s.box("#d8ffe0", 0.72, -0.85, -0.25, 0.18, 0.24, 0.18, { glow: true }); s.cone(IRONW, [0.72, -0.72, -0.25], [0.72, -0.6, -0.25], 0.14, { seg: 4 }); } },
+  },
+  // THE GREAT WISP (level 50): where the little lights come from. A flame as big as a tree, with a face, and round it
+  // the lights of the whole marsh going round and round
+  greatwisp: {
+    tail: { at: [0, 0.5, 0], make(s) { for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; s.add(new T.IcosahedronGeometry(1, 1), i % 2 ? "#d8ffe4" : "#8affc0", { p: [Math.cos(a) * 0.3 - 0.2, -0.1 - i * 0.07, Math.sin(a) * 0.3], s: [0.12 - i * 0.008, 0.12 - i * 0.008, 0.12 - i * 0.008], glow: true }); } } },
+    body: { at: [0, 1.9, 0], make(s) {
+      flame(s, "#b8ffd0", 2.6, { glow: true });
+      s.ball(CORE, 0.3, -0.36, 0, [0.5, 0.46, 0.56], { glow: true });
+      for (const k of [-1, 1]) { s.ball(WHITE, 0.62, 0.32, 0.28 * k, [0.12, 0.22, 0.2]); s.ball(BLACK, 0.72, 0.3, 0.27 * k, [0.07, 0.15, 0.12]); s.ball(WHITE, 0.78, 0.38, 0.24 * k, [0.025, 0.04, 0.04]); s.box(DEEPG, 0.7, 0.62, 0.28 * k, 0.04, 0.05, 0.3, { r: [-0.35 * k, 0, 0] }); }
+      s.ball(DEEPG, 0.7, -0.16, 0, [0.06, 0.12, 0.2]);
+    } },
+    tip: { at: [0, 3.7, 0], make(s) { lick(s, "#b8ffd0", 0, 0, 0, 0.9, 0.3, 0.35, { glow: true }); lick(s, PALE, 0.15, -0.15, 0.25, 0.6, 0.16, -0.2, { glow: true }); lick(s, PALE, 0.05, -0.2, -0.28, 0.55, 0.14, 0.6, { glow: true }); } },
+    armF: { at: [0.1, 2.0, 0.7], make(s) { lick(s, "#8affc0", 0, 0, 0, 0.8, 0.18, -1.1, { glow: true }); s.ball(PALE, 0.72, 0.28, 0.06, 0.1, { glow: true }); } },
+    armB: { at: [0.1, 2.0, -0.7], make(s) { lick(s, "#8affc0", 0, 0, 0, 0.75, 0.17, -1.0, { glow: true }); } },
+    ring: { at: [0, 2.0, 0], make(s) { for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; s.add(new T.IcosahedronGeometry(1, 0), ["#c8ffd8", "#a8f0ff", "#fff2b0", "#d0c8ff"][i % 4], { p: [Math.cos(a) * 1.9, Math.sin(a * 2) * 0.25, Math.sin(a) * 1.4], s: [0.1, 0.12, 0.1], glow: true }); } } },
   },
 };
 // a heron's leg, the knee behind: thigh, shin, three long toes and one back
@@ -91,12 +174,12 @@ function leg(s, k) {
   for (const d of [-0.16, 0, 0.16]) s.cyl(REED, [0.04, -1.58, 0.06 * k], [0.36, -1.6, 0.06 * k + d], 0.025, 0.02, { seg: 5 });
   s.cyl(REED, [0.04, -1.58, 0.06 * k], [-0.18, -1.6, 0.06 * k], 0.022, 0.018, { seg: 5 });
 }
-export const SCALE_W = { wisp: 1.0, lantern: 1.12 };
+export const SCALE_W = { wisp: 1.0, lantern: 1.12, candle: 1.12, wheel: 1.1, queen: 1.08, greatwisp: 1.12 };
 export const GHOSTLY_W = { wisp: 0.86 };
 
 const rest = (j) => j.userData.rest;
 const bossOf = (f, a) => f.game?.enemies?.find((e) => e.id === a.id) || null;
-const GREEN = new T.Color("#5aff9a");
+const GREEN = new T.Color("#5aff9a"), AMBER = new T.Color("#ffb040"), PINK = new T.Color("#ff8ad0");
 export const CAST_W = {
   // it bobs, flickers, leans the way it drifts; it fades when it goes, and lights again nearer
   wisp(a, t, J, f, M) {
@@ -128,6 +211,58 @@ export const CAST_W = {
     J.ring.rotation.x = Math.sin(tt * 2.3) * 0.3 + kick * 0.5; J.ring.rotation.z = Math.sin(tt * 1.7) * 0.15;
     if (rage > 0.02) t.body.emissive.add(GREEN.clone().multiplyScalar(rage * (0.12 + Math.sin(tt * 7) * 0.05)));
     if (f.dt > 0 && Math.random() < (0.25 + wind * 0.6 + rage * 0.3) * glow) { J.licks.getWorldPosition(M.tmp); M.dust(M.tmp.x + (Math.random() - 0.5) * 0.5, M.tmp.y + 0.3, M.tmp.z + (Math.random() - 0.5) * 0.5, { vx: (Math.random() - 0.5) * 0.4, vy: 0.6 + Math.random() * 0.6, s: 0.22, col: Math.random() < 0.5 ? MINT : "#f4ffb0", life: 0.9, drag: 0.5 }); }
+  },  // it sways in its dish, its flame flickers and looks about; winding up, the flame swells and leans back; it dips
+  // when it stamps; it flares when angry, and it gutters out when it goes (a candle never goes, but the others do)
+  candle(a, t, J, f, M) {
+    const e = bossOf(f, a), B = e?.boss, tt = f.t, lit = B ? B.lid ?? 1 : 1, wind = B && B.wind >= 0 ? 1 - B.wind / (B.windup || 1) : 0, rage = a.rage || 0, kick = B && B.kick >= 0 ? 1 - B.kick / 0.7 : 0;
+    J.dish.rotation.z = Math.sin(tt * 1.3) * 0.03; J.dish.rotation.x = Math.sin(tt * 0.9) * 0.03; t.root.position.y = Math.sin(tt * 1.6) * 0.04 - smooth(kick) * 0.12;
+    J.body.rotation.z = Math.sin(tt * 1.7) * 0.03 - wind * 0.08 + kick * 0.12;
+    const glow = 0.25 + 0.75 * smooth(lit), big = glow * (1 + Math.sin(tt * 11) * 0.05 + Math.sin(tt * 6.7) * 0.05 + wind * 0.35 + rage * 0.2);
+    J.flame.scale.set(big, big * (1 + Math.sin(tt * 9) * 0.06), big); J.flame.rotation.y = Math.sin(tt * 0.7) * 0.4; J.flame.rotation.z = Math.sin(tt * 2.3) * 0.06 + wind * 0.25;
+    J.licks.scale.set(big, big * (1 + Math.sin(tt * 8.3) * 0.25 + wind * 0.5), big); J.licks.rotation.z = Math.sin(tt * 6.2) * 0.2; J.licks.position.y = rest(J.licks).y + (big - 1) * 0.6;
+    if (rage > 0.02) t.body.emissive.add(AMBER.clone().multiplyScalar(rage * (0.1 + Math.sin(tt * 7) * 0.04)));
+    if (f.dt > 0 && Math.random() < (0.3 + wind * 0.6) * glow) { J.licks.getWorldPosition(M.tmp); M.dust(M.tmp.x + (Math.random() - 0.5) * 0.4, M.tmp.y + 0.3, M.tmp.z, { vx: (Math.random() - 0.5) * 0.3, vy: 0.7 + Math.random() * 0.5, s: 0.2, col: Math.random() < 0.5 ? "#fff2b0" : "#ffd080", life: 0.8, drag: 0.5 }); }
+  },
+  // it rolls as it goes, faster when it winds up; its hub's face stays upright and looks at you; it goes dark and small
+  // when it goes out, and lights again where it comes back
+  wheel(a, t, J, f, M) {
+    const e = bossOf(f, a), B = e?.boss, tt = f.t, lit = B ? B.lid ?? 1 : 1, wind = B && B.wind >= 0 ? 1 - B.wind / (B.windup || 1) : 0, rage = a.rage || 0, kick = B && B.kick >= 0 ? 1 - B.kick / 0.7 : 0;
+    a.faint = (a.faint || 0) + ((B && B.gone >= 0 ? 1 : 0) - (a.faint || 0)) * Math.min(1, f.dt * 7);
+    const turn = (J.wheel.userData.turn = (J.wheel.userData.turn || 0) - f.dt * (a.vx * 0.012 + 0.25 + wind * 4 + rage * 1.2 + kick * 6));
+    J.wheel.rotation.z = turn; t.root.position.y = Math.abs(Math.sin(turn * 6)) * 0.03;
+    const g = (0.3 + 0.7 * smooth(lit)) * (1 + Math.sin(tt * 7) * 0.05 + wind * 0.2);
+    J.hub.scale.setScalar(g); J.hub.rotation.y = Math.sin(tt * 0.8) * 0.3;
+    t.root.scale.multiplyScalar(Math.max(0.02, 1 - a.faint * 0.95));
+    if (rage > 0.02) t.body.emissive.add(GREEN.clone().multiplyScalar(rage * (0.12 + Math.sin(tt * 7) * 0.05)));
+    if (f.dt > 0 && Math.random() < 0.3 + wind * 0.5) { const an = turn + Math.random() * TAU; M.dust(M.wx(a.x) + Math.cos(an) * 1.9 * 1.1, 2.0 + Math.sin(an) * 1.9 * 1.1, M.wz(a.z) + 0.3, { vy: 0.4, s: 0.2, col: Math.random() < 0.5 ? MINT : "#fff2b0", life: 0.6, drag: 0.5 }); }
+  },
+  // she glides, her gown swaying; her lanterns swing on their chains; she lifts them high to wind up; her
+  // crown flares when she is angry
+  queen(a, t, J, f, M) {
+    const e = bossOf(f, a), B = e?.boss, tt = f.t, lit = B ? B.lid ?? 1 : 1, wind = B && B.wind >= 0 ? 1 - B.wind / (B.windup || 1) : 0, rage = a.rage || 0, kick = B && B.kick >= 0 ? 1 - B.kick / 0.7 : 0;
+    J.gown.rotation.y = Math.sin(tt * 0.9) * 0.08; J.gown.scale.set(1 + Math.sin(tt * 1.7) * 0.02, 1, 1 + Math.cos(tt * 1.7) * 0.02);
+    t.root.position.y = Math.sin(tt * 1.2) * 0.05; J.body.rotation.z = Math.sin(tt * 1.1) * 0.04 - wind * 0.1 + kick * 0.15;
+    J.head.rotation.set(Math.sin(tt * 1.3) * 0.06, Math.sin(tt * 0.7) * 0.25, wind * 0.1 - kick * 0.15);
+    const g = 0.3 + 0.7 * smooth(lit); J.crown.scale.set(g, g * (1 + Math.sin(tt * 9) * 0.15 + rage * 0.5 + wind * 0.3), g); J.crown.rotation.y = tt * 0.6;
+    const up = wind;
+    J.armF.rotation.z = Math.sin(tt * 1.6) * 0.12 + up * 1.0 - kick * 0.6; J.armF.rotation.x = Math.sin(tt * 2.1) * 0.1;
+    J.armB.rotation.z = Math.sin(tt * 1.4 + 1) * 0.12 + up * 0.8; J.armB.rotation.x = -Math.sin(tt * 1.9) * 0.1;
+    if (rage > 0.02) t.body.emissive.add(PINK.clone().multiplyScalar(rage * (0.1 + Math.sin(tt * 7) * 0.04)));
+    if (f.dt > 0 && Math.random() < 0.25 + up * 0.6) { J.crown.getWorldPosition(M.tmp); M.dust(M.tmp.x + (Math.random() - 0.5) * 0.6, M.tmp.y + 0.2, M.tmp.z, { vy: 0.6, s: 0.2, col: Math.random() < 0.5 ? "#ffd8f0" : MINT, life: 0.8, drag: 0.5 }); }
+  },
+  // it floats and bobs, its lights going round it; it swells to wind up; it goes out to a spark and lights again
+  greatwisp(a, t, J, f, M) {
+    const e = bossOf(f, a), B = e?.boss, tt = f.t, lit = B ? B.lid ?? 1 : 1, wind = B && B.wind >= 0 ? 1 - B.wind / (B.windup || 1) : 0, rage = a.rage || 0, kick = B && B.kick >= 0 ? 1 - B.kick / 0.7 : 0;
+    a.faint = (a.faint || 0) + ((B && B.gone >= 0 ? 1 : 0) - (a.faint || 0)) * Math.min(1, f.dt * 7);
+    t.root.position.y = 0.25 + Math.sin(tt * 1.4) * 0.12; t.root.rotation.z = Math.sin(tt * 0.9) * 0.05 - wind * 0.1 + kick * 0.12;
+    const g = (0.3 + 0.7 * smooth(lit)) * (1 + Math.sin(tt * 5) * 0.04 + wind * 0.15 + rage * 0.1);
+    J.body.scale.set(g, g * (1 + Math.sin(tt * 3.3) * 0.04), g); J.body.rotation.y = Math.sin(tt * 0.6) * 0.25;
+    J.tip.scale.set(g, g * (1 + Math.sin(tt * 7) * 0.2 + wind * 0.4), g); J.tip.rotation.z = Math.sin(tt * 4.6) * 0.2; J.tip.position.y = rest(J.tip).y * (0.4 + 0.6 * g);
+    J.armF.rotation.z = Math.sin(tt * 2) * 0.25 + wind * 1.0 - kick * 1.2; J.armB.rotation.z = Math.sin(tt * 2.3 + 1) * 0.25 + wind * 0.8;
+    J.ring.rotation.y = tt * (0.8 + rage * 0.8 + wind); J.ring.rotation.x = Math.sin(tt * 0.5) * 0.2; J.ring.scale.setScalar(0.8 + 0.2 * g + Math.sin(tt * 2) * 0.03);
+    J.tail.rotation.y = tt * 2.5;
+    t.root.scale.multiplyScalar(Math.max(0.02, 1 - a.faint * 0.95));
+    if (f.dt > 0 && Math.random() < 0.5 + wind * 0.4) { J.tip.getWorldPosition(M.tmp); M.dust(M.tmp.x + (Math.random() - 0.5) * 1.2, M.tmp.y, M.tmp.z + (Math.random() - 0.5) * 0.6, { vy: 0.8 + Math.random() * 0.6, s: 0.26, col: ["#c8ffd8", "#a8f0ff", "#fff2b0", "#d0c8ff"][Math.floor(Math.random() * 4)], life: 1.0, drag: 0.5 }); }
   },
 };
 
@@ -155,7 +290,7 @@ export function createMarshBosses({ scene, dust, wx, wz, LANES }) {
     ns = 0;
     const g = f.game;
     if (!g) return;
-    const e = g.enemies.find((o) => KINDS.includes(o.kind) && o.hp > 0 && o.boss);
+    const e = g.enemies.find((o) => o.kind !== "wisp" && PLANS_W[o.kind] && o.hp > 0 && o.boss);       // (the marsh's bosses: every one drawn here but the little wisp)
     if (!e || (e.boss.state !== "fight" && e.boss.state !== "rage")) return;
     const B = e.boss, F = g.cfg.boss[e.kind].phases[B.phase - 1], d = e.x > g.wizard.x ? -1 : 1;
     if (B.wind >= 0) { const k = 1 - B.wind / (B.windup || 1); for (const z of B.lanes) strip(e.x + d * 90, e.x + d * (90 + F.note.life * Math.min(1, k * 1.4)), z, F.note.depth, 0.2 + k * 0.7); }

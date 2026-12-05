@@ -133,7 +133,8 @@ export function playLevel(cfg, n, { beat = 0.42, react = 0.55, seed = 3, most = 
     if (g.hand !== hand) { out.switches++; hand = g.hand; }
     for (const ev of core.drain(g)) {
       if (ev.type === "boss-pull") out.pulls++;
-      if (ev.type === "hurt") out.hurt++;
+      if (ev.type === "hurt") { out.hurt++; const by = g.enemies.find((o) => o.id === ev.enemy)?.kind || ev.by || "?"; (out.by ||= {})[by] = ((out.by[by] || 0) + ev.taken); }
+      if (ev.type === "mb-hit" || (ev.type === "wl-ember" && ev.hit)) (out.boss ||= {})[ev.type] = (out.boss[ev.type] || 0) + 1;
       if (ev.type === "hit" && boss && ev.enemy === boss.id) out.bossHits++;
     }
   }

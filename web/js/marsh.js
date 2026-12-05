@@ -36,6 +36,44 @@ export const MARSH = {
   stiltmill: { name: "The Stilt Mill", shape: "e", things: ["sack", "gear", "lantern", "cat"] },
   hummocks: { name: "Moss Hummocks", shape: "b", things: ["pot", "lantern", "cat", "urn"] },
   fireflyfair: { name: "The Firefly Fair", shape: "d", things: ["balloon", "lantern", "crate", "cat"] },
+  // map 2, the deep fen (16 to 30)
+  sunkenchapel: { name: "The Sunken Chapel", shape: "c", things: ["urn", "lantern", "cat", "urn"] },
+  bogoak: { name: "The Bog Oak", shape: "a", things: ["lantern", "basket", "cat", "pot"] },
+  mistpools: { name: "Mist Pools", shape: "b", things: ["lantern", "crate", "cat", "lantern"] },
+  cranberry: { name: "The Cranberry Bog", shape: "d", things: ["basket", "basket", "lantern", "cat"] },
+  waxmere: { name: "The Wax Mere", shape: "boss", things: ["lantern", "urn", "cat", "lantern"], lamps: [100, 980, 1720] },
+  decoys: { name: "The Duck Decoys", shape: "e", things: ["basket", "lantern", "crate", "cat"] },
+  smokehouse: { name: "The Smokehouse", shape: "a", things: ["barrel", "sack", "lantern", "cat"] },
+  quaking: { name: "The Quaking Bog", shape: "b", things: ["pot", "lantern", "cat", "urn"] },
+  fowlershide: { name: "The Fowler's Hide", shape: "c", things: ["basket", "lantern", "sack", "cat"] },
+  sluice: { name: "The Old Sluice", shape: "d", things: ["gear", "barrel", "lantern", "cat"] },
+  bittern: { name: "Bittern Reeds", shape: "e", things: ["basket", "lantern", "cat", "pot"] },
+  logbridge: { name: "The Log Bridge", shape: "a", things: ["crate", "lantern", "sack", "cat"] },
+  hagstones: { name: "The Hag Stones", shape: "b", things: ["urn", "lantern", "cat", "urn"] },
+  buoys: { name: "The Lantern Buoys", shape: "c", things: ["barrel", "lantern", "crate", "cat"] },
+  drownedmill: { name: "The Drowned Mill", shape: "boss", things: ["gear", "lantern", "cat", "gear"], lamps: [100, 980, 1720] },
+  // map 3, the drowned country (31 to 45)
+  drownedvillage: { name: "The Drowned Village", shape: "d", things: ["pot", "lantern", "cat", "urn"] },
+  bellmere: { name: "The Bell in the Mere", shape: "e", things: ["lantern", "urn", "cat", "lantern"] },
+  glowworm: { name: "Glowworm Grotto", shape: "a", things: ["urn", "lantern", "cat", "pot"] },
+  peatbarge: { name: "The Peat Barge", shape: "b", things: ["sack", "barrel", "lantern", "cat"] },
+  lychgate: { name: "Lychgate Mound", shape: "c", things: ["urn", "lantern", "cat", "urn"] },
+  frogspawn: { name: "Frogspawn Shallows", shape: "d", things: ["pot", "lantern", "cat", "basket"] },
+  rushweavers: { name: "The Rush Weavers", shape: "e", things: ["basket", "basket", "lantern", "cat"] },
+  saltpans: { name: "The Salt Pans", shape: "a", things: ["sack", "crate", "lantern", "cat"] },
+  mothfen: { name: "The Moth Fen", shape: "b", things: ["lantern", "lantern", "cat", "pot"] },
+  lanterncourt: { name: "The Lantern Court", shape: "boss", things: ["lantern", "urn", "cat", "lantern"], lamps: [100, 980, 1720] },
+  otterholt: { name: "The Otter Holt", shape: "c", things: ["basket", "lantern", "cat", "crate"] },
+  fenorchard: { name: "The Fen Orchard", shape: "d", things: ["basket", "crate", "lantern", "cat"] },
+  kingfisher: { name: "Kingfisher Bank", shape: "e", things: ["lantern", "pot", "cat", "basket"] },
+  floatisle: { name: "The Floating Island", shape: "a", things: ["basket", "lantern", "cat", "pot"] },
+  starlit: { name: "The Starlit Mere", shape: "b", things: ["lantern", "urn", "cat", "lantern"] },
+  // map 4, the wisps' heart (46 to 50)
+  causeway: { name: "The Spiral Causeway", shape: "c", things: ["urn", "lantern", "cat", "lantern"] },
+  ringlights: { name: "The Ring of Lights", shape: "d", things: ["lantern", "lantern", "cat", "urn"] },
+  nursery: { name: "The Wisp Nursery", shape: "e", things: ["pot", "lantern", "cat", "basket"] },
+  lastisland: { name: "The Last Island", shape: "a", things: ["urn", "lantern", "cat", "lantern"] },
+  heartlights: { name: "The Heart of the Lights", shape: "boss", things: ["lantern", "lantern", "cat", "urn"], lamps: [100, 980, 1720] },
 };
 
 // the lamps of a place: one in each gap between its ledges of the first height
@@ -50,5 +88,14 @@ export function lampsOf(ledges, period = 2640) {
 export const LEDGES_M = Object.fromEntries(Object.entries(MARSH).map(([id, P]) => [id, SHAPES[P.shape].map((l) => ({ ...l }))]));
 export const LAMPS_M = Object.fromEntries(Object.entries(LEDGES_M).map(([id, L]) => [id, MARSH[id].lamps || lampsOf(L)]));
 export const THINGS_M = Object.fromEntries(Object.entries(MARSH).map(([id, P]) => [id, P.things]));
-// each place's own throw of the dice, so no two are laid alike (art/toys-world.js chunk, art/kit.js propsOf)
-export const SEEDS_M = Object.fromEntries(Object.keys(MARSH).map((id, i) => [id, 701 + i * 12 + [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7)]));
+// each place's own throw of the dice, so no two are laid alike (art/toys-world.js chunk, art/kit.js propsOf); a throw
+// already taken by an earlier place moves on to the next free one, so the first places keep theirs
+export const SEEDS_M = (() => {
+  const taken = new Set(), out = {};
+  Object.keys(MARSH).forEach((id, i) => {
+    let n = 701 + i * 12 + [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+    while (taken.has(n)) n++;
+    taken.add(n); out[id] = n;
+  });
+  return out;
+})();
