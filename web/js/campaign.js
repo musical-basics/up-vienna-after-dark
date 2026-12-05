@@ -3,6 +3,7 @@
 import { rngOf } from "./core.js";
 import { levelOfCard, valueAt, stepsAt, ghostOf } from "./powers.js";
 import { shareOf } from "./party.js";
+import { campaignOf } from "./campaigns.js";
 
 // the soldiers' names: twelve to begin with (the first twelve stay as they were), and as many in all as the army may be
 // large (CONFIG.recruit.party), so that no two who walk with him share one (seven letters at most: they have to fit on a chip)
@@ -70,9 +71,9 @@ export function revive(data, cfg, campaign) {
   const last = Math.max(...cfg.levels.map((l) => l.n));
   r.reached = Math.min(last, Math.max(1, r.reached | 0));
   // a level won opens the one after it, as afterLevel does: a run that won the last level there was (50) before the
-  // next ones were made (51) finds the next one open. In the forest, never past a boss not beaten yet (a run from before
-  // its twenty levels may have the Last Lantern won and not the box before it: forestRun)
-  const gate = campaign !== "elise" ? Infinity : Math.min(Infinity, ...cfg.levels.filter((l) => l.boss && !r.won.includes(l.n)).map((l) => l.n));
+  // next ones were made (51) finds the next one open. In a piece's country (campaigns.js gate), never past a boss not
+  // beaten yet (a Für Elise run from before its twenty levels may have the Last Lantern won and not the box before it: forestRun)
+  const gate = !campaignOf(campaign).gate ? Infinity : Math.min(Infinity, ...cfg.levels.filter((l) => l.boss && !r.won.includes(l.n)).map((l) => l.n));
   for (const n of r.won) { const next = cfg.levels.find((l) => l.n > n); if (next) r.reached = Math.max(r.reached, Math.min(next.n, gate)); }
   if (!cfg.wizards[r.wizard]) r.wizard = 1;
   r.allies = r.allies.filter((a) => a && cfg.allies.kinds[a.kind]);

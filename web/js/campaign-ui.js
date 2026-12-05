@@ -10,10 +10,11 @@ import { KIND, clamp, TAU, smooth } from "./art/kit.js";
 import { createStreetMaps, mapOf } from "./street-maps.js";
 import { isStop, stopsOpen, beaten } from "./boss-stops.js";
 import { hasProgress } from "./saves.js";
+import { isPiece } from "./campaigns.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-// Vienna's street maps, one for every fifteen levels, are drawn in street-maps.js; Für Elise's forest map in elise-map.js
+// Vienna's street maps, one for every fifteen levels, are drawn in street-maps.js; a piece's map in piece-map.js (elise-map.js, feux-map.js)
 
 export function createCampaignUI(X) {
   const { G, CONFIG, sfx, show } = X;
@@ -200,7 +201,7 @@ export function createCampaignUI(X) {
       sfx.wave();
       if (D.loose) { X.playNextLoose?.(D.level); return true; }
       if (camp.nextTodo(run())) X.proceed();
-      else if (X.campaignId?.() !== "elise" && mapOf(run().reached) > streets.seenOf(run())) U.openMap(run().reached);   // a new map: its page turns first
+      else if (!isPiece(X.campaignId?.()) && mapOf(run().reached) > streets.seenOf(run())) U.openMap(run().reached);   // a new map: its page turns first
       else X.play(run().reached);
       return true;
     }

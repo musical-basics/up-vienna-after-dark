@@ -6,6 +6,7 @@
 // core.js reads this file and nothing else; the pictures read `look` at the end. The seven new bosses' numbers
 // are in bosses/numbers.js and merged in here (enemies and boss).
 import { FOES, NUMBERS } from "./bosses/numbers.js";
+import { LAMPS_M, LEDGES_M } from "./marsh.js";
 
 export const CONFIG = {
   /* ---------------------------------------------------------------- the clock */
@@ -185,6 +186,11 @@ export const CONFIG = {
     musicbox:  { name: "The Music Box", hp: 960, speed: 0, reach: 120, hit: 16, every: 3, windup: 0.9, depth: 0.1, exp: 380, coins: [28, 28], boss: true, body: 80 },
     // and its last (bosses/cuckoo.js, level 20): it walks on carved feet to keep its distance, as the box rolls
     cuckoo:    { name: "The Cuckoo Clock", hp: 1900, speed: 0, reach: 120, hit: 16, every: 3, windup: 0.9, depth: 0.1, exp: 520, coins: [36, 36], boss: true, body: 80 },
+    // Feux follets, on the night marsh: the will-o'-the-wisp, a little flame with a face that floats and is gone, and
+    // comes again nearer (as an opera ghost does); and the marsh's bosses (bosses/wisp.js), who play the piece as the
+    // Music Box does, a bar at a time, each with more of its own. lantern: the Hollow Lantern, level 10
+    wisp:      { name: "Will-o'-the-wisp", hp: 10, speed: 52, reach: 78, hit: 7, every: 2.4, windup: 0.45, depth: 0.3, exp: 17, coins: [2, 3], float: { height: 58, bob: 14, glide: 470 }, blink: { every: 3.0, time: 0.55, far: 140, side: 0.4 } },
+    lantern:   { name: "The Hollow Lantern", hp: 900, speed: 0, reach: 120, hit: 15, every: 3, windup: 0.9, depth: 0.1, exp: 380, coins: [28, 28], boss: true, body: 80 },
     operaghost: { name: "Opera ghost", hp: 25, speed: 46, reach: 80, hit: 12, every: 2.6, windup: 0.5, depth: 0.3, exp: 26, coins: [2, 3], float: { height: 26, bob: 9, glide: 470 }, blink: { every: 3.4, time: 0.6, far: 120, side: 0.36 } },
     baron:     { name: "The Carousel Baron", hp: 430, speed: 0, reach: 120, hit: 17, every: 3, windup: 0.9, depth: 0.1, exp: 320, coins: [24, 24], boss: true, body: 70 },
     king:      { name: "The Scarecrow King", hp: 1120, speed: 0, reach: 130, hit: 18, every: 3, windup: 0.9, depth: 0.1, exp: 480, coins: [32, 32], boss: true, body: 70 },
@@ -240,6 +246,15 @@ export const CONFIG = {
     // windup, notes, spread, most, note: the birds it sends along the ground), and drops its pine-cone weights: cones.
     // first: seconds to the first, every: between two, n: how many at once, mark: seconds a ring is on the ground before
     // the cone lands in it, near and depth: its size, apart: how far along the street the second is from the first
+    // the bosses of the night marsh (Feux follets, bosses/wisp.js) play as the box does (every, rest, snap: what they do
+    // to whoever comes near; a phase: keep, speed, every, windup, notes, spread, most, note: the sparks they send along
+    // the ground). Each is stronger than the last and brings more of its own: drops (as the Cuckoo Clock's cones: first,
+    // every, n, mark, near, depth, apart, hit), blink (gone, and back on the other side of him: every, time, side),
+    // calls (little wisps come to it: every, n, most)
+    lantern: { every: [4, 5], rest: 2.2, snap: { near: 150, depth: 0.3, windup: 0.7, every: 2.4, hit: 15 }, phases: [
+      { keep: 520, speed: 40, every: 3.8, windup: 1.15, notes: 1, spread: 0.3, most: 3, note: { speed: 230, hit: 12, depth: 0.12, life: 1250 } },
+      { keep: 500, speed: 50, every: 3.2, windup: 0.95, notes: 2, spread: 0.3, most: 4, note: { speed: 270, hit: 12, depth: 0.12, life: 1250 } },
+    ] },
     cuckoo: { every: [3, 4], rest: 2.0, snap: { near: 150, depth: 0.3, windup: 0.65, every: 2.2, hit: 16 }, phases: [
       { keep: 520, speed: 44, every: 3.5, windup: 1.05, notes: 1, spread: 0.3, most: 3, note: { speed: 260, hit: 13, depth: 0.12, life: 1250 },
         cones: { first: 4.5, every: 6.0, n: 1, mark: 1.25, near: 95, depth: 0.17, apart: 220, hit: 14 } },
@@ -346,6 +361,7 @@ export const CONFIG = {
     ballroom: [80, 900, 1740, 2540], silverhall: [60, 870, 1740, 2540], albertina: [60, 960, 1740, 2560], operaroof: [80, 990, 1730, 2560], fiddler: [80, 920, 1770, 2540],
     concerthouse: [60, 900, 1710, 2540], schubert: [80, 920, 1740, 2540], haydn: [80, 930, 1740, 2520], papageno: [80, 920, 1750, 2540], goldenhall: [60, 900, 1660, 2500],
     steamer: [80, 910, 1730, 2540], greifenstein: [60, 940, 1760, 2560], krems: [80, 910, 1730, 2540], orchard: [60, 950, 1780, 2580], bluetower: [80, 930, 1750, 2540],
+    ...LAMPS_M,       // Feux follets' night marsh (marsh.js): lanterns on poles, clear of the ledges
   },
 
   /* ------------------------------------------------------------------ the pace */
@@ -819,6 +835,7 @@ export const CONFIG = {
         { x0: 200, x1: 780, h: 1, down: "steps" }, { x0: 300, x1: 680, h: 2, down: "steps" },
         { x0: 1080, x1: 1620, h: 1, down: "steps" },
         { x0: 1880, x1: 2440, h: 1, down: "steps" }, { x0: 1980, x1: 2340, h: 2, down: "ladder" } ],
+      ...LEDGES_M,           // Feux follets' night marsh (marsh.js): boardwalks on stilts, peat banks, huts' roofs
     },
   },
 

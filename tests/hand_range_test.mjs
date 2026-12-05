@@ -16,7 +16,7 @@ const settings = settingsOf(JSON.parse(fs.readFileSync(path.join(WEB, "data/sett
 const levelsOf = (file) => compileLevels(CONFIG, JSON.parse(fs.readFileSync(path.join(WEB, "data", file), "utf8")), partials, settings);
 const drawn = (p) => parseHand(p.renderText || p.text).filter((e) => !e.rest).flatMap((e) => e.notes.map((n) => n.midi));
 
-for (const file of ["levels.json", "elise-levels.json"]) {
+for (const file of ["levels.json", "elise-levels.json", "feux-levels.json"]) {
   test(`${file}: every card draws the notes it is played with, in its hand's range`, () => {
     const bad = [];
     let seen = 0;

@@ -25,10 +25,12 @@ import { diag } from "./diag.js";
 import { KIND, clamp, TAU } from "./art/kit.js";
 import { startPlayClock, mayPlay, playTouch } from "./play-clock.js";
 import { track, SUPABASE } from "./analytics.js";
-import { CAMPAIGNS, campaignOf } from "./elise.js";
+import { CAMPAIGNS, campaignOf, isPiece } from "./campaigns.js";
 import { createForestMap } from "./elise-map.js";
+import { createMarshMap } from "./feux-map.js";
 import { WORDS as MUSIC_BOX, heard as musicBoxHeard } from "./bosses/music-box.js";
 import { WORDS as CUCKOO, heard as cuckooHeard } from "./bosses/cuckoo.js";
+import { WORDS as WISPS, heard as wispHeard } from "./bosses/wisp.js";
 import { account } from "./account.js";
 import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
@@ -69,7 +71,7 @@ const WIZARD = LOCAL && /^[1-8]$/.test(Q.get("wizard") || "") ? +Q.get("wizard")
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch { /* a private window */ } };
 
 /* ------------------------------------------------------------ the campaign -- */
-// what is kept of a run through the levels, per campaign (Vienna, Für Elise) and per player (2026-12-03): a signed-in
+// what is kept of a run through the levels, per campaign (Vienna, Für Elise, Feux follets: campaigns.js) and per player (2026-12-03): a signed-in
 // account's on the server and in this browser under that account's own key, a guest's in this browser (saves.js; who is
 // signed in: account.js). Every character has a run of his own, like an alt (2026-12-04): another one picked is his own
 // run, or a new one at level 1 with nothing carried over (switchTo). The options (opt, above) stay this browser's. A level
@@ -491,7 +493,7 @@ function startAttract() {
   G.stage.reset(core.createGame({ cfg: CONFIG, level: l.n, seed: 3 }));
   G.cards.reset();
   G.attract = { t: 0 };
-  const order = ["frog", "snowman", "skeleton", "operaghost", "mouse", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
+  const order = ["frog", "snowman", "skeleton", "operaghost", "wisp", "mouse", "cup", "hedgehog", "bat", "crow", "jack", "soldier", "scarecrow", "horse", "mummy", "bigmummy"];
   const foesOf = (L) => [...new Set((L ? L.waves : []).flatMap((w) => w.foes.map((f) => f.kind)))].filter((k) => KIND[k] && !CONFIG.enemies[k]?.boss);
   // a boss is never on the title: a level with nobody else brings the ones from the levels before it
   let all = foesOf(l);
@@ -763,6 +765,7 @@ function handle() {
     S.event(g, ev);
     const pan = a ? clamp((a.x - g.cam - 720) / 720, -1, 1) : 0;
     const sfx = bellOf(loud, ev, ev.kind || a?.kind, pan) ? hush : loud;       // the seven new bosses sound as bosses/words.js says
+    if (WISPS[ev.kind] && wispHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies[ev.kind].name })) { G.art.event(ev, G.fr, a); continue; }
     if (cuckooHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies.cuckoo.name })) { G.art.event(ev, G.fr, a); continue; }
     if (musicBoxHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies.musicbox.name })) { G.art.event(ev, G.fr, a); continue; }
     switch (ev.type) {
@@ -912,6 +915,8 @@ const BOSS = {
 };
 BOSS.musicbox = MUSIC_BOX; ALIAS.musicbox = "bigmummy";       // Claude's Für Elise: its sounds are in bosses/music-box.js (heard)
 BOSS.cuckoo = CUCKOO; ALIAS.cuckoo = "bigmummy";               // and its Cuckoo Clock (bosses/cuckoo.js)
+for (const k of Object.keys(WISPS)) { BOSS[k] = WISPS[k]; ALIAS[k] = "bigmummy"; }      // Feux follets' great wisps (bosses/wisp.js)
+ALIAS.wisp = "mummy";                                           // and its little ones, in the two other looks
 /* --------------------------------------------------------------------- HUD -- */
 const H = {};
 function set(id, k, v, f) { if (H[k] === v) return; H[k] = v; f($(id), v); }
@@ -1470,10 +1475,12 @@ const UI = createCampaignUI({
 });
 $("btn-play").onclick = () => go();
 $("btn-wizard").onclick = () => UI.openWizards(() => toTitle());
-// Für Elise walks its own map, on the same screen as the street map
-const forest = createForestMap({ CONFIG, sfx, run: () => run, UI: () => UI, show, leavePlay: () => leavePlay(), startGalop, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))), nav: () => nav });
+// a piece campaign walks its own map, on the same screen as the street map (piece-map.js): Für Elise's forest,
+// Feux follets' marsh. A new piece's map is one more book here, by its campaign's id
+const mapX = { CONFIG, sfx, run: () => run, UI: () => UI, show, leavePlay: () => leavePlay(), startGalop, layFor: (L) => layKeys(L.hand, new Set(Object.values(L.set).flatMap((p) => p.notes))), nav: () => nav };
+const pieceMaps = { elise: createForestMap(mapX), feux: createMarshMap(mapX) }, forest = pieceMaps.elise;
 const streetMap = UI.openMap;
-UI.openMap = (sel) => { if (CAMPAIGN === "elise") return forest.open(sel); delete $("map-sheet").dataset.map; return streetMap(sel); };
+UI.openMap = (sel) => { if (pieceMaps[CAMPAIGN]) return pieceMaps[CAMPAIGN].open(sel); delete $("map-sheet").dataset.map; delete $("map-sheet").dataset.piece; return streetMap(sel); };
 // the other campaign: its own levels, its own run, from the title
 function useCampaign(id) {
   if (!G.books?.[id] || id === CAMPAIGN || G.loose) return;
@@ -1483,7 +1490,7 @@ function useCampaign(id) {
   const n = run?.wizard;                              // the same character, in the other campaign
   run = readRun(id, n) || freshRun(n);
   saveRun();
-  body.dataset.campaign = id;
+  markCampaign();
   diag("info", "campaign", { campaign: id, reached: run.reached });
   toTitle();
   idleEngrave();
@@ -1710,20 +1717,25 @@ startPlayClock({ game: "vienna-after-dark", probe: () => (G.screen === "play" &&
 track.start();
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+// the body says whose campaign it is, and whether it is a piece's (its map's own layout, game.css)
+function markCampaign() { body.dataset.campaign = CAMPAIGN; if (isPiece(CAMPAIGN)) body.dataset.piece = CAMPAIGN; else delete body.dataset.piece; }
+// the title's choice of campaigns, one button for each in campaigns.js (a piece whose levels did not load is hidden: paintTitle)
+$("title-opt-campaign").innerHTML = Object.values(CAMPAIGNS).map((c) => `<button type="button" data-v="${c.id}">${c.name}</button>`).join("");
 (async () => {
-  const [partials, levels, settings, tips, elise] = await Promise.all([
+  const pieces = Object.keys(CAMPAIGNS).filter(isPiece);
+  const [partials, levels, settings, tips, ...more] = await Promise.all([
     fetch("attack/partials.json", { cache: "no-cache" }).then((r) => r.json()),
     fetch("data/levels.json", { cache: "no-cache" }).then((r) => r.json()),
-    maybe("data/settings.json"), maybe("data/tips.json"), maybe(CAMPAIGNS.elise.levels),
+    maybe("data/settings.json"), maybe("data/tips.json"), ...pieces.map((id) => maybe(CAMPAIGNS[id].levels)),
     ...["700 20px Barlow", "700 20px Cinzel", "800 italic 30px 'Barlow Condensed'", "700 20px 'Barlow Condensed'"].map((x) => document.fonts.load(x).catch(() => {})),      // (the last: the cards' labels, cards.js)
   ]);
   G.settings = settingsOf(settings);
   G.books = { vienna: compileLevels(CONFIG, levels, partials, G.settings) };
   CONFIG.stops = compileStops(CONFIG, levels, partials, G.settings, compileLevel);
-  if (elise) G.books.elise = compileLevels(CONFIG, elise, partials, G.settings);
+  pieces.forEach((id, i) => { if (more[i]) G.books[id] = compileLevels(CONFIG, more[i], partials, G.settings); });
   if (!G.books[CAMPAIGN]) CAMPAIGN = opt.campaign = "vienna";
   CONFIG.levels = G.books[CAMPAIGN];
-  body.dataset.campaign = CAMPAIGN;
+  markCampaign();
   const list = Array.isArray(tips) ? tips : (tips && tips.tips) || [];
   G.tips = list.filter((t) => t && t.tip).map((t, i) => ({ ...t, id: t.id ?? `tip-${i}` }));
   // whose run it is: Clerk (account.js) was asked while the levels loaded and is waited for a little more here, so no run
@@ -1761,7 +1773,7 @@ const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.j
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
     G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, saves, account, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
-    get campaign() { return CAMPAIGN; }, useCampaign, forest,
+    get campaign() { return CAMPAIGN; }, useCampaign, forest, maps: pieceMaps,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },
     get want() { const g = G.game; if (!g || g.phase !== "fight") return null; const A = g.attack, P = A && g.phrases[A.phrase], bell = g.spells.filter((s) => s.note != null && !s.met && Math.abs(s.x - g.wizard.x) < 560).sort((a, b) => Math.abs(a.x - g.wizard.x) - Math.abs(b.x - g.wizard.x))[0]; if (bell && !(A && core.wants(P, A).some((i) => P.notes[i] === bell.note))) return bell.note; if (A) return P.notes[core.wants(P, A)[0]]; const gh = core.ghosts(g).find((o) => o.ready && (o.who === "beethoven" ? g.enemies.filter((e) => e.hp > 0 && !e.safe && core.onScreen(g, e)).length >= 5 || g.enemies.some((e) => e.boss && e.boss.state === "fight") : g.wizard.hp < g.wizard.maxHp * 0.5)); if (gh) return g.phrases[gh.phrase].notes[0]; const weak = g.allies.find((a) => a.hp > 0 && a.phrase && a.hp < a.maxHp * 0.6); if (weak) return g.phrases[weak.phrase].notes[0]; let best = null, at = Infinity; for (const e of g.enemies) { if (!core.alive(e) || !e.phrase || !core.onScreen(g, e) || core.spoken(g, e) || !core.inRange(g, e)) continue; const d = Math.abs(e.x - g.wizard.x); if (d < at) { at = d; best = e; } } return best ? g.phrases[best.phrase].notes[0] : null; },

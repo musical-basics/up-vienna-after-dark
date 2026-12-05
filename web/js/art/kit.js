@@ -1,5 +1,6 @@
 // What the three art directions share: sums, colours, and who is how tall.
 import { CONFIG } from "../config.js";
+import { THINGS_M, SEEDS_M } from "../marsh.js";
 export const PI = Math.PI, TAU = PI * 2;
 export const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -133,9 +134,14 @@ const THINGS = {
   concerthouse: ["paper", "chair", "lantern", "paper", "cat"], schubert: ["pot", "barrel", "lantern", "basket", "cat"], haydn: ["paper", "chair", "lantern", "gear", "cat"], papageno: ["paper", "lantern", "balloon", "crate", "cat"], goldenhall: ["chair", "urn", "lantern", "paper", "cat"],
   steamer: ["crate", "barrel", "sack", "lantern", "cat"], greifenstein: ["barrel", "lantern", "crate", "urn", "cat"], krems: ["barrel", "basket", "lantern", "pot", "cat"], orchard: ["basket", "crate", "lantern", "sack", "cat"], bluetower: ["lantern", "urn", "pot", "basket", "cat"],
 };
+// Feux follets' night marsh (marsh.js): what lies on its ledges
+Object.assign(THINGS, THINGS_M);
 // the bosses of Claude's Für Elise: a giant music box (bosses/music-box.js, toys-music-box.js), and a cuckoo clock (bosses/cuckoo.js, toys-cuckoo.js)
 KIND.musicbox = { col: "#ffc2e0", deep: "#9a3a6c", rgb: "255,194,224", tall: 470 * FIG, wide: 330 * FIG, grand: true };
 KIND.cuckoo = { col: "#ffd8a0", deep: "#6a3a1c", rgb: "255,216,160", tall: 560 * FIG, wide: 300 * FIG, grand: true };
+// and of Feux follets: the little will-o'-the-wisp (toys-marsh-figures.js), and the great wisps who are its bosses
+KIND.wisp = { col: "#b8ffd0", deep: "#2a8a6a", rgb: "184,255,208", tall: 150 * FIG, wide: 96 * FIG };
+KIND.lantern = { col: "#d8ffb0", deep: "#4a6a2a", rgb: "216,255,176", tall: 500 * FIG, wide: 260 * FIG, grand: true };
 export const resolvePlace = (place) => {
   if (place && CONFIG.ledges?.places?.[place] && CONFIG.lamps?.[place]) return place;
   if (place && place !== "street") console.error(`Unknown place "${place}", falling back to "street"`);
@@ -148,6 +154,7 @@ export function propsOf(place) {
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     ballroom: 263, silverhall: 269, albertina: 271, operaroof: 277, fiddler: 281, concerthouse: 283, schubert: 293, haydn: 307, papageno: 311, goldenhall: 313, steamer: 317, greifenstein: 331, krems: 337, orchard: 347, bluetower: 349,
+    ...SEEDS_M,
   }[place] || 13), out = [], T = THINGS[place] || THINGS.street;
   let k = 0;
   for (const l of CONFIG.ledges.places[place] || []) {

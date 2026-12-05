@@ -35,6 +35,39 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Feux follets, a piece campaign on the night marsh (2026-12-05, levels 1 to 15)
+
+Lionel: "okay let's go ahead and build 50 levels for this piece and put it into a new piece campaign into Vienna After
+Dark."
+
+- The campaigns are one list now, `web/js/campaigns.js`: name, levels file, run key, the line under the title, map,
+  `piece` (a piece's map and layout) and `gate` (never past a boss not beaten). The title's campaign buttons are made
+  from it; `?campaign=feux` opens the marsh. Vienna and Für Elise are word for word as they were, their saves untouched.
+  Feux follets keeps its own run, coins, cards and account save under `vienna-after-dark-feux-run` (the server's
+  `app.vad_saves` takes the name as it is: no SQL change).
+- `tools/feux_phrases.py` cuts Lionel's MusicXML (Liszt, Transcendental Etude No. 5, `scores/to-sort-2026-12-05`,
+  sha256 `08e70f43...`) into `web/data/feux-levels.json` by the plan in `tools/feux_levels.py` (which bars each level
+  plays, how long, which creatures carry them). Never edited by hand: `tests/feux_score_test.mjs` runs the tool again
+  and checks every note against the score.
+- 1 to 15, the marsh edge: one hand at a time, the right hand in 11 of the 15; three or four notes at first and slowly,
+  single notes until the first boss, the first double notes at 11. Recruitment after 5, 10 and 15.
+- Every level is a place of its own (`marsh.js`; drawn in `art/toys-marsh.js` from one marsh kit, `art/toys-marsh-kit.js`,
+  and a landmark each): The Bog Gate, Reed Bed Path, The Boardwalk, Cattail Creek, The Peat Cuttings, Heron Pool, The
+  Lantern Ferry, Toad Hollow, The Rush Hut, The Wisp Hollow, The Eel Weir, Osier Island, The Stilt Mill, Moss Hummocks,
+  The Firefly Fair. Each under 25 MB of geometry, freed when left; the music is the existing track nearest in mood
+  (`settings.json`, `borrowed`).
+- The marsh's own creature, the will-o'-the-wisp (`config.enemies.wisp`, `art/toys-marsh-figures.js`): a little flame
+  with a face that floats, goes out, and lights again nearer.
+- 10, The Wisp Hollow: the Hollow Lantern (`bosses/wisp.js`, `config.boss.lantern`), an old tin lantern on a heron's
+  legs with a wisp for its face. It plays as the Music Box does, a bar at a time, a hand at a time; it sends sparks
+  rolling along the ground (step off their line) and stamps at whoever comes near. `bosses/wisp.js` also has what the
+  later marsh bosses add: embers on marked rings, going out and lighting again on the other side, little wisps called in.
+- The marsh map (`feux.js`, `feux-map.js`; a book of `piece-map.js`, as Für Elise's forest map is now too): four pages,
+  1 to 15, 16 to 30, 31 to 45 and 46 to 50, their tabs in one row on a phone.
+- Balance: the fair test player wins all fifteen on every seed, 93% of his health left on 1 to 10 and 82% on 11 to 15;
+  the slow one (a key every 0.6 s) wins all of them too, with 79% and 73% left, the least on Heron Pool (6).
+- Tests: `tests/feux_test.mjs`, `tests/feux_score_test.mjs`; the hand range and recruitment tests read the marsh too.
+
 ## Levels 91 to 105, every level a place of its own (2026-12-05)
 
 Lionel: "let's go ahead and build levels 91 to 105." and, of 76 to 90: "Every level should be a new part of the map."

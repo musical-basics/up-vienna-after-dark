@@ -20,14 +20,16 @@ import { createGhosts } from "./toys-ghosts.js";
 import { PLANS_G4 } from "./toys-ghosts4.js";
 import { PLANS_MB, CAST_MB, SCALE_MB, createMusicBox } from "./toys-music-box.js";
 import { PLANS_CK, CAST_CK, SCALE_CK, createCuckoo } from "./toys-cuckoo.js";
+import { PLANS_W, CAST_W, SCALE_W, GHOSTLY_W, createMarshBosses } from "./toys-marsh-figures.js";
 import { chunk, groundTexture, skyTexture, LEN, LANES, LEDGE_Z } from "./toys-world.js";
 import { KIND, WIZ, TAU, PI, clamp, lerp, smooth, flick, rgba, mix, hash, outBack, softSprite, glowSprite, propsOf, lampsBetween, resolvePlace, TEAM, teamTint } from "./kit.js";
 import { diag, DIAG } from "../diag.js";
 
-const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_G4, ...PLANS_MB, ...PLANS_CK, ...PLANS5 };
+const PLANS = { ...OLD, ...PLANS2, ...PLANS3, ...PLANS4, ...PLANS_G4, ...PLANS_MB, ...PLANS_CK, ...PLANS5, ...PLANS_W };
 Object.assign(CAST, CAST_MB); Object.assign(SCALE, SCALE_MB);       // the Music Box, of Claude's Für Elise
 Object.assign(CAST, CAST_CK); Object.assign(SCALE, SCALE_CK);       // and its Cuckoo Clock
 Object.assign(CAST, CAST5); Object.assign(SCALE, SCALE5); Object.assign(GHOSTLY, GHOSTLY5);       // the seven new bosses (toys-bosses*.js)
+Object.assign(CAST, CAST_W); Object.assign(SCALE, SCALE_W); Object.assign(GHOSTLY, GHOSTLY_W);     // the night marsh's wisps, of Feux follets
 const D = 22, EYE = 7.6, U = 0.01, FIG = WIZ.fig;   // how far away the eye is, how high (tilted 2.5D)
 export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) {
   let D_ = wizard === 8 ? PRIEST : WIZARDS[wizard] || WIZARDS[1];      // (8: the priest, who is not one of the seven)
@@ -399,6 +401,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     guard("magic", () => magic.draw(f));
     guard("musicbox", () => musicBox.draw(f));
     guard("cuckoo", () => cuckooThings.draw(f));
+    guard("marsh", () => marshThings.draw(f));
     guard("bossThings", () => things.draw(f));
     guard("ghosts", () => ghosts.draw(f));
     guard("weather", () => weather.draw(f, cx));
@@ -572,6 +575,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
   const ghosts = createGhosts({ scene, cam, mould, assemble, PLANS, glowM, dust, dotTex, view: () => view, EYE, D, FIG, wx, wz, U, LANES, burst: (...a) => burst(...a), flash: (...a) => flash(...a) });
   const musicBox = createMusicBox({ scene, dust, wx, wz, LANES });
   const cuckooThings = createCuckoo({ scene, dust, wx, wz, LANES });
+  const marshThings = createMarshBosses({ scene, dust, wx, wz, LANES });
   const weather = createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z });
   const shop = createShop({ R, glowM, dotTex, view: () => view });
   const gallery = createGallery({ R, glowM, dotTex, view: () => view });

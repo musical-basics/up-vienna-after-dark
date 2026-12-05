@@ -81,6 +81,21 @@
     "greifenstein": { "name": "Greifenstein Rock", "music": "cemetery.mp3", "borrowed": "cemetery" },
     "krems": { "name": "The Krems Gate", "music": "market.mp3", "borrowed": "market" },
     "orchard": { "name": "The Apricot Orchards", "music": "vineyard.mp3", "borrowed": "vineyard" },
-    "bluetower": { "name": "The Blue Tower", "music": "snow.mp3", "borrowed": "snow" }
+    "bluetower": { "name": "The Blue Tower", "music": "snow.mp3", "borrowed": "snow" },
+    "boggate": { "name": "The Bog Gate", "music": "gate.mp3", "borrowed": "gate" },
+    "reedbed": { "name": "Reed Bed Path", "music": "maze.mp3", "borrowed": "maze" },
+    "boardwalk": { "name": "The Boardwalk", "music": "river.mp3", "borrowed": "river" },
+    "cattail": { "name": "Cattail Creek", "music": "vineyard.mp3", "borrowed": "vineyard" },
+    "peat": { "name": "The Peat Cuttings", "music": "workshop.mp3", "borrowed": "workshop" },
+    "heron": { "name": "Heron Pool", "music": "snow.mp3", "borrowed": "snow" },
+    "ferry": { "name": "The Lantern Ferry", "music": "river.mp3", "borrowed": "river" },
+    "toadhollow": { "name": "Toad Hollow", "music": "alley.mp3", "borrowed": "alley" },
+    "rushhut": { "name": "The Rush Hut", "music": "kaffeehaus.mp3", "borrowed": "kaffeehaus" },
+    "wisphollow": { "name": "The Wisp Hollow", "music": "cemetery.mp3", "borrowed": "cemetery" },
+    "eelweir": { "name": "The Eel Weir", "music": "river.mp3", "borrowed": "river" },
+    "osier": { "name": "Osier Island", "music": "vineyard.mp3", "borrowed": "vineyard" },
+    "stiltmill": { "name": "The Stilt Mill", "music": "clocktower.mp3", "borrowed": "clocktower" },
+    "hummocks": { "name": "Moss Hummocks", "music": "maze.mp3", "borrowed": "maze" },
+    "fireflyfair": { "name": "The Firefly Fair", "music": "fair.mp3", "borrowed": "fair" }
   }
 }

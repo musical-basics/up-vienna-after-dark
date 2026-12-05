@@ -1,4 +1,4 @@
-// Every recruitment in both campaigns has phrases to sing. Für Elise's 5 and 10 took theirs from level 4, whose runs are
+// Every recruitment in every campaign has phrases to sing. Für Elise's 5 and 10 took theirs from level 4, whose runs are
 // all six or seven notes long: no phrase was short enough, recruitment threw, and the game stood still on the cards
 // after The Mill Race (Lionel, #4009, Dec 5 2026). Now each names a level with three or more short enough, and if one
 // ever does not, the nearest level before it that has them is used; with none at all, the recruitment is passed over.
@@ -16,7 +16,7 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(WEB, f), "utf8"));
 const partials = read("attack/partials.json"), settings = settingsOf(read("data/settings.json"));
 const short = (F) => Object.values(F.set).filter((P) => shortEnough(CONFIG, P)).length;
 
-for (const [name, file] of [["Vienna", "data/levels.json"], ["Für Elise", "data/elise-levels.json"]]) {
+for (const [name, file] of [["Vienna", "data/levels.json"], ["Für Elise", "data/elise-levels.json"], ["Feux follets", "data/feux-levels.json"]]) {
   test(`${name}: every recruitment names a level with three or more phrases short enough, and begins`, () => {
     const levels = compileLevels(CONFIG, read(file), partials, settings), recruits = levels.filter((l) => l.recruit);
     assert.ok(recruits.length >= 2, `${name} has recruitments`);

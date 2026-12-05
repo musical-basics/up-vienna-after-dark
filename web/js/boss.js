@@ -236,3 +236,7 @@ Object.assign(START, { musicbox: musicBox.start }); Object.assign(ENTER, { music
 // and the Cuckoo Clock, at the end of the forest (level 20): bosses/cuckoo.js, the box's way of playing and its own cones
 import * as cuckoo from "./bosses/cuckoo.js";
 Object.assign(START, { cuckoo: cuckoo.start }); Object.assign(ENTER, { cuckoo: cuckoo.enter }); Object.assign(RAGE, { cuckoo: cuckoo.rage }); Object.assign(FIGHT, { cuckoo: cuckoo.fight });
+// and the great will-o'-the-wisps of the night marsh, the bosses of Feux follets: bosses/wisp.js, the box's way of
+// playing, and each its own on top
+import * as wisp from "./bosses/wisp.js";
+for (const k of wisp.KINDS) Object.assign(START, { [k]: wisp.start }), Object.assign(ENTER, { [k]: wisp.enter }), Object.assign(RAGE, { [k]: wisp.rage }), Object.assign(FIGHT, { [k]: wisp.fight });

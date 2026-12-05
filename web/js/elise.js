@@ -1,17 +1,7 @@
-// The two campaigns on the title: Vienna's fifty levels, and Für Elise in the forest
-// beyond the city gate. Each keeps its own run (where you are, your coins, your cards);
-// the wizards, the shop and the cards are the same game's.
-export const CAMPAIGNS = {
-  vienna: {
-    id: "vienna", name: "Vienna", levels: "data/levels.json", run: "vienna-after-dark-run", runKey: "vienna-after-dark-run",
-    tag: "The city is asleep. Something is walking in from the fields.", map: "Street map",
-  },
-  elise: {
-    id: "elise", name: "Für Elise", levels: "data/elise-levels.json", run: "vienna-after-dark-elise-run", runKey: "vienna-after-dark-elise-run",
-    tag: "Past the city gate, the forest is humming a tune you know.", map: "Forest map",
-  },
-};
-export const campaignOf = (id) => CAMPAIGNS[id] || CAMPAIGNS.vienna;
+// Für Elise in the forest beyond the city gate: its stops, the parts of the piece they play and the pages of its map.
+// The campaigns themselves (Vienna, Für Elise, Feux follets: levels file, run key, title words) are in campaigns.js,
+// and are named here too, as they always were.
+export { CAMPAIGNS, campaignOf } from "./campaigns.js";
 
 // The forest path: twenty stops in the order you walk them, coloured by the part of the piece each
 // one plays, on two pages: the way from the city gate to the Music Box clearing (1 to 10), and the
