@@ -53,8 +53,8 @@ function stepSecs(g, secs) {
   for (let i = 0; i < frames; i++) core.step(g, 1 / 60);
 }
 
-test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-105", () => {
-  assert.equal(CONFIG.levels.length, 105);
+test("Levels 1-30 each have 30 strictly unique places wired across config, icons, settings, and levels 31-120", () => {
+  assert.equal(CONFIG.levels.length, 120);
   const first30 = CONFIG.levels.filter((l) => l.n <= 30).map((l) => l.place);
   assert.equal(first30.length, 30);
   assert.equal(new Set(first30).size, 30, "Expected 30 distinct unique places across levels 1-30");
@@ -155,12 +155,12 @@ test("E2E: All 15 new maps render cleanly, each street map draws its 15 stops, m
     }
 
     // 2. The street maps, one per fifteen levels: each draws its fifteen stops, none on top of another
-    for (const [sel, first] of [[8, 1], [20, 16], [38, 31], [50, 46], [70, 61], [85, 76], [100, 91]]) {
+    for (const [sel, first] of [[8, 1], [20, 16], [38, 31], [50, 46], [70, 61], [85, 76], [100, 91], [112, 106]]) {
       await page.evaluate((n) => {
         const r = __vad.run;
-        r.reached = 100;
-        r.won = Array.from({ length: 99 }, (_, i) => i + 1);
-        r.mapPage = 6;
+        r.reached = 112;
+        r.won = Array.from({ length: 111 }, (_, i) => i + 1);
+        r.mapPage = 7;
         __vad.UI.openMap(n);
       }, sel);
       await page.waitForSelector("#map.show #map-sheet .mp-scroll .pl", { timeout: 10000 });

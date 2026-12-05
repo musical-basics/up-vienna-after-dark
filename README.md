@@ -194,6 +194,39 @@ out as many of these chords as you can within the set time limit of 5 seconds."
   the runs), 3% more coins a level over Vienna's 105 (13% in levels 1 to 15), 13% in Für Elise, 18% in Feux follets.
 - Tests: `tests/chests_test.mjs`, `tests/drop2_test.mjs`.
 
+## Levels 106 to 120 go down the Danube: map 8, the Toll Knight and the Lake Serpent (2026-12-05)
+
+Lionel: "Let's now build levels 106 to 120 and this time it should be based off of the 500-level plan that we've
+created. I think a new zone is needed because I think we're done with the Vienna zone."
+
+- The plan's Danube Valley (`plan500.json` in the monorepo), fifteen new places, each in no other level: 106 The
+  Minstrel's Ruin, 107 Weissenkirchen Terraces, 108 Thousand Buckets, 109 The Cable Ferry, 110 Aggstein Castle, 111 Melk
+  Abbey, 112 Melk's River Terrace, 113 The White Prow Castle, 114 Whirlpool Narrows, 115 Grein's Tiny Theatre (a room,
+  rain on its windows), 116 Linz Main Square, 117 The Dragon Grotto Train, 118 St. Florian's Organ (a room, snow
+  outside), 119 The Green Pottery Town and 120 The Lake Castle. Each is in `danube.js` (ledges, lamps, weather),
+  `data/settings.json` (the existing track nearest in mood, `borrowed`), `icons.js` (its stop) and is drawn in
+  `art/toys-danube2.js` to `toys-danube4.js` with one landmark of its own (a minstrel on his ruin, a church over the
+  vines, a hill of buckets, a cable ferry, a robber castle with a toll bar, a twin-towered abbey, a pavilion, a white
+  castle on its prow, a whirlpool, a tiny stage, a plague column, a dragon train, an organ with angels, giant green
+  jugs, a castle on the lake). Each place's geometry is 4 to 13 MB, and a place he has left is freed as before.
+  108 and 114 are "The Thousand-Bucket Hill" and "The Whirlpool Narrows" in the plan, shortened to fit a phone's title.
+- Music: 106 to 120 play the top of the ladder, a little longer and quicker than 101 to 105, one hand at a time; no
+  two levels have the same five pieces and no piece leads three in a row. Left hand on 108 and 114 (half way) and all
+  of 120. Recruits on 110, 115 and 120.
+- 110 is the Toll Knight (`bosses/tollknight.js`): three coins roll at you with a note each; play all three and he
+  counts the toll, open; pay short and his lance comes down your line. His toll bar sweeps the street, raised in one
+  place. In his second phase the toll is four coins and he rides there and back.
+- 120 is the Lake Serpent (`bosses/serpent.js`), a wooden paddle steamer of a serpent: its coils burst up where the
+  ripples ring, its wheels churn a wake along your line, it spits painted fish with notes, and it is open while it
+  blows off steam. Both are drawn in `art/toys-bosses-danube.js`.
+- Map 8, Down the Danube (`street-maps.js`): an eighth tab, 106 to 120, one road that follows the river. The eight
+  tabs wrap in two rows on a phone, upright or on its side.
+- Balance (tools/level_balance.mjs, 4 seeds): the fair test player wins all 60 runs with 87% of his health left on
+  average (the hardest, 109, 65%); the slow one wins 53 of 60, each level at least twice, with 44% left (101 to 105:
+  16 of 20, 39%). Alone with the boss, the fair player keeps 97% against the Silent Conductor, 88% against the Toll
+  Knight and 81% against the Lake Serpent, hurt on every seed by both.
+- Tests: `tests/levels_106_120_test.mjs`.
+
 ## Levels 91 to 105, every level a place of its own (2026-12-05)
 
 Lionel: "let's go ahead and build levels 91 to 105." and, of 76 to 90: "Every level should be a new part of the map."

@@ -63,8 +63,8 @@ const foesOf = (L) => L.waves.reduce((s, w) => s + w.foes.length, 0);
 
 /* ------------------------------------------------------------------------------------------ as made -- */
 test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as music in its hand, with its place's music", () => {
-  assert.equal(CFG.levels.length, 105, "and 91 to 105 after them (tests/levels_91_105_test.mjs)");
-  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 105));
+  assert.equal(CFG.levels.length, 120, "and 91 to 120 after them (tests/levels_91_105_test.mjs, levels_106_120_test.mjs)");
+  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 120));
   const names = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.name));
   const tracks = new Set(CFG.levels.filter((l) => l.n < 76).map((l) => l.music));
   for (const n of NEW) {
@@ -109,7 +109,7 @@ test("levels 76 to 90 are the plan's: place, hand, boss, phrases; each sound as 
     assert.ok(Object.keys(L.switchSet).length >= 6, `${n}: phrases for the other hand`);
   }
   // a gold bar for every level, and the boss levels' evenings the longest of the map
-  assert.equal(CFG.gold.par.length, 105);
+  assert.equal(CFG.gold.par.length, 120);
   assert.ok(CFG.gold.par[79] > Math.max(...CFG.gold.par.slice(75, 79)), "80's evening is longer than 76 to 79");
   assert.ok(CFG.gold.par[89] > Math.max(...CFG.gold.par.slice(75, 89)), "90's evening is the longest of the map");
   // the deep growth goes on: every creature has a fifth more health again, the bosses too

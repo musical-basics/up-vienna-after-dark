@@ -13,6 +13,8 @@
 //   Map 7, levels 91 to 105: the last waltz, round the palaces, the concert halls and the musicians' houses to the
 //   Golden Hall where the Silent Conductor waits, over the Danube and up the river to the Blue Tower, every level a
 //   place of its own (Lionel: "Every level should be a new part of the map").
+//   Map 8, levels 106 to 120: down the Danube, out of the Wachau past Melk and the narrows to Linz and the lakes, the
+//   Toll Knight at Aggstein and the Lake Serpent at the Lake Castle, every level a place of its own.
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
 // the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58; map 5: the vineyards at 65 and
 // 68, the fair at 67, the workshop at 73). On map 3 and from map 6 on no level comes back to a place: every one is its own.
@@ -117,6 +119,19 @@ export const MAPS = [
       steamer: [1290, 150], greifenstein: [1004, 112], krems: [718, 160], orchard: [434, 118], bluetower: [150, 146] },
     sky: ["#2a2c6a", "#151a4c", "#070924", "#0e1338"],
     draw: drawLastWaltz,
+  },
+  {
+    name: "Down the Danube", short: "Melk, Linz and the lakes",
+    // one road down the river: along the top, the Wachau, from the minstrel's ruin past the vine terraces, the bucket
+    // hill and the cable ferry to Aggstein where the Toll Knight waits (106 to 110); over the river on the bridge at the
+    // right and back along it, Melk's abbey and its terrace, the white prow castle, the whirlpool narrows, Grein's tiny
+    // theatre (111 to 115); then along the bottom, Linz's square and its hill with the dragon train, St. Florian's organ,
+    // the pottery town and the castle on the lake, where the Lake Serpent rises (116 to 120)
+    at: { minstrel: [150, 140], weissenkirchen: [420, 168], buckets: [690, 126], cableferry: [960, 168], aggstein: [1250, 132],
+      melk: [1290, 352], melkterrace: [1016, 372], prow: [740, 336], narrows: [466, 372], greintheatre: [186, 340],
+      linz: [150, 540], grotto: [430, 508], florian: [710, 550], gmunden: [990, 512], lakecastle: [1286, 545] },
+    sky: ["#232a62", "#141a48", "#070a22", "#0d1236"],
+    draw: drawDanube,
   },
 ];
 const LAST = MAPS.length - 1;
@@ -877,6 +892,93 @@ function drawLastWaltz() {
   // the city's landmarks, each by its stop
   s += hofburg(HOF[0], HOF[1], -3) + bastion(ALB[0], ALB[1], -4) + operaRoof(OPE[0], OPE[1], 3) + fiddlerPark(PARK[0], PARK[1]);
   s += concertHall(CON[0], CON[1], -3) + courtyard(SCH[0], SCH[1], 5) + theatreHouse(PAP[0], PAP[1], 4) + goldenHall(GOLD[0], GOLD[1], -2);
+  return s;
+}
+
+// map 8's landmarks, small, with a lit window or two
+function minstrelRuin(x, y) {
+  return hill(x, y + 10, 70, 26, "#26303e") + ruin(x, y) + `<g transform="translate(${x + 34} ${y - 22})"><path d="M0 0v-14l9-3v14" stroke="#fff4dc" stroke-width="2.4" fill="none"/><circle cx="-2.4" cy="0" r="3.2" fill="#fff4dc"/><circle cx="6.6" cy="-3" r="3.2" fill="#fff4dc"/></g>`;
+}
+function terraceChurch(x, y) {
+  return vineRows(x, y + 6, 150, 50, -4) + `<g transform="translate(${x + 58} ${y - 18})"><rect x="-22" y="-10" width="40" height="20" rx="2" fill="#d8ccb4" stroke="#0e1238" stroke-width="2.5"/><rect x="12" y="-18" width="14" height="30" rx="2" fill="#e8e0cc" stroke="#0e1238" stroke-width="2.5"/><path d="M10-18l9-12 9 12z" fill="#6a4040" stroke="#0e1238" stroke-width="2"/><rect x="16" y="-10" width="6" height="7" fill="#ffca70"/></g>`;
+}
+function bucketHill(x, y) {
+  let s = hill(x, y + 12, 86, 34, "#22463e") + vineRows(x, y + 14, 120, 30, 3);
+  for (const [n, yy] of [[4, 8], [3, -4], [2, -16], [1, -28]]) for (let i = 0; i < n; i++) { const bx = x - n * 7 + i * 14; s += `<path d="M${bx} ${y + yy}h12l-2 11h-8z" fill="#9a6a38" stroke="#0e1238" stroke-width="1.8"/>`; }
+  return s + `<path d="M${x + 1} ${y - 28}v-14" stroke="#2a2230" stroke-width="2"/><path d="M${x + 1} ${y - 42}h11l-3 4 3 4h-11z" fill="#b8323c"/>`;
+}
+function cableFerry(x, y) {
+  return `<path d="M${x - 20} ${y - 42}L${x + 26} ${y + 40}" stroke="#c8ccd8" stroke-width="2" opacity=".9"/><circle cx="${x - 20}" cy="${y - 42}" r="5" fill="#6a4a30" stroke="#0e1238" stroke-width="2"/><circle cx="${x + 26}" cy="${y + 40}" r="5" fill="#6a4a30" stroke="#0e1238" stroke-width="2"/><g transform="translate(${x} ${y - 6}) rotate(-28)"><rect x="-20" y="-9" width="40" height="18" rx="5" fill="#7a4a2a" stroke="#0e1238" stroke-width="2.5"/><rect x="-8" y="-6" width="16" height="12" fill="#d8c8a8"/><rect x="-4" y="-3" width="5" height="5" fill="#ffca70"/></g>`;
+}
+function robberCastle(x, y) {
+  return `<path d="M${x - 120} ${y + 26}l40-22 30 6 30-22h40l26 18 24-8 30 28z" fill="#2a3040" stroke="#0e1238" stroke-width="3"/><g transform="translate(${x} ${y})"><rect x="-70" y="-8" width="140" height="16" fill="#b0a898" stroke="#0e1238" stroke-width="2.5"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${-68 + i * 16}" y="-14" width="8" height="7" fill="#c8c0b0" stroke="#0e1238" stroke-width="1.6"/>`).join("")}<rect x="-34" y="-40" width="24" height="34" fill="#a8a090" stroke="#0e1238" stroke-width="2.5"/><rect x="18" y="-30" width="18" height="24" fill="#9a9284" stroke="#0e1238" stroke-width="2.5"/><rect x="-27" y="-32" width="8" height="10" fill="#ffca70"/><path d="M-22-40v-14" stroke="#2a2230" stroke-width="2"/><path d="M-22-54h12l-3 4 3 4h-12z" fill="#c8323a"/><path d="M48 2l44 -8" stroke="#fff4dc" stroke-width="6"/><path d="M48 2l44 -8" stroke="#c8323a" stroke-width="6" stroke-dasharray="6 6"/></g>`;
+}
+function longAbbey(x, y) {
+  return `<g transform="translate(${x} ${y}) rotate(-2)"><rect x="-96" y="-14" width="192" height="28" rx="3" fill="#e8bc52" stroke="#0e1238" stroke-width="3"/><path d="M-96 0h192" stroke="#c89a3a" stroke-width="2"/>${windows(-90, 86, -9, 10)}${windows(-90, 86, 3, 10)}<circle cx="0" cy="0" r="16" fill="#4a8a78" stroke="#0e1238" stroke-width="3"/><circle cx="-4" cy="-4" r="6" fill="#86d6bf" opacity=".6"/><circle cx="-26" cy="-16" r="9" fill="#4a8a78" stroke="#0e1238" stroke-width="2.5"/><circle cx="26" cy="-16" r="9" fill="#4a8a78" stroke="#0e1238" stroke-width="2.5"/><circle cx="-26" cy="-16" r="2.6" fill="#f2bd3f"/><circle cx="26" cy="-16" r="2.6" fill="#f2bd3f"/></g>`;
+}
+function riverTerrace(x, y) {
+  return `<g transform="translate(${x} ${y})"><path d="M-78 10h156" stroke="#e8e0cc" stroke-width="5"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${-74 + i * 11.4}" cy="10" r="2.6" fill="#d8d0bc"/>`).join("")}<path d="M10-20l14-8 16 0 14 8 0 16-14 8h-16l-14-8z" fill="#e8d0a0" stroke="#0e1238" stroke-width="2.5"/><circle cx="32" cy="-12" r="8" fill="#4a8a78" stroke="#0e1238" stroke-width="2"/><circle cx="32" cy="-12" r="2.4" fill="#f2bd3f"/><circle cx="-40" cy="-6" r="7" fill="#e8862c"/><circle cx="-22" cy="-6" r="7" fill="#e8862c"/><circle cx="-58" cy="-6" r="7" fill="#e8862c"/></g>`;
+}
+function prowCastle(x, y) {
+  return `<g transform="translate(${x} ${y})"><path d="M-70 18q22-34 60-38h56l8 38z" fill="#5c6070" stroke="#0e1238" stroke-width="3"/><rect x="-20" y="-34" width="56" height="20" rx="2" fill="#f2eee4" stroke="#0e1238" stroke-width="2.5"/><path d="M-22-34l30-10 30 10z" fill="#8a3a38" stroke="#0e1238" stroke-width="2"/><rect x="20" y="-52" width="14" height="22" fill="#f2eee4" stroke="#0e1238" stroke-width="2.5"/><path d="M18-52l9-10 9 10z" fill="#b8323c" stroke="#0e1238" stroke-width="2"/><rect x="-12" y="-28" width="5" height="6" fill="#ffca70"/><rect x="0" y="-28" width="5" height="6" fill="#ffca70"/><rect x="24" y="-46" width="5" height="6" fill="#ffca70"/></g>`;
+}
+function whirlpool(x, y) {
+  return `<g transform="translate(${x} ${y})"><ellipse rx="44" ry="14" fill="none" stroke="#8ab8e8" stroke-width="3" opacity=".8"/><ellipse rx="28" ry="9" fill="none" stroke="#b8d8ff" stroke-width="2.6"/><ellipse rx="12" ry="4" fill="#0e1e3a"/><ellipse cx="18" cy="-4" rx="6" ry="4" fill="#8a5a30" stroke="#0e1238" stroke-width="1.6"/><path d="M50-26l14-6 12 14-6 16h-18z" fill="#5c6070" stroke="#0e1238" stroke-width="2.5"/><rect x="58" y="-46" width="12" height="16" fill="#d8d0bc" stroke="#0e1238" stroke-width="2"/><path d="M56-46l8-8 8 8z" fill="#4a4a5a" stroke="#0e1238" stroke-width="1.8"/><path d="M60.5-33q3.5-9 7 0z" fill="#f2bd3f"/></g>`;
+}
+function tinyTheatre(x, y) {
+  return `<g transform="translate(${x} ${y})"><rect x="-34" y="-20" width="68" height="40" rx="3" fill="#d8c0a0" stroke="#0e1238" stroke-width="3"/><path d="M-38-20l38-16 38 16z" fill="#6a3a3a" stroke="#0e1238" stroke-width="2.5"/><path d="M-20 20v-18a20 16 0 0 1 40 0v18z" fill="#1a1020"/><path d="M-20 20v-18q8 2 12 18zM20 20v-18q-8 2-12 18z" fill="#b8323c"/><circle cx="0" cy="-26" r="3" fill="#f2bd3f"/><path d="M-18 16h36" stroke="#ffca70" stroke-width="2.4" stroke-dasharray="2 4"/></g>`;
+}
+function trinityColumn(x, y) {
+  let s = `<g transform="translate(${x} ${y})"><rect x="-62" y="-24" width="124" height="48" rx="4" fill="#3a3c5a" stroke="#0e1238" stroke-width="3"/><path d="M-62-24h124M-62 24h124" stroke="#8a8680" stroke-width="2"/>${windows(-56, 54, -20, 9)}<rect x="-14" y="-4" width="28" height="22" rx="2" fill="#ece6d6" stroke="#0e1238" stroke-width="2"/><rect x="-5" y="-44" width="10" height="44" fill="#f4f0e4" stroke="#0e1238" stroke-width="2"/>`;
+  for (const [dx, dy] of [[-6, -14], [6, -24], [-6, -34]]) s += `<circle cx="${dx}" cy="${dy}" r="6" fill="#ffffff" stroke="#0e1238" stroke-width="1.4"/>`;
+  s += `<circle cx="0" cy="-52" r="7" fill="#f2bd3f" stroke="#0e1238" stroke-width="1.6"/>`;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; s += `<path d="M${f(Math.cos(a) * 9)} ${f(-52 + Math.sin(a) * 9)}L${f(Math.cos(a) * 14)} ${f(-52 + Math.sin(a) * 14)}" stroke="#f2bd3f" stroke-width="2"/>`; }
+  return s + "</g>";
+}
+function grottoHill(x, y) {
+  return hill(x, y + 6, 84, 34, "#2e2a44") + smallRails(`M${x - 140} ${y + 40}Q${x - 70} ${y + 30} ${x - 18} ${y + 8}`) + littleTrain(x - 70, y + 30, -14) + `<g transform="translate(${x + 8} ${y - 4})"><path d="M-22 14v-10a22 20 0 0 1 44 0v10z" fill="#0a0814" stroke="#8a7aa0" stroke-width="3.4"/><circle cx="-8" cy="4" r="3" fill="#ff5a6a"/><circle cx="4" cy="-2" r="3" fill="#5aff9a"/><circle cx="10" cy="8" r="3" fill="#6a8aff"/></g>`;
+}
+function organAbbey(x, y) {
+  let s = `<g transform="translate(${x} ${y})"><rect x="-74" y="-18" width="148" height="36" rx="3" fill="#e8dcc4" stroke="#0e1238" stroke-width="3"/>${windows(-68, 0, -12, 10)}<rect x="10" y="-40" width="56" height="44" rx="3" fill="#3a2418" stroke="#0e1238" stroke-width="2.5"/>`;
+  for (let i = 0; i < 9; i++) { const h = 14 + Math.abs(4 - i) * -2 + 12; s += `<rect x="${14 + i * 5.6}" y="${-2 - h}" width="4" height="${h}" rx="1.5" fill="${i % 2 ? "#c8ccd8" : "#e2e6f2"}"/>`; }
+  return s + `<path d="M10-40h56" stroke="#f2bd3f" stroke-width="3"/><circle cx="38" cy="-46" r="4" fill="#f2bd3f"/><circle cx="-50" cy="-24" r="9" fill="#9a3a3a" stroke="#0e1238" stroke-width="2"/></g>`;
+}
+function potteryJug(x, y) {
+  return `<g transform="translate(${x} ${y})"><path d="M-12 26q-12-16 2-28l2-8h16l2 8q14 12 2 28z" fill="#f2eee4" stroke="#0e1238" stroke-width="2.5"/><path d="M-18 6h36M-18 14h36M-14 21h28" stroke="#2f8a5a" stroke-width="3.4"/><path d="M14 0q12 4 4 16" stroke="#2f8a5a" stroke-width="3" fill="none"/><circle cx="-44" cy="10" r="10" fill="#f2eee4" stroke="#0e1238" stroke-width="2"/><circle cx="-44" cy="10" r="6" fill="none" stroke="#2f8a5a" stroke-width="2"/><circle cx="44" cy="14" r="9" fill="#f2eee4" stroke="#0e1238" stroke-width="2"/><circle cx="44" cy="14" r="5" fill="none" stroke="#2f8a5a" stroke-width="2"/></g>`;
+}
+function islandCastle(x, y) {
+  return `<path d="M${x - 130} ${y + 34}L${x - 30} ${y + 6}" stroke="#8a6a48" stroke-width="7"/><path d="M${x - 130} ${y + 34}L${x - 30} ${y + 6}" stroke="#5a4430" stroke-width="7" stroke-dasharray="2 8"/><g transform="translate(${x} ${y})"><ellipse cx="0" cy="8" rx="44" ry="16" fill="#3a3e4a" stroke="#0e1238" stroke-width="3"/><rect x="-24" y="-16" width="44" height="22" rx="2" fill="#f2eee4" stroke="#0e1238" stroke-width="2.5"/><path d="M-26-16l24-10 24 10z" fill="#4a4a5a" stroke="#0e1238" stroke-width="2"/><rect x="-36" y="-30" width="13" height="36" fill="#f2eee4" stroke="#0e1238" stroke-width="2.5"/><path d="M-38-29q8.5-18 17 0z" fill="#3a4a6a" stroke="#0e1238" stroke-width="2"/><circle cx="-29.5" cy="-18" r="3.4" fill="#f6f2e6"/><rect x="-12" y="-10" width="5" height="6" fill="#ffca70"/><rect x="2" y="-10" width="5" height="6" fill="#ffca70"/></g>`;
+}
+
+// map 8, down the Danube, levels 106 to 120: the river across the top of the map, the Wachau's vine hills along its far
+// bank (the minstrel's ruin, the terraces and their church, the thousand-bucket hill, the cable ferry, Aggstein on its
+// ridge); a bridge at the right, and along its near bank Melk's long yellow abbey, its terrace and pavilion, the white
+// castle on its prow of rock, the whirlpool and its bell, Grein's tiny theatre; along the bottom Linz's square and its
+// column, the tram and the dragon train up the hill, St. Florian's organ, the pottery town's jug, and the lake at the
+// bottom right with its castle on an island and the long bridge out to it
+function drawDanube() {
+  const { at: A } = MAPS[7], ALL = Object.values(A);
+  const clearOf = (pad) => (x, y) => ALL.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > pad && !(Math.abs(sx - x) < 130 && y > sy + 40 && y < sy + 100));
+  const RUIN = [290, 60], TERR = [556, 56], BUCK = [826, 56], AGG = [1110, 58], FERRY = [1112, 252];
+  const MELK = [1153, 292], TERRACE = [878, 296], PROW = [603, 292], WHIRL = [330, 252], THEATRE = [326, 300];
+  const COL = [290, 452], GROT = [574, 452], ORG = [850, 460], JUG = [1138, 450], ISLE = [1400, 610];
+  const RIVER = "M-60 252C160 228 340 274 560 250S900 230 1080 256S1330 264 1500 242", BRIDGE = [1272, 252];
+  const LAKE = "M860 700C900 610 1040 590 1180 600S1420 580 1500 620V700z";
+  const land = near([[MELK[0], MELK[1], 120, 40], [TERRACE[0], TERRACE[1], 90, 40], [PROW[0], PROW[1], 80, 50], [THEATRE[0], THEATRE[1], 50, 40], [COL[0], COL[1], 76, 60], [GROT[0], GROT[1], 160, 54], [ORG[0], ORG[1], 84, 56], [JUG[0], JUG[1], 64, 40], [BRIDGE[0], BRIDGE[1], 40, 70]]);
+  // the towns along the near bank and down to Linz, clear of every stop and landmark, off the river and the lake
+  let s = blocks(108, 360, (x, y) => y > 286 && y < 600 && land(x, y) && clearOf(82)(x, y) && !(x > 880 && y > 580), ["#1d2360", "#222a68", "#191f50"], 0.26);
+  // the sky over the Wachau, its vine hills, the river, the bridge, the lake
+  s += stars(118, 60, [0, -30, 1440, 70], 0.85);
+  for (const [hx, hy, rx, ry, c] of [[40, 36, 200, 76, "#1a3a40"], [300, 22, 190, 66, "#1c4044"], [600, 40, 200, 70, "#1a3a40"], [900, 26, 200, 70, "#1c4044"], [1180, 40, 200, 70, "#1a3a40"], [1420, 30, 160, 64, "#1c4044"]]) s += hill(hx, hy, rx, ry, c);
+  s += hill(1420, 430, 90, 70, "#1e2a3e") + `<path d="M1384 400l36-50 36 50-36 10z" fill="#e8eef8" opacity=".55"/>`;
+  s += water(RIVER, 46, 0.85) + canalBridge(BRIDGE[0], BRIDGE[1], 96, -80) + `<path d="${LAKE}" fill="#1f3f72" opacity=".9"/><path d="M940 650q120-20 240-6t260-10" stroke="#5a8ac8" stroke-width="3" stroke-dasharray="26 34" fill="none" opacity=".5"/>`;
+  // the far bank's landmarks, the ferry and the whirlpool on the river
+  s += minstrelRuin(RUIN[0], RUIN[1]) + terraceChurch(TERR[0], TERR[1]) + bucketHill(BUCK[0], BUCK[1]) + robberCastle(AGG[0], AGG[1]) + cableFerry(FERRY[0], FERRY[1]) + whirlpool(WHIRL[0], WHIRL[1]);
+  const trees = rngOf(43);
+  for (let i = 0; i < 60; i++) { const x = trees() * 1440, y = 70 + trees() * 140; if (clearOf(84)(x, y) && [RUIN, TERR, BUCK, AGG].every(([lx, ly]) => Math.hypot(x - lx, y - ly) > 96)) s += tree(x, y, 8 + trees() * 6, "#1a4a3c"); }
+  // the near bank and the bottom: the abbey, the terrace, the prow, the theatre; the column, the hill, the organ, the jug, the castle
+  s += longAbbey(MELK[0], MELK[1]) + riverTerrace(TERRACE[0], TERRACE[1]) + prowCastle(PROW[0], PROW[1]) + tinyTheatre(THEATRE[0], THEATRE[1]);
+  s += trinityColumn(COL[0], COL[1]) + grottoHill(GROT[0], GROT[1]) + organAbbey(ORG[0], ORG[1]) + potteryJug(JUG[0], JUG[1]) + islandCastle(ISLE[0], ISLE[1]);
   return s;
 }
 

@@ -20,7 +20,7 @@ export const DANUBE = {
     { x0: 160, x1: 800, h: 1, down: "steps" }, { x0: 280, x1: 700, h: 2, down: "steps" },
     { x0: 1060, x1: 1620, h: 1, down: "steps" }, { x0: 1160, x1: 1500, h: 2, down: "steps" },
     { x0: 1900, x1: 2480, h: 1, down: "steps" }] },
-  buckets: { n: 108, name: "The Thousand-Bucket Hill", things: ["barrel", "lantern", "sack", "crate", "cat"], ledges: [       // the hill's walls and the pickers' scaffold
+  buckets: { n: 108, name: "Thousand Buckets", things: ["barrel", "lantern", "sack", "crate", "cat"], ledges: [       // the hill's walls and the pickers' scaffold
     { x0: 200, x1: 780, h: 1, down: "plank" },
     { x0: 1040, x1: 1640, h: 1, down: "steps" }, { x0: 1140, x1: 1520, h: 2, down: "ladder" },
     { x0: 1880, x1: 2460, h: 1, down: "steps" }, { x0: 2000, x1: 2340, h: 2, down: "ladder" }] },
@@ -44,7 +44,7 @@ export const DANUBE = {
     { x0: 160, x1: 760, h: 1, down: "steps" }, { x0: 280, x1: 660, h: 2, down: "ladder" },
     { x0: 1100, x1: 1640, h: 1, down: "plank" },
     { x0: 1900, x1: 2480, h: 1, down: "steps" }, { x0: 2020, x1: 2380, h: 2, down: "ladder" }] },
-  narrows: { n: 114, name: "The Whirlpool Narrows", things: ["barrel", "lantern", "crate", "sack", "cat"], ledges: [        // the towpath's piers over the rocks
+  narrows: { n: 114, name: "Whirlpool Narrows", things: ["barrel", "lantern", "crate", "sack", "cat"], ledges: [        // the towpath's piers over the rocks
     { x0: 220, x1: 780, h: 1, down: "plank" }, { x0: 340, x1: 680, h: 2, down: "ladder" },
     { x0: 1100, x1: 1640, h: 1, down: "steps" },
     { x0: 1960, x1: 2500, h: 1, down: "plank" }, { x0: 2080, x1: 2400, h: 2, down: "ladder" }] },

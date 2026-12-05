@@ -3,8 +3,8 @@
 // than 41 to 50; level 60 is the Fog Ferryman as a level's own boss, stronger than at his boss stop, and the stop is as
 // it was; 51 opens after 50, saves keep the new levels, and Für Elise is untouched. In the browser each of them loads
 // and plays its phrases without an error on a computer and on a phone, and the Ferryman comes in at the end of 60 and
-// is beaten. Every level's name (1 to 105 now, tests/levels_61_75_test.mjs, levels_76_90_test.mjs and
-// levels_91_105_test.mjs have the rest) fits the play screen's title bar on a phone.
+// is beaten. Every level's name (1 to 120 now, tests/levels_61_75_test.mjs, levels_76_90_test.mjs,
+// levels_91_105_test.mjs and levels_106_120_test.mjs have the rest) fits the play screen's title bar on a phone.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -296,7 +296,7 @@ test("E2E: each of 51 to 60 loads and plays its phrases with no errors at 1440x9
   }
 });
 
-test("E2E: every level's name, 1 to 105, fits the play screen's title bar on a phone (390x844 and 375x667), hand label and all", { timeout: 900000 }, async () => {
+test("E2E: every level's name, 1 to 120, fits the play screen's title bar on a phone (390x844 and 375x667), hand label and all", { timeout: 900000 }, async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);

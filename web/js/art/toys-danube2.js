@@ -1,7 +1,8 @@
-// LAMPLIT TOYS, down the Danube, levels 106 to 110, the Wachau: The Minstrel's Ruin, Weissenkirchen Terraces, The
-// Thousand-Bucket Hill, The Cable Ferry and Aggstein Castle, where the Toll Knight keeps the road. Each is built from
-// the game's toy pieces (toys-danube-kit.js: the river, the forest's trees and lanterns, the vineyard's rows) and one
-// landmark of its own. No city behind them: the river and the far bank's hills. Merged into toys-places.js.
+// LAMPLIT TOYS, down the Danube, levels 106 to 110, the Wachau: The Minstrel's Ruin, Weissenkirchen Terraces,
+// Thousand Buckets (the thousand-bucket hill), The Cable Ferry and Aggstein Castle, where the Toll Knight keeps the
+// road. Each is built from the game's toy pieces (toys-danube-kit.js: the river, the forest's trees and lanterns, the
+// vineyard's rows) and one landmark of its own. No city behind them: the river and the far bank's hills. Merged into
+// toys-places.js.
 import {
   T, Solid, mix, PI, TAU, chip, BARK, WOOD, DARKWOOD, IRON, MOSS, fir, oak, lanternPost, danube, firAt, vine, orb, crown, pane, lampLite, parkTree, toyGroup, keepTint,
   GOLD, LIT, OFF, WHITE, dot, pebble, tower, crenels, wall, vineRow, stoneWall, gable,
@@ -173,7 +174,7 @@ export const PLACES_D2 = {
     },
   },
 
-  /* ------------------------------------------------------------ 108: The Thousand-Bucket Hill */
+  /* ------------------------------------------------------------ 108: Thousand Buckets */
   // a vineyard hill said to fill a thousand buckets a year: rows on rows up its side, and at its foot a stack of the
   // buckets as tall as a house, a tally board chalked to a thousand, a crane on the press-house hoisting full ones up
   buckets: {

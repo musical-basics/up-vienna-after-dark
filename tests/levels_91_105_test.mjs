@@ -70,8 +70,8 @@ const foesOf = (L) => L.waves.reduce((s, w) => s + w.foes.length, 0);
 
 /* ------------------------------------------------------------------------------------------ as made -- */
 test("levels 91 to 105 are the plans': place, hand, boss, phrases; each sound as music in its hand, with an existing track", () => {
-  assert.equal(CFG.levels.length, 105);
-  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 105));
+  assert.equal(CFG.levels.length, 120, "and 106 to 120 after them (tests/levels_106_120_test.mjs)");
+  assert.deepEqual(CFG.levels.map((l) => l.n), upTo(1, 120));
   const names = new Set(CFG.levels.filter((l) => l.n < 91).map((l) => l.name));
   const tracks = new Set(CFG.levels.filter((l) => l.n < 91).map((l) => l.music));
   for (const n of NEW) {
@@ -111,7 +111,7 @@ test("levels 91 to 105 are the plans': place, hand, boss, phrases; each sound as
   assert.ok(pace(91, 105) > pace(76, 90), `and they come faster (${pace(91, 105).toFixed(2)} against ${pace(76, 90).toFixed(2)})`);
   // the hand changes half way through on 92, 95, 98, 102 and 105, the plan's left-hand levels, never on the boss level:
   // left hand first, then the right
-  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0 && l.n > 90).map((l) => l.n), [92, 95, 98, 102, 105]);
+  assert.deepEqual(CFG.levels.filter((l) => l.handSwitchAt > 0 && l.n > 90 && l.n <= 105).map((l) => l.n), [92, 95, 98, 102, 105]);
   for (const n of [92, 95, 98, 102, 105]) {
     const L = levelOf(n);
     assert.equal(L.handSwitchAt, 0.5, `${n}: half way`);
@@ -119,7 +119,7 @@ test("levels 91 to 105 are the plans': place, hand, boss, phrases; each sound as
     assert.ok(Object.keys(L.switchSet).length >= 6, `${n}: phrases for the other hand`);
   }
   // a gold bar for every level, and the boss level's evening the longest of the map
-  assert.equal(CFG.gold.par.length, 105);
+  assert.equal(CFG.gold.par.length, 120);
   assert.ok(CFG.gold.par[99] > Math.max(...CFG.gold.par.slice(90, 99), ...CFG.gold.par.slice(100, 105)), "100's evening is the longest of the map");
   // the deep growth goes on: every creature has a fifth more health again, the bosses too
   for (const n of NEW) assert.equal(core.deepOf(CFG, levelOf(n)), 1.2, `${n}: as deep as 51 to 90`);
@@ -160,7 +160,7 @@ test("every level from 91 to 105 is a place of its own: no place of 1 to 90, of 
 });
 
 test("a soldier recruited every fifth level as the game does it (95, 100, 105), each with phrases short enough", () => {
-  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 90).map((l) => l.n), [95, 100, 105]);
+  assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 90 && l.n <= 105).map((l) => l.n), [95, 100, 105]);
   for (const [n, of] of [[95, 95], [100, 99], [105, 105]]) {
     const L = levelOf(n), F = levelOf(L.recruit.phrasesOf);
     assert.equal(L.recruit.phrasesOf, of, `${n}: the phrases of ${n === of ? "the level itself" : "the level before the boss"}`);
@@ -249,14 +249,14 @@ test("balance: a fair player wins each of 91 to 105 with health to spare, and a 
 
 /* ------------------------------------------------------------------------------------- progression -- */
 const won = (cfg, run, n) => afterLevel(cfg, run, n, { won: true, xp: { ...run.xp }, allies: [], staff: 0, gold: { total: 10 }, accuracy: 0.9, time: 100 });
-test("91 opens after 90, a run kept from before 91 was made finds it open, 105 is the last, and saves keep them", () => {
+test("91 opens after 90, a run kept from before 91 was made finds it open, 105 opens 106, and saves keep them", () => {
   const r = newRun(7);
   r.won = upTo(1, 89); r.reached = 90;
   won(CFG, r, 90);
   assert.equal(r.reached, 91, "winning 90 opens 91");
   for (let n = 91; n <= 104; n++) { won(CFG, r, n); assert.equal(r.reached, n + 1, `winning ${n} opens ${n + 1}`); }
   won(CFG, r, 105);
-  assert.equal(r.reached, 105, "nothing after 105");
+  assert.equal(r.reached, 106, "winning 105 opens 106 (levels 106 to 120)");
   assert.equal(r.won.length, 105);
   // a run stored when 90 was the last level: 90 won, 90 reached. It comes back with 91 open
   const old = { ...newRun(9), won: upTo(1, 90), reached: 90 };
@@ -264,14 +264,14 @@ test("91 opens after 90, a run kept from before 91 was made finds it open, 105 i
   const mid = { ...newRun(9), won: upTo(1, 97), reached: 98 };
   assert.equal(revive(JSON.parse(JSON.stringify(mid)), CFG).reached, 98);
   const back = revive(JSON.parse(JSON.stringify(r)), CFG);
-  assert.equal(back.reached, 105); assert.deepEqual(back.won, r.won);
+  assert.equal(back.reached, 106); assert.deepEqual(back.won, r.won);
   const at90 = { ...old, began: 1, at: 5 }, at100 = { ...old, began: 1, at: 2, won: upTo(1, 100), reached: 101 };
   assert.equal(better(at90, at100), at100);
 });
 
 /* ----------------------------------------------------------------------------------------- map 7 -- */
 test("map 7 is one road over the whole map: a stop of its own for every level of 91 to 105, each its own place", () => {
-  assert.equal(MAPS.length, 7);
+  assert.ok(MAPS.length >= 7, "map 8 after it (tests/levels_106_120_test.mjs)");
   assert.equal(MAPS[6].name, "The last waltz");
   assert.equal(MAPS[6].short, "Round the city, up the river");
   for (const n of NEW) assert.equal(mapOf(n), 6, `level ${n} is on map 7`);

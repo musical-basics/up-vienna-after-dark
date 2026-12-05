@@ -1,5 +1,5 @@
 // LAMPLIT TOYS, down the Danube, levels 111 to 115, Melk and the Strudengau: Melk Abbey, Melk's River Terrace, The
-// White Prow Castle, The Whirlpool Narrows and Grein's Tiny Theatre (a hall: its rain stays outside, running down
+// White Prow Castle, Whirlpool Narrows and Grein's Tiny Theatre (a hall: its rain stays outside, running down
 // its windows). Each is built from the game's toy pieces (toys-danube-kit.js) and one landmark of its own. Merged
 // into toys-places.js.
 import {
@@ -160,7 +160,7 @@ export const PLACES_D3 = {
     },
   },
 
-  /* ------------------------------------------------------------ 114: The Whirlpool Narrows */
+  /* ------------------------------------------------------------ 114: Whirlpool Narrows */
   // the river squeezed between rocks, and in the middle of it the old whirlpool turning; on a rock over it a little
   // bell in its turret, which the boatmen rang for luck as they went through
   narrows: {
@@ -188,10 +188,10 @@ export const PLACES_D3 = {
       s.tube("#c8b48a", [[BX, Y + 0.6, BZ], [BX - 0.6, Y - 0.2, BZ + 0.6], [BX - 1.3, 0.4, BZ + 1.2]], 0.015, { seg: 10 });
       s.ring(IRON, BX - 1.3, 0.36, BZ + 1.2, 0.07, 0.015);
       // a wayside shrine on this bank, a painted board of the old boatmen and their boat
-      s.box("#e8e4d8", 9.4, 0.7, -6.8, 0.6, 1.4, 0.5); s.add(new T.CylinderGeometry(0.001, Math.SQRT1_2, 1, 4, 1), "#5a3a30", { p: [9.4, 1.6, -6.8], s: [0.8, 0.4, 0.7], r: [0, PI / 4, 0] });
-      s.box("#3a4a8a", 9.4, 0.9, -6.54, 0.36, 0.5, 0.02); s.box(LIT[0], 9.4, 0.9, -6.53, 0.12, 0.16, 0.02, { glow: true });
-      s.box("#e8dcc0", 11.2, 1.0, -6.6, 0.9, 0.6, 0.04); s.box("#3a5a8a", 11.2, 0.92, -6.58, 0.8, 0.2, 0.01); s.box("#7a4a2a", 11.2, 1.02, -6.57, 0.5, 0.08, 0.01);
-      for (const d of [-0.4, 0.4]) s.cyl(DARKWOOD, [11.2 + d, 0, -6.62], [11.2 + d, 1.3, -6.62], 0.03, 0.03, { seg: 5 });
+      s.box("#e8e4d8", 19.0, 0.7, -6.8, 0.6, 1.4, 0.5); s.add(new T.CylinderGeometry(0.001, Math.SQRT1_2, 1, 4, 1), "#5a3a30", { p: [19.0, 1.6, -6.8], s: [0.8, 0.4, 0.7], r: [0, PI / 4, 0] });
+      s.box("#3a4a8a", 19.0, 0.9, -6.54, 0.36, 0.5, 0.02); s.box(LIT[0], 19.0, 0.9, -6.53, 0.12, 0.16, 0.02, { glow: true });
+      s.box("#e8dcc0", 4.6, 1.0, -6.6, 0.9, 0.6, 0.04); s.box("#3a5a8a", 4.6, 0.92, -6.58, 0.8, 0.2, 0.01); s.box("#7a4a2a", 4.6, 1.02, -6.57, 0.5, 0.08, 0.01);
+      for (const d of [-0.4, 0.4]) s.cyl(DARKWOOD, [4.6 + d, 0, -6.62], [4.6 + d, 1.3, -6.62], 0.03, 0.03, { seg: 5 });
       for (let x = 0.3; x < L; x += 0.5 + q() * 0.4) { if (under(x, -0.4)) continue; for (let k = 0; k < 3; k++) s.cone(["#3f6a3e", "#4a7a44"][k % 2], [x + k * 0.05, 0, -5.9], [x + k * 0.07, 0.2 + q() * 0.14, -5.95], 0.03, { seg: 4 }); }
       for (let k = 0; k < 24; k++) pl.box(["#6a6c64", "#8a8a80"][k % 2], q() * L, 0.006, -2.4 + q() * 5, 0.2, 0.01, 0.1, { r: [0, q() * 3, 0] });
     },
@@ -211,7 +211,7 @@ export const PLACES_D3 = {
       const bells = [0, 1, 2].map(() => { const b = toyGroup(bm, "#c8b060"); group.add(b); return b; });
       return (f, cx, LEN) => {
         pools.forEach(({ g, rs, barrel }, j) => {
-          g.position.set((Math.floor(cx / LEN) + j - 1) * LEN + 11.6, 0.05, -10.0); g.scale.set(1, 1, 0.62);
+          g.position.set((Math.floor(cx / LEN) + j - 1) * LEN + 9.2, 0.05, -8.9); g.scale.set(1, 1, 0.7);
           rs.forEach((r, i) => { r.rotation.y = f.t * (1.6 - i * 0.3); });
           const a = f.t * 0.9, R = 1.2 + Math.sin(f.t * 0.3) * 0.5; barrel.position.set(Math.cos(a) * R, 0.05 + Math.sin(f.t * 3) * 0.04, Math.sin(a) * R); barrel.rotation.set(PI / 2, 0, a);
         });

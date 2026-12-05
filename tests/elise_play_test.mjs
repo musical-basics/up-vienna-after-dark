@@ -206,7 +206,7 @@ test("Für Elise in the browser: the forest map, levels 1 to 9 and the Music Box
     await page.evaluate(() => { __vad.run = { ...__vad.run, gold: 321 }; });
     await page.click('#title-opt-campaign button[data-v="vienna"]');
     assert.equal(await page.evaluate(() => __vad.campaign), "vienna");
-    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), 105);
+    assert.equal(await page.evaluate(() => __vad.CONFIG.levels.length), 120);
     assert.notEqual(await page.evaluate(() => __vad.run.gold), 321, "Vienna keeps its own coins");
     assert.match(await page.textContent("#map-door"), /Street map/);
     await page.click('#title-opt-campaign button[data-v="elise"]');

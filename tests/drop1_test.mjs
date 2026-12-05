@@ -60,10 +60,10 @@ test("postCardAction maps >C4 to next, F#<=60 to shop, F<=60 to map", () => {
   assert.equal(camp.postCardAction(55), null);
 });
 
-test("Recruitment cadence is strictly every 5 levels (5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105)", () => {
+test("Recruitment cadence is strictly every 5 levels (5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120)", () => {
   assert.equal(CONFIG.recruit.everyLevels, 5);
   const actual = CONFIG.levels.filter((l) => l.recruit).map((l) => l.n);
-  assert.deepEqual(actual, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105]);
+  assert.deepEqual(actual, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120]);
 
   const base = levelsData.levels[0];
   const syn33 = compileLevel(CONFIG, { ...base, n: 33, setting: "vineyard", recruit: { phrasesOf: 1, who: ["swordsman"] } }, partials, settings);
