@@ -13,7 +13,10 @@
 //   - Settings: the pause menu's own options over the shop, called Settings, from their top; a setting changed sticks
 //     and is saved, and Go on returns to the shop with the highlight where it was. Esc in the shop still opens them;
 //   - the keyboard (Tab reaches each, Enter presses it, the arrows walk the three) and the piano (every key the shop
-//     sells by leaves the three alone; middle C presses the one highlighted).
+//     sells by leaves the three alone; middle C presses the one highlighted);
+//   - Space is Go on (Lionel: "in the shop the Go On button should be the space bar"): it leaves the shop exactly as a
+//     click on Go on does, whatever has the focus or the highlight (a focused ware is not bought, Exit run not pressed);
+//     Enter still presses the highlight; with the settings open over the shop Space leaves the shop alone.
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -222,6 +225,44 @@ for (const campaign of Object.keys(MAPS)) for (const size of Object.keys(SIZES))
       assert.deepEqual(await page.evaluate(() => ({ head: document.getElementById("pause-head").textContent, sel: document.querySelector("#opt-letters .sel")?.dataset.v, sfx: document.getElementById("vol-sfx").value })), { head: "Settings", sel: want, sfx: "20" });
       await page.click("#btn-resume");
       await page.waitForFunction(() => __vad.G.screen === "shop");
+      /* ------------------------------------------------------------- Space is Go on -- */
+      // what Go on does from here: the recruitment still to do (the shop was visited from the cards)
+      await midFlow(page);
+      await page.click("#sh-out");
+      await page.waitForFunction(() => __vad.G.screen !== "shop");
+      const goOn = await page.evaluate(() => ({ screen: __vad.G.screen, level: __vad.UI.rec?.level ?? null, todo: [...__vad.run.todo] }));
+      assert.deepEqual(goOn, { screen: "recruit", level: N, todo: ["recruit:" + N] }, "Go on goes on to the recruitment");
+      await page.evaluate(() => __vad.toTitle());
+      // Space does the same, with the focus on a ware (not bought) or on Exit run (not pressed), the highlight anywhere
+      for (const focus of ['#shop .ware[data-id="health"]', "#sh-exit"]) {
+        await midFlow(page);
+        await page.focus(focus);
+        const gold = await page.evaluate(() => __vad.run.gold);
+        await page.keyboard.press("Space");
+        await page.waitForFunction(() => __vad.G.screen !== "shop");
+        const sp = await page.evaluate(() => ({ screen: __vad.G.screen, level: __vad.UI.rec?.level ?? null, todo: [...__vad.run.todo] }));
+        assert.deepEqual(sp, goOn, `Space is Go on (the focus on ${focus})`);
+        assert.equal(await page.evaluate(() => __vad.run.gold), gold, `nothing bought (the focus on ${focus})`);
+        await page.evaluate(() => __vad.toTitle());
+      }
+      // Enter still presses the highlight: a ware is bought, and he stays
+      await midFlow(page);
+      await page.evaluate(() => __vad.nav.set(document.querySelector('#shop .ware[data-id="health"]')));
+      const g0 = await page.evaluate(() => __vad.run.gold);
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await page.evaluate(() => ({ screen: __vad.G.screen, health: __vad.run.bag.health })), { screen: "shop", health: 1 }, "Enter buys the highlighted ware");
+      assert.ok((await page.evaluate(() => __vad.run.gold)) < g0);
+      // with the settings open over the shop, Space leaves the shop alone
+      await use(page, size, "sh-settings");
+      await page.waitForSelector("#pause.show");
+      await page.waitForTimeout(150);
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(250);
+      const still = await page.evaluate(() => ({ screen: __vad.G.screen, shop: document.getElementById("shop").classList.contains("show"), left: !__vad.UI.shopThen, todo: [...__vad.run.todo] }));
+      assert.ok(/^(pause|shop)$/.test(still.screen) && still.shop && !still.left, `Space with the settings open leaves the shop alone: ${JSON.stringify(still)}`);
+      assert.deepEqual(still.todo, ["recruit:" + N]);
+      if (still.screen === "pause") { await page.click("#btn-resume"); await page.waitForFunction(() => __vad.G.screen === "shop"); }
+
       // from a level the same menu is still called Paused
       await page.evaluate(() => { __vad.opt.taught.r = __vad.opt.taught.l = true; __vad.play(1); });
       await page.waitForFunction(() => __vad.G.screen === "play");
