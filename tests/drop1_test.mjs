@@ -154,7 +154,9 @@ test("Ghosts: Beethoven hits 8 knocks over 6.8s; Mozart heals, gives mana, and s
 
   const g = core.createGame({ cfg: CONFIG, level: 30, seed: 4, control: "mouse", ghosts: { beethoven: true } });
   stepSecs(g, 2.0); // enter fight
-  g.wizard.hp = g.wizard.maxHp;
+  // (this is about the knocks: a level 1 wizard standing among level 30's creatures for 7 s ended with 6 of his 100;
+  // since every character has 30% less health, Lionel, 2026-12-04, he would fall before the eighth, so he stands)
+  g.wizard.hp = g.wizard.maxHp = 1e6;
   g.wizard.mana = 5;
   for (const e of g.enemies) { e.x = g.wizard.x + 420; e.hp = 300; e.maxHp = 300; }
 
