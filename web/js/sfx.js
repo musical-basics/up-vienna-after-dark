@@ -308,6 +308,16 @@ export function createSfx(audio) {
     // the fist of a very large ghost on a very large door
     knock(n = 1, of = 4) { const k = n === of ? 1.25 : 1; tone({ f0: 92, f1: 24, peak: 1, a: 0.002, d: 0.6 * k }); tone({ f0: 180, f1: 60, peak: 0.6, a: 0.002, d: 0.14, type: "triangle" }); air({ f0: 1300, f1: 120, q: 0.5, peak: 0.9 * k, a: 0.002, d: 0.4 * k, type: "lowpass" }); },
     ghostheal() { for (let i = 0; i < 12; i++) air({ at: i * 0.045, f0: 1300 + i * 360, f1: 2000 + i * 360, q: 11, peak: 0.28, a: 0.008, d: 0.24, pan: Math.sin(i) * 0.6 }); tone({ at: 0.1, f0: 70, f1: 120, peak: 0.5, a: 0.1, d: 0.7 }); },
+    // Chopin's nocturne: a soft broken chord in E flat, high and slow
+    nocturne() { [622, 784, 932, 1245, 932].forEach((f, i) => { tone({ at: i * 0.16, f0: f, f1: f * 0.998, peak: 0.16, a: 0.02, d: 0.9, pan: -0.4 + i * 0.2 }); }); air({ f0: 2400, f1: 3200, q: 9, peak: 0.1, a: 0.3, d: 0.8 }); },
+    // Bach's pipes: the D minor chord with its octaves (n 0), or one voice of his fugue entering (A, D, F, A)
+    pipes(n = 0) {
+      const one = (f, at, peak, d) => { for (const [r, p] of [[1, 1], [2, 0.5], [3, 0.22], [4, 0.14]]) tone({ at, f0: f * r, f1: f * r, peak: peak * p, a: 0.05, d }); air({ at, f0: f * 6, f1: f * 6, q: 6, peak: peak * 0.25, a: 0.03, d: 0.2 }); };
+      if (!n) { for (const [f, at] of [[73.4, 0], [146.8, 0.04], [174.6, 0.08], [220, 0.12], [293.7, 0.16]]) one(f, at, 0.2, 1.6); return; }
+      one([220, 146.8, 174.6, 110][(n - 1) % 4], 0, 0.26, 0.9);
+    },
+    // Rachmaninoff's three great bells, deep: A flat, G, C
+    greatbell(i = 0) { this.bell([-0.3, 0.3, 0][i % 3], [0.6, 0.567, 0.378][i % 3], 0); this.thump(i === 2 ? 1.3 : 0.9); },
     // the carousel: an organ that wants oil, all breath and valves
     organ() { for (let i = 0; i < 10; i++) { air({ at: i * 0.21, f0: 380 + (i % 3) * 170, f1: 420 + (i % 3) * 190, q: 8, peak: 0.4, a: 0.04, d: 0.14, pan: Math.sin(i) * 0.5 }); if (i % 2 === 0) tone({ at: i * 0.21, f0: 80, f1: 60, peak: 0.5, a: 0.005, d: 0.12 }); } },
     whip(pan = 0) { air({ f0: 900, f1: 5200, q: 1.4, peak: 0.5, a: 0.12, d: 0.08, pan }); air({ at: 0.18, f0: 5000, f1: 1200, q: 0.7, peak: 0.6, a: 0.001, d: 0.07, pan, type: "highpass" }); },

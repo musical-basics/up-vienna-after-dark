@@ -6,7 +6,7 @@ import { T } from "./toys-kit.js";
 import { eyes, WHITE, BLACK, GOLD, WOOD } from "./toys-figures.js";
 
 const key = (at, k = 1) => ({ at, make(s) { s.cyl(GOLD, [0, 0, 0], [-0.13 * k, 0, 0], 0.026 * k); s.ring(GOLD, -0.2 * k, 0.085 * k, 0, 0.066 * k, 0.025 * k, { r: [0, PI / 2, 0] }); s.ring(GOLD, -0.2 * k, -0.085 * k, 0, 0.066 * k, 0.025 * k, { r: [0, PI / 2, 0] }); s.ball(GOLD, -0.19 * k, 0, 0, 0.045 * k); } });
-const brow = (s, x, y, z, o = {}) => { for (const k of [-1, 1]) s.box(o.col || "#3a1c10", x, y, z * k, 0.04, o.h || 0.036, o.w || 0.16, { r: [(o.a ?? -0.5) * k, 0, 0] }); };
+export const brow = (s, x, y, z, o = {}) => { for (const k of [-1, 1]) s.box(o.col || "#3a1c10", x, y, z * k, 0.04, o.h || 0.036, o.w || 0.16, { r: [(o.a ?? -0.5) * k, 0, 0] }); };
 const paint = (plan, map) => Object.fromEntries(Object.entries(plan).map(([n, j]) => [n, { ...j, make(s) { const a = s.l.length; j.make(s); for (let i = a; i < s.l.length; i++) s.l[i].col = map[s.l[i].col] || s.l[i].col; } }]));
 const RED = { "#2fae6a": "#b23350", "#46e08a": "#ff8fa8", "#1f9a58": "#7a1f3c", "#1f7a4a": "#5a1428", "#8ff0b8": "#ffb4c4" };
 const leaf = ["#1f5a34", "#2f7a46", "#3f9256", "#58b56a"], ico = new T.IcosahedronGeometry(1, 1);
@@ -136,7 +136,7 @@ PLANS4.cannon = {
 for (const k of ["mage", "cannon"]) PLANS4["wild" + k] = paint(PLANS4[k], RED);
 /* ------------------------------------------------------------------ the ghosts -- */
 // BEETHOVEN'S GHOST: a storm of hair over a small upright, which he does not play so much as knock on
-const wisp = (s, c1, c2, r, y) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; s.cone(i % 2 ? c1 : c2, [Math.cos(a) * r * 0.6, y + 0.1, Math.sin(a) * r * 0.6], [Math.cos(a) * r - 0.1, y - 0.55 - (i % 3) * 0.12, Math.sin(a) * r], r * 0.5, { seg: 6 }); } };
+export const wisp = (s, c1, c2, r, y) => { for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; s.cone(i % 2 ? c1 : c2, [Math.cos(a) * r * 0.6, y + 0.1, Math.sin(a) * r * 0.6], [Math.cos(a) * r - 0.1, y - 0.55 - (i % 3) * 0.12, Math.sin(a) * r], r * 0.5, { seg: 6 }); } };
 PLANS4.beethoven = {
   tail: { at: [-0.2, 0.7, 0], make(s) { wisp(s, "#9fc4ff", "#7fa8f0", 0.36, 0); } },
   body: { at: [-0.2, 0.7, 0], make(s) { s.lathe("#4a6ac8", [[0.001, 0], [0.34, 0.02], [0.38, 0.14], [0.34, 0.5], [0.24, 0.72], [0.001, 0.76]]); s.lathe("#e8f0ff", [[0.2, 0.5], [0.26, 0.54], [0.22, 0.74], [0.16, 0.82], [0.001, 0.83]]); for (const k of [-1, 1]) { s.box("#3a56a8", 0.28, 0.4, 0.14 * k, 0.1, 0.5, 0.14, { r: [0.25 * k, 0, 0] }); s.cone("#e8f0ff", [0.22, 0.72, 0.14 * k], [0.24, 0.7, 0], 0.1, { seg: 8 }); } for (let i = 0; i < 3; i++) s.ball("#cfe0ff", 0.37, 0.16 + i * 0.13, 0, 0.035); } },
