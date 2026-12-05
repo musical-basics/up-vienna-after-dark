@@ -712,7 +712,7 @@ function result() {
   // experience stays, won or lost; so do losses
   save();
   $("res-head").textContent = r.won ? `${L.name.replace(/, .*/, "")} is ${L.hand === "l" ? "done" : "safe"}` : "The wizard falls";
-  if (r.won && L.boss) $("res-head").textContent = (campaignOf(CAMPAIGN).beaten || { 10: "The bells are quiet", 20: "The carousel stands still", 30: "The fields are quiet" })[L.n] || `${L.boss} is beaten`;
+  if (r.won && L.boss) $("res-head").textContent = (campaignOf(CAMPAIGN).beaten || { 10: "The bells are quiet", 20: "The carousel stands still", 30: "The fields are quiet" })[L.n] || (typeof L.boss === "string" ? `${L.boss} is beaten` : "The boss is beaten");
   const gone = r.allyDown ? ` ${r.allyDown === 1 ? "One of your friends" : `${r.allyDown} of your friends`} did not come back.` : "";
   const turned = r.converted ? ` ${r.converted === 1 ? "One creature" : `${r.converted} creatures`} changed sides.` : "";      // (the priest's)
   $("res-lead").textContent = r.won ? `${L.idea}. ${r.exp} experience.${turned}${gone}` : `${r.killed} of ${r.total} sent home, ${r.exp} experience kept.${turned} Your cards stay; health and mana are full again.${gone}`;

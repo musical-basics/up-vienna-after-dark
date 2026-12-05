@@ -14,6 +14,7 @@ import { spawn } from "node:child_process";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
 import { CONFIG } from "../web/js/config.js";
+import { campaignOf } from "../web/js/campaigns.js";
 import { compileLevels, settingsOf } from "../web/js/levels.js";
 import * as core from "../web/js/core.js";
 import * as camp from "../web/js/campaign.js";
@@ -53,6 +54,13 @@ test("Für Elise has twenty levels, the bosses exactly at 10 (the Music Box) and
     assert.ok(CONFIG.ledges.places[L.place] && CONFIG.lamps[L.place], `level ${L.n}: ${L.place} is a place of its own`);
     assert.ok(L.music, `level ${L.n}: has its music`);
   }
+});
+
+test("Für Elise's bosses beaten have lines of their own at the head of the page, not Vienna's bells and carousel", () => {
+  assert.deepEqual(Object.keys(campaignOf("elise").beaten).map(Number), [10, 20]);
+  assert.ok(Object.values(campaignOf("elise").beaten).every((t) => t && !/bells|carousel|fields/.test(t)));
+  // and a boss with no line of its own never reads "true is beaten"
+  assert.match(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../web/js/game.js"), "utf8"), /typeof L\.boss === "string" \? `\$\{L\.boss\} is beaten` : "The boss is beaten"/);
 });
 
 test("Für Elise's Music Box at 10 is the box it was at 11; the Cuckoo Clock at 20 is stronger", () => {

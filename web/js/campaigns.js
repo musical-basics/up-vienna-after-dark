@@ -19,6 +19,8 @@ export const CAMPAIGNS = {
   elise: {
     id: "elise", name: "Für Elise", levels: "data/elise-levels.json", run: "vienna-after-dark-elise-run", runKey: "vienna-after-dark-elise-run",
     tag: "Past the city gate, the forest is humming a tune you know.", map: "Forest map", piece: true, gate: true,
+    // the head of the page after its bosses (it showed Vienna's bells and carousel until Dec 5 2026)
+    beaten: { 10: "The music box winds down", 20: "The cuckoo is still" },
   },
   feux: {
     id: "feux", name: "Feux follets", levels: "data/feux-levels.json", run: "vienna-after-dark-feux-run", runKey: "vienna-after-dark-feux-run",
