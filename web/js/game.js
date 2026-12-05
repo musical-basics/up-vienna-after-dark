@@ -110,6 +110,7 @@ function looseRun(level) {
   for (const part of (Q.get("party") || "").split(",")) if (CONFIG.allies.kinds[part]) r.allies.push({ id: "a" + r.nextAlly, kind: part, name: camp.NAMES[(r.nextAlly++ - 1) % camp.NAMES.length], power: 1.3 });
   for (const who of (Q.get("ghosts") || "").split(",")) if (CONFIG.ghosts[who]) r.ghosts[who] = true;
   if (Q.get("kit")) for (const [who, K] of Object.entries(CONFIG.ghosts)) if (K.level < upTo) r.ghosts[who] = true;
+  if (Q.get("along") != null) r.along = Q.get("along").split(",").filter((who) => r.ghosts[who]);      // who comes along (else the first two)
   r.gold = +Q.get("coins") || 0;
   r.staff = Math.min(3, +Q.get("staff") || 0);
   r.reached = level;
@@ -236,6 +237,7 @@ const SCREEN_BACK = {
   recruit: () => UI.leaveRecruit(),
 };
 function back() {
+  if (G.screen === "shop" && UI.closePick?.()) return true;                          // the shop's question who stays home: closed, nothing changes
   const next = transitionOnBack({ screen: G.screen, pause: G.pauseState });
   switch (next.action) {
     case "open-pause": pause(next.pause); return true;
@@ -614,7 +616,7 @@ function beginLevel(level, opts = {}) {
   layLevelKeys();
   saveRun();
   const hasChest = L.stop ? false : opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
-  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, converts: run.converts, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: run.ghosts, view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
+  G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, converts: run.converts, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: camp.alongOf(CONFIG, run), view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
   G.stage.reset(G.game);
@@ -790,6 +792,13 @@ function handle() {
       case "knock": sfx.knock(ev.n, ev.of); break;
       case "ghostheal": sfx.ghostheal(); break;
       case "mozart": sfx.twinkle(0); sfx.star(0); break;
+      case "rubato": sfx.nocturne(); break;                                          // Chopin's nocturne begins
+      case "nocturne": if (ev.k % 3 === 1) sfx.twinkle(-0.2); break;
+      case "campanella": sfx.ding(((ev.n % 5) - 2) * 0.25); break;                   // Liszt's little bells, one by one
+      case "organ": sfx.pipes(0); break;                                             // Bach's pipes rise
+      case "voice": sfx.pipes(ev.n); break;
+      case "blocked": sfx.block(); break;
+      case "bellstroke": sfx.greatbell(ev.n - 1); break;                             // Rachmaninoff's three great bells
       case "allystar": sfx.twinkle(pan); break;
       case "allyshot": sfx.pop(0); break;
       case "cork": sfx.boom(); break;
@@ -801,7 +810,7 @@ function handle() {
       case "boss-hop": sfx.hop(pan); break;
       case "boss-thump": sfx.thump(ev.big ? 1.4 : 0.7); break;
       case "straw": sfx.straw(pan); break;
-      case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.spell === "hymn") { sfx.twinkle(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
+      case "hit": if (ev.by === "mozart") { sfx.ding(pan); break; } if (ev.by === "liszt") { sfx.twinkle(pan); break; } if (ev.spell === "hymn") { sfx.twinkle(pan); break; } if (ev.by !== "fire") { if (ev.by === "dart") sfx.dart(pan); break; } if (ev.spell === "frost") sfx.frosthit(pan); else if (ev.spell === "lightning") sfx.sparkhit(pan); else sfx.hit(pan); break;
       case "splash": if (ev.spell === "hymn") sfx.twinkle(pan); else sfx.splash(pan); break;
       case "leap": sfx.spark(pan); break;
       case "bird": sfx.bird(0.1); break;
@@ -810,7 +819,7 @@ function handle() {
       case "pounce": sfx.pounce(pan); break;
       case "lob": sfx.lob(); break;
       case "boom": sfx.boom(); break;
-      case "heal": if (!ev.ghost || !ghostHealed) { ghostHealed ||= !!ev.ghost; sfx.heal(); } break;      // a ghost heals the whole army at once: one chime, not one for each
+      case "heal": if (ev.soft) break; if (!ev.ghost || !ghostHealed) { ghostHealed ||= !!ev.ghost; sfx.heal(); } break;      // a ghost heals the whole army at once: one chime, not one for each
       case "allyhit": sfx.clank(pan); break;
       case "allyhurt": sfx.clank(pan); break;
       case "allydown": sfx.allydown(pan); if (!ev.convert) toast(`<b>${ev.name}</b> has fallen`, "bad", 2.6); break;

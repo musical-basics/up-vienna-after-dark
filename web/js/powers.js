@@ -80,10 +80,8 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
 // a ghost after so many of his steps in the shop: what a knock (a golden bolt) is worth, and the seconds before he can
 // be called again
 export function ghostOf(cfg, who, steps = 0) {
-  const K = cfg.ghosts[who], U = cfg.shop.upgrades[who], n = U ? Math.max(0, Math.min(U.most, steps | 0)) : 0, key = (U && U.grows) || "damage";
-  const out = { again: n ? U.again[n - 1] : K.again, steps: n };
-  if (K[key] != null) out[key] = n ? U[key][n - 1] : K[key];      // (Chopin hits nobody: his steps grow his heal)
-  return out;
+  const K = cfg.ghosts[who], U = cfg.shop.upgrades[who], n = U ? Math.max(0, Math.min(U.most, steps | 0)) : 0;
+  return { damage: n ? U.damage[n - 1] : K.damage, again: n ? U.again[n - 1] : K.again, steps: n };
 }
 
 // a card's words at a level: {damage} is that level's number, {share%} as a share

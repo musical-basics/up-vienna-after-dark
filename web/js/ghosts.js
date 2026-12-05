@@ -101,8 +101,10 @@ const POWERS = {
     }
   },
   // a nocturne: everything on the screen at half speed while he plays (a boss less), the shots in the air too (core.js
-  // flies them at g.rubato), and every second a little of his health back, and of his soldiers'
+  // flies them at g.rubato), and every second a little of his health back, and of his soldiers', and a sting for every
+  // enemy on the screen
   chopin(g, H, K) {
+    if (g.phase !== "fight") return true;      // (the street is won or lost: he stops)
     if (H.t < K.first) return;
     if (!H.n) { H.n = 1; H.heals = 0; say(g, "rubato", { stay: K.stay - K.first }); }
     if (g.phase === "fight") {
@@ -117,6 +119,8 @@ const POWERS = {
       for (const a of g.allies) if (a.hp > 0 && !a.convert) { const m = Math.min(a.maxHp - a.hp, a.maxHp * K.party); if (m <= 0) continue; a.hp += m; all += m; if (a.hp >= a.maxHp) a.phrase = null; say(g, "heal", { ally: a.id, n: m, hp: a.hp, ghost: true, soft: true }); }
       g.stats.healed += all;
       say(g, "nocturne", { n, all, k: H.heals });
+      const d = grown(g, K);
+      if (d > 0) for (const e of foesOnScreen(g)) harm(g, e, d, "ghost");      // and a sting for every enemy on the screen
     }
   },
   // La Campanella: little bells, one after another, each at somebody on the screen and leaping on from him (bellOn)
@@ -134,6 +138,7 @@ const POWERS = {
   // the Toccata: the pipes rise between him and the nearest enemy and stand there; each voice of the fugue as it
   // enters hits everybody close beyond them and shoves them back
   bach(g, H, K) {
+    if (g.phase !== "fight") return true;
     if (H.t < K.first) return;
     const w = g.wizard;
     if (!H.wall) {
@@ -155,10 +160,10 @@ const POWERS = {
         if (alive(e) && held(e)) e.shoved = (e.shoved || 0) + K.back;
       }
     }
-    if (g.phase !== "fight") return;
     for (const s of [...g.spells]) if (s.met == null && Math.abs(s.x - X) <= K.band) { pop(g, s, "gone"); say(g, "blocked", { x: X, z: s.z, spell: s.id }); }
+    if ((w.x - X) * side > -20) return;      // (he walked through his own wall: it holds nobody now)
     for (const e of g.enemies) {
-      if (!alive(e) || !held(e) || (e.x - w.x) * side < -60) continue;      // (not those behind him)
+      if (!alive(e) || !held(e) || (e.x - w.x) * side < 0) continue;      // (not those behind him)
       const past = (e.x - X) * side;
       let go = past < K.hold ? K.hold - past : 0;
       if (e.shoved > 0) go = Math.max(go, Math.min(e.shoved, K.shove * g.cfg.tick));
@@ -168,12 +173,13 @@ const POWERS = {
       if (e.shoved > 0) e.shoved = Math.max(0, e.shoved - step);
     }
   },
-  // three great bells, one after another, each on the strongest enemy just then (the boss when there is one); a bell
-  // stuns: a blow it was winding up comes later
+  // three great bells, one after another, on the strongest enemy (the boss when there is one): the first finds him, the
+  // others fall on him too while he is there (else on the strongest then). A bell stuns: a blow it was winding up comes later
   rachmaninoff(g, H, K) {
     while (H.n < K.bells && H.t >= K.first + H.n * K.gap) {
       H.n++;
-      const e = g.phase === "fight" ? strongest(g) : null;
+      const was = H.target && g.enemies.find((o) => o.id === H.target && alive(o) && !o.safe && onScreen(g, o)), e = g.phase === "fight" ? was || strongest(g) : null;
+      if (e) H.target = e.id;
       say(g, "bellstroke", { n: H.n, of: K.bells, enemy: e ? e.id : 0, x: e ? e.x : g.wizard.x + 300, z: e ? e.z : 0.5, y: e ? e.y || 0 : 0 });
       if (!e) continue;
       harm(g, e, grown(g, K), "ghost");
@@ -205,7 +211,7 @@ export function haunt(g, h) {
   for (let i = g.haunts.length - 1; i >= 0; i--) {
     const H = g.haunts[i], K = ghostK(g, H.who);
     H.t += h;
-    POWERS[H.who]?.(g, H, K, h);
-    if (H.t >= K.stay) { g.haunts.splice(i, 1); say(g, "ghostgone", { who: H.who }); }
+    const done = POWERS[H.who]?.(g, H, K, h);      // (true: he is done early)
+    if (done || H.t >= K.stay) { g.haunts.splice(i, 1); say(g, "ghostgone", { who: H.who }); }
   }
 }
