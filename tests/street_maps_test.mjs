@@ -187,7 +187,7 @@ test("E2E: each map draws its levels, no drawn stop overlaps another, names stay
     for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const { ctx, page, errors } = await boot(browser, url, size);
       await setRun(page, LAST, MAPS.length - 1);
-      for (const [p, sel] of [[0, 8], [1, 20], [2, 38], [3, 60], [4, 75], [5, 90], [6, LAST]]) {
+      for (const [p, sel] of [[0, 8], [1, 20], [2, 38], [3, 60], [4, 75], [5, 90], [6, 105], [7, LAST]]) {
         await page.evaluate((n) => __vad.UI.openMap(n), sel);
         await page.waitForSelector(`#map.show #map-sheet .mp-scroll[data-page="${p}"] svg`, { timeout: 5000 });
         const M = await mapNow(page), [a, b] = rangeOf(p), tag = `${size.width}x${size.height} map ${p + 1}`;
@@ -335,9 +335,12 @@ test("E2E: the tabs go to any map reached, locked maps show locked, computer key
     assert.equal(M.sel, 15);
     assert.deepEqual(M.stops.map((s) => s.n).sort((a, b) => a - b), range(1, 15));
     assert.deepEqual(M.tabs.map((t) => t.on), [true, false, false, false, false, false, false, false]);
+    await page.click('#map-sheet .mp-tab[data-page="7"]');
+    await page.waitForSelector('.mp-scroll[data-page="7"]');
+    assert.equal((await mapNow(page)).sel, LAST);
     await page.click('#map-sheet .mp-tab[data-page="6"]');
     await page.waitForSelector('.mp-scroll[data-page="6"]');
-    assert.equal((await mapNow(page)).sel, LAST);
+    assert.equal((await mapNow(page)).sel, 105, "map 7: the last level on it");
     await page.click('#map-sheet .mp-tab[data-page="5"]');
     await page.waitForSelector('.mp-scroll[data-page="5"]');
     assert.equal((await mapNow(page)).sel, 90, "map 6: the last level on it");

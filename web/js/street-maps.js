@@ -128,8 +128,8 @@ export const MAPS = [
     // theatre (111 to 115); then along the bottom, Linz's square and its hill with the dragon train, St. Florian's organ,
     // the pottery town and the castle on the lake, where the Lake Serpent rises (116 to 120)
     at: { minstrel: [150, 140], weissenkirchen: [420, 168], buckets: [690, 126], cableferry: [960, 168], aggstein: [1250, 132],
-      melk: [1290, 352], melkterrace: [1016, 372], prow: [740, 336], narrows: [466, 372], greintheatre: [186, 340],
-      linz: [150, 540], grotto: [430, 508], florian: [710, 550], gmunden: [990, 512], lakecastle: [1286, 545] },
+      melk: [1290, 352], melkterrace: [1016, 362], prow: [740, 336], narrows: [466, 362], greintheatre: [186, 340],
+      linz: [150, 540], grotto: [430, 552], florian: [710, 550], gmunden: [990, 552], lakecastle: [1286, 545] },
     sky: ["#232a62", "#141a48", "#070a22", "#0d1236"],
     draw: drawDanube,
   },
