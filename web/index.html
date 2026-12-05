@@ -78,7 +78,7 @@
 
   <section id="pause" class="screen dim">
     <div class="panel">
-      <h2>Paused</h2>
+      <h2 id="pause-head">Paused</h2>
       <div class="opts">
         <div class="opt"><span class="lab">Controls</span><span class="seg" id="opt-control"><button type="button" data-v="piano">Piano<small>play notes to fire</small></button><button type="button" data-v="mouse">Keyboard + Mouse<small>WASD, aim &amp; click</small></button></span></div>
         <div class="opt"><span class="lab">Difficulty</span><span class="seg" id="opt-difficulty"><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard<small>2x enemy speed &amp; damage</small></button></span></div>
@@ -174,7 +174,14 @@
   <!-- the shop, The Wizard's Kit: everything where it goes on him, and a mirror in the middle (campaign-ui.js paints it) -->
   <section id="shop" class="screen">
     <div class="sh-app" id="sh-shelves">
-      <header class="sh-top"><h2>Kasimir Kreisel's toys</h2><div class="sh-purse" id="sh-purse"><b id="sh-coins">0</b><span>coins</span></div></header>
+      <header class="sh-top"><h2>Kasimir Kreisel's toys</h2><div class="sh-purse" id="sh-purse"><b id="sh-coins">0</b><span>coins</span></div>
+        <!-- the way out without Go on, and the settings (game.js): the pause menu's Street map and Title, and its options over the shop -->
+        <div class="sh-bar" role="group" aria-label="Leave the shop, or the settings">
+          <button type="button" id="sh-exit" class="sh-tool" title="To the map. Your coins, what you bought and what is still to do all stay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H6v16h7M10 12h10M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Exit run</span></button>
+          <button type="button" id="sh-title" class="sh-tool" title="Back to the main menu, saved first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6.5 9.5V20h11V9.5M10 20v-5.5h4V20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Main menu</span></button>
+          <button type="button" id="sh-settings" class="sh-tool" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Settings</span></button>
+        </div>
+      </header>
       <div class="sh-say"><span class="sh-kas-w" id="sh-kas-w"><canvas class="sh-kas" id="sh-kas" width="144" height="144" aria-hidden="true"></canvas></span><p class="sh-bubble" id="sh-says" aria-live="polite"></p></div>
       <section class="sh-col sh-left">
         <h3 class="sh-h h-hands" id="sh-h-hands"></h3><div class="sh-list" id="sh-hands"></div>
