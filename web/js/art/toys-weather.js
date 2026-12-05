@@ -3,6 +3,12 @@
 import { T, Solid, weld, toon } from "./toys-kit.js";
 import { CONFIG } from "../config.js";
 import { TAU, PI, clamp, maker, hash } from "./kit.js";
+import { PLACES } from "./toys-places.js";
+
+// a room that keeps its weather outside (a place's dry: true, the halls of map 6): nothing falls or bursts in it, the
+// rain and the fireworks are seen through its windows (the place draws them there). Only the look: the level's weather
+// is the same, and so is all it does (a power cut's lamps and their mana, core.js)
+export const keptOutside = (p, inside) => !!(inside && PLACES[p] && PLACES[p].dry);
 
 export function createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, staffL, LEN, LEDGE_Z }) {
   const seeds = (n, per, make) => { const q = maker(31), out = new Float32Array(n * per); for (let i = 0; i < n; i++) make(out, i * per, q); return out; };
@@ -40,14 +46,14 @@ export function createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, st
 
   const base = { hemi: hemi.intensity, hemiC: hemi.color.clone(), moon: moonL.intensity, town: mat.town.color.clone() };
   const dim = new T.Color("#5a5e88"), flashC = new T.Color();
-  let kind = null, air = null, place = "street", inside = false, made = null, boom = 0.8, flash = 0, bolt = 5, strike = 0, k = 1;
+  let kind = null, air = null, place = "street", inside = false, dry = false, made = null, boom = 0.8, flash = 0, bolt = 5, strike = 0, k = 1;
   const API = {
     // level: the level's weather; own: the place's (the river is never without its fog)
     enter(p, level, own, isInside, m) {
-      kind = level || null; air = own || null; place = p; inside = isInside; made = m;
+      kind = level || null; air = own || null; place = p; inside = isInside; made = m; dry = keptOutside(p, isInside);
       const has = (w) => kind === w || air === w;
-      rain.visible = has("rain"); snow.visible = has("snow"); snow.material.uniforms.square.value = inside ? 1 : 0; snow.material.uniforms.a.value = inside ? 0.95 : 0.85;
-      lie.visible = kind === "snow" && place !== "snow"; lie.material.opacity = inside ? 0.4 : 1;
+      rain.visible = has("rain") && !dry; snow.visible = has("snow") && !dry; snow.material.uniforms.square.value = inside ? 1 : 0; snow.material.uniforms.a.value = inside ? 0.95 : 0.85;
+      lie.visible = kind === "snow" && place !== "snow" && !dry; lie.material.opacity = inside ? 0.4 : 1;
       for (const g of capsOf.values()) g.visible = false;
       if (kind === "snow" && place !== "snow" && !inside) caps(place).visible = true;
       for (const s of sheets) s.visible = has("fog");
@@ -80,7 +86,7 @@ export function createWeather({ scene, hemi, moonL, mat, glowM, dust, dotTex, st
           boom = inside ? 0.55 + Math.random() * 0.5 : 0.7 + Math.random() * 1.1;
           const C = [["#ff6f81", "#ffd0d8"], ["#ffd24a", "#fff2c0"], ["#7be3ff", "#e0f8ff"], ["#a4dd55", "#e8ffc8"], ["#c98bff", "#f0dcff"], ["#ff9a3c", "#ffe0b0"]][Math.floor(Math.random() * 6)];
           flashC.set(C[0]); flash = inside ? 0.5 : 1;
-          if (inside) { const x = cx + (Math.random() - 0.5) * 12; for (let i = 0; i < 34; i++) dust(x + (Math.random() - 0.5) * 0.2, 0.5, -3.6, { vx: (Math.random() - 0.5) * 1.6, vy: 3.2 + Math.random() * 2.6, g: 5, s: 0.26, col: i % 3 ? C[0] : C[1], life: 0.8 + Math.random() * 0.6, drag: 0.4 }); }
+          if (inside) { if (!dry) { const x = cx + (Math.random() - 0.5) * 12; for (let i = 0; i < 34; i++) dust(x + (Math.random() - 0.5) * 0.2, 0.5, -3.6, { vx: (Math.random() - 0.5) * 1.6, vy: 3.2 + Math.random() * 2.6, g: 5, s: 0.26, col: i % 3 ? C[0] : C[1], life: 0.8 + Math.random() * 0.6, drag: 0.4 }); } }
           else { const x = cx + (Math.random() - 0.5) * 15, y = 6.4 + Math.random() * 2.2, z = -13 - Math.random() * 4; for (let i = 0; i < 64; i++) { const a = Math.random() * TAU, b = Math.acos(2 * Math.random() - 1), v = 2.5 + Math.random() * 0.8; dust(x, y, z, { vx: Math.sin(b) * Math.cos(a) * v, vy: Math.cos(b) * v, vz: Math.sin(b) * Math.sin(a) * v * 0.4, g: 0.8, s: 0.5, col: i % 4 ? C[0] : C[1], life: 1.1 + Math.random() * 0.7, drag: 0.9 }); } }
         }
       }

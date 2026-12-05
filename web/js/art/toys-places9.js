@@ -4,7 +4,7 @@
 // toys-places8.js, each stands on the ledges of the place its level was played in
 // before. Merged into toys-places.js.
 import { T, Solid, weld } from "./toys-kit.js";
-import { mix, PI, TAU } from "./kit.js";
+import { mix, PI, TAU, hash } from "./kit.js";
 import { GOLD, LIT, OFF, YELLOW, crown, orb, rock, sided, parkTree, clipped, urn, figure, balustrade, nearTile, put, gravel } from "./toys-places8.js";
 
 const WHITE = "#f2ede4", RED = "#9a2234";
@@ -32,6 +32,46 @@ const rope = (s, x0, x1, z, col = RED) => {
   const n = Math.max(1, Math.round((x1 - x0) / 1.1));
   for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; s.cyl(GOLD, [x, 0, z], [x, 0.62, z], 0.035, 0.035, { seg: 6 }); orb(s, GOLD, x, 0.66, z, 0.05); if (i < n) { const x2 = x0 + ((x1 - x0) * (i + 1)) / n; s.tube(col, [[x, 0.6, z], [(x + x2) / 2, 0.44, z], [x2, 0.6, z]], 0.022, { seg: 6 }); } }
 };
+
+// what a hall keeps outside (dry: toys-weather.js keptOutside) it shows through its windows, three tiles of them kept
+// beside the camera as the town's tiles are. panes: [x, y0, y1] of each window in a tile, z: just before the glass
+const tiles3 = (cx, LEN) => Math.floor(cx / LEN) * LEN - LEN;
+const FIRE = ["#ff6f81", "#ffd24a", "#7be3ff", "#a4dd55", "#c98bff", "#ff9a3c"].map((c) => new T.Color(c));
+function burstsBehind(group, panes, z) {
+  // fireworks outside: in one pane and then another a burst opens and fades, never in the room
+  const b = new Solid(); orb(b, "#ffffff", 0, 0, 0, 0.07, { glow: true });
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; orb(b, "#ffffff", Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, 0.045, { glow: true }); }
+  const n = panes.length, m = new T.InstancedMesh(weld(b.glow), new T.MeshBasicMaterial({ toneMapped: false, transparent: true, depthWrite: false, blending: T.AdditiveBlending }), n * 3);
+  m.frustumCulled = false; group.add(m);
+  const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+  return (f, cx, LEN) => {
+    const x0 = tiles3(cx, LEN);
+    panes.forEach(([px, y0, y1], i) => {
+      const per = 2.4 + hash(i + 3) * 2.2, at = f.t / per + hash(i + 11), cyc = Math.floor(at), u = at - cyc, on = u < 0.55, k = on ? u / 0.55 : 1;
+      const x = px + (hash(i * 13 + cyc) - 0.5) * 0.3, y = y0 + 0.45 + hash(i * 31 + cyc) * (y1 - y0 - 0.9), sz = on ? 0.4 + k * 0.85 : 0;
+      C.copy(FIRE[(i + cyc) % FIRE.length]).multiplyScalar((1 - k) * 1.2);
+      for (let c = 0; c < 3; c++) { M.compose(P.set(x0 + c * LEN + x, y, z), Q, S.set(sz, sz, sz)); m.setMatrixAt(i * 3 + c, M); m.setColorAt(i * 3 + c, C); }
+    });
+    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  };
+}
+function rainOnGlass(group, panes, z, per = 5) {
+  // rain outside: drops running down the panes, on the glass and not in the room
+  const d = new Solid(); d.box("#ffffff", 0, 0, 0, 0.014, 0.16, 0.004, { glow: true }); d.box("#ffffff", 0, -0.09, 0, 0.026, 0.026, 0.004, { glow: true });
+  const n = panes.length * per, m = new T.InstancedMesh(weld(d.glow), new T.MeshBasicMaterial({ color: "#a8c4f0", toneMapped: false, transparent: true, opacity: 0.75, depthWrite: false }), n * 3);
+  m.frustumCulled = false; group.add(m);
+  const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1);
+  return (f, cx, LEN) => {
+    const x0 = tiles3(cx, LEN);
+    panes.forEach(([px, y0, y1], i) => {
+      for (let j = 0; j < per; j++) {
+        const id = i * per + j, H = y1 - y0 - 0.2, v = 0.45 + hash(id + 5) * 0.8, y = y1 - 0.1 - ((f.t * v + hash(id + 9) * H) % H), x = px + (hash(id * 7 + 1) - 0.5) * 0.62;
+        for (let c = 0; c < 3; c++) { M.compose(P.set(x0 + c * LEN + x, y, z), Q, S); m.setMatrixAt(id * 3 + c, M); }
+      }
+    });
+    m.instanceMatrix.needsUpdate = true;
+  };
+}
 
 export const PLACES9 = {
   /* ------------------------------------------------------- 84: the make-believe ruin */
@@ -161,7 +201,7 @@ export const PLACES9 = {
   /* ------------------------------------------------------------ 86: the golden coaches */
   // the hall of the emperor's coaches: the great one all gold with a crown on its roof, and a tiny one for a prince
   coaches: {
-    fog: "#2a2030", ground: "#a49a90", sky: [[0, "#160e1a"], [0.5, "#24182a"], [1, "#342438"]], halo: "#ffe0a0", inside: true, hung: true, ledge: ["#c8bca8", "#ddd2be", "#e8c060"],
+    fog: "#2a2030", ground: "#a49a90", sky: [[0, "#160e1a"], [0.5, "#24182a"], [1, "#342438"]], halo: "#ffe0a0", inside: true, dry: true, hung: true, ledge: ["#c8bca8", "#ddd2be", "#e8c060"],
     build(s, pl, q, { L, under }) {
       // the hall: a long wall of arches, pilasters, windows on the fireworks outside
       s.box("#4a3a44", L / 2, 3.6, -7.6, L, 7.2, 0.3);
@@ -169,7 +209,6 @@ export const PLACES9 = {
         s.box("#e8dccc", x, 2.8, -7.4, 0.36, 5.6, 0.16); s.box(GOLD, x, 5.5, -7.32, 0.44, 0.14, 0.12);
         const wx = x + 1.1; if (wx > L - 0.5) continue;
         s.box("#2a2a5a", wx, 3.6, -7.44, 1.0, 2.4, 0.04); s.add(new T.CircleGeometry(0.5, 12, 0, PI), "#2a2a5a", { p: [wx, 4.8, -7.43] });
-        for (let k = 0; k < 4; k++) orb(s, ["#ffcf5a", "#ff7ab0", "#8fe3ff"][(k + Math.round(x)) % 3], wx - 0.3 + q() * 0.6, 3.2 + q() * 1.8, -7.41, 0.05, { glow: true });
         s.box("#e8dccc", wx, 3.6, -7.4, 0.06, 2.4, 0.05); s.box("#e8dccc", wx, 3.8, -7.4, 1.0, 0.06, 0.05);
         s.add(new T.TorusGeometry(0.54, 0.06, 4, 12, PI), "#e8dccc", { p: [wx, 4.8, -7.4] });
       }
@@ -205,6 +244,8 @@ export const PLACES9 = {
       }, 16.2, 0, -5.9, 1.0);
       for (let k = 0; k < 16; k++) pl.box("#c8a050", q() * L, 0.006, -2.4 + q() * 5, 0.24, 0.006, 0.24, { r: [0, PI / 4, 0] });
     },
+    // the fireworks outside, through the hall's windows (its panes: build, every 2.2 from 2.2)
+    live(group) { const panes = []; for (let wx = 2.2; wx <= 26.4 - 0.5; wx += 2.2) panes.push([wx, 2.4, 5.2]); return burstsBehind(group, panes, -7.41); },
     ledge_(s, q, l, k, B) {
       const { a, b, y, y0, zf, zb, zd, slab, C } = B;
       // galleries along the hall: white piers, gilt rails, red velvet
@@ -261,7 +302,7 @@ export const PLACES9 = {
   /* ----------------------------------------------------------- 88: the court theatre */
   // the palace's own little theatre: white and gold boxes, red seats, the curtain painted gold and never raised tonight
   courttheatre: {
-    fog: "#2a1828", ground: "#8c5a5e", sky: [[0, "#1a0c18"], [0.5, "#2a1424"], [1, "#3a1c30"]], halo: "#ffd89a", inside: true, hung: true, ledge: ["#e8e0d4", "#f4ece0", "#e0b850"],
+    fog: "#2a1828", ground: "#8c5a5e", sky: [[0, "#1a0c18"], [0.5, "#2a1424"], [1, "#3a1c30"]], halo: "#ffd89a", inside: true, dry: true, hung: true, ledge: ["#e8e0d4", "#f4ece0", "#e0b850"],
     build(s, pl, q, { L, under }) {
       // the walls: white panels framed in gold, red between them
       s.box("#5a1a2a", L / 2, 3.6, -7.8, L, 7.2, 0.3);
@@ -299,13 +340,13 @@ export const PLACES9 = {
   /* ------------------------------------------------------------- 89: the mirror room */
   // white and gold, mirrors facing mirrors, where Mozart at six played for the empress: the little keyboard, the stool
   mirrorroom: {
-    fog: "#262038", ground: "#b8aa98", sky: [[0, "#141022"], [0.5, "#221a34"], [1, "#30264a"]], halo: "#fff0c0", inside: true, hung: true, ledge: ["#ece6dc", "#f6f0e6", "#e0b850"],
+    fog: "#262038", ground: "#b8aa98", sky: [[0, "#141022"], [0.5, "#221a34"], [1, "#30264a"]], halo: "#fff0c0", inside: true, dry: true, hung: true, ledge: ["#ece6dc", "#f6f0e6", "#e0b850"],
     build(s, pl, q, { L, under }) {
-      // white walls, gold frames, tall mirrors (a pale glass with a gleam across it), windows on the rain between them
+      // white walls, gold frames, tall mirrors (a pale glass, a short gleam in a corner), windows on the rain between them
       s.box("#f4efe6", L / 2, 3.6, -7.8, L, 7.2, 0.3);
       for (let x = 0.0; x < L; x += 2.2) {
         const mx = x + 0.55, wx = x + 1.65;
-        s.box(GOLD, mx, 3.0, -7.6, 1.0, 4.2, 0.06); s.box("#b8c4dc", mx, 3.0, -7.56, 0.84, 4.0, 0.04); s.box("#e8f2ff", mx - 0.12, 3.4, -7.53, 0.12, 2.8, 0.02, { r: [0, 0, 0.35], glow: true });
+        s.box(GOLD, mx, 3.0, -7.6, 1.0, 4.2, 0.06); s.box("#b8c4dc", mx, 3.0, -7.56, 0.84, 4.0, 0.04); for (const [dx, y, h] of [[-0.18, 4.3, 0.62], [0.0, 4.16, 0.4]]) s.box("#dfe9f8", mx + dx, y, -7.53, 0.05, h, 0.02, { r: [0, 0, 0.65] });
         s.add(new T.CircleGeometry(0.5, 12, 0, PI), GOLD, { p: [mx, 5.1, -7.6] }); s.star(GOLD, mx, 5.4, -7.56, 0.16, 0.03);
         if (wx < L - 0.4) { s.box("#e8e0cc", wx, 3.2, -7.62, 0.9, 3.6, 0.06); s.box("#1a2450", wx, 3.2, -7.58, 0.76, 3.4, 0.04); for (const y of [2.2, 3.2, 4.2]) s.box("#e8e0cc", wx, y, -7.55, 0.76, 0.04, 0.02); s.box("#e8e0cc", wx, 3.2, -7.55, 0.04, 3.4, 0.02); }
         // a candle sconce on each pier
@@ -327,6 +368,8 @@ export const PLACES9 = {
       // a parquet path of light down the room
       for (let k = 0; k < 14; k++) pl.box("#d8c8a8", q() * L, 0.006, -2.4 + q() * 5, 0.3, 0.006, 0.3, { r: [0, PI / 4, 0] });
     },
+    // the rain outside, on the windows' glass (its panes: build, every 2.2 from 1.65, the glass from 1.5 to 4.9)
+    live(group) { const panes = []; for (let wx = 1.65; wx < 26.4 - 0.4; wx += 2.2) panes.push([wx, 1.5, 4.9]); return rainOnGlass(group, panes, -7.552); },
     ledge_(s, q, l, k, B) {
       const { a, b, y, y0, zf, zb, zd, slab, C } = B;
       // gilt consoles and window seats: white with gold edges, red damask on top

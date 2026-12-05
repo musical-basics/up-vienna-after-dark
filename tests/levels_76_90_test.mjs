@@ -146,6 +146,23 @@ test("each of 76 to 90 is a place of its own, no other level's, built in the toy
   }
 });
 
+test("the halls of 76 to 90 keep their weather outside: nothing falls or bursts in the room, it is seen through the windows, and the weather is the level's as before", async () => {
+  const { PLACES } = await import("../web/js/art/toys-places.js");
+  const { keptOutside } = await import("../web/js/art/toys-weather.js");
+  const halls = NEW.filter((n) => PLACES[PLAN[n][0]].inside);
+  assert.deepEqual(halls, [86, 88, 89], "the rooms: the coach hall, the theatre, the mirror room");
+  // the level's weather is what it was (the fireworks of 86, the power cut of 88 with its lamps and their mana, the rain
+  // of 89); only where it is drawn changes
+  assert.deepEqual(halls.map((n) => levelOf(n).weather), ["fireworks", "dark", "rain"]);
+  for (const n of halls) {
+    const id = PLAN[n][0], w = levelOf(n).weather;
+    assert.ok(keptOutside(id, true), `${n}: ${id} keeps its weather outside`);
+    if (w !== "dark") assert.equal(typeof PLACES[id].live, "function", `${n}: its ${w} is drawn at its windows`);
+  }
+  // and only these: a hall of another map keeps its weather as it was, and an open place has nothing to keep out
+  for (const id of ["ridinghall", "opera", "organloft", "theatre", "orangery", "lusthaus"]) assert.equal(keptOutside(id, !!PLACES[id].inside), false, id);
+});
+
 test("a soldier recruited every fifth level as the game does it (80, 85, 90), not the plan's own list, each with phrases short enough", () => {
   assert.deepEqual(CFG.levels.filter((l) => l.recruit && l.n > 75 && l.n <= 90).map((l) => l.n), [80, 85, 90]);
   for (const [n, of] of [[80, 79], [85, 85], [90, 89]]) {

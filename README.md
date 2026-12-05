@@ -122,6 +122,12 @@ should be a new part of the map." From the approved 500-level plan, re-placed to
   the lamps of the place its level was played in before, as narrow (`config.js` `STANDS_ON`), so every level plays
   exactly as it did. Saved runs are kept by number: a run with 80 won opens 81 on map 6, now the Hietzing Pavilion.
   The waves' names were rewritten for the new places (a rain on the drawbridge was no longer at a drawbridge).
+- **The halls keep their weather outside** (86 The Golden Coaches, 88 The Court Theatre, 89 The Mirror Room: a
+  place's `dry: true`, `toys-weather.js` `keptOutside`): no rain falls and no fireworks burst in the room. The rain runs
+  down the windows' glass and the fireworks open beyond the windows; the room still darkens in the rain and flickers
+  with the fireworks' light. The level's weather is the same, and the power cut of 88 works as before (its lamps and
+  their mana). Halls of earlier maps (the Riding Hall's rain, the fireworks in the opera, the organ loft and the
+  marionette theatre) are as they were: one word each (`dry: true`) would give them the same.
 - **Map 6** keeps its name, "The small hours", and is redrawn as the Prater and Schonbrunn: the avenue, the little
   railway's loop, the big wheel, the Augarten's alleys over the canal, the river, the zoo's paddocks, the Gloriette's
   hill, the palace with its parterre and orangery, the cemetery's church. Fifteen stops, fifteen places, on the same
