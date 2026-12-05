@@ -250,10 +250,34 @@ export const CONFIG = {
   // three of them, 128 with five). Mozart 5 bursts x 3 bolts x 6 = 90 with three or more on the screen, 30 into a
   // lone one (it was 4.5 a bolt: 67.5 and 22.5, below Beethoven's three-enemy 76.8 although he is won ten levels
   // later; now he passes Beethoven on a few enemies and heals, and Beethoven still wins a crowd)
+  // FOUR MORE (Lionel, 2026-12-04: "let's also add in Chopin, Liszt, Rachmaninoff, and Bach ghosts but you can only have
+  // two ghosts active at one time and you set this in the shop"), each won from the boss of his level, each a little
+  // stronger than the ones before in his own way, and none the pick for every fight. Before the level's growth:
+  //   Chopin (40) hits nobody. His nocturne slows everything on the screen to half speed for 9 s (a boss to three
+  //     quarters, and the enemies' shots in the air too), the longest any ghost stands by him, and heals 3% of his health
+  //     every second (27% in all, Mozart's 65% comes at once) and 4% of each soldier's (36%). Against a crowd that
+  //     hits hard he saves more than Mozart heals; against a lone slow one he does little.
+  //   Liszt (50): 16 little bells x 2.4, each leaping on to 2 more enemies: 38.4 into a lone one (Mozart 30, Beethoven
+  //     25.6), 76.8 into two, 115.2 spread over three or more (Mozart 90, Beethoven 76.8). Beethoven still wins five and
+  //     more (128), and Liszt heals nobody.
+  //   Bach (60): organ pipes rise 150 in front of him (on the side the nearest enemy is) for 7.5 s: they stop every shot,
+  //     hold the creatures 40 beyond them, and 4 voices x 7 = 28 hit everyone within 300 beyond them as each enters, with
+  //     a shove back of 90. 28 a head is Beethoven's 25.6 and more, but only on one side and near; the wall is his own.
+  //   Rachmaninoff (70): 3 bells x 30 = 90 into one enemy, the strongest (the boss if there is one): the heaviest single
+  //     blows of any ghost. A boss takes 0.45 of what is not a fireball (boss.helped): 40.5, where Liszt does 17.3,
+  //     Mozart 13.5 and Beethoven 11.5; into a crowd he still does 90 to one of them only.
+  // Their summons begin on notes of their own in each hand (none shares a first note with another ghost, so any two can
+  // come along: hand_range_test, four_ghosts_test). Rachmaninoff's three bells (A, G sharp, C sharp in the Prelude) are a
+  // semitone lower here, A flat, G, C: Mozart begins on A and Bach's Toccata on A, and a hand has no third A to spare
   ghosts: {
-    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, tune: "Beethoven's Fifth, the opening", key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, again: 90, says: "His eight knocks shake the whole street: everybody on the screen is hit" },
-    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, bolts: 3, heal: 0.65, party: 1.0, mana: 8, damage: 6, grow: 0.04, stay: 4.6, again: 90, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy" },
+    beethoven: { name: "Beethoven's ghost", short: "Beethoven", level: 20, phrase: { r: "G4e G4e G4e Eb4h", l: "G3e G3e G3e Eb3h" }, tune: "Beethoven's Fifth, the opening", key: 0, first: 0.75, gap: 0.5, knocks: 8, damage: 3.2, grow: 0.04, stay: 6.8, again: 90, says: "His eight knocks shake the whole street: everybody on the screen is hit", does: "Knocks hit the whole street" },
+    mozart: { name: "Mozart's ghost", short: "Mozart", level: 30, phrase: { r: "A4s B4s C5s D5s E5q", l: "A3s B3s C4s D4s E4q" }, key: 0, first: 0.55, gap: 0.48, bursts: 5, bolts: 3, heal: 0.65, party: 1.0, mana: 8, damage: 6, grow: 0.04, stay: 4.6, again: 90, says: "Heals you and your party, restores mana, and sends golden bolts into every enemy", does: "Heals, mana, golden bolts" },
+    chopin: { name: "Chopin's ghost", short: "Chopin", level: 40, phrase: { r: "Bb4e G5q. F5e G5q F5e Eb5h", l: "Bb2e G3q. F3e G3q F3e Eb3h" }, tune: "Chopin's Nocturne in E flat, the opening", key: 0, first: 0.5, every: 1, slow: 0.5, boss: 0.5, heal: 0.03, party: 0.04, stay: 9, again: 90, says: "His nocturne slows the whole street for nine seconds, and heals you and your party a little every second", does: "Slows the street, heals" },
+    liszt: { name: "Liszt's ghost", short: "Liszt", level: 50, phrase: { r: "D#4s D#5s C#4s D#5s B3s D#5s", l: "D#3s D#4s C#3s D#4s B2s D#4s" }, tune: "La Campanella, the little bell", key: 0, first: 0.6, gap: 0.2, bells: 16, chain: 2, flight: 0.3, leap: 0.14, damage: 2.4, grow: 0.04, stay: 4.2, again: 90, says: "Sixteen little bells fly from his hands, and each one leaps on to two more enemies", does: "Bells that leap on" },
+    bach: { name: "Bach's ghost", short: "Bach", level: 60, phrase: { r: "A5s G5s A5q D5s C#5s D5h", l: "A2s G2s A2q D2s C#2s D2h" }, tune: "Bach's Toccata in D minor, the opening", key: 0, first: 0.7, gap: 1.1, voices: 4, damage: 7, grow: 0.04, ahead: 150, hold: 40, reach: 300, back: 90, shove: 900, band: 36, stay: 7.5, again: 90, says: "Organ pipes rise in front of you: they stop enemy shots, hold creatures back, and every voice of his fugue hits them", does: "An organ wall" },
+    rachmaninoff: { name: "Rachmaninoff's ghost", short: "Rachmaninoff", level: 70, phrase: { r: "Ab4h G4h C4w", l: "Ab2h G2h C2w" }, tune: "Rachmaninoff's Prelude, the three bells", key: 0, first: 0.9, gap: 1.15, bells: 3, damage: 30, grow: 0.04, stun: 0.6, stay: 4.4, again: 90, says: "Three great bells fall on the strongest enemy, the boss if there is one: the heaviest blows of any ghost", does: "Three great bells" },
   },
+  along: 2,               // so many of the ghosts he has won come with him into a level; he picks them in the shop
 
   taunts: {
     chance: 0.28,
@@ -438,9 +462,15 @@ export const CONFIG = {
       heal:   { name: "Healing", price: 60, more: 1.5, most: 3, gives: 6, says: "Green notes heal {gives} more" },
       // a ghost's steps, on the shelf once he has won that ghost (Lionel, #3799): each makes his blows harder and brings
       // him back sooner. damage: a knock (a golden bolt) after each step; again: seconds before he can be called again.
-      // In its words {damage} and {again} are what he has now and what the next step makes of it
+      // In its words {damage} and {again} are what he has now and what the next step makes of it. A ghost who hits nobody
+      // grows something else (grows: Chopin's heal, a share of the health, shown as a percent: pc). The later ones cost
+      // more: they are won later, when a level brings more coins
       beethoven: { name: "Beethoven's ghost", ghost: "beethoven", price: 90, more: 1.55, most: 3, damage: [3.8, 4.4, 5], again: [80, 70, 60], says: "Knocks {damage}, back in {again} s" },
       mozart:    { name: "Mozart's ghost", ghost: "mozart", price: 90, more: 1.55, most: 3, damage: [7, 8, 9], again: [80, 70, 60], says: "Golden bolts {damage}, back in {again} s" },
+      chopin:    { name: "Chopin's ghost", ghost: "chopin", price: 110, more: 1.55, most: 3, grows: "heal", pc: true, heal: [0.035, 0.04, 0.045], again: [80, 70, 60], says: "Heals {heal} a second, back in {again} s" },
+      liszt:     { name: "Liszt's ghost", ghost: "liszt", price: 130, more: 1.55, most: 3, damage: [2.8, 3.2, 3.6], again: [80, 70, 60], says: "Little bells {damage}, back in {again} s" },
+      bach:      { name: "Bach's ghost", ghost: "bach", price: 150, more: 1.55, most: 3, damage: [8.2, 9.4, 10.6], again: [80, 70, 60], says: "Each voice {damage}, back in {again} s" },
+      rachmaninoff: { name: "Rachmaninoff's ghost", ghost: "rachmaninoff", price: 170, more: 1.55, most: 3, damage: [35, 40, 45], again: [80, 70, 60], says: "Each bell {damage}, back in {again} s" },
     },
     barracks: {
       budget:    { name: "Bigger barracks", price: 95, more: 1.55, most: 3, gives: 1, says: "One more soldier in every recruitment" },
