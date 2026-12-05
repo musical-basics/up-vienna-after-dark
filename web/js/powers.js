@@ -91,9 +91,18 @@ export function powersOf(cfg, cards = {}, staff = 0, shoes = null, wizard = 1, s
     healEvery: at("balm", "secs", cfg.allies.healEvery),
     heal: cfg.allies.heal + at("chorus", "heal", 0) + own("heal"),
     drill: at("drill", "share", 0), hardy: at("hardy", "share", 0),      // his soldiers hit so much harder, and have so much more health (not converts)
+    grenade: grenadeOf(cfg, cards),                                        // what a grenade he throws does, and how far it can go
     ghosts: Object.fromEntries(Object.keys(cfg.ghosts).map((who) => [who, ghostOf(cfg, who, shop && shop[who])])),
   };
 }
+// A grenade with his cards: THE ONE PLACE its numbers are worked out. Its damage and range (how far it can be thrown)
+// are the grenade's own (config drops.grenade) and, for every level of Stronger grenades and of Longer throw, that card's
+// share of them more: 20% of 14 and 10% of 900 a level, on and on (valueAt). The blast's size (radius) is its own
+export function grenadeOf(cfg, cards = {}) {
+  const D = cfg.drops.grenade, more = (key) => Object.keys(cfg.cards.list).filter((id) => cfg.cards.list[id].grenade === key).reduce((a, id) => { const n = levelOfCard(cfg, cards, id); return a + (n ? valueAt(cfg, id, "share", n) : 0); }, 0);
+  return { damage: Math.round(D.damage * (1 + more("damage")) * 10) / 10, range: Math.round(D.range * (1 + more("range"))), radius: D.radius };
+}
+
 // a ghost after so many of his steps in the shop (any number of them: stepsAt): what a knock (a golden bolt) is worth,
 // the seconds before he can be called again, and whatever else his steps have a list of; none: his own numbers
 export function ghostOf(cfg, who, steps = 0) {
@@ -105,9 +114,13 @@ export function ghostOf(cfg, who, steps = 0) {
 // a card's words at a level: {damage} is that level's number, {share%} as a share
 // (the priest's notes turn instead of burning: a card may say so in words of its own, under the name of his spell).
 // Past its lists a number may have more decimals than a list's: two at most are shown
+// A grenade's card says what its number was before any card ({base}) and what it comes to at this level ({now}), to a
+// tenth, as its hit floats up in the fight: "Grenades hit 20% harder: 14 to 16.8"
 export function words(cfg, id, level, many = "fireballs", spell = null) {
-  const K = cfg.cards.list[id];
-  return ((spell && K[spell]) || K.says).replace("{bolts}", many).replace(/\{(\w+)(%?)\}/g, (m, key, pc) => {
+  const K = cfg.cards.list[id], tenth = (v) => String(Math.round(v * 10) / 10);
+  let s = ((spell && K[spell]) || K.says).replace("{bolts}", many);
+  if (K.grenade) s = s.replace("{base}", tenth(cfg.drops.grenade[K.grenade])).replace("{now}", tenth(grenadeOf(cfg, { [id]: level })[K.grenade]));
+  return s.replace(/\{(\w+)(%?)\}/g, (m, key, pc) => {
     const n = valueAt(cfg, id, key, level);
     if (typeof n !== "number") return m;
     return pc ? Math.round(n * 100) + "%" : String(Math.round(n * 100) / 100);

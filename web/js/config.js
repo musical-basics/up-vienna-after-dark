@@ -406,6 +406,14 @@ export const CONFIG = {
       // they go on as the wizard's own force and health do, the same step every level, with no ceiling (Lionel: no limits)
       drill:  { name: "Drilled soldiers", kind: "friend", says: "Your soldiers hit {share%} harder", share: [0.15, 0.3, 0.45, 0.6], allies: true, grow: { share: { step: 0.15 } } },
       hardy:  { name: "Hardy soldiers", kind: "friend", says: "Your soldiers have {share%} more health", share: [0.2, 0.4, 0.6, 0.8], allies: true, grow: { share: { step: 0.2 } } },
+      // his grenades' own (Lionel, 2026-12-05: "upgrades in the cards for the grenades ... an increase in damage of,
+      // let's just say, 20% or an increase in the range by 10%"), offered only once grenades are his (a grenade in the
+      // bag, one bought in this run, or one of these taken: campaign.js offer), and never both in one deal. Each level
+      // is so much of the grenade's own number more (drops.grenade: damage, and range, how far it can be thrown; the
+      // blast's size stays), on and on with no ceiling (powers.js grenadeOf). `grenade`: the number the share is of;
+      // {base} and {now} in the words are that number before any card and at this level of the card
+      blast:  { name: "Stronger grenades", kind: "you", says: "Grenades hit {share%} harder: {base} to {now}", share: [0.2, 0.4, 0.6, 0.8], grenades: true, grenade: "damage", grow: { share: { step: 0.2 } } },
+      fling:  { name: "Longer throw", kind: "you", says: "Grenades fly {share%} farther", share: [0.1, 0.2, 0.3, 0.4], grenades: true, grenade: "range", grow: { share: { step: 0.1 } } },
     },
   },
 
@@ -414,7 +422,8 @@ export const CONFIG = {
     chance: 0.055,        // for every enemy beaten, but never in level 1's first wave
     weights: { splash: 5, grenade: 5, staff: 1 },
     splash: { time: 15, share: 0.5, radius: 145 },                             // a splash fireball, for a while
-    // kept; thrown the way he faces, as far as its key is held: tap: less than this is at his feet; full: this long is as far as it goes
+    // kept; thrown the way he faces, as far as its key is held: tap: less than this is at his feet; full: this long is as far as it goes.
+    // damage and range before his cards: Stronger grenades and Longer throw add to them (cards.list blast, fling)
     grenade: { most: Infinity, damage: 14, radius: 360, range: 900, tap: 0.1, full: 1.0, flight: 0.5, more: 0.4 },
     staff: { damage: 1, most: 3 },                                             // a better staff: for the campaign
     life: 26,             // seconds it lies there

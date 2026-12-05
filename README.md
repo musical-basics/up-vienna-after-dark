@@ -76,6 +76,26 @@ levels 31 to 45 played again the places of 1 to 30 with weather added; now each 
   map 3; each level played on a computer and a phone, the Governess beaten in the Doll Hospital; through 31 to 45 and
   back, never more than two places built).
 
+## Two cards for the grenades (2026-12-05)
+
+Lionel: "We can also have upgrades in the cards for the grenades so you can upgrade the grenade damage. Each upgrade is
+an increase in damage of, let's just say, 20% or an increase in the range by 10%."
+
+- **Stronger grenades** (`config.js` `cards.list.blast`): "Grenades hit 20% harder: 14 to 16.8", then 40% (19.6), 60%
+  (22.4), 80% (25.2), 100% (28) and on, 20% of the grenade's own 14 a level.
+- **Longer throw** (`cards.list.fling`): "Grenades fly 10% farther", 20%, 30% and on, 10% of the grenade's own range (900,
+  how far it can be thrown when its key is held all the way) a level. The blast's size (`radius`, 360) stays. At level 6
+  a full throw is 1440, a whole screen.
+- Linear, no ceiling (`grow: { share: { step } }`). Worked out in one place, `powers.js` `grenadeOf`, given to the fight
+  as `P.grenade`; `core.js` `aimOf` and `throwGrenade` read it, so the dotted aim, where it comes down (keys and mouse)
+  and what the blast takes all follow the cards.
+- His own cards (`kind: "you"`, blue), a picture each in `icons.js`. Offered only once grenades are his (`campaign.js`
+  `grenadesOf`: a grenade in the bag, one bought in this run, or one of these cards taken already), and never both in one
+  deal. With grenades each is in about 11% of deals, as each of his other blue cards is (the fire and friends' cards,
+  one of which every deal has, about 20%), and one of the two in about 22% (18% with soldiers). A run without grenades
+  is dealt exactly what it was dealt before. All three campaigns share the cards.
+- Test: `tests/grenade_cards_test.mjs`; `tests/cards_no_cap_test.mjs` deals with grenades and without.
+
 ## Feux follets, a piece campaign on the night marsh (2026-12-05, levels 1 to 15)
 
 Lionel: "okay let's go ahead and build 50 levels for this piece and put it into a new piece campaign into Vienna After

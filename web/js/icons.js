@@ -2,6 +2,12 @@
 const G = "#f2bd3f", W = "#fff6e0", D = "#2a1018";
 const svg = (body, box = "0 0 48 48") => `<svg viewBox="${box}" aria-hidden="true">${body}</svg>`;
 const flame = (c1, c2, x = 24, y = 26, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0-20C9-9 14-4 13 5A13 13 0 0 1-13 5C-14-2-8-5-7-10-3-8-2-5-2-3 2-7 1-14 0-20Z" fill="${c1}"/><path d="M0-4C4 1 7 4 6 8A6.5 6.5 0 0 1-6 8C-6 4-3 3-2 0-1 1-1 2 0 3 1 1 1-2 0-4Z" fill="${c2}"/></g>`;
+// a grenade on a card: an iron ball, lit round its edge so that it shows on the cards' blue, its fuse and spark to one
+// side (d: 1 the right, -1 the left)
+function bomb(x, y, r, d = 1) {
+  const cx = x + d * r * 0.42, cy = y - r * 0.92, sx = cx + d * 6.4, sy = cy - 6.2;
+  return `<circle cx="${x}" cy="${y}" r="${r + 1.6}" fill="#e8d8b0"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2a2d4e"/><path d="M${x - r * 0.55} ${y - r * 0.15}a${r * 0.62} ${r * 0.62} 0 0 1 ${r * 0.45}-${r * 0.45}" stroke="#9aa2d6" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="${cx - 2.5}" y="${cy - 2.6}" width="5" height="4.4" rx="1" fill="#8a92c8" transform="rotate(${d * 25} ${cx} ${cy})"/><path d="M${cx} ${cy - 1.6}q${d * 1} -4.6 ${d * 6.4} -4.6" fill="none" stroke="#e8d8b0" stroke-width="2.2" stroke-linecap="round"/><circle cx="${sx}" cy="${sy}" r="2.8" fill="#ffcf4a"/><circle cx="${sx}" cy="${sy}" r="1.3" fill="#fff6e0"/>`;
+}
 export const CARD = {
   force: svg(flame("#ff6a2a", "#ffe08a", 24, 27, 1.05) + `<path d="M36 8v10M31 13h10" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`),
   reach: svg(`<path d="M6 38L34 12" stroke="#8a5630" stroke-width="5" stroke-linecap="round"/>` + flame("#ff6a2a", "#ffe08a", 37, 13, 0.5) + `<path d="M12 44h26m-7-6l8 6-8 4" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
@@ -23,6 +29,9 @@ export const CARD = {
   drill: svg(`<path d="M9 7l26 26M39 7L13 33" stroke="#e6eefc" stroke-width="5" stroke-linecap="round"/><path d="M6 36l8-8M42 36l-8-8" stroke="#46e08a" stroke-width="5" stroke-linecap="round"/><path d="M5 41l5-5M43 41l-5-5" stroke="#8a5630" stroke-width="5" stroke-linecap="round"/><path d="M24 36v10M19 41h10" stroke="${W}" stroke-width="3.4" stroke-linecap="round"/>`),
   hardy: svg(`<path d="M24 40C8 28 8 13 17 11c4-1 7 3 7 5 0-2 3-6 7-5 9 2 9 17-7 29Z" fill="#46e08a"/><path d="M15 17c1-3 3-3 5-2" fill="none" stroke="#c9ffe0" stroke-width="3" stroke-linecap="round"/><path d="M38 26v14M31 33h14" stroke="${W}" stroke-width="3.6" stroke-linecap="round"/>`),
   chorus: svg(`<path d="M18 36V12l18-5v23" fill="none" stroke="#46e08a" stroke-width="4"/><ellipse cx="13" cy="36" rx="7" ry="5.4" fill="#46e08a"/><ellipse cx="31" cy="31" rx="7" ry="5.4" fill="#46e08a"/><path d="M40 38v8M36 42h8" stroke="${W}" stroke-width="3.4" stroke-linecap="round"/>`),
+  // his grenades' cards: the grenade on the burst it makes, with a plus; and the grenade at the end of its long arc
+  blast: svg(`<path d="M22 8l4 9 9-5-2 10 10 2-8 6 7 7-10 0 1 10-8-6-6 8-2-10-10 3 5-9-9-5 10-3-4-9 9 4z" fill="#ff7a2a"/><path d="M22 16l3 6 6-3-1 6 6 2-5 4 4 4-6 0 0 6-5-4-4 5-1-6-6 2 3-5-5-3 6-2-2-6 5 3z" fill="#ffd27a"/>` + bomb(22, 30, 10.5, -1) + `<path d="M40 4v12M34 10h12" stroke="${W}" stroke-width="3.6" stroke-linecap="round"/>`),
+  fling: svg([[7, 34], [10, 24], [15, 16], [21, 11], [27, 9.5]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${2.2 + i * 0.3}" fill="#ffe08a"/>`).join("") + bomb(34, 25, 8.5) + `<path d="M8 44h28m-7-6l8 6-8 4" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
 };
 export const SPELL = { fire: svg(flame("#ff6a2a", "#ffe08a")), ember: svg(flame("#e8742a", "#ffd27a") + `<circle cx="10" cy="14" r="3" fill="#ffb04a"/><circle cx="39" cy="12" r="2.4" fill="#ffb04a"/><circle cx="8" cy="28" r="2.2" fill="#ffd27a"/>`), frost: svg(`<g stroke="#bfe9ff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M24 5v38M7.5 14.5l33 19M40.5 14.5l-33 19"/><path d="M18 9l6 5 6-5M18 39l6-5 6 5" stroke-width="3"/></g>`), lightning: svg(`<path d="M28 3L10 27h12l-5 18 21-26H25z" fill="#ffe86a" stroke="#c9a01e" stroke-width="2" stroke-linejoin="round"/>`) };
 // the priest's hymn: a bell, and the ring of light over it

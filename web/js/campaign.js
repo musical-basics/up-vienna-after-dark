@@ -88,19 +88,24 @@ export function revive(data, cfg, campaign) {
 // the three cards of a level: always the same ones for a run, so reloading the
 // page is no second throw; one of them is always a way to hit harder. Every card can
 // come again, however often it was taken (no card has a last level: powers.js), so
-// there are always three; only those for soldiers wait until he has some. (A run kept
-// from when cards could run out may hold a short deal, or an empty one: it is dealt again)
+// there are always three; only those for soldiers wait until he has some, and those for
+// grenades until grenades are his (grenadesOf). A deal has one grenade card at most, so
+// the two never crowd it. (A run kept from when cards could run out may hold a short
+// deal, or an empty one: it is dealt again)
 export function offer(cfg, run, level) {
-  const L = cfg.cards.list, open = Object.keys(L).filter((id) => !L[id].allies || run.allies.length);
+  const L = cfg.cards.list, nades = grenadesOf(cfg, run), open = Object.keys(L).filter((id) => (!L[id].allies || run.allies.length) && (!L[id].grenades || nades));
   if (run.offers[level] && run.offers[level].length >= Math.min(cfg.cards.offer, open.length)) return run.offers[level];
   const rng = rngOf(run.seed * 7919 + level * 104729 + 3);
-  const out = [], take = (list) => { const l = list.filter((id) => !out.includes(id)); if (l.length) out.push(l[Math.floor(rng() * l.length)]); };
+  const out = [], take = (list) => { const l = list.filter((id) => !out.includes(id) && !(L[id].grenades && out.some((o) => L[o].grenades))); if (!l.length) return false; out.push(l[Math.floor(rng() * l.length)]); return true; };
   take(open.filter((id) => /fire|friend/.test(L[id].kind) && !L[id].allies));
-  while (out.length < cfg.cards.offer && out.length < open.length) take(open);
+  while (out.length < cfg.cards.offer && out.length < open.length) if (!take(open)) break;
   // not always in the same place
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
   return (run.offers[level] = out);
 }
+// are grenades his, so that their cards can matter: a grenade in his bag, one bought in this run (a new campaign keeps
+// what was bought), or a grenade card taken already (he goes on with what he began)
+export const grenadesOf = (cfg, run) => (run.bag && run.bag.grenade | 0) > 0 || (run.bought && run.bought.grenade | 0) > 0 || Object.keys(cfg.cards.list).some((id) => cfg.cards.list[id].grenades && (run.cards && run.cards[id] | 0) > 0);
 export function pick(cfg, run, level, id) {
   if (!run.todo.includes("cards:" + level) || !(run.offers[level] || []).includes(id)) return false;
   const was = levelOfCard(cfg, run.cards, id);

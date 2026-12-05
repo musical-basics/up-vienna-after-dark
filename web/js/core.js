@@ -1201,24 +1201,26 @@ export function holdGrenade(g, target = null) {
   if (target) g.aimTarget = target;
   return true;
 }
+// what his grenades do, with his cards (Stronger grenades, Longer throw: powers.js grenadeOf): damage, range, radius
+export const grenadeNow = (g) => (g.P && g.P.grenade) || g.cfg.drops.grenade;
 // where it would come down, let go now; k: how far of all the way (0 to 1)
 export function aimOf(g, held = g.hold, target = g.aimTarget) {
-  const D = g.cfg.drops.grenade, w = g.wizard, k = held < D.tap ? 0 : Math.min(1, held / D.full);
+  const D = g.cfg.drops.grenade, N = grenadeNow(g), w = g.wizard, k = held < D.tap ? 0 : Math.min(1, held / D.full);
   if (g.control === "mouse" && target) {
-    const dx = target.x - w.x, dz = (target.z - w.z) * g.cfg.street.depth, dist = Math.hypot(dx, dz) || 1, reach = Math.min(dist, D.range);
-    return { x0: w.x, z0: w.z, x: w.x + (dx / dist) * reach, z: clamp(w.z + ((dz / dist) * reach) / g.cfg.street.depth, g.edge[0], g.edge[1]), k: clamp(reach / D.range, 0, 1), r: D.radius };
+    const dx = target.x - w.x, dz = (target.z - w.z) * g.cfg.street.depth, dist = Math.hypot(dx, dz) || 1, reach = Math.min(dist, N.range);
+    return { x0: w.x, z0: w.z, x: w.x + (dx / dist) * reach, z: clamp(w.z + ((dz / dist) * reach) / g.cfg.street.depth, g.edge[0], g.edge[1]), k: clamp(reach / N.range, 0, 1), r: N.radius };
   }
-  return { x0: w.x, z0: w.z, x: w.x + w.face * k * D.range, z: w.z, k, r: D.radius };
+  return { x0: w.x, z0: w.z, x: w.x + w.face * k * N.range, z: w.z, k, r: N.radius };
 }
 export function throwGrenade(g, target = null) {
-  const D = g.cfg.drops.grenade, w = g.wizard, held = g.hold;
+  const D = g.cfg.drops.grenade, N = grenadeNow(g), w = g.wizard, held = g.hold;
   g.hold = -1;
   if (target) g.aimTarget = target;
   if (held < 0 || g.grenades <= 0 || g.phase !== "fight") return false;      // nothing to let go of, or nobody to throw it at
   const A = aimOf(g, held, g.aimTarget);
   g.grenades--;
   g.stats.thrown++;
-  g.falls.push({ id: g.nextId++, what: "grenade", target: 0, x: A.x, z: A.z, x0: A.x0, z0: A.z0, t: 0, dur: D.flight + D.more * A.k, n: D.damage, r: D.radius });
+  g.falls.push({ id: g.nextId++, what: "grenade", target: 0, x: A.x, z: A.z, x0: A.x0, z0: A.z0, t: 0, dur: D.flight + D.more * A.k, n: N.damage, r: N.radius });
   w.aim = 0.4; w.aimAt = A.x >= w.x ? 1 : -1;
   say(g, "lob", { x: A.x, z: A.z, left: g.grenades });
   return true;

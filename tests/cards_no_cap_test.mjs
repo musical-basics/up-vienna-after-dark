@@ -7,8 +7,9 @@
 //     another branch adds) goes on with no word of its own in config.js;
 //   - what the cards come to in a fight (powersOf), one card at a time and all of them at once, up to level 40: no NaN,
 //     no Infinity, the shield never takes a whole blow, a slow never freezes, nothing comes back at once;
-//   - the offer: three different cards for 200 levels in a row, with soldiers and without, one of them a way to hit
-//     harder, the soldiers' cards only with soldiers; a pick past a card's old last level raises it; a run kept from
+//   - the offer: three different cards for 200 levels in a row, with soldiers and without, with grenades and without,
+//     one of them a way to hit harder, the soldiers' cards only with soldiers, the grenades' only with grenades and one
+//     at most; a pick past a card's old last level raises it; a run kept from
 //     when the cards ran out (an empty deal saved) is dealt again;
 //   - saves: an old save loads as it was; card levels past the old last ones survive the browser's copy, the server's
 //     copy and revive;
@@ -140,10 +141,11 @@ test("what the cards come to in a fight, every card from 1 to 40 and all of them
 });
 
 /* --------------------------------------------------------------------------------- the offer -- */
-test("three different cards for 200 levels in a row, with soldiers and without; every card taken many times", () => {
-  for (const soldiers of [0, 3]) for (const how of ["first", "turns", "least", "same"]) {
+test("three different cards for 200 levels in a row, with soldiers and without, with grenades and without; every card taken many times", () => {
+  for (const soldiers of [0, 3]) for (const nades of [0, 2]) for (const how of ["first", "turns", "least", "same"]) {
     const r = newRun(5);
     for (let i = 0; i < soldiers; i++) r.allies.push({ id: "a" + i, kind: "swordsman", name: "S" + i, power: 1.1 });
+    r.bag.grenade = nades;
     let fav = null;
     for (let n = 1; n <= 200; n++) {
       const o = offer(CONFIG, r, n);
@@ -151,6 +153,8 @@ test("three different cards for 200 levels in a row, with soldiers and without; 
       assert.equal(new Set(o).size, 3, `level ${n}: three different ones`);
       assert.ok(o.some((id) => /fire|friend/.test(L[id].kind) && !L[id].allies), `level ${n}: one is a way to hit harder`);
       if (!soldiers) assert.ok(!o.some((id) => L[id].allies), `level ${n}: no soldiers, no soldiers' card`);
+      if (!nades) assert.ok(!o.some((id) => L[id].grenades), `level ${n}: no grenades, no grenades' card`);
+      assert.ok(o.filter((id) => L[id].grenades).length <= 1, `level ${n}: one grenade card at most`);
       assert.deepEqual(offer(CONFIG, r, n), o, "the same deal on a reload");
       const lvOf = (id) => levelOfCard(CONFIG, r.cards, id);
       const id = how === "first" ? o[0] : how === "turns" ? o[n % 3] : how === "least" ? [...o].sort((a, b) => lvOf(a) - lvOf(b))[0] : (fav = fav && o.includes(fav) ? fav : o[0]);
@@ -159,10 +163,10 @@ test("three different cards for 200 levels in a row, with soldiers and without; 
       assert.ok(pick(CONFIG, r, n, id), `level ${n}: ${id} is taken`);
       assert.equal(r.cards[id], was + 1, `level ${n}: ${id} from ${was} to ${was + 1}`);
     }
-    const open = IDS.filter((id) => !L[id].allies || soldiers);
+    const open = IDS.filter((id) => (!L[id].allies || soldiers) && (!L[id].grenades || nades)), tag = `${how}, ${soldiers} soldiers, ${nades} grenades`;
     assert.equal(Object.values(r.cards).reduce((a, b) => a + b, 0), 200, "a card for every level");
-    if (how !== "same") for (const id of open) assert.ok(r.cards[id] >= 2, `${how}, ${soldiers} soldiers: ${id} taken ${r.cards[id]} times`);
-    if (how === "least") for (const id of open) assert.ok(r.cards[id] > mostOf(CONFIG, id) && r.cards[id] >= 8, `${how}, ${soldiers} soldiers: ${id} taken ${r.cards[id]} times, past its old last level`);
+    if (how !== "same") for (const id of open) assert.ok(r.cards[id] >= 2, `${tag}: ${id} taken ${r.cards[id]} times`);
+    if (how === "least") for (const id of open) assert.ok(r.cards[id] > mostOf(CONFIG, id) && r.cards[id] >= 8, `${tag}: ${id} taken ${r.cards[id]} times, past its old last level`);
     if (how === "same") assert.ok(Math.max(...Object.values(r.cards)) >= 15, `one card taken whenever it comes, far past any old last level (${Math.max(...Object.values(r.cards))})`);
   }
 });
