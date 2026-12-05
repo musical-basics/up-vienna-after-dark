@@ -4,6 +4,7 @@
 import { T } from "./toys-kit.js";
 import { mix, PI, TAU } from "./kit.js";
 import { puff, chip, LAMP, BARK, WOOD, DARKWOOD, IRON, DEEP, STONE, MOSS, GOLD_, lanternPost, oak, fir, birch, rock, tuft, flower, fireflies, fern, toadstool, made, onTiles } from "./toys-woods-kit.js";
+import { PLACES_W4, GROUND_W4 } from "./toys-woods4.js";      // the forest beyond the clearing, levels 12 to 20
 
 /* -------------------------------------------------------------------- their things */
 // a log lying on its side, its cut end pale
@@ -281,6 +282,7 @@ export const PLACES_W3 = {
       };
     },
   },
+  ...PLACES_W4,
 };
 
 export const GROUND_W3 = {
@@ -309,4 +311,5 @@ export const GROUND_W3 = {
     for (const r of [0.2, 0.34]) { x.strokeStyle = "rgba(255,200,230,.22)"; x.lineWidth = 10; x.beginPath(); x.ellipse(N / 2, N / 2, N * r * 1.4, N * r, 0, 0, TAU); x.stroke(); }
     for (let i = 0; i < 90; i++) { x.fillStyle = ["rgba(255,154,200,.6)", "rgba(240,200,80,.6)", "rgba(154,216,255,.6)"][i % 3]; x.beginPath(); x.arc(q() * N, q() * N, 2 + q() * 2, 0, TAU); x.fill(); }
   },
+  ...GROUND_W4,
 };

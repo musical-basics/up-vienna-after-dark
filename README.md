@@ -35,6 +35,27 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Für Elise has twenty levels, the bosses at 10 and 20 (2026-12-05)
+
+Lionel: "can we add another 9 levels to Furlease and just make the boss levels level 10 and level 20? Whatever is level
+10 right now, make that level 11."
+
+- `tools/elise_phrases.py` writes all twenty into `web/data/elise-levels.json` (run it again after any change; every
+  note is the score's, `tests/elise_score_test.mjs`). The Music Box Clearing is 10, grown as it was at 11 (`strength`),
+  the Last Lantern 11 (its recruitment kept, `recruit.kept`), then the deep wood: 12 Foxglove Bank (the theme again,
+  a breath after the box), 13 The Badger Sett, 14 Hollow Oak, 15 Moonlit Tarn, 16 The Standing Stones, 17 The Charcoal
+  Kiln, 18 The Rope Bridge, 19 Frost Hollow, longer phrases and quicker each, a hand at a time, more right than left.
+- 20 is the Cuckoo Clock Glade: the Cuckoo Clock (`bosses/cuckoo.js`, `art/toys-cuckoo.js`, `config.boss.cuckoo`)
+  plays as the box does, four bars at a time, with longer passages and more turns of hands; its cuckoo sends carved
+  birds along the ground, its pendulum swings at whoever comes near, and its pine-cone weights drop on a marked ring.
+- Recruitment after 5, 11 and 15 (archer and knight, singing level 12's short fragments); none after a boss.
+- The forest map has two pages with tabs, 1 to 10 and 11 to 20 (`elise-map.js`); on a phone the wood is nearer and
+  scrolls under the tabs.
+- A run kept from before numbers 10 and 11 the other way round: `campaign.js` `forestRun` swaps them once, everywhere a
+  level is named, and the run says `forest: 2` after (a run made now says so from the start). A run that had won the
+  old 10 but not the box finds the box open and next; 12 opens once the box is won.
+- Tests: `tests/elise_20_test.mjs`, `tests/elise_play_test.mjs`.
+
 ## Enemies hit 20% harder, and a bolt costs 20% more mana (2026-12-05)
 
 Lionel: "let's make enemies deal 20% more damage per hit and then let's make the fireball spells cost 20% more mana.

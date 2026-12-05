@@ -122,9 +122,12 @@ const THINGS = {
   meadowgate: ["basket", "lantern", "cat", "sack", "pot"], brook: ["lantern", "basket", "cat", "pot", "lantern"], willowford: ["lantern", "pot", "cat", "basket", "lantern"],
   fernhollow: ["lantern", "basket", "cat", "pot"], millrace: ["sack", "lantern", "barrel", "cat"], bramble: ["basket", "lantern", "cat", "pot"], owlswatch: ["lantern", "cat", "urn", "lantern"],
   woodcutter: ["crate", "lantern", "barrel", "cat"], mistystair: ["lantern", "urn", "cat", "lantern"], lastlantern: ["lantern", "lantern", "cat", "pot"], musicbox: ["balloon", "lantern", "cat", "balloon"],
+  foxglove: ["basket", "lantern", "cat", "pot"], badgersett: ["sack", "lantern", "cat", "basket"], hollowoak: ["lantern", "cat", "basket", "lantern"], tarn: ["lantern", "barrel", "cat", "pot"],
+  stones: ["lantern", "urn", "cat", "urn"], kiln: ["sack", "barrel", "lantern", "cat"], ropebridge: ["crate", "lantern", "sack", "cat"], frosthollow: ["lantern", "crate", "cat", "pot"], cuckoo: ["gear", "lantern", "cat", "gear"],
 };
-// the boss of Claude's Für Elise, a giant music box (bosses/music-box.js, toys-music-box.js)
+// the bosses of Claude's Für Elise: a giant music box (bosses/music-box.js, toys-music-box.js), and a cuckoo clock (bosses/cuckoo.js, toys-cuckoo.js)
 KIND.musicbox = { col: "#ffc2e0", deep: "#9a3a6c", rgb: "255,194,224", tall: 470 * FIG, wide: 330 * FIG, grand: true };
+KIND.cuckoo = { col: "#ffd8a0", deep: "#6a3a1c", rgb: "255,216,160", tall: 560 * FIG, wide: 300 * FIG, grand: true };
 export const resolvePlace = (place) => {
   if (place && CONFIG.ledges?.places?.[place] && CONFIG.lamps?.[place]) return place;
   if (place && place !== "street") console.error(`Unknown place "${place}", falling back to "street"`);

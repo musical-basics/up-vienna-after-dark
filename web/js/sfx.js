@@ -42,7 +42,7 @@ export const CREATURE_FAMILIES = Object.freeze({
   soldier: "clockwork", jack: "clockwork", cup: "clockwork",
   bellringer: "boss", baron: "boss", king: "boss",
   governess: "boss", snowmummy: "boss", ferryman: "boss", waiter: "boss", countess: "boss", quartet: "boss", conductor: "boss",
-  musicbox: "boss",       // Claude's Für Elise
+  musicbox: "boss", cuckoo: "boss",       // Claude's Für Elise
 });
 
 export function voiceProfileFor(kind = "") {

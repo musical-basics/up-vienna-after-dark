@@ -248,7 +248,7 @@ test("the left hand and the Music Box: converting works in a left-hand level and
   g.wizard.hp = g.wizard.maxHp = 1e6;
   const e = ready(g); playOn(g, e);
   assert.ok(g.allies.some((a) => a.convert), `converted in level ${L.n} (left hand)`);
-  const box = playLevel(ELISE, 11, { wizard: PRIEST, seed: 11, most: 400 });
+  const box = playLevel(ELISE, 10, { wizard: PRIEST, seed: 11, most: 400 });
   assert.ok(box.won, `the Music Box beaten (${box.t.toFixed(0)} s)`);
 });
 

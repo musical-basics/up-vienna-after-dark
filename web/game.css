@@ -500,6 +500,66 @@ body:is([data-screen="play"], [data-screen="pause"]:not([data-pause-from="shop"]
 #map-sheet[data-map="forest"] .pl.navon > circle:nth-of-type(2) { fill: #04100a; }
 #map-sheet .fm-key { font: 700 15px Barlow, sans-serif; fill: #f4e3c4; }
 #map-sheet .fm-soon { font: italic 600 13px Barlow, sans-serif; fill: #a9b5aa; paint-order: stroke; stroke: #04100a; stroke-width: 4px; }
+#map-sheet .fm-boss { font: 700 14px Barlow, sans-serif; letter-spacing: .14em; text-transform: uppercase; paint-order: stroke; stroke: #04100a; stroke-width: 4px; }
+#map-sheet .fm-sign { font: 700 13px Barlow, sans-serif; fill: #fff3d6; letter-spacing: .02em; }
+/* its two pages, 1 to 10 and 11 to 20, a tab for each as the street maps have: the name and the tabs over the wood */
+#map-sheet[data-map="forest"] { display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+#map-sheet[data-map="forest"] > * { grid-column: 1; min-width: 0; }
+#map-sheet[data-map="forest"] > svg { grid-row: 2; min-height: 0; }
+#map-sheet .fm-tabs { grid-row: 1; position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 16px 2px; }
+#map-sheet .fm-tabs .mp-mapname { text-shadow: 0 2px 0 #04100a, 0 0 14px #04100a; }
+#map-sheet .fm-tabs .mp-mapname small { color: #b9c99a; }
+#map-sheet .fm-tabs .mp-tab { background: #0c2416e6; }
+#map-sheet .fm-tabs .mp-tab.on { background: linear-gradient(#f3d183, #c08a2c); }
+#map-sheet .fm-tabs .mp-tab.locked { background: #06140ccc; border-color: #2f5a3a; color: #8fae94; }
+#map-sheet .fm-tabs .mp-tab .lk { width: 13px; height: 13px; flex: none; overflow: visible; }
+/* on a narrow screen the wood is seen nearer, kept to its own row, and its key is a line under the tabs */
+#map-sheet .fm-scroll { grid-row: 2; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+#map-sheet .fm-scroll::-webkit-scrollbar { display: none; }
+#map-sheet .fm-scroll svg { overflow: hidden; }
+#map-sheet .fm-near .nm { font-size: 17px; }
+#map-sheet .fm-near .no { font-size: 14px; }
+#map-sheet .fm-keys { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; font: 600 12px Barlow, sans-serif; color: #f4e3c4; text-shadow: 0 1px 0 #04100a, 0 0 6px #04100a; }
+#map-sheet .fm-keys span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#map-sheet .fm-keys i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid; }
+#map-sheet .fm-chapter { grid-row: 2; align-self: center; justify-self: center; z-index: 4; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: calc(100% - 24px); padding: 16px 36px 18px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#1c4a2af2, #0a2414f2); box-shadow: 0 0 0 3px #04100a, 0 18px 50px #000c; text-align: center; animation: mp-chapter 3.6s .4s ease both; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #map-sheet .fm-tabs { padding: 8px 8px 4px; gap: 6px; }
+  #map-sheet .fm-tabs .mp-mapname { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 8px; margin: 0; font-size: 18px; }
+  #map-sheet .fm-tabs .mp-tab { padding: 4px 10px; min-height: 32px; font-size: 14px; }
+  #map-sheet .fm-chapter { padding: 12px 20px 14px; } #map-sheet .fm-chapter b { font-size: 28px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  body[data-campaign="elise"] #map .mapbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "what what" "run go"; gap: 8px 12px; padding: 10px 14px 12px; align-items: end; }
+  body[data-campaign="elise"] #map .mp-what { grid-area: what; } body[data-campaign="elise"] #map .mp-run { grid-area: run; align-self: center; } body[data-campaign="elise"] #map .mp-go { grid-area: go; }
+  body[data-campaign="elise"] #map .mapbar small { font-size: 14px; }
+  body[data-campaign="elise"] #map .mapbar h3 { font-size: 23px; }
+  body[data-campaign="elise"] #map .mapbar p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body[data-campaign="elise"] #map #mp-line { font-size: 14px; margin-bottom: 4px; } body[data-campaign="elise"] #map #mp-line span { margin-left: 8px; }
+  body[data-campaign="elise"] #map .mp-run em { font-size: 13px; }
+  body[data-campaign="elise"] #map #mp-ok { gap: 8px; padding: 5px 14px 5px 5px; } body[data-campaign="elise"] #map #mp-ok .nc { min-width: 44px; min-height: 42px; padding: 1px 4px; } body[data-campaign="elise"] #map #mp-ok .nc canvas { height: 38px !important; width: auto !important; } body[data-campaign="elise"] #map #mp-ok .nc + span { font-size: 19px; }
+  body[data-campaign="elise"] #map .mp-go .two { gap: 14px; font-size: 14px; }
+}
+/* a phone on its side: as the street maps, the bar a column at the right and the wood the height of the screen */
+@media (orientation: landscape) and (max-height: 500px) {
+  body[data-campaign="elise"] #game #map { grid-template-columns: minmax(0, 1fr) clamp(220px, 31vw, 290px); grid-template-rows: minmax(0, 1fr); padding: 0; }
+  body[data-campaign="elise"] #map #map-sheet { grid-area: 1 / 1; }
+  body[data-campaign="elise"] #map .mapbar { grid-area: 1 / 2; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; padding: 10px 14px 10px 16px; border-top: 0; border-left: 4px solid #d9a441; box-shadow: -4px 0 0 #14060c; overflow-y: auto; scrollbar-width: none; }
+  body[data-campaign="elise"] #map .mapbar::-webkit-scrollbar { display: none; }
+  body[data-campaign="elise"] #map .mapbar small { font-size: 14px; }
+  body[data-campaign="elise"] #map .mapbar h3 { font-size: 23px; }
+  body[data-campaign="elise"] #map .mapbar p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body[data-campaign="elise"] #map #mp-line { font-size: 14px; margin-bottom: 4px; } body[data-campaign="elise"] #map #mp-line span { margin-left: 8px; }
+  body[data-campaign="elise"] #map .mp-run em { font-size: 13px; }
+  body[data-campaign="elise"] #map #mp-ok { gap: 8px; padding: 5px 14px 5px 5px; } body[data-campaign="elise"] #map #mp-ok .nc { min-width: 44px; min-height: 42px; padding: 1px 4px; } body[data-campaign="elise"] #map #mp-ok .nc canvas { height: 38px !important; width: auto !important; } body[data-campaign="elise"] #map #mp-ok .nc + span { font-size: 19px; }
+  body[data-campaign="elise"] #map .mp-go .two { gap: 14px; font-size: 14px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #map-sheet .fm-tabs { padding: 6px 8px 3px; gap: 2px 4px; }
+  #map-sheet .fm-tabs .mp-mapname { flex: none; flex-direction: row; align-items: baseline; gap: 6px; margin-right: 4px; font-size: 16px; white-space: nowrap; }
+  #map-sheet .fm-tabs .mp-mapname small { font-size: 11px; flex: none; }
+  #map-sheet .fm-tabs .mp-tab { padding: 3px 8px; min-height: 30px; font-size: 13px; white-space: nowrap; flex: none; }
+}
 body[data-campaign="elise"] #map { background: #071a10; }
 
 /* stage 2e: potions on keys, soldiers in the shop */

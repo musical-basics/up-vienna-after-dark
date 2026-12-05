@@ -4,6 +4,7 @@
 //
 //   node tools/level_balance.mjs 41 60            levels 41 to 60, 6 seeds each
 //   node tools/level_balance.mjs 51 60 --seeds 10 --beat 0.5
+//   node tools/level_balance.mjs 1 20 --elise       Claude's Für Elise, the forest, its two bosses with it
 //
 // The fair player: one key (or one chord) every `beat` seconds; a note flying at him (a bell, a crow, a lamp's wisp)
 // he meets once it has been in view `react` seconds; otherwise the creature nearest him, its phrase from the first
@@ -32,6 +33,12 @@ export function loadVienna() {
   return cfg;
 }
 
+// Claude's Für Elise, as the page compiles it (?campaign=elise): its own levels, no boss stops
+export function loadElise() {
+  const read = (p) => JSON.parse(fs.readFileSync(path.join(WEB, p), "utf8"));
+  return { ...CONFIG, levels: compileLevels(CONFIG, read("data/elise-levels.json"), read("attack/partials.json"), settingsOf(read("data/settings.json"))), stops: [] };
+}
+
 // what he brings: an experience level for every level won, and the first card offered after each
 const KITS = new Map();
 export function kitFor(cfg, upTo, seed = 5) {
@@ -58,6 +65,8 @@ function danger(g, x, z) {
         if (Z.shape === "spot" && ((x - Z.x) / (Z.near + 50)) ** 2 + ((z - Z.z) / (Z.depth + 0.07)) ** 2 <= 1) d += 3;
       }
       if (e.kind === "ferryman" && B.lamps) for (const l of B.lamps) if (Math.abs(z - l.z) < 0.2) d += 2;
+      // the Music Box's notes and the Cuckoo Clock's birds, rolling along a line at him, and the lines about to be thrown along
+      if (B.tunes) for (const q of [...(B.lanes || []), ...B.tunes.filter((s) => (s.x - g.wizard.x) * s.dir < 0 && Math.abs(s.x - g.wizard.x) < 500).map((s) => s.z)]) if (Math.abs(q - z) < 0.2) d += 2;
     }
     const T = e.K.charge;
     if (T && (e.cast >= 0 || e.mode === "charge") && (x - e.x) * (e.run || 0) >= -20 && Math.abs(z - e.z) <= T.depth + 0.06) d += 2;
@@ -142,7 +151,7 @@ export function levelReport(cfg, n, { seeds = 6, ...o } = {}) {
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i >= 0 ? +args[i + 1] : d; };
   const nums = args.filter((a, i) => /^\d+$/.test(a) && !/^--/.test(args[i - 1] || ""));
-  const [a, b] = [+(nums[0] || 41), +(nums[1] || nums[0] || 60)], cfg = loadVienna(), seeds = opt("seeds", 6), beat = opt("beat", 0.42);
+  const [a, b] = [+(nums[0] || 41), +(nums[1] || nums[0] || 60)], cfg = args.includes("--elise") ? loadElise() : loadVienna(), seeds = opt("seeds", 6), beat = opt("beat", 0.42);
   const pc = (x) => `${Math.round(x * 100)}%`.padStart(5);
   console.log(`fair player, a key every ${beat}s, ${seeds} seeds a level\n  n  hand  wins  health left  lowest  time   hurt  foes  name`);
   const sums = {};

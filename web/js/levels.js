@@ -120,7 +120,9 @@ export function compileLevel(cfg, L, partials, settings = {}, ctx = {}) {
   const startHand = waves[0]?.hand || hand;
   const every = cfg.recruit?.everyLevels || 5;
   const boss = L.boss || waves.some((w) => w.foes.some((f) => cfg.enemies[f.kind].boss));
-  const recruit = (L.n % every === 0) ? (L.recruit || { phrasesOf: boss ? Math.max(1, L.n - 1) : L.n, who: ["swordsman", "archer"] }) : null;
+  // after every fifth level, and only there, unless the level says none (false); or after a level that moved off the fifth
+  // and kept its own (`kept`: Für Elise's Last Lantern, level 10 before the twenty and 11 now)
+  const recruit = L.recruit === false ? null : (L.n % every === 0) ? (L.recruit || { phrasesOf: boss ? Math.max(1, L.n - 1) : L.n, who: ["swordsman", "archer"] }) : L.recruit?.kept ? L.recruit : null;
   return { pace: 1, letters: false, ...L, hand: startHand, set: sets[startHand] || set, extra: extras[startHand] || extra, sets, extras, switchHand, switchSet, switchExtra, handSwitchAt: L.handSwitchAt || 0, waves, boss, recruit, weather: L.weather || null, place: cfg.ledges.places[S.place] ? S.place : "street", settingName: S.name, music: S.music || null };
 }
 export function compileLevels(cfg, data, partials, settings) {

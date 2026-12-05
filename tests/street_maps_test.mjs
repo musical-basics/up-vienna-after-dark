@@ -519,7 +519,7 @@ test("E2E: finishing level 15 (30, 45, 60, 75) turns the page to the next map, o
   }
 });
 
-test("E2E: the Für Elise map is the forest's own (elise-map.js): no tabs, ten stops and the clearing", async () => {
+test("E2E: the Für Elise map is the forest's own (elise-map.js): its own two pages with their own tabs, ten stops on each", async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);
   const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
@@ -530,10 +530,10 @@ test("E2E: the Für Elise map is the forest's own (elise-map.js): no tabs, ten s
     await page.waitForFunction(() => __vad.campaign === "elise", null, { timeout: 10000 });
     await page.evaluate(() => { __vad.run = { ...__vad.run, reached: 3, won: [1, 2] }; __vad.UI.openMap(3); });
     await page.waitForSelector('#map.show #map-sheet[data-map="forest"] .fm-stop', { timeout: 5000 });
-    const F = await page.evaluate(() => ({ streets: document.getElementById("map").classList.contains("streets"), tabs: !!document.querySelector("#map-sheet .mp-tabs"), pl: document.querySelectorAll("#map-sheet .fm-stop").length }));
-    assert.equal(F.streets, false);
-    assert.equal(F.tabs, false);
-    assert.equal(F.pl, 11);
+    const F = await page.evaluate(() => ({ streets: document.getElementById("map").classList.contains("streets"), tabs: [...document.querySelectorAll("#map-sheet .fm-tabs .mp-tab")].map((b) => `${b.textContent}${b.disabled ? " (locked)" : ""}`), pl: document.querySelectorAll("#map-sheet .fm-stop").length }));
+    assert.equal(F.streets, false, "not the street maps' layout");
+    assert.deepEqual(F.tabs, ["1 to 10", "11 to 20 (locked)"], "the forest's own tabs, the deep wood not reached yet");
+    assert.equal(F.pl, 10);
     // and back to Vienna: its maps again
     await page.evaluate(() => __vad.useCampaign("vienna"));
     await page.waitForFunction(() => __vad.campaign === "vienna", null, { timeout: 10000 });

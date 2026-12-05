@@ -21,8 +21,8 @@ const partials = read("attack/partials.json"), settings = settingsOf(read("data/
 export const VIENNA = { ...CONFIG, levels: compileLevels(CONFIG, data, partials, settings) };
 VIENNA.stops = compileStops(VIENNA, data, partials, settings, compileLevel);
 export const ELISE = { ...CONFIG, levels: compileLevels(CONFIG, read("data/elise-levels.json"), partials, settings), stops: [] };
-// every boss: the numbered ones, the five stops on the first map, and Für Elise's Music Box
-export const BOSS_LEVELS = [[VIENNA, 10], [VIENNA, 20], [VIENNA, 30], [VIENNA, 40], [VIENNA, 50], [VIENNA, 901], [VIENNA, 902], [VIENNA, 903], [VIENNA, 904], [VIENNA, 905], [ELISE, 11]];
+// every boss: the numbered ones, the five stops on the first map, and Für Elise's two, the Music Box and the Cuckoo Clock
+export const BOSS_LEVELS = [[VIENNA, 10], [VIENNA, 20], [VIENNA, 30], [VIENNA, 40], [VIENNA, 50], [VIENNA, 901], [VIENNA, 902], [VIENNA, 903], [VIENNA, 904], [VIENNA, 905], [ELISE, 10], [ELISE, 20]];
 const levelOf = (cfg, n) => cfg.levels.find((l) => l.n === n) || cfg.stops.find((l) => l.n === n);
 export const nameOf = (cfg, n) => { const L = levelOf(cfg, n), b = L.waves.at(-1).foes.find((f) => cfg.enemies[f.kind].boss); return `${cfg === ELISE ? "Elise " : ""}${n > 900 ? "stop " + n : "level " + n} (${cfg.enemies[b.kind].name})`; };
 
@@ -48,7 +48,7 @@ function danger(g, x, z) {
       if (Z.shape === "spot" && ((x - Z.x) / (Z.near + 50)) ** 2 + ((z - Z.z) / (Z.depth + 0.07)) ** 2 <= 1) d += 3;
     }
     if (e.kind === "ferryman" && B.lamps) for (const l of B.lamps) if (Math.abs(z - l.z) < 0.2) d += 2;
-    if (e.kind === "musicbox") for (const q of [...(B.lanes || []), ...(B.tunes || []).filter((s) => (s.x - g.wizard.x) * s.dir < 0 && Math.abs(s.x - g.wizard.x) < 500).map((s) => s.z)]) if (Math.abs(q - z) < 0.2) d += 2;
+    if (B.tunes) for (const q of [...(B.lanes || []), ...(B.tunes || []).filter((s) => (s.x - g.wizard.x) * s.dir < 0 && Math.abs(s.x - g.wizard.x) < 500).map((s) => s.z)]) if (Math.abs(q - z) < 0.2) d += 2;
   }
   for (const s of g.spells) {
     if (s.met != null || !s.K) continue;

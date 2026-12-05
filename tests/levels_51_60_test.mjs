@@ -187,14 +187,14 @@ test("51 opens after 50, a run kept from before 51 was made finds it open, 60 op
   for (const L of CFG.levels.filter((l) => l.n > 50 && l.n <= 60)) assert.ok(MAPS[3].at[L.setting], `map 4 draws ${L.setting}`);
 });
 
-test("Für Elise is untouched: its eleven levels, its own run", () => {
+test("Für Elise keeps to itself: its twenty levels, its own run", () => {
   const elise = read("data/elise-levels.json"), ls = elise.levels || elise;
-  assert.equal(ls.length, 11);
+  assert.equal(ls.length, 20);
   const cfg = { ...CFG, levels: ls.map((l) => ({ ...l, n: l.n })) };
-  const r = { ...newRun(3), won: Array.from({ length: 10 }, (_, i) => i + 1), reached: 11 };
-  assert.equal(revive(JSON.parse(JSON.stringify(r)), cfg).reached, 11);
-  r.won.push(11);
-  assert.equal(revive(JSON.parse(JSON.stringify(r)), cfg).reached, 11, "nothing past the Music Box");
+  const r = { ...newRun(3), won: Array.from({ length: 19 }, (_, i) => i + 1), reached: 20 };
+  assert.equal(revive(JSON.parse(JSON.stringify(r)), cfg, "elise").reached, 20);
+  r.won.push(20);
+  assert.equal(revive(JSON.parse(JSON.stringify(r)), cfg, "elise").reached, 20, "nothing past the Cuckoo Clock");
 });
 
 /* ------------------------------------------------------------------------------------- in the browser -- */

@@ -11,7 +11,30 @@ export const NAMES = ["Anton", "Ferdl", "Poldi", "Schani", "Xaver", "Gustl", "Fr
   "Vroni", "Wastl", "Hias", "Jackl", "Luggi", "Seppl", "Ferry", "Heini", "Ossi", "Erni", "Bertl", "Edi"];
 
 export function newRun(seed = 1) {
-  return { v: 1, seed, wizard: 1, reached: 1, won: [], cards: {}, offers: {}, picked: [], staff: 0, allies: [], nextAlly: 1, fallen: 0, recruited: {}, gold: 0, spent: 0, shop: {}, bag: { mana: 0, health: 0, grenade: 0, revive: 0 }, bought: {}, ghosts: {}, xp: { level: 1, have: 0 }, best: {}, falls: 0, todo: [] };
+  return { v: 1, seed, wizard: 1, reached: 1, won: [], cards: {}, offers: {}, picked: [], staff: 0, allies: [], nextAlly: 1, fallen: 0, recruited: {}, gold: 0, spent: 0, shop: {}, bag: { mana: 0, health: 0, grenade: 0, revive: 0 }, bought: {}, ghosts: {}, xp: { level: 1, have: 0 }, best: {}, falls: 0, todo: [], forest: FOREST };
+}
+
+// FÜR ELISE'S LEVELS AS THEY ARE NUMBERED NOW (2026-12-05). Its eleven levels became twenty, the bosses at 10 and 20
+// (Lionel: "make the boss levels level 10 and level 20? Whatever is level 10 right now, make that level 11"): the Music
+// Box was 11 and is 10, the Last Lantern was 10 and is 11. A run kept from before numbers the two the old way round.
+// `forest` says which way a run numbers them: a run made now says FOREST; one without it is from before, and its 10 and
+// 11 change places everywhere a level is named (what it won, its best, its cards dealt and picked, its recruitments,
+// what it has still to do), once: the run says FOREST after, so it is never turned back. Nothing it won is lost. A run
+// that had won the old 10 but not the box finds the box open, and the Last Lantern it won open too (a won stop is open
+// on the forest map), and it is the box it goes on to; once the box is won, the road goes on at 12
+export const FOREST = 2;
+const swap = (n) => (n === 10 ? 11 : n === 11 ? 10 : n);
+const swapKeys = (o) => (o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [/^\d+$/.test(k) ? String(swap(+k)) : k, v])) : o);
+export function forestRun(r) {
+  if (!r || r.forest === FOREST) return r;
+  r.won = r.won.map((n) => swap(n));
+  r.best = swapKeys(r.best); r.offers = swapKeys(r.offers); r.recruited = swapKeys(r.recruited);
+  if (Array.isArray(r.picked)) r.picked = r.picked.map((p) => (Array.isArray(p) ? [swap(p[0]), ...p.slice(1)] : p));
+  r.todo = r.todo.map((t) => (typeof t === "string" ? t.replace(/^(cards|recruit):(\d+)$/, (m, what, n) => `${what}:${swap(+n)}`) : t));
+  // where he had got to: the old 10 or 11 without the box won is the box now; anywhere else, as it was
+  if ((r.reached | 0) >= 10 && !r.won.includes(10)) r.reached = 10;
+  r.forest = FOREST;
+  return r;
 }
 // a new campaign: what the shop calls "for good" stays (its upgrades, the barracks), and so do the purse, the bag and the
 // wizard's own level; the cards, the allies and the road begin again
@@ -21,12 +44,15 @@ export function again(old, seed = 1) {
   r.wizard = old.wizard; r.gold = old.gold | 0; r.shop = keep(old.shop); r.bought = keep(old.bought); r.bag = keep(old.bag); r.xp = keep(old.xp);
   return r;
 }
-// a run as it was stored: whatever is missing or wrong is as in a new one
-export function revive(data, cfg) {
+// a run as it was stored: whatever is missing or wrong is as in a new one. campaign: whose run it is (a Für Elise run from
+// before its twenty levels is numbered as they are now, forestRun)
+export function revive(data, cfg, campaign) {
   const fresh = newRun((data && data.seed) || 1);
   if (!data || data.v !== 1) return null;
-  const r = { ...fresh, ...data };
+  const r = { ...fresh, ...data, forest: data.forest };
   if (!Array.isArray(r.allies) || !Array.isArray(r.won) || !Array.isArray(r.todo) || typeof r.cards !== "object") return null;
+  if (campaign === "elise") forestRun(r);
+  r.forest = FOREST;
   if (r.cards.fairy) { r.cards.bird = r.cards.fairy; delete r.cards.fairy; }      // the lamp fairy became a bird of tin
   for (const id of Object.keys(r.offers)) r.offers[id] = r.offers[id].map((c) => (c === "fairy" ? "bird" : c));
   r.bag = { ...fresh.bag, ...r.bag }; r.shop = { ...r.shop }; r.bought = { ...r.bought }; r.ghosts = Object.fromEntries(Object.keys(cfg.ghosts).filter((k) => r.ghosts && r.ghosts[k]).map((k) => [k, true]));
@@ -35,7 +61,7 @@ export function revive(data, cfg) {
   // a ghost who came after the run was past his level (config.ghosts owed): his, and his screen first, as if his level had
   // just been won (afterLevel), in the order of their levels; he takes a free place along if there is one. Only what the
   // run itself says it won counts, and only a level of these streets (not a stop in the forest of another campaign)
-  const owed = Object.keys(cfg.ghosts).filter((who) => { const K = cfg.ghosts[who]; return K.owed && !r.ghosts[who] && r.won.includes(K.level) && cfg.levels.some((l) => l.n === K.level); }).sort((a, b) => cfg.ghosts[a].level - cfg.ghosts[b].level);
+  const owed = Object.keys(cfg.ghosts).filter((who) => { const K = cfg.ghosts[who]; return K.owed && !r.ghosts[who] && r.won.includes(K.level) && cfg.levels.some((l) => l.n === K.level && !l.section); }).sort((a, b) => cfg.ghosts[a].level - cfg.ghosts[b].level);
   for (const who of owed) { r.ghosts[who] = true; if (r.along.length < cfg.along) r.along = [...r.along, who]; }
   if (owed.length) r.todo = [...owed.filter((who) => !r.todo.includes("ghost:" + who)).map((who) => "ghost:" + who), ...r.todo];
   delete r.roster; delete r.drink;                           // (units are bought one by one now: what opening them cost comes back)
@@ -44,8 +70,10 @@ export function revive(data, cfg) {
   const last = Math.max(...cfg.levels.map((l) => l.n));
   r.reached = Math.min(last, Math.max(1, r.reached | 0));
   // a level won opens the one after it, as afterLevel does: a run that won the last level there was (50) before the
-  // next ones were made (51) finds the next one open
-  for (const n of r.won) { const next = cfg.levels.find((l) => l.n > n); if (next) r.reached = Math.max(r.reached, next.n); }
+  // next ones were made (51) finds the next one open. In the forest, never past a boss not beaten yet (a run from before
+  // its twenty levels may have the Last Lantern won and not the box before it: forestRun)
+  const gate = campaign !== "elise" ? Infinity : Math.min(Infinity, ...cfg.levels.filter((l) => l.boss && !r.won.includes(l.n)).map((l) => l.n));
+  for (const n of r.won) { const next = cfg.levels.find((l) => l.n > n); if (next) r.reached = Math.max(r.reached, Math.min(next.n, gate)); }
   if (!cfg.wizards[r.wizard]) r.wizard = 1;
   r.allies = r.allies.filter((a) => a && cfg.allies.kinds[a.kind]);
   for (const a of r.allies) if (!(typeof a.hp === "number" && a.hp > 0 && a.hp < 1)) delete a.hp;      // (a save from before: full)
@@ -118,7 +146,8 @@ export function keepSide(cfg, run, s) {
   if (!run.converts.length) delete run.converts;
 }
 export function afterLevel(cfg, run, level, s) {
-  const L = cfg.levels.find((l) => l.n === level), next = cfg.levels.find((l) => l.n > level);
+  // the next one he has not won (a Für Elise run from before has its Last Lantern won, after the box: forestRun)
+  const L = cfg.levels.find((l) => l.n === level), next = cfg.levels.find((l) => l.n > level && !run.won.includes(l.n)) || cfg.levels.find((l) => l.n > level);
   run.xp = { ...s.xp };
   if (s.bag) run.bag = { ...run.bag, ...s.bag };             // what was drunk or thrown is gone, won or lost
   if (s.won || cfg.allies.goneOnFall) {
@@ -134,7 +163,8 @@ export function afterLevel(cfg, run, level, s) {
   const b = run.best[level];
   if (!b || s.accuracy > b.acc) run.best[level] = { acc: s.accuracy, time: s.time };
   run.todo = run.todo.filter((t) => !/^(cards|recruit):/.test(t));
-  for (const [who, K] of Object.entries(cfg.ghosts)) if (K.level === level && !run.ghosts[who]) { run.ghosts[who] = true; run.todo.unshift("ghost:" + who); fillAlong(cfg, run, who); }
+  // a ghost is won on the streets; the forest (a level that plays a part of Für Elise, its section) has none, at 20 either
+  if (!L.section) for (const [who, K] of Object.entries(cfg.ghosts)) if (K.level === level && !run.ghosts[who]) { run.ghosts[who] = true; run.todo.unshift("ghost:" + who); fillAlong(cfg, run, who); }
   if (first) { run.won.push(level); run.todo.push("cards:" + level); offer(cfg, run, level); }
   if (next) run.reached = Math.max(run.reached, next.n);
   if (L.recruit && places(cfg, run, level) > 0) run.todo.push("recruit:" + level);

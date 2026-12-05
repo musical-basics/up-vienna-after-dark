@@ -233,3 +233,6 @@ function join() { if (joined) return; joined = true; for (const [kind, b] of Obj
 // its own file, bosses/music-box.js; here it only takes its place in the four tables
 import * as musicBox from "./bosses/music-box.js";
 Object.assign(START, { musicbox: musicBox.start }); Object.assign(ENTER, { musicbox: musicBox.enter }); Object.assign(RAGE, { musicbox: musicBox.rage }); Object.assign(FIGHT, { musicbox: musicBox.fight });
+// and the Cuckoo Clock, at the end of the forest (level 20): bosses/cuckoo.js, the box's way of playing and its own cones
+import * as cuckoo from "./bosses/cuckoo.js";
+Object.assign(START, { cuckoo: cuckoo.start }); Object.assign(ENTER, { cuckoo: cuckoo.enter }); Object.assign(RAGE, { cuckoo: cuckoo.rage }); Object.assign(FIGHT, { cuckoo: cuckoo.fight });

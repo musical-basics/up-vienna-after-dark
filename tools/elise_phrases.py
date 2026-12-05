@@ -557,10 +557,12 @@ LEVELS = [
         ],
     },
     {
-        "n": 10, "name": "The Last Lantern", "setting": "lastlantern", "hand": "r", "letters": False, "pace": 1.1, "section": "B", "even": True,
+        "n": 11, "name": "The Last Lantern", "setting": "lastlantern", "hand": "r", "letters": False, "pace": 1.1, "section": "B", "even": True,
         "idea": "The runs, then the repeated A: right hand, then left, one switch",
         "take": [("r", (31, 1), (36, 1), (10, 14)), ("l", (61, 1), (77, 1), (10, 14))],
-        "recruit": {"phrasesOf": 3, "who": ["swordsman", "archer"]},  # level 3: its theme fragments are four notes or fewer (4 has none, #4009)
+        # level 3: its theme fragments are four notes or fewer (4 has none, #4009). Kept from when it was level 10, on the
+        # fifth: recruitment stays every fifth level but this one, which moved to 11 (Lionel, #4021: "make that level 11")
+        "recruit": {"phrasesOf": 3, "who": ["swordsman", "archer"], "kept": True},
         "groups": [
             ("The last lantern is lit", ["skeleton", "frog"]),
             ("Ghosts come to its light", ["operaghost", "jack", "operaghost"]),
@@ -574,17 +576,151 @@ LEVELS = [
             ("Into the clearing", ["operaghost", "crow", "operaghost"]),
         ],
     },
+    # stage 3, past the Music Box: the forest beyond the clearing, longer phrases and stronger creatures each time,
+    # still one hand at a time, the right more often than the left (Lionel, #4021: levels 12 to 19, the boss at 20)
+    {
+        "n": 12, "name": "Foxglove Bank", "setting": "foxglove", "hand": "r", "letters": False, "pace": 1.12, "section": "A", "even": True,
+        "idea": "The theme comes back, four to eight notes at a time: a breath after the box",
+        "take": [("r", (36, 1), (47, 1), (4, 8))],
+        "groups": [
+            ("Bells on the foxgloves", ["bat", "hedgehog", "bat"]),
+            ("Something under the bank", ["crow", "soldier", "crow"]),
+            ("Mice in the bells", ["mouse", "mouse", "bluerat"]),
+            ("The bank grows steep", ["hedgehog", "bat", "hedgehog"]),
+            ("Rats on the roots", ["bluerat", "bluerat"]),
+            ("Toy soldiers lost in the grass", ["soldier", "soldier"]),
+            ("Bats round the lantern", ["bat", "bat", "soldier"]),
+            ("The theme comes home", ["hedgehog", "mouse"]),
+            ("Over the top of the bank", ["bat", "hedgehog"]),
+        ],
+    },
+    {
+        "n": 13, "name": "The Badger Sett", "setting": "badgersett", "hand": "l", "letters": False, "pace": 1.14, "section": "B", "even": True,
+        "idea": "The left hand of the F major part, six to twelve notes at a time",
+        "take": [("l", (24, 2), (35, 1), (6, 12))],
+        "groups": [
+            ("The badgers stir", ["frog", "crow", "frog"]),
+            ("Hedgehogs at the door", ["hedgehog", "hedgehog", "bat"]),
+            ("Bats from the tunnels", ["bat", "bat", "hedgehog"]),
+            ("Horses on the bank", ["horse", "frog", "horse"]),
+            ("Crows on the spoil heap", ["crow", "scarecrow", "crow"]),
+            ("Scarecrows in the barley", ["scarecrow", "crow", "scarecrow"]),
+            ("Down the long tunnel", ["skeleton", "frog", "skeleton"]),
+        ],
+    },
+    {
+        "n": 14, "name": "Hollow Oak", "setting": "hollowoak", "hand": "r", "letters": False, "pace": 1.16, "section": "C", "even": True,
+        "idea": "The chords over the drumming A, four to six at a time",
+        "take": [("r", (62, 1), (77, 1), (4, 6))],
+        "groups": [
+            ("Something in the hollow", ["operaghost", "skeleton", "operaghost"]),
+            ("Frogs in the roots", ["frog", "jack", "frog"]),
+            ("Crows in the crown", ["crow", "crow", "crow"]),
+            ("Ghosts in the heartwood", ["operaghost", "frog", "operaghost"]),
+            ("Bats round the trunk", ["bat", "crow", "bat"]),
+            ("The old oak groans", ["frog", "operaghost", "frog"]),
+        ],
+    },
+    {
+        "n": 15, "name": "Moonlit Tarn", "setting": "tarn", "hand": "r", "letters": False, "pace": 1.18, "section": "B", "even": True,
+        "idea": "The runs of the F major part, twelve to sixteen notes at a time",
+        "take": [("r", (25, 1), (36, 1), (12, 16))],
+        # level 12: the theme's fragments, none of them longer than recruitment's four notes
+        "recruit": {"phrasesOf": 12, "who": ["archer", "knight"]},
+        "groups": [
+            ("Moon on the water", ["bat", "hedgehog", "bat"]),
+            ("Frogs on the lily pads", ["frog", "skeleton", "jack"]),
+            ("A ghost on the far shore", ["skeleton", "operaghost"]),
+            ("Bones in the reeds", ["skeleton", "jack"]),
+            ("Jacks on the jetty", ["jack", "crow", "jack"]),
+            ("Mist off the tarn", ["bat", "frog"]),
+        ],
+    },
+    {
+        "n": 16, "name": "The Standing Stones", "setting": "stones", "hand": "r", "letters": False, "pace": 1.2, "section": "C", "even": True,
+        "idea": "The chords over the drumming A, longer, then the arpeggios up and down the keys",
+        # the arpeggios climb to E7; a 61-key keyboard ends at C7, so only what stays at or under E6 is played here
+        "take": [("r", (62, 1), (77, 1), (5, 8)), ("r", (79, 1), (84, 1), (6, 9), {"top": 88})],
+        "groups": [
+            ("A ring of stones", ["skeleton", "operaghost", "skeleton"]),
+            ("Ghosts between them", ["operaghost", "skeleton", "operaghost"]),
+            ("The fiddlers dance", ["skeleton", "jack", "skeleton"]),
+            ("The tallest stone", ["bigmummy", "operaghost", "bigmummy"]),
+            ("Crows on the lintel", ["crow", "crow"]),
+            ("Up the stones and down", ["crow", "scarecrow"]),
+            ("Out of the ring", ["scarecrow", "crow"]),
+        ],
+    },
+    {
+        "n": 17, "name": "The Charcoal Kiln", "setting": "kiln", "hand": "l", "letters": False, "pace": 1.22, "section": "C", "even": True,
+        "idea": "The repeated bass A, twelve to sixteen at a time",
+        "take": [("l", (61, 1), (77, 1), (12, 16))],
+        "groups": [
+            ("Smoke from the kiln", ["frog", "jack", "frog"]),
+            ("Fiddlers by the fire", ["skeleton", "operaghost", "skeleton"]),
+            ("The charcoal burners", ["bigmummy", "skeleton", "bigmummy"]),
+            ("Sparks in the dark", ["skeleton", "frog", "skeleton"]),
+            ("Horses at the woodstack", ["horse", "jack", "horse"]),
+            ("The kiln burns low", ["operaghost", "horse", "operaghost"]),
+        ],
+    },
+    {
+        "n": 18, "name": "The Rope Bridge", "setting": "ropebridge", "hand": "r", "letters": False, "pace": 1.24, "section": "B", "even": True,
+        "idea": "The long runs, then the left hand under them: one switch",
+        "take": [("r", (25, 1), (40, 1), (18, 24)), ("l", (24, 2), (35, 1), (10, 14))],
+        "groups": [
+            ("The first plank", ["bat", "hedgehog"]),
+            ("The ropes creak", ["skeleton", "crow"]),
+            ("Halfway over", ["bigmummy", "crow"]),
+            ("The bridge sways", ["skeleton", "scarecrow"]),
+            ("Do not look down", ["crow", "bigmummy"]),
+            ("The left hand's turn", ["skeleton", "crow"]),
+            ("The river below", ["operaghost", "skeleton"]),
+            ("Horses on the planks", ["jack", "horse"]),
+            ("The far post", ["skeleton", "frog"]),
+            ("Over at last", ["scarecrow", "skeleton"]),
+        ],
+    },
+    {
+        "n": 19, "name": "Frost Hollow", "setting": "frosthollow", "hand": "r", "letters": False, "pace": 1.26, "section": "C", "even": True,
+        "idea": "The chords, then the repeated A at its longest: right hand, then left",
+        "take": [("r", (62, 1), (77, 1), (6, 10)), ("l", (61, 1), (77, 1), (14, 20))],
+        "groups": [
+            ("Frost on the ferns", ["jack", "skeleton"]),
+            ("Icicles in the branches", ["horse", "operaghost"]),
+            ("Ice on the path", ["horse", "jack"]),
+            ("Cold ghosts", ["bigmummy", "operaghost"]),
+            ("The left hand's turn", ["skeleton", "frog"]),
+            ("The frozen stream", ["operaghost", "horse"]),
+            ("Tall in the snow", ["bigmummy", "bigmummy"]),
+            ("Breath like smoke", ["skeleton", "operaghost"]),
+            ("Something ticks ahead", ["frog", "skeleton"]),
+            ("Toward the glade", ["operaghost", "skeleton"]),
+        ],
+    },
 ]
-# the boss: the music box plays four bars at a time, in any order, a hand at a time. Each
-# passage is four whole bars that never cross a rest, all of the hand's notes in them
-BOSS = {
-    "n": 11, "name": "The Music Box Clearing", "setting": "musicbox", "hand": "r", "letters": False, "pace": 1, "section": "X",
-    "idea": "Four bars at a time, out of order: right hand, then left, switching every four or five passages",
-    "kind": "musicbox", "title": "The Music Box",
-    "bars": [("r", 25), ("r", 29), ("r", 62), ("r", 66), ("r", 70), ("r", 74), ("l", 25), ("l", 61), ("l", 69), ("l", 73)],
-    "most": 30,                                     # notes in a passage: no more than his mana can pay for
-    "mana": 0.5,                                    # a note's share of a fireball's mana; a whole passage gives it back
-}
+# the bosses: each plays four bars at a time, in any order, a hand at a time. Each passage is four
+# whole bars that never cross a rest, all of the hand's notes in them. The Music Box was level 11
+# and is level 10 now (Lionel, #4021), as strong as it was there (strength); no recruitment after it,
+# that is the Last Lantern's, now level 11. The Cuckoo Clock at 20 plays longer passages, and more of them
+BOSSES = [
+    {
+        "n": 10, "name": "The Music Box Clearing", "setting": "musicbox", "hand": "r", "letters": False, "pace": 1, "section": "X",
+        "idea": "Four bars at a time, out of order: right hand, then left, switching every four or five passages",
+        "kind": "musicbox", "title": "The Music Box", "strength": 11, "recruit": False,
+        "bars": [("r", 25), ("r", 29), ("r", 62), ("r", 66), ("r", 70), ("r", 74), ("l", 25), ("l", 61), ("l", 69), ("l", 73)],
+        "most": 30,                                     # notes in a passage: no more than his mana can pay for
+        "mana": 0.5,                                    # a note's share of a fireball's mana; a whole passage gives it back
+    },
+    {
+        "n": 20, "name": "Cuckoo Clock Glade", "setting": "cuckoo", "hand": "r", "letters": False, "pace": 1, "section": "Y",
+        "idea": "Four bars at a time, out of order, the runs among them: right hand, then left, switching every three or four",
+        "kind": "cuckoo", "title": "The Cuckoo Clock", "recruit": False,
+        "bars": [("r", 27), ("r", 30), ("r", 35), ("r", 64), ("r", 68), ("r", 72), ("l", 26), ("l", 63), ("l", 67), ("l", 71)],
+        "most": 40,
+        "mana": 0.4,
+    },
+]
 # a note's share of a fireball's mana, where a level says "even": a creature costs about what one of
 # Vienna's does (three or four notes), however long its phrase; the long runs would otherwise leave him dry
 EVEN = 3.5
@@ -648,13 +784,15 @@ def build(args):
     levels = []
     for spec in LEVELS:
         phrases, groups = {}, []
-        for hand, a, b, lo_hi in spec["take"]:
+        for t in spec["take"]:
+            hand, a, b, lo_hi = t[:4]
+            top = (t[4] if len(t) > 4 else {}).get("top", 127)
             ka, kb = index_of(order, measures, a), index_of(order, measures, b)
             seen = {}
             for p in cuts[hand][lo_hi]:
                 if not (ka <= p[0]["k"] and p[-1]["k"] <= kb):
                     continue
-                lo, hi = RANGE[hand]
+                lo, hi = RANGE[hand][0], min(RANGE[hand][1], top)
                 if len(p) < LEAST or any(m < lo or m > hi for e in p for m in e["midi"]):
                     continue                                 # out of this hand's reach in the game (its keys move him)
                 sig = signature(p)
@@ -696,7 +834,8 @@ def build(args):
         if spec.get("recruit"):
             level["recruit"] = spec["recruit"]     # the recruits sing short tunes: a level whose phrases are short enough
         levels.append(level)
-    levels.append(boss_level(BOSS, measures, order, events))
+    levels += [boss_level(b, measures, order, events) for b in BOSSES]
+    levels.sort(key=lambda L: L["n"])
     digest = hashlib.sha256(Path(args.score).read_bytes()).hexdigest()
     return {
         "v": 1,
@@ -740,14 +879,19 @@ def boss_level(spec, measures, order, events):
             "src": [{"m": e["m"], "pass": e["pass"], "at": e["onset"], "midi": e["midi"], "grace": e["grace"]} for e in p],
         }
         ids[hand].append(pid)
-    return {
+    level = {
         "n": spec["n"], "name": spec["name"], "setting": spec["setting"], "hand": spec["hand"], "section": spec["section"],
         "idea": spec["idea"], "letters": spec["letters"], "pace": spec["pace"], "mana": spec["mana"],
         "names": [f'{"Right" if h == "r" else "Left"} hand: bars {", ".join(pid[1:].split("-")[0] for pid in ids[h])}' for h in "rl"],
         "phrases": phrases,
-        # the wave names the right hand's passages; the box itself takes the left hand's when it turns (bosses/music-box.js)
+        # the wave names the right hand's passages; the boss itself takes the left hand's when it turns (bosses/music-box.js)
         "waves": [{"name": spec["title"], "foes": [{"kind": spec["kind"], "at": 900, "notes": ids["r"], "plain": True}]}],
     }
+    if "strength" in spec:
+        level["strength"] = spec["strength"]     # as strong as this level number (core.js grows creatures by it)
+    if "recruit" in spec:
+        level["recruit"] = spec["recruit"]       # false: no recruitment after it, whatever its number
+    return level
 
 
 def main():

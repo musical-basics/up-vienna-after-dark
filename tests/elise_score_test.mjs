@@ -155,18 +155,20 @@ test("Für Elise: every note of every phrase is the score's, at its place, with 
   assert.ok(checked >= 20, `checked ${checked} phrases`);
 });
 
-test("Für Elise: levels 1 to 10 and the Music Box Clearing are shaped as planned", () => {
+test("Für Elise: its twenty levels are shaped as planned, the bosses at 10 and 20", () => {
   const byN = (n) => levels.find((l) => l.n === n);
-  assert.deepEqual(data.levels.map((l) => l.n), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "levels 1 to 10 and the boss");
+  assert.deepEqual(data.levels.map((l) => l.n), Array.from({ length: 20 }, (_, i) => i + 1), "levels 1 to 20");
   assert.deepEqual(data.levels.map((l) => [l.name, l.setting]), [
     ["Meadow Gate", "meadowgate"], ["Brookside", "brook"], ["Willow Ford", "willowford"], ["Fern Hollow", "fernhollow"], ["The Mill Race", "millrace"],
-    ["The Bramble Hedge", "bramble"], ["Owl's Watch", "owlswatch"], ["The Woodcutter's Hut", "woodcutter"], ["Misty Stair", "mistystair"], ["The Last Lantern", "lastlantern"],
-    ["The Music Box Clearing", "musicbox"],
+    ["The Bramble Hedge", "bramble"], ["Owl's Watch", "owlswatch"], ["The Woodcutter's Hut", "woodcutter"], ["Misty Stair", "mistystair"], ["The Music Box Clearing", "musicbox"],
+    ["The Last Lantern", "lastlantern"], ["Foxglove Bank", "foxglove"], ["The Badger Sett", "badgersett"], ["Hollow Oak", "hollowoak"], ["Moonlit Tarn", "tarn"],
+    ["The Standing Stones", "stones"], ["The Charcoal Kiln", "kiln"], ["The Rope Bridge", "ropebridge"], ["Frost Hollow", "frosthollow"], ["Cuckoo Clock Glade", "cuckoo"],
   ]);
-  const plain = data.levels.filter((L) => L.n <= 10);
+  assert.deepEqual(levels.filter((l) => l.boss).map((l) => l.n), [10, 20], "the bosses are 10 and 20, and only they");
+  const plain = data.levels.filter((L) => L.n !== 10 && L.n !== 20);
   for (const L of plain) {
     const foes = L.waves.flatMap((w) => w.foes), C = byN(L.n);
-    assert.ok(foes.length >= 18 && foes.length <= 26, `level ${L.n}: 18 to 26 creatures (${foes.length})`);
+    assert.ok(foes.length >= (L.n <= 11 ? 18 : 15) && foes.length <= 26, `level ${L.n}: 18 to 26 creatures, or 15 past the Last Lantern, where the phrases are long (${foes.length})`);
     for (const w of L.waves) assert.ok(w.foes.length >= 2 && w.foes.length <= 4, `level ${L.n} "${w.name}": a small group`);
     const per = {};
     for (const f of foes) { assert.equal(f.notes.length, 1); per[f.notes[0]] = (per[f.notes[0]] || 0) + 1; }
@@ -189,48 +191,64 @@ test("Für Elise: levels 1 to 10 and the Music Box Clearing are shaped as planne
   assert.deepEqual([...new Set(h3)], ["r", "l"], "level 3: the right hand, then the left");
   assert.equal(h3.filter((h, i) => i > 0 && h !== h3[i - 1]).length, 1, "level 3: exactly one switch");
 
-  // stage 2, as the plan's table has it: the part of the piece, the hand
-  const plan = { 4: ["B", "r"], 5: ["B", "l"], 6: ["C", "r"], 7: ["C", "l"], 8: ["B", "r"], 9: ["C", "l"], 10: ["B", "rl"] };
+  // stage 2 and the deep wood, as the plan's table has it: the part of the piece, the hand (A at 12: the theme coming home)
+  const plan = { 4: ["B", "r"], 5: ["B", "l"], 6: ["C", "r"], 7: ["C", "l"], 8: ["B", "r"], 9: ["C", "l"], 11: ["B", "rl"],
+    12: ["A", "r"], 13: ["B", "l"], 14: ["C", "r"], 15: ["B", "r"], 16: ["C", "r"], 17: ["C", "l"], 18: ["B", "rl"], 19: ["C", "rl"] };
   const notes = (p) => p.src.reduce((n, s) => n + s.midi.length, 0);
-  const bars = { B: [23, 40], C: [56, 80] };
+  const bars = { A: [36, 55], B: [23, 40], C: [56, 84] };
   for (const [n, [section, hands]] of Object.entries(plan)) {
     const L = data.levels.find((l) => l.n === +n), seq = L.waves.map((w) => w.hand || L.hand);
     assert.equal(L.section, section, `level ${n}: part ${section}`);
     assert.equal(seq.filter((h, i) => i === 0 || h !== seq[i - 1]).join(""), hands, `level ${n}: the hands ${hands}`);
     assert.equal(L.letters, false, `level ${n}: no letters`);
-    // level 10 is part B's runs in the right hand, then part C's repeated A in the left
+    // the Last Lantern (11) is part B's runs in the right hand, then part C's repeated A in the left
     for (const p of Object.values(L.phrases)) {
-      const part = +n === 10 ? (p.hand === "r" ? "B" : "C") : section, [lo, hi] = bars[part];
+      const part = +n === 11 ? (p.hand === "r" ? "B" : "C") : section, [lo, hi] = bars[part];
       assert.ok(p.src.every((s) => +s.m >= lo && +s.m <= hi), `level ${n}: ${p.name} is from part ${part}`);
     }
   }
   // each harder than the last: longer phrases on every creature, at a quicker pace
   const perCreature = (L) => { const f = L.waves.flatMap((w) => w.foes); return f.reduce((n, o) => n + notes(L.phrases[o.notes[0]]), 0) / f.length; };
-  for (let n = 4; n <= 10; n++) {
-    const L = data.levels[n - 1], P = data.levels[n - 2];
-    assert.ok(perCreature(L) > perCreature(P), `level ${n}: more notes on each creature than level ${n - 1} (${perCreature(L).toFixed(2)} after ${perCreature(P).toFixed(2)})`);
-    assert.ok(L.pace > P.pace, `level ${n}: quicker than level ${n - 1}`);
+  // (the box comes between 9 and the Last Lantern; 12, the theme coming home after it, is a breath: shorter phrases,
+  // but quicker, and its creatures grown; from 13 on each has more again)
+  const plainOf = (n) => data.levels.find((l) => l.n === n);
+  for (const n of [4, 5, 6, 7, 8, 9, 11, 13, 14, 15, 16, 17, 18, 19]) {
+    const L = plainOf(n), P = plainOf(n === 11 ? 9 : n - 1);
+    assert.ok(perCreature(L) > perCreature(P), `level ${n}: more notes on each creature than level ${P.n} (${perCreature(L).toFixed(2)} after ${perCreature(P).toFixed(2)})`);
   }
+  for (const n of [4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19]) { const L = plainOf(n), P = plainOf(n === 11 ? 9 : n - 1); assert.ok(L.pace > P.pace, `level ${n}: quicker than level ${P.n}`); }
+  const mean = (a, b) => { const ls = plain.filter((L) => L.n >= a && L.n <= b); return ls.reduce((s, L) => s + perCreature(L), 0) / ls.length; };
+  assert.ok(mean(12, 19) > mean(1, 9) * 1.5, `the deep wood asks for longer phrases than the forest path (${mean(12, 19).toFixed(1)} notes a creature against ${mean(1, 9).toFixed(1)})`);
   // Misty Stair is the longest left-hand level
   const leftMean = (L) => { const ps = Object.values(L.phrases).filter((p) => p.hand === "l"); return ps.reduce((n, p) => n + notes(p), 0) / ps.length; };
-  for (const L of plain.filter((L) => L.n !== 9 && L.n !== 10 && Object.values(L.phrases).some((p) => p.hand === "l"))) assert.ok(leftMean(data.levels[8]) > leftMean(L), `Misty Stair's left hand is longer than level ${L.n}'s`);
+  for (const L of plain.filter((L) => L.n < 9 && Object.values(L.phrases).some((p) => p.hand === "l"))) assert.ok(leftMean(data.levels[8]) > leftMean(L), `Misty Stair's left hand is longer than level ${L.n}'s`);
+  // and the left hand's longest of the deep wood is longer still
+  assert.ok(Math.max(...[13, 17, 18, 19].map((n) => leftMean(plainOf(n)))) > leftMean(data.levels[8]), "the deep wood's left hand goes further than Misty Stair's");
 
-  // the boss: one music box, four whole bars at a time from the barline, both hands
-  const boss = data.levels[10], C = byN(11);
-  assert.equal(boss.section, "X");
-  const foes = boss.waves.flatMap((w) => w.foes);
-  assert.equal(foes.length, 1); assert.equal(foes[0].kind, "musicbox");
-  assert.ok(CONFIG.enemies.musicbox.boss, "the music box is a boss");
-  const byHand = { r: [], l: [] };
-  for (const [id, p] of Object.entries(boss.phrases)) {
-    byHand[p.hand].push(id);
-    const ms = [...new Set(p.src.map((s) => +s.m))];
-    assert.equal(ms.length, 4, `${id}: four bars`);
-    assert.deepEqual(ms, [ms[0], ms[0] + 1, ms[0] + 2, ms[0] + 3], `${id}: one bar after another`);
-    assert.equal(p.src[0].at, 0, `${id}: from the barline`);
-    assert.ok(p.src.every((s) => s.pass === 1), `${id}: the first time through`);
+  // the bosses: the music box at 10, the cuckoo clock at 20; four whole bars at a time from the barline, both hands
+  for (const [n, kind, section] of [[10, "musicbox", "X"], [20, "cuckoo", "Y"]]) {
+    const boss = plainOf(n) || data.levels.find((l) => l.n === n), C = byN(n);
+    assert.equal(boss.section, section);
+    const foes = boss.waves.flatMap((w) => w.foes);
+    assert.equal(foes.length, 1); assert.equal(foes[0].kind, kind);
+    assert.ok(CONFIG.enemies[kind].boss, `the ${kind} is a boss`);
+    const byHand = { r: [], l: [] };
+    for (const [id, p] of Object.entries(boss.phrases)) {
+      byHand[p.hand].push(id);
+      const ms = [...new Set(p.src.map((s) => +s.m))];
+      assert.equal(ms.length, 4, `${n} ${id}: four bars`);
+      assert.deepEqual(ms, [ms[0], ms[0] + 1, ms[0] + 2, ms[0] + 3], `${n} ${id}: one bar after another`);
+      assert.equal(p.src[0].at, 0, `${n} ${id}: from the barline`);
+      assert.ok(p.src.every((s) => s.pass === 1), `${n} ${id}: the first time through`);
+    }
+    assert.ok(byHand.r.length >= 4 && byHand.l.length >= 4, `${n}: four or more passages in each hand`);
+    assert.deepEqual(foes[0].notes, byHand.r, `${n}: the boss begins with the right hand's passages`);
+    assert.ok(Object.keys(C.sets.l).length === byHand.l.length, `${n}: and has the left hand's ready for when it turns`);
   }
-  assert.ok(byHand.r.length >= 4 && byHand.l.length >= 4, "four or more passages in each hand");
-  assert.deepEqual(foes[0].notes, byHand.r, "the box begins with the right hand's passages");
-  assert.ok(Object.keys(C.sets.l).length === byHand.l.length, "and has the left hand's ready for when it turns");
+  // the clock is the stronger: more to it, harder hits, longer passages, and it grows as far as 20 does
+  const box = data.levels.find((l) => l.n === 10), clock = data.levels.find((l) => l.n === 20), E = CONFIG.enemies;
+  assert.ok(E.cuckoo.hp > E.musicbox.hp && E.cuckoo.hit >= E.musicbox.hit, `the clock has more to it (${E.cuckoo.hp} against ${E.musicbox.hp})`);
+  const passage = (L) => Object.values(L.phrases).reduce((s, p) => s + notes(p), 0) / Object.keys(L.phrases).length;
+  assert.ok(passage(clock) >= passage(box) * 0.9, `its passages are as long or longer (${passage(clock).toFixed(1)} against ${passage(box).toFixed(1)} notes)`);
+  assert.ok((byN(20).strength ?? 20) > (byN(10).strength ?? 10), "and it is grown as a later level");
 });

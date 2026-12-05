@@ -28,6 +28,7 @@ import { track, SUPABASE } from "./analytics.js";
 import { CAMPAIGNS, campaignOf } from "./elise.js";
 import { createForestMap } from "./elise-map.js";
 import { WORDS as MUSIC_BOX, heard as musicBoxHeard } from "./bosses/music-box.js";
+import { WORDS as CUCKOO, heard as cuckooHeard } from "./bosses/cuckoo.js";
 import { account } from "./account.js";
 import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
@@ -83,7 +84,7 @@ const saves = createSaves({
   storage: (() => { try { return localStorage; } catch { return null; } })(),
   log: (...a) => diag("info", "saves", ...a),
 });
-const readRun = (id = campaignId(), n = 0) => { try { return camp.revive(saves.read(id, n), CONFIG); } catch { return null; } };
+const readRun = (id = campaignId(), n = 0) => { try { return camp.revive(saves.read(id, n), CONFIG, id); } catch { return null; } };
 const saveRun = (id = campaignId()) => { if (G.loose) return; saves.write(id, run); };
 const freshRun = (n = saves.current(campaignId())) => { const r = camp.newRun((Math.floor(Math.random() * 1e6) + 1) | 0); r.wizard = CONFIG.wizards[n] ? n : 1; return r; };
 // another character: his own run, or a new one at level 1 with nothing carried over; the one left keeps his
@@ -762,6 +763,7 @@ function handle() {
     S.event(g, ev);
     const pan = a ? clamp((a.x - g.cam - 720) / 720, -1, 1) : 0;
     const sfx = bellOf(loud, ev, ev.kind || a?.kind, pan) ? hush : loud;       // the seven new bosses sound as bosses/words.js says
+    if (cuckooHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies.cuckoo.name })) { G.art.event(ev, G.fr, a); continue; }
     if (musicBoxHeard(ev, { sfx, banner, toast, pan, G, letEverythingGo, name: CONFIG.enemies.musicbox.name })) { G.art.event(ev, G.fr, a); continue; }
     switch (ev.type) {
       case "right": {
@@ -909,6 +911,7 @@ const BOSS = {
   ...BOSS_WORDS,
 };
 BOSS.musicbox = MUSIC_BOX; ALIAS.musicbox = "bigmummy";       // Claude's Für Elise: its sounds are in bosses/music-box.js (heard)
+BOSS.cuckoo = CUCKOO; ALIAS.cuckoo = "bigmummy";               // and its Cuckoo Clock (bosses/cuckoo.js)
 /* --------------------------------------------------------------------- HUD -- */
 const H = {};
 function set(id, k, v, f) { if (H[k] === v) return; H[k] = v; f($(id), v); }
