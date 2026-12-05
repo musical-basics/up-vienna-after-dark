@@ -1518,8 +1518,8 @@ $("btn-street").onclick = () => toStreetMap(G.pauseState.from === "shop");
 // nothing: the coins and what was bought are saved as they happen, and what is still to do after a level (a
 // recruitment, a ghost's screen) stays to do, and comes first the next time he goes on (the map's Begin: UI.okMap; the
 // title's Play: go)
-$("sh-exit").onclick = () => { UI.closePick(true); G.shopDue = false; G.todoFirst = !G.loose && !!camp.nextTodo(run); saveRun(); toStreetMap(true); };
-$("sh-title").onclick = () => { UI.closePick(true); UI.clearShop(); saveRun(); save(); toTitle(); };
+$("sh-exit").onclick = () => { G.shopDue = false; G.todoFirst = !G.loose && !!camp.nextTodo(run); saveRun(); toStreetMap(true); };
+$("sh-title").onclick = () => { UI.clearShop(); saveRun(); save(); toTitle(); };
 $("sh-settings").onclick = () => { nav.set($("sh-settings"), true); pause(); for (const el of [$("pause"), $("pause").querySelector(".panel")]) el.scrollTop = 0; };   // from its top on a phone
 $("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
 $("rc-go").onclick = () => UI.goRecruit();

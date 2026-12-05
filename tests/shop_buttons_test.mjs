@@ -143,8 +143,7 @@ for (const campaign of Object.keys(MAPS)) for (const size of Object.keys(SIZES))
       const keys = await page.evaluate(() => { const C = __vad.CONFIG, c = __vad.camp; return [...new Set([...Object.values(c.shopKeys(C, "r")), ...Object.values(c.shopKeys(C, "l")), ...Object.values(c.PICK_KEYS)])]; });
       for (const p of keys) {
         await press(page, p);
-        const st = await page.evaluate(() => ({ screen: __vad.G.screen, pick: !document.getElementById("sh-pick").hidden }));
-        if (st.pick) await page.evaluate(() => __vad.UI.closePick());
+        const st = await page.evaluate(() => ({ screen: __vad.G.screen }));
         assert.equal(st.screen, "shop", `key ${p} leaves the shop alone`);
       }
 
