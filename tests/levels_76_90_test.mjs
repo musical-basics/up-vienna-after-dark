@@ -457,6 +457,37 @@ test("E2E: each of 76 to 90 loads and plays its phrases with no errors at 1440x9
   }
 });
 
+test("E2E: going from place to place through 76 to 90 keeps no more than two places built, the halls' windows too, and what the GPU holds stops growing", { timeout: 600000 }, async () => {
+  const port = await freePort();
+  const { child: server, url } = await startServer(port);
+  const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    const { ctx, page, errors } = await boot(browser, url, { width: 1440, height: 900 });
+    const seen = [];
+    // the fifteen one after another, then the first five again (the halls, with their weather at the windows, among them)
+    for (const n of [...NEW, ...NEW.slice(0, 5)]) {
+      await page.evaluate((n) => __vad.play(n, { chest: false }), n);
+      await page.waitForFunction((n) => __vad.G.screen === "play" && __vad.G.game?.level === n, n, { timeout: 15000 });
+      await page.waitForTimeout(150);
+      const m = await page.evaluate(() => ({ built: __vad.G.art.built(), gpu: __vad.G.art.memory() }));
+      assert.ok(m.built.length <= 2, `level ${n}: ${m.built.length} places built (${m.built})`);
+      assert.ok(m.built.includes(PLAN[n][0]), `level ${n}: its own place among them`);
+      seen.push(m.gpu.geometries);
+    }
+    const early = Math.max(...seen.slice(0, 8)), late = Math.max(...seen.slice(8));
+    assert.ok(late <= early * 1.25, `geometries held: ${seen.join(", ")}`);
+    // the one before is kept for a quick replay: the mirror room after the court theatre, and back
+    for (const n of [88, 89, 88]) { await page.evaluate((n) => __vad.play(n, { chest: false }), n); await page.waitForFunction((n) => __vad.G.game?.level === n, n, { timeout: 15000 }); }
+    assert.deepEqual((await page.evaluate(() => __vad.G.art.built())).sort(), ["courttheatre", "mirrorroom"]);
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+});
+
 test("E2E: the Countess comes in at the end of level 80 and the Quartet at the end of 90, each is beaten, and the level is marked won", { timeout: 900000 }, async () => {
   const port = await freePort();
   const { child: server, url } = await startServer(port);

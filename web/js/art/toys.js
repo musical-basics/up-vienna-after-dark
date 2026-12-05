@@ -93,7 +93,7 @@ export async function create({ cfg, gl, wizard = 1, onContextRestored = null }) 
     if (!o) return;
     places.delete(p); scene.remove(o.g);
     const geos = new Set(), mats = new Set();
-    o.g.traverse((m) => { if (m.geometry) geos.add(m.geometry); for (const x of [].concat(m.material || [])) if (!shared.has(x)) mats.add(x); });
+    o.g.traverse((m) => { if (m.geometry) geos.add(m.geometry); for (const x of [].concat(m.material || [])) if (!shared.has(x)) mats.add(x); if (m.isInstancedMesh) m.dispose(); });      // (an instanced mesh, a hall's weather at its windows: its own buffers, freed only by its dispose)
     for (const g of geos) g.dispose();
     for (const x of mats) { for (const v of Object.values(x)) if (v && v.isTexture && v !== dotTex) v.dispose(); x.dispose(); }
     o.tex.dispose(); o.sky.dispose();
