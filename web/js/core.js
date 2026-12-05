@@ -9,12 +9,12 @@
 //   drain(g)                    what happened since last time
 //
 // The numbers are all in config.js; the rules are numbered as in the brief.
-// Helpers (allies, pets, drops) are in party.js, the bosses in boss.js, the two ghosts in ghosts.js.
+// Helpers (allies, pets, drops) are in party.js, the bosses in boss.js, the ghosts in ghosts.js.
 import { firsts, wants } from "./phrases.js";
 import { powersOf } from "./powers.js";
 import { makeAllies, moveAllies, greenNotes, healAlly, hurtAlly, patients, isHeal, isCall, isFriend, friends, landings, around, maybeDrop, moveDrops, callNotes, callAlly, makeConvert, carryConverts, shareOf, followers, wander } from "./party.js";
 import { enterBoss, moveBoss, bellFor, counter, pop, endBoss, flyOwn } from "./boss.js";
-import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost } from "./ghosts.js";
+import { makeGhosts, ghostsOpen, isGhost, whoOf, callGhost, haunt, spared, useGhost, bellOn } from "./ghosts.js";
 export { firsts, wants };
 export { ghostState as ghosts, useGhost } from "./ghosts.js";
 export function rngOf(seed) {
@@ -85,7 +85,7 @@ export function createGame({ cfg, level = 1, phrases = null, seed = 1, fire = cf
     friends: { star: 5, cloud: { x: startX + 300, z: 0.4, vx: 0, cd: 3, foe: 0, hit: new Set() }, bird: { x: startX + 30, z: 0.42, vx: 0, face: 1, cd: 1.2 }, cat: { x: startX + 40, z: 0.7, vx: 0, face: 1, cd: 0.5, pounce: 0 } },
     stats: { right: 0, wrong: 0, killed: 0, total: L.waves.reduce((a, w) => a + w.foes.length, 0), phrases: 0, clean: 0, fired: 0, taken: 0, hpDown: 0, time: 0, coins: 0, dropped: 0, lostCoins: 0, exp: 0, golden: 0, dodged: 0, healed: 0, allyDown: 0, drops: 0, countered: 0, helped: 0, strays: 0, strayHits: 0, empties: 0, dry: 0, thrown: 0, lobHits: 0, revived: 0, ghosts: 0, converted: 0, convertsDown: 0, faith: 0, mended: 0, by: {} },
     out: [],
-    pace: 0, paceT: 0, paceN: 0, haste: 0, noteT: -9, weather: L.weather || null, lit: new Set(), haunts: [],
+    pace: 0, paceT: 0, paceN: 0, haste: 0, noteT: -9, weather: L.weather || null, lit: new Set(), haunts: [], rubato: 1,
   };
   g.ghosts = makeGhosts(g, ghosts);
   g.allies = makeAllies(g, allies);
@@ -542,7 +542,7 @@ function tick(g, h) {
   g.haste = g.cfg.pace.haste * Math.round(briskness(g) * 10) / 10;
   if (g.phase === "fight") { for (const e of g.enemies) { fires(g, e, h); moveEnemy(g, e, h * (e.slowT > 0 ? 1 - e.slow : 1)); } spread(g); }
   moveAllies(g, h);
-  flySpells(g, h);
+  flySpells(g, h * (g.rubato ?? 1));      // (Chopin's nocturne slows the shots in the air too)
   moveCoins(g, h);
   moveDrops(g, h);
   for (const e of g.enemies) if (e.phrase && !g.phrases[e.phrase]) { e.phrase = null; e.last = null; }      // the other hand's music, after the Music Box turned hands: a new one
@@ -1231,6 +1231,7 @@ function land(g, b, e) {
   const P = g.P, x = e.x, z = Math.max(0, e.z);
   if (e.safe) { say(g, "miss", { bolt: b.id, enemy: e.id }); return; }
   if (b.by === "bird" || b.by === "dart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: b.by }); harm(g, e, b.dmg, b.by === "dart" ? (b.convert ? "convert" : "ally") : "bird"); return; }
+  if (b.by === "liszt") return bellOn(g, b, e);
   if (b.by === "mozart") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mozart" }); harm(g, e, b.dmg, "ghost"); say(g, "star", { x, z, r: 90 }); return; }
   if (b.by === "mage") { say(g, "hit", { bolt: b.id, enemy: e.id, n: b.dmg, by: "mage" }); around(g, x, z, b.star.radius, (o) => { if (!o.K.boss && o.slowT <= b.star.time) { o.slow = Math.max(o.slowT > 0 ? o.slow : 0, b.star.slow); o.slowT = b.star.time; } harm(g, o, b.dmg, "mage"); }); say(g, "starburst", { x, z, y: e.y, r: b.star.radius }); return; }
   let n = Math.round((b.dmg + e.marks * (P.purple ? P.purple.per : 0)) * 100) / 100;
