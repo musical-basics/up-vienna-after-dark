@@ -35,6 +35,47 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
 
+## Levels 31 to 45 each have a place of their own: map 3 is the Ring (2026-12-05)
+
+Lionel: "Every level should be a new part of the map." The next map of the approved 500-level plan to be re-placed:
+levels 31 to 45 played again the places of 1 to 30 with weather added; now each is a place of its own on the Ring.
+
+- **The places** (`web/js/art/toys-places10.js`, `toys-places11.js`, each with its own landmark in the lamplit toy
+  style): 31 The Votive Church (its two lace spires, pigeons asleep in the niches), 32 The University Arcades (a marble
+  professor in every arch), 33 City Hall Square (the iron knight on the tower, his pennant flying), 34 The Burgtheater
+  (the grand staircases under their painted ceiling), 35 The Parliament Steps (the horse-tamers, Athena on her
+  fountain), 36 Heroes' Square (the two riders before the Hofburg's curve), 37 Maria Theresa Square (the empress
+  between the two domed museums), 38 The Dinosaur Hall (the long neck's bones, the meteorite in its case), 39 The
+  Butterfly House (butterflies asleep on the lamps, opening and shutting their wings), 40 The Doll Hospital (mended dolls
+  in little beds, the nurse's bell), 41 The Treble Clef Bed (Mozart behind his clef of red flowers), 42 The Golden
+  Cabbage (its dome of gilded leaves glinting), 43 The Station Pavilions (a train goes by below), 44 St. Charles's Dome
+  (between its spiral columns, the pond before it), 45 The Tall Fountain (its jet rising and falling, the sparks in its
+  spray). No other level and no boss stop is set in any of them. Each one's geometry (`chunk(place)`) is 5.5 to 12.5
+  MB; the things on their ledges are light ones (a pot is eight balls, a cat seven), so the room goes to the places.
+- **What did not change:** the levels' numbers, phrases, hands, waves, creatures, the Wind-up Governess at 40, the
+  soldiers recruited at 35, 40 and 45, each level's weather and the background track it played. Each new place stands
+  on the ledges and by the lamps of the place its level was played in before, as narrow (`config.js` `STANDS_ON`), so
+  every level plays exactly as it did; the test pins everything each level is but its names as it was. Saved runs are
+  kept by number: a save with 30 won opens map 3 with 31 open, now the Votive Church. The waves' names that read wrong
+  in the new places were rewritten (no ice on the river inside a theatre).
+- **The rooms keep their weather outside** (`dry: true`): 34 The Burgtheater and 39 The Butterfly House have their snow
+  falling beyond the windows and the glass (`snowBeyond`, new), 38 The Dinosaur Hall its rain running down the
+  windows, and the power cut of 40 works as before. And the rooms that had fireworks inside them now keep them outside
+  too: 25 The Grand Organ Loft (each burst lights its rose windows in its own colour, the sparks behind the tracery), 91
+  The Hofburg Ballroom (in the high windows, and seen in the tall mirrors across from them) and 96 The Concert House
+  (its tall panels are windows now, the fireworks beyond them). A room's weather at its windows shows only on a night
+  of that weather: the organ loft is played in the fog on 47, with nothing at its windows. 46, 52 and 64 are as they
+  were; their maps are re-placed later.
+- **Map 3** keeps its name, "Storm on the Ring", with "The Ring" under it, and its road, and is redrawn: the Ring's
+  avenue of trees, the Votive Church, the University round its court, City Hall and its knight, the Burgtheater, the
+  Parliament, Heroes' Square, the two museums, the dinosaur, the Butterfly House, the doll hospital, Mozart's flower
+  bed, the Golden Cabbage, the station pavilions, St. Charles's and the tall fountain, under the storm. Fifteen stops,
+  fifteen places (`web/js/street-maps.js`), each with its own picture (`icons.js`).
+- Tests: `tests/levels_31_45_test.mjs` (each place its own and no other level's or stop's, built and pictured, standing
+  where its level stood before, under 25 MB, everything else as it was; the rooms and their windows; a save with 30 won;
+  map 3; each level played on a computer and a phone, the Governess beaten in the Doll Hospital; through 31 to 45 and
+  back, never more than two places built).
+
 ## Feux follets, a piece campaign on the night marsh (2026-12-05, levels 1 to 15)
 
 Lionel: "okay let's go ahead and build 50 levels for this piece and put it into a new piece campaign into Vienna After
