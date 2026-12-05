@@ -16,7 +16,7 @@ import { nameOfCard } from "./powers.js";
 import { createCampaignUI } from "./campaign-ui.js";
 import { createNav } from "./nav.js";
 import { createPauseState, transitionOnBack, transitionOnResume, transitionOnCancelExit, transitionOnConfirmExit } from "./pause-flow.js";
-import { isChestLevel, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap, treasureKeyboardSvg } from "./treasure.js";
+import { isChestLevel, createTreasureRun, stepTreasure, treasureNoteOn, treasureKeyboardSvg, chestCoins } from "./treasure.js";
 import * as con from "./convert.js";
 import { SHELF as WIZARDS } from "./art/toys-figures3.js";      // the seven wizards, and the priest
 import { CARD, DROP, SPELL, SHOP as SHOPI, GHOST } from "./icons.js";
@@ -188,9 +188,6 @@ const input = createInput({
       return false;
     }
     if (G.treasure) {
-      if (G.treasure.phase === "active" && G.treasure.kind === "burst" && code === "Space") {
-        treasureTap(G.treasure); sfx.kaching(); paintTreasure(); return true;
-      }
       if (G.treasure.phase === "done" && (code === "Enter" || code === "Space" || code === "Escape")) {
         closeTreasure(); return true;
       }
@@ -264,10 +261,11 @@ function press(p, v, from) {
     return;
   }
   if (G.treasure) {
-    audio.noteOn(p, v); G.down.set(p, true); keyLit(p, "down");
-    const res = treasureNoteOn(G.treasure, p);
-    if (res.repScored) { sfx.kaching(); paintTreasure(); }
-    else if (res.matched) { sfx.gather(G.treasure.step); paintTreasure(); }
+    // the keys that move him, the menu's, the potions' and the grenade's do nothing in a chest: a hand resting on
+    // them is no wrong note. Every other key plays, in any octave (a left-hand chest takes right-hand notes too)
+    if (G.game && !/^(note|silent)$/.test(core.zoneOf(G.game, p))) return;
+    audio.noteOn(p, v); G.down.set(p, true);
+    chestNote(p);
     return;
   }
   if (G.screen === "teach") {
@@ -1099,14 +1097,8 @@ function frame(now) {
       const prev = G.treasure.phase;
       stepTreasure(G.treasure, raw);
       if (prev === "countdown" && G.treasure.phase === "active") sfx.wave();
-      if (prev === "active" && G.treasure.phase === "done") {
-        core.awardChestCoins(G.game, G.treasure.coins);
-        handle();
-        hud(true);
-        sfx.kaching();
-        const ch = G.treasure;
-        setTimeout(() => { if (G.treasure === ch) closeTreasure(); }, 1600);
-      }
+      if (prev === "active" && G.treasure.phase === "done") sfx.fizzle();
+      claimChest();
       paintTreasure();
     });
   }
@@ -1526,7 +1518,17 @@ $("btn-exit-no").onclick = () => closeConfirmExit();
 $("btn-exit-yes").onclick = () => exitGame();
 $("hs-go").onclick = () => closeHandSwitch({ force: true });
 $("tr-go").onclick = () => closeTreasure();
-$("tr-tap").onclick = () => { if (G.treasure?.phase === "active" && G.treasure.kind === "burst") { treasureTap(G.treasure); sfx.kaching(); paintTreasure(); } };
+// the chest's keyboard plays when clicked or touched: mouse mode plays the chest this way
+$("tr-board").addEventListener("pointerdown", (e) => {
+  const k = e.target.closest("[data-p]");
+  if (!k || !G.treasure) return;
+  e.preventDefault();
+  e.stopPropagation();          // the key is drawn again at once: detached, it would no longer say it was in the chest, and fire a bolt
+  const p = +k.dataset.p;
+  audio.noteOn(p, 0.7);
+  chestNote(p);
+  setTimeout(() => audio.noteOff(p), 260);
+});
 
 function openHandSwitch(hand = "l") {
   const isLeft = hand === "l";
@@ -1550,54 +1552,100 @@ function closeHandSwitch({ force = false } = {}) {
   syncScreens();
 }
 function openChest() {
-  // the hand that is playing now (a level can switch hands): a left-hand chest asks for the left hand, in the keys its level uses
+  // the hand that is playing now (a level can switch hands): a left-hand chest asks for the left hand, in the octave
+  // of the keys its level gives that hand
   const g = G.game, hand = g?.hand || levelOf(G.level)?.hand || "r";
-  const keys = hand === "l" ? Object.values(g?.sets?.[hand] || {}).flatMap((p) => p.notes) : null;
-  const ch = createTreasureChallenge(CONFIG, { seed: run.seed, level: G.level, control: opt.control, hand, keys });
+  const keys = Object.values(g?.sets?.[hand] || {}).flatMap((p) => p.notes);
+  const ch = createTreasureRun(CONFIG, { control: opt.control, hand, keys });
   G.treasure = ch;
   G.frozen = true;
   letEverythingGo();
   sfx.take();
   const tag = document.querySelector("#treasure .tr-tag");
-  if (tag) tag.textContent = ch.kind !== "burst" && ch.hand === "l" ? "Treasure Chest · Left hand" : "Treasure Chest";
-  $("tr-title").textContent = ch.name;
-  $("tr-lesson").textContent = ch.lesson;
-  if (ch.kind === "burst") {
-    $("tr-staff").replaceChildren();
-    $("tr-board").innerHTML = "";
-  } else {
-    const tok = (m) => { const n = nameOf(m).replace("♯", "#").replace("♭", "b"); return n + "q"; };
-    const text = ch.kind === "chord" ? ch.notes.map((m) => tok(m).replace(/q$/, "")).join("+") + "w" : ch.notes.map(tok).join(" ");
-    const phrase = buildPhrase("tr", { hand: ch.hand, key: 0, text });
-    engrave(phrase).then((e) => { if (G.treasure === ch) $("tr-staff").replaceChildren(notesOn(e, 74)); }).catch(oops);
-  }
+  if (tag) tag.textContent = ch.hand === "l" ? "Treasure Chest · Left hand" : "Treasure Chest";
+  $("tr-steps").replaceChildren(); $("tr-steps").dataset.key = ""; $("tr-steps").dataset.spark = ""; $("tr-rate").dataset.spark = "";
+  const icon = document.querySelector("#treasure .tr-icon");
+  if (icon && !icon.firstChild) icon.innerHTML = CHEST_ICON;
   syncScreens();
   paintTreasure();
+}
+// a key played in the chest, from the piano, the screen's keys or the chest's own
+function chestNote(p) {
+  const ch = G.treasure;
+  if (!ch) return;
+  const r = treasureNoteOn(ch, p).result;
+  if (r === "idle") { keyLit(p, "down"); return; }
+  keyLit(p, r === "wrong" ? "wrong" : r === "spare" ? "down" : "right");
+  if (r === "right") sfx.gather(ch.task.kind === "chord" ? ch.got.length : ch.i);
+  if (r === "step") { sfx.climb(ch.step); ch.sparkle = ch.step; }
+  if (r === "wrong") sfx.wrong();
+  claimChest();
+  paintTreasure();
+}
+// the run is over: the chest pays the step it reached, once, and closes a moment later
+function claimChest() {
+  const ch = G.treasure;
+  if (!ch || ch.phase !== "done" || ch.claimed) return;
+  ch.claimed = true;
+  if (ch.coins > 0) { core.awardChestCoins(G.game, ch.coins); handle(); hud(true); sfx.kaching(); }
+  else if (G.game?.chest) G.game.chest.done = true;
+  setTimeout(() => { if (G.treasure === ch) closeTreasure(); }, 2600);         // (1.6 s before: a moment more to read what it paid)
+}
+const CHEST_ICON = `<svg viewBox="0 0 40 32"><path d="M4 14h32v15H4z" fill="#8a4a1c" stroke="#3a1a08" stroke-width="2"/><path d="M4 14c0-8 6-11 16-11s16 3 16 11z" fill="#b8682a" stroke="#3a1a08" stroke-width="2"/><path d="M4 14h32M17 12h6v8h-6z" fill="#ffd46a" stroke="#3a1a08" stroke-width="1.6"/><path d="M8 3v26M32 3v26" stroke="#ffd46a" stroke-width="2.4" opacity=".85"/></svg>`;
+// the chest's steps, as a row of multipliers: those banked gold, the one being played for outlined, a few more to come
+function paintSteps(ch) {
+  const el = $("tr-steps"), playing = ch.phase !== "done" ? ch.step + 1 : 0;
+  const last = Math.min(ch.ladder, Math.max(5, (playing || ch.step) + 2)), first = Math.max(1, last - 6);
+  const key = `${first}|${last}|${ch.step}|${playing}|${ch.sparkle || 0}`;
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.replaceChildren(...Array.from({ length: last - first + 1 }, (_, i) => {
+    const n = first + i, li = document.createElement("li");
+    li.textContent = `${n}x`;
+    li.className = n <= ch.step ? "got" : n === playing ? "now" : "";
+    if (n === ch.sparkle && el.dataset.spark !== String(n)) { li.classList.add("spark"); el.dataset.spark = String(n); }
+    return li;
+  }));
 }
 function paintTreasure() {
   const ch = G.treasure;
   if (!ch) return;
-  $("tr-board").innerHTML = treasureKeyboardSvg(ch);
-  const cnt = $("tr-count"), bar = document.querySelector(".tr-bar i");
+  const T = ch.task;
+  // a new task: its card (what it is, over its music), its words, its keys
+  if (ch.shown !== T.index) {
+    ch.shown = T.index;
+    $("tr-label").textContent = T.label;
+    $("tr-lesson").textContent = T.lesson;
+    $("tr-staff").replaceChildren();
+    const card = document.querySelector("#treasure .tr-card");
+    card.classList.remove("deal"); void card.offsetWidth; card.classList.add("deal");
+    engrave(buildPhrase("tr", { hand: ch.hand, key: 0, text: T.text })).then((e) => { if (G.treasure === ch && ch.shown === T.index) $("tr-staff").replaceChildren(notesOn(e, innerWidth < 600 ? 84 : 100)); }).catch(oops);
+  }
+  const svg = treasureKeyboardSvg(ch), board = $("tr-board");
+  if (board.dataset.svg !== svg) { board.dataset.svg = svg; board.innerHTML = svg; }       // (only when it changes: a key clicked stays put)
+  const rate = $("tr-rate"), coins = $("tr-coins");
+  rate.textContent = `${ch.step}x`;
+  rate.dataset.rate = String(Math.min(ch.step, 6));
+  if (ch.sparkle && rate.dataset.spark !== String(ch.sparkle)) { rate.dataset.spark = String(ch.sparkle); rate.classList.remove("pop"); void rate.offsetWidth; rate.classList.add("pop"); }
+  coins.textContent = `${ch.coins} coins`;
+  paintSteps(ch);
+  const cnt = $("tr-count"), bar = document.querySelector(".tr-bar i"), next = $("tr-next");
+  const forNext = `${ch.step + 1}x: ${chestCoins(CONFIG, ch.step + 1)} coins`;
   if (ch.phase === "countdown") {
     cnt.textContent = Math.max(1, Math.ceil(ch.countdown));
     bar.style.transform = `scaleX(${clamp(ch.countdown / ch.countdownTotal)})`;
+    next.textContent = `Play it for ${forNext}`;
   } else if (ch.phase === "active") {
-    cnt.textContent = ch.timeLeft > ch.duration - 0.5 ? `GO! (${ch.timeLeft.toFixed(1)}s)` : `${ch.timeLeft.toFixed(1)}s`;
-    bar.style.transform = `scaleX(${clamp(ch.timeLeft / ch.duration)})`;
+    cnt.textContent = ch.timeLeft > T.time - 0.5 ? `GO! (${ch.timeLeft.toFixed(1)}s)` : `${ch.timeLeft.toFixed(1)}s`;
+    bar.style.transform = `scaleX(${clamp(ch.timeLeft / T.time)})`;
+    next.textContent = ch.step ? `${ch.step}x is yours. Play it for ${forNext}` : `Play it for ${forNext}`;
   } else {
-    cnt.textContent = `Time's up! +${ch.coins} coins`;
+    const why = ch.why === "wrong" ? `Wrong note${ch.wrong != null ? `: ${nameOf(ch.wrong).replace(/-?\d+$/, "")}` : ""}` : ch.why === "all" ? "You emptied the chest!" : "Time's up!";
+    cnt.textContent = why;
     bar.style.transform = "scaleX(0)";
+    next.textContent = ch.step ? `The chest pays ${ch.step}x: +${ch.coins} coins` : "No coins this time. Every chest starts again at the C major chord.";
   }
-  $("tr-reps").textContent = ch.reps;
-  const rateEl = $("tr-rate");
-  if (rateEl) {
-    const rate = ch.rate || 1;
-    rateEl.textContent = ch.kind === "burst" ? `${rate}x gold` : `${rate}x gold/note`;
-    rateEl.dataset.rate = String(rate);
-  }
-  $("tr-coins").textContent = `+${ch.coins} coins`;
-  $("tr-tap").hidden = !(ch.kind === "burst" && ch.phase === "active");
+  $("treasure").dataset.phase = ch.phase;
   $("tr-go").hidden = ch.phase !== "done";
 }
 function closeTreasure() {

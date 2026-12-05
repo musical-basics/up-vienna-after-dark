@@ -217,6 +217,12 @@ export function createSfx(audio) {
       air({ at: 0.05, f0: 2600, f1: 1500, q: 2.4, peak: 0.2 * k, a: 0.003, d: 0.05 });
       for (const [r, p, d] of [[1, 0.2, 0.42], [1.51, 0.12, 0.3], [2.27, 0.07, 0.2], [2.91, 0.035, 0.13]]) tone({ at: 0.065, f0: 1370 * m * r, f1: 1362 * m * r, peak: p * k, a: 0.002, d });
     },
+    // a chest's step: three soft bells rising and a sparkle over them, a half step higher every step (an octave at most)
+    climb(step = 1) {
+      const k = Math.pow(2, Math.min(12, Math.max(0, step - 1)) / 12);
+      [1, 1.26, 1.5].forEach((r, i) => tone({ at: i * 0.06, f0: 880 * k * r, f1: 884 * k * r, peak: 0.12, a: 0.003, d: 0.24 }));
+      for (let i = 0; i < 4; i++) air({ at: 0.05 + i * 0.05, f0: (3000 + i * 450) * k, f1: (4200 + i * 450) * k, q: 10, peak: 0.15, a: 0.004, d: 0.12, pan: -0.3 + i * 0.2 });
+    },
     spellcast(pan = 0) { air({ f0: 300, f1: 1100, q: 3, peak: 0.4, a: 0.6, d: 0.5, pan }); tone({ f0: 74, f1: 120, peak: 0.34, a: 0.7, d: 0.4, type: "triangle", pan }); },
     spell(pan = 0) { air({ f0: 1500, f1: 300, q: 1.2, peak: 0.5, a: 0.01, d: 0.5, pan }); tone({ f0: 180, f1: 60, peak: 0.4, d: 0.25, pan }); for (let i = 0; i < 3; i++) air({ at: 0.04 + i * 0.05, f0: 700 + i * 260, f1: 500, q: 5, peak: 0.22, a: 0.003, d: 0.07, pan }); },
     dodge() { air({ f0: 600, f1: 2400, q: 0.8, peak: 0.26, a: 0.06, d: 0.2 }); },

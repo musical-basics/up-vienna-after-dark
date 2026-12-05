@@ -616,33 +616,59 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 .hs-panel { max-width: 560px; text-align: center; }
 .hs-panel .go { justify-content: center; }
 .tr-panel { max-width: 720px; text-align: center; }
+#treasure .tr-panel { max-width: 880px; }   /* the task's card and the keys side by side, a scale's card too */
 .tr-tag { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #ffd46a; color: #2a1208; font: 700 13px/1.2 Barlow, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+/* the chest's run (treasure.js): the multiplier it holds on the chest, its steps, the task's card and keys */
+.tr-head { display: grid; justify-items: center; gap: 8px; }
+.tr-chest { display: inline-flex; align-items: center; gap: 12px; margin: 0; }
+.tr-icon svg { width: 48px; height: 38px; display: block; filter: drop-shadow(0 3px 0 #14060c); }
+#tr-rate { font: 800 52px/1 'Barlow Condensed', Barlow, sans-serif; color: #ffe08a; text-shadow: 0 3px 0 #14060c; min-width: 1.5em; display: inline-block; }
+#tr-rate[data-rate="0"] { color: #ffe08a59; }
+#tr-rate[data-rate="3"], #tr-rate[data-rate="4"] { color: #ffd04a; }
+#tr-rate[data-rate="5"], #tr-rate[data-rate="6"] { color: #fff2b0; text-shadow: 0 0 16px #ffc84a99, 0 3px 0 #14060c; }
+#tr-rate.pop { animation: tr-pop .6s ease-out; }
+@keyframes tr-pop { 0% { transform: scale(1.7); color: #fff; text-shadow: 0 0 22px #ffd46a, 0 3px 0 #14060c; } 100% { transform: scale(1); } }
+#tr-coins { font: 700 24px/1 Cinzel, serif; color: #ffd46a; font-style: normal; }
+.tr-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; justify-content: center; flex-wrap: wrap; }
+.tr-steps li { position: relative; min-width: 40px; padding: 3px 8px; border-radius: 999px; font: 700 15px/1.2 'Barlow Condensed', sans-serif; color: #ffe59e80; border: 1.5px dashed #d9a44166; }
+.tr-steps li.got { background: linear-gradient(#ffe08a, #e8a92c); color: #2a1208; border: 1.5px solid #ffe285; }
+.tr-steps li.now { color: #ffe59e; border: 2px solid #ffd46a; animation: tr-wait 1.1s ease-in-out infinite; }
+#treasure[data-phase="done"] .tr-steps li.now { animation: none; }
+@keyframes tr-wait { 50% { box-shadow: 0 0 12px #ffd46a99; } }
+.tr-steps li.spark::before, .tr-steps li.spark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fff6c8; box-shadow: 0 -18px #ffe08a, 16px -9px #fff, 16px 9px #ffe08a, 0 18px #fff, -16px 9px #ffe08a, -16px -9px #fff; animation: tr-spark .75s ease-out forwards; pointer-events: none; }
+.tr-steps li.spark::after { rotate: 30deg; animation-delay: .09s; }
+@keyframes tr-spark { 0% { opacity: 1; transform: scale(.35); } 100% { opacity: 0; transform: scale(1.9); } }
 .tr-visual { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
-#tr-staff:empty { display: none; }
-.tr-keys { width: min(440px, 100%); height: auto; display: block; background: #14060c; padding: 4px; border-radius: 10px; border: 2px solid #d9a441; }
+.tr-card { display: grid; justify-items: center; gap: 2px; padding: 8px 14px 8px; width: max-content; min-width: 240px; background: #fffaf0; border-radius: 8px; border: 3px solid #d9a441; box-shadow: 0 0 0 2px #14060c, 0 8px 20px #04050d88; }
+.tr-card.deal { animation: tr-deal .35s ease-out; }
+@keyframes tr-deal { from { transform: translateY(10px) scale(.94); opacity: .25; } }
+.tr-label { font: 700 22px/1.1 'Barlow Condensed', Barlow, sans-serif; color: #6a3a1c; }
+.tr-card #tr-staff { min-height: 104px; min-width: 120px; padding: 0; background: none; box-shadow: none; }
+#tr-board { width: min(440px, 100%); }
+.tr-panel .lead { margin-top: 12px; }
+.tr-keys { width: 100%; height: auto; display: block; background: #14060c; padding: 4px; border-radius: 10px; border: 2px solid #d9a441; }
 .tr-keys .tw { fill: #f8eed9; stroke: #14060c; stroke-width: 1.6; }
 .tr-keys .tb { fill: #251526; stroke: #14060c; stroke-width: 1.4; }
 .tr-keys .tw.on { fill: #ffe08a; }
 .tr-keys .tb.on { fill: #c67c1e; }
 .tr-keys .tw.cur, .tr-keys .tb.cur { fill: #6cf0a4; }
-.tr-keys text { font: 700 13px Barlow, sans-serif; fill: #2a1208; }
+.tr-keys .tw.got, .tr-keys .tb.got { fill: #46c07a; }
+.tr-keys .tw.bad, .tr-keys .tb.bad { fill: #e2431e; }
+.tr-keys text { font: 700 13px Barlow, sans-serif; fill: #2a1208; pointer-events: none; }
+.tr-keys text.bn { font-size: 10px; fill: #fff3d8; }
+.tr-keys .tb.cur + .bn, .tr-keys .tb.got + .bn { fill: #14060c; }
 .tr-keys text.hand { font: 700 13px 'Barlow Condensed', sans-serif; letter-spacing: .08em; fill: #ffd46a; }
 .tr-keys text.midc { font: 600 12px Barlow, sans-serif; fill: #d9c7a8; }
-.tr-keys .mid { fill: #7a5a8a; }
-.tr-meter { margin-top: 16px; display: grid; gap: 10px; }
-.tr-count { font: 700 42px/1 Cinzel, serif; color: #ffe08a; text-shadow: 0 3px 0 #14060c; }
+.tr-keys .mid { fill: #7a5a8a; pointer-events: none; }
+.tr-keys [data-p] { cursor: pointer; }
+.tr-meter { margin-top: 12px; display: grid; gap: 8px; }
+.tr-count { font: 700 40px/1 Cinzel, serif; color: #ffe08a; text-shadow: 0 3px 0 #14060c; }
 .tr-bar { height: 14px; border-radius: 8px; background: #14060c; border: 2px solid #d9a44199; overflow: hidden; }
 .tr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd46a, #46e08a); transform-origin: 0 50%; transition: transform .08s linear; }
-.tr-score { display: flex; justify-content: center; align-items: baseline; gap: 14px; font-size: 20px; flex-wrap: wrap; }
-.tr-score b { font: 700 32px/1 Cinzel, serif; color: #fff3d8; }
-.tr-score em { font: 700 24px/1 Cinzel, serif; color: #ffd46a; font-style: normal; }
-.tr-rate { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255, 212, 106, 0.14); border: 1px solid rgba(255, 212, 106, 0.45); color: #ffe59e; transition: transform 0.16s ease, background 0.16s ease; }
-.tr-rate[data-rate="2"] { background: rgba(255, 200, 76, 0.22); border-color: rgba(255, 200, 76, 0.72); color: #fff0b8; }
-.tr-rate[data-rate="3"] { background: rgba(255, 174, 52, 0.28); border-color: rgba(255, 184, 68, 0.85); color: #fff4c6; transform: scale(1.04); }
-.tr-rate[data-rate="4"] { background: rgba(255, 138, 42, 0.34); border-color: rgba(255, 152, 58, 0.95); color: #fff8d6; transform: scale(1.08); }
-.tr-rate[data-rate="5"] { background: linear-gradient(135deg, rgba(255, 214, 92, 0.44), rgba(255, 120, 48, 0.42)); border-color: #ffe285; color: #ffffff; box-shadow: 0 0 14px rgba(255, 200, 80, 0.45); transform: scale(1.12); }
-.tr-panel .go { justify-content: center; margin-top: 16px; }
-.tr-panel .big[hidden] { display: none; }   /* .big's inline-flex would show "Tap!" on a piano chest, and "Go on" (which pays nothing) before time is up */
+.tr-next { margin: 0; font: 600 19px/1.25 Barlow, sans-serif; color: #fff3d8; }
+#treasure[data-phase="done"] .tr-next { font: 700 24px/1.25 'Barlow Condensed', Barlow, sans-serif; color: #ffd46a; }
+.tr-panel .go { justify-content: center; margin-top: 14px; }
+.tr-panel .big[hidden] { display: none; }   /* .big's inline-flex would show "Go on" (which closes the chest) before the run is over */
 
 /* result hint & post-card navigation */
 .res-hint { margin-top: 12px; font-size: 15px; color: #ffe1a0cc; text-align: right; }
@@ -721,9 +747,14 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #result .btn-stay { padding: 7px 12px; min-height: 38px; font-size: 15px; }
   #result #res-next { padding: 9px 18px; }
   #result #res-next span { font-size: 26px; }
-  #treasure .tr-visual { margin-top: 8px; gap: 10px; }
-  #treasure .tr-meter { margin-top: 10px; gap: 6px; }
-  #treasure .tr-count { font-size: 30px; }
+  #treasure .tr-visual { margin-top: 8px; gap: 8px; }
+  #treasure .tr-meter { margin-top: 8px; gap: 5px; }
+  #treasure .tr-count { font-size: 28px; }
+  #treasure .tr-head { gap: 5px; }
+  #treasure #tr-rate { font-size: 40px; } #treasure #tr-coins { font-size: 20px; } #treasure .tr-icon svg { width: 38px; height: 30px; }
+  #treasure .tr-steps li { min-width: 32px; padding: 2px 6px; font-size: 13px; }
+  #treasure .tr-card { padding: 5px 10px 6px; min-width: 0; max-width: 100%; } #treasure .tr-label { font-size: 19px; } #treasure .tr-card #tr-staff { min-height: 86px; }
+  #treasure .tr-panel .lead { margin-top: 8px; font-size: 15px; } #treasure .tr-next { font-size: 16px; }
   /* the two ghosts side by side, their clocks and notes whole on the screen; the action bar's slots, all of them */
   body:not([data-control="mouse"]) #ghosts { left: 8px; gap: 8px; transform: scale(.8); transform-origin: left bottom; }
   #action-bar { gap: 4px; padding: 5px 6px; } .act-slot { gap: 4px; padding: 5px 6px; } .act-slot kbd { display: none; }

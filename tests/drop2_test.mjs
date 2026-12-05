@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { CONFIG } from "../web/js/config.js";
 import { compileLevels, settingsOf } from "../web/js/levels.js";
 import * as core from "../web/js/core.js";
-import { chestSchedule, createTreasureChallenge, stepTreasure, treasureNoteOn, treasureTap, treasureRateAt } from "../web/js/treasure.js";
+import { chestSchedule, createTreasureRun, stepTreasure, treasureNoteOn } from "../web/js/treasure.js";
 
 const PW_PATH = "/Users/lionelyu/Documents/New Version/Ultimate Pianist Master Folder/ultimatepianist-monorepo/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright/index.mjs";
 const { chromium } = await import(process.env.PLAYWRIGHT || PW_PATH);
@@ -89,7 +89,7 @@ test("Mid-level hand switch triggers at 50% enemies killed and swaps to left-han
   }
 });
 
-test("Treasure chest schedule (2-5 level gaps), chord/scale reps, and coins paid in scale notes work cleanly", () => {
+test("Treasure chest schedule (2-5 level gaps), the chest's run up its ladder, and its coins paid into the level", () => {
   for (const seed of [1, 7, 42, 99]) {
     const arr = [...chestSchedule(seed, 50, CONFIG)].sort((a, b) => a - b);
     assert.ok(arr.length >= 8 && arr[0] >= 2 && arr[0] <= 5);
@@ -99,67 +99,21 @@ test("Treasure chest schedule (2-5 level gaps), chord/scale reps, and coins paid
     }
   }
 
-  // The multiplier climbs every 15 notes paid: 1x for notes 1-15, 2x for 16-30, 3x for 31-45, 4x for 46-60, 5x after
-  assert.deepEqual(
-    [0, 14, 15, 29, 30, 44, 45, 59, 60, 200].map((paid) => treasureRateAt(paid, CONFIG)),
-    [1, 1, 2, 2, 3, 3, 4, 4, 5, 5],
-  );
-
-  // Chord test: a chord pays 3 notes, so C-E-G * 14 reps = 42 notes = 15*1 + 15*2 + 12*3 = 81 coins
-  const chChord = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 0 });
-  assert.equal(chChord.name, "C Major Chord (C-E-G)");
-  assert.equal(chChord.phase, "countdown");
-  assert.equal(chChord.rate, 1);
-  stepTreasure(chChord, 3.0);
-  assert.equal(chChord.phase, "active");
-  const expectedCoinsByRep = [3, 6, 9, 12, 15, 21, 27, 33, 39, 45, 54, 63, 72, 81];
-  for (let rep = 0; rep < 14; rep++) {
-    treasureNoteOn(chChord, 60);
-    treasureNoteOn(chChord, 64);
-    const res = treasureNoteOn(chChord, 67);
-    assert.equal(res.repScored, true);
-    assert.equal(chChord.coins, expectedCoinsByRep[rep], `rep ${rep + 1} coin total mismatch`);
-    stepTreasure(chChord, 0.25);
-  }
-  assert.equal(chChord.reps, 14);
-  assert.equal(chChord.coins, 81);
-  assert.equal(chChord.rate, 3);
-  // Stepping past duration must lock phase="done" without clobbering escalated coins
-  stepTreasure(chChord, chChord.duration + 1);
-  assert.equal(chChord.phase, "done");
-  assert.equal(chChord.coins, 81);
-
-  // Scale test: every right note pays as it is played; C Major 5-Note Scale * 6 reps = 30 notes = 15*1 + 15*2 = 45 coins
-  const chScale5 = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 7 });
-  assert.equal(chScale5.name, "C Major 5-Note Scale (C-D-E-F-G)");
-  stepTreasure(chScale5, 3.0);
-  treasureNoteOn(chScale5, 60);
-  assert.equal(chScale5.coins, 1, "the first right note pays at once");
-  assert.equal(treasureNoteOn(chScale5, 61).matched, false, "a wrong note pays nothing");
-  for (const n of [62, 64, 65, 67]) treasureNoteOn(chScale5, n);
-  for (let rep = 1; rep < 6; rep++) {
-    for (const n of [60, 62, 64, 65, 67]) treasureNoteOn(chScale5, n);
-  }
-  assert.equal(chScale5.reps, 6);
-  assert.equal(chScale5.coins, 45);
-  assert.equal(chScale5.rate, 3);
-
-  // Full 7-note scale * 5 reps = 35 notes = 15*1 + 15*2 + 5*3 = 60 coins
-  const chScale7 = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "piano", index: 8 });
-  assert.equal(chScale7.notesPerRep, 7);
-  stepTreasure(chScale7, 3.0);
-  for (let rep = 0; rep < 5; rep++) {
-    for (const n of [60, 62, 64, 65, 67, 69, 71]) treasureNoteOn(chScale7, n);
-  }
-  assert.equal(chScale7.coins, 60);
-
-  // Non-Piano burst tap mode: a tap pays half a note, so 40 taps = 20 notes = 15*1 + 5*2 = 25 coins
-  const chMouse = createTreasureChallenge(CONFIG, { seed: 1, level: 2, control: "mouse" });
-  assert.equal(chMouse.kind, "burst");
-  stepTreasure(chMouse, 3.0);
-  for (let i = 0; i < 40; i++) treasureTap(chMouse);
-  assert.equal(chMouse.coins, 25);
-  assert.equal(chMouse.rate, 2);
+  // the run (tests/chests_test.mjs has the rest): a 3-2-1, then the C major chord for 1x, the A minor chord for 2x
+  const ch = createTreasureRun(CONFIG, { control: "piano" });
+  assert.equal(ch.task.label, "C major chord");
+  assert.equal(ch.phase, "countdown");
+  stepTreasure(ch, 3.0);
+  assert.equal(ch.phase, "active");
+  for (const n of [60, 64, 67]) treasureNoteOn(ch, n);
+  assert.equal(ch.step, 1);
+  assert.equal(ch.coins, CONFIG.chests.base);
+  for (const n of [57, 60, 64]) treasureNoteOn(ch, n);
+  assert.equal(ch.coins, 2 * CONFIG.chests.base);
+  stepTreasure(ch, CONFIG.chests.time.scale + 1);
+  assert.equal(ch.phase, "done");
+  assert.equal(ch.why, "time");
+  assert.equal(ch.coins, 2 * CONFIG.chests.base, "time up keeps what was reached");
 
   // Core chest touch + coin award
   const g = core.createGame({ cfg: CONFIG, level: 2, seed: 1, chest: true });
@@ -304,28 +258,24 @@ test("E2E Playwright: the maps of 105 levels, hand switch modal, Treasure Chest,
     await page.waitForSelector("#treasure.show", { timeout: 5000 });
     await page.waitForFunction(() => __vad.G.treasure?.phase === "active", null, { timeout: 6000 });
 
-    // Play the target challenge notes cleanly to score reps + coins
+    // Play the task in hand (the C major chord) to climb one step
     await page.evaluate(() => {
-      const ch = __vad.G.treasure;
-      if (ch.kind === "chord") {
-        for (const n of ch.notes) { __vad.press(n, 0.7, "midi"); __vad.lift(n); }
-      } else {
-        for (const n of ch.notes) { __vad.press(n, 0.7, "midi"); __vad.lift(n); }
-      }
+      for (const n of [...__vad.G.treasure.task.notes]) { __vad.press(n, 0.7, "midi"); __vad.lift(n); }
     });
     await page.waitForTimeout(80);
     const chestProgress = await page.evaluate(() => ({
-      reps: __vad.G.treasure.reps,
+      step: __vad.G.treasure.step,
       coins: __vad.G.treasure.coins,
       hasSvgKeys: !!document.querySelector("#tr-board svg.tr-keys"),
     }));
-    assert.ok(chestProgress.reps >= 1 && chestProgress.coins >= 3);
+    assert.equal(chestProgress.step, 1);
+    assert.equal(chestProgress.coins, CONFIG.chests.base);
     assert.equal(chestProgress.hasSvgKeys, true);
 
-    // Wait for challenge timer to finish and credit coins
+    // The next task's time runs out: the chest pays the step reached
     await page.waitForFunction(() => __vad.G.treasure?.phase === "done", null, { timeout: 12000 });
     const credited = await page.evaluate(() => __vad.G.game.stats.coins);
-    assert.ok(credited >= 3, `Coins should be credited after treasure timer (${credited})`);
+    assert.equal(credited, CONFIG.chests.base, `Coins should be credited when the run ends (${credited})`);
     if (await page.isVisible("#tr-go")) await page.click("#tr-go");
 
     // 5. Tilted ground View zoom + Non-Piano unproject mouse aim test
