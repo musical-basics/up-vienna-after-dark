@@ -813,11 +813,19 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
    mirror and his bag in the middle; his army at the right, and Go on under it. Narrower than a desk, or a phone on its
    side: one column that scrolls, the mirror first, then the bag, then the rest, with Go on held at the bottom */
 #shop { padding: 0; background: linear-gradient(#14060cc4, #14060cdc); }
-#shop .sh-app { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1fr); grid-template-rows: auto minmax(min-content, 1fr); grid-template-areas: "top say purse" "left mid right"; column-gap: 22px; row-gap: 10px; padding: 14px max(28px, calc((100vw - 1560px) / 2)) 16px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 12px 0; }
+#shop .sh-app { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(min-content, 1fr); grid-template-areas: "top say purse" "bar mid right" "left mid right"; column-gap: 22px; row-gap: 10px; padding: 14px max(28px, calc((100vw - 1560px) / 2)) 16px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding: 12px 0; }
 #shop .sh-top { display: contents; }
 #shop .sh-top h2 { grid-area: top; align-self: center; margin: 0; font: 700 30px/1.05 Cinzel, serif; color: #ffe1a0; text-shadow: 0 2px 0 #14060c, 0 0 14px #14060c; }
 #shop .sh-purse { grid-area: purse; justify-self: end; align-self: center; display: inline-flex; align-items: baseline; gap: 9px; padding: 4px 18px 6px; border-radius: 16px; border: 3px solid #d9a441; background: linear-gradient(#5a2230, #35121f); box-shadow: 0 0 0 2px #14060c; }
 #shop .sh-purse b { font: 700 34px/1 Cinzel, serif; color: #ffd46a; font-variant-numeric: tabular-nums; } #shop .sh-purse span { font-size: 18px; color: #f4e3c4; }
+/* the way out without Go on, and the settings: Exit run (to the map), Main menu, Settings (game.js). Under the name on a
+   desk, at the top of the left column (whose wares give it the room, so the shop is no taller); in the bar that stays on
+   top on a phone. Small, in the purse's colours: the big way on is still Go on */
+#shop .sh-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#shop .sh-tool { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 6px 14px 7px 11px; border-radius: 12px; border: 2px solid #d9a441aa; background: linear-gradient(#5a2230, #35121f); box-shadow: 0 0 0 2px #14060c; color: #f4e3c4; font: 600 15px/1 Barlow, sans-serif; white-space: nowrap; transition: filter .15s, border-color .15s, transform .1s; }
+#shop .sh-tool svg { flex: none; width: 18px; height: 18px; color: #ffd46a; }
+#shop .sh-tool:hover { border-color: #ffe1a0; filter: brightness(1.15); color: #fff; } #shop .sh-tool:active { transform: translateY(2px); }
+@media (max-width: 1299px) { #shop .sh-bar { gap: 6px; } #shop .sh-tool { gap: 5px; padding: 6px 9px 7px 8px; font-size: 14px; } }
 #shop .sh-say { grid-area: say; display: flex; align-items: center; gap: 12px; min-width: 0; }
 #shop .sh-kas-w { position: relative; flex: none; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #d9a441; box-shadow: 0 0 0 2px #14060c; overflow: hidden; background: radial-gradient(circle at 50% 40%, #5a2f4a, #2a1428); }
 #shop .sh-kas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .3s; } #shop .sh-kas-w.drawn .sh-kas { opacity: 1; }
@@ -948,9 +956,10 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 
 /* a narrower screen, or a phone on its side: one column that scrolls; the purse and his words stay on top, Go on at the bottom */
 @media (max-width: 1099px), (orientation: landscape) and (max-height: 560px) {
-  #shop .sh-app { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 88px; scroll-padding: 64px 0 84px; }
-  #shop .sh-top { position: sticky; top: -10px; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -12px 0; padding: max(10px, env(safe-area-inset-top)) 12px 8px; background: linear-gradient(#1a0a10, #1a0a10f0 80%, #1a0a1000); }
+  #shop .sh-app { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 88px; scroll-padding: 112px 0 84px; }
+  #shop .sh-top { position: sticky; top: -10px; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: -10px -12px 0; padding: max(10px, env(safe-area-inset-top)) 12px 8px; background: linear-gradient(#1a0a10, #1a0a10f0 80%, #1a0a1000); }
   #shop .sh-top h2 { font-size: 24px; } #shop .sh-purse { flex: none; }
+  #shop .sh-bar { order: 3; flex: 1 0 100%; flex-wrap: nowrap; }
   #shop .sh-col { display: contents; }
   #shop .sh-say { order: 1; } #shop .sh-mirror { order: 2; } #shop .h-bag { order: 3; } #shop .sh-bag { order: 4; } #shop .h-hands { order: 5; } #shop #sh-hands { order: 6; } #shop .h-charms { order: 7; } #shop #sh-charms { order: 8; }
   #shop .h-ghosts { order: 9; } #shop .sh-ghosts { order: 10; } #shop .h-army { order: 11; } #shop .sh-army { order: 12; } #shop .sh-troops { order: 13; }
@@ -960,11 +969,23 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
   #shop .sh-go { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 9; max-width: 560px; margin: 0 auto; padding: 10px 12px; font-size: 22px; }
   #shop .sh-go span { font-size: 22px; }
 }
+/* a phone on its side: the three between the name and the purse, in the one bar on top; on a short one only their pictures */
+@media (orientation: landscape) and (max-height: 560px) {
+  #shop .sh-app { scroll-padding-top: 76px; }                                  /* the bar on top is 68 high: a shelf highlighted is seen whole */
+  #shop .sh-top { flex-wrap: nowrap; }
+  #shop .sh-top h2 { flex: 0 1 auto; font-size: 22px; } #shop .sh-purse { order: 2; }
+  #shop .sh-bar { order: 1; flex: none; margin-left: auto; }
+}
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 819px) {
+  #shop .sh-tool { width: 40px; padding: 0; }
+  #shop .sh-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 /* a phone held upright */
 @media (max-width: 600px) {
   #shop .sh-top h2 { font-size: 19px; line-height: 1.1; }
   #shop .sh-purse { gap: 6px; padding: 3px 12px 5px; border-width: 2px; } #shop .sh-purse b { font-size: 26px; } #shop .sh-purse span { font-size: 14px; }
   #shop .sh-kas-w { width: 48px; height: 48px; border-width: 2.5px; } #shop .sh-bubble { font-size: 14px; padding: 7px 12px 8px; }
+  #shop .sh-bar { gap: 6px; } #shop .sh-tool { flex: 1 1 0; gap: 6px; min-height: 36px; padding: 5px 8px 6px; font-size: 14px; } #shop .sh-tool svg { width: 16px; height: 16px; }
   #shop .sh-h { font-size: 16px; } #shop .sh-h small { font-size: 12px; }
   #shop .sh-mirror { height: 230px; border-width: 4px; border-radius: 120px 120px 16px 16px / 80px 80px 16px 16px; }
   #shop .sh-on .men.l { right: calc(50% + 44px); } #shop .sh-on .men.r { left: calc(50% + 44px); } #shop .sh-on .men i { width: 40px; height: 40px; margin: 0 -8px; }

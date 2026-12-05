@@ -125,7 +125,13 @@ export function createCampaignUI(X) {
     X.layFor(L);
     X.nav().refresh(document.querySelector("#map-sheet .pl.sel, #map-sheet .lv.sel, #map-sheet .bs.sel"));
   }
-  U.okMap = () => { if (isStop(U.mapSel) && !stopsOpen(run())) return; sfx.wave(); X.play(U.mapSel); };
+  // left by the shop's Exit run with something still to do after a level (a recruitment, a ghost's screen): that comes
+  // first the next time he begins, as from the title's Play; a level won before it would pass it over for good
+  U.okMap = () => {
+    if (isStop(U.mapSel) && !stopsOpen(run())) return;
+    if (G.todoFirst) { G.todoFirst = false; if (!G.loose && camp.nextTodo(run())) { sfx.tick(); return X.proceed(); } }
+    sfx.wave(); X.play(U.mapSel);
+  };
   // every card he has, with its level once it is more than 1 (a card has no last level)
   const kitRow = (cards) => Object.keys(CONFIG.cards.list).filter((id) => levelOfCard(CONFIG, cards, id)).map((id) => { const n = levelOfCard(CONFIG, cards, id); return `<span class="k" title="${esc(nameOfCard(CONFIG, id, many()))}, level ${n}">${CARD[id]}${n > 1 ? `<b>${n}</b>` : ""}</span>`; }).join("");
   U.kitRow = kitRow;

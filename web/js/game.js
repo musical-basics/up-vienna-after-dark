@@ -648,6 +648,7 @@ function beginLevel(level, opts = {}) {
 const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy" };
 function pause(nextPause) {
   if (G.screen !== "play" && G.screen !== "shop") return;
+  if (G.screen === "shop") G.shopAt = nav.at;                                         // the settings over the shop: back to where he was
   G.pauseState = nextPause || { from: G.screen, confirmExit: false };
   letEverythingGo();
   show("pause");
@@ -658,7 +659,7 @@ function resume(next) {
   const step = next || transitionOnResume(G.pauseState);
   G.pauseState = step.pause;
   show(step.targetScreen);
-  if (step.targetScreen === "shop") nav.refresh($("sh-out"));
+  if (step.targetScreen === "shop") { nav.refresh(G.shopAt || $("sh-out")); G.shopAt = null; }
   G.last = performance.now();
 }
 function openConfirmExit(nextPause) {
@@ -693,6 +694,7 @@ function paintPause() {
   paintMoves($("opt-moves"), (levelOf(G.level) || CONFIG.levels[0]).hand);
   $("opt-zoom").value = Math.round(opt.zoom * 100); $("zoom-n").textContent = opt.zoom > 1 ? `${opt.zoom.toFixed(2).replace(/0$/, "")} times out` : "near";
   $("btn-restart").hidden = G.pauseState.from === "shop";
+  $("pause-head").textContent = G.pauseState.from === "shop" ? "Settings" : "Paused";    // nothing is paused in the shop
   nav.refresh();
   $("opt-teach").textContent = "Show them";
   paintMidi();
@@ -1513,7 +1515,17 @@ $("mp-shop").onclick = () => { const at = UI.mapSel; UI.openShop(() => UI.openMa
 $("btn-shop").onclick = () => UI.openShop(() => toTitle());
 $("sh-out").onclick = () => UI.leaveShop();
 $("rc-end").onclick = () => UI.endRecruit();
-$("btn-street").onclick = () => { const fromShop = G.pauseState.from === "shop"; UI.clearShop(); if (G.loose) toTitle(); else UI.openMap(fromShop ? run.reached : G.level); };
+// to the street map (Für Elise: its forest map): from a level, its place; from the shop, where the run has reached
+function toStreetMap(fromShop) { UI.clearShop(); if (G.loose) toTitle(); else UI.openMap(fromShop ? run.reached : G.level); }
+$("btn-street").onclick = () => toStreetMap(G.pauseState.from === "shop");
+// The shop's own three (Lionel: "The shop needs an exit run and a Back to Main Menu button when you're in the shop. And
+// also a settings button."): the pause menu's Street map and Title, and its settings over the shop. Exit run loses
+// nothing: the coins and what was bought are saved as they happen, and what is still to do after a level (a
+// recruitment, a ghost's screen) stays to do, and comes first the next time he goes on (the map's Begin: UI.okMap; the
+// title's Play: go)
+$("sh-exit").onclick = () => { UI.closePick(true); G.shopDue = false; G.todoFirst = !G.loose && !!camp.nextTodo(run); saveRun(); toStreetMap(true); };
+$("sh-title").onclick = () => { UI.closePick(true); UI.clearShop(); saveRun(); save(); toTitle(); };
+$("sh-settings").onclick = () => { nav.set($("sh-settings"), true); pause(); for (const el of [$("pause"), $("pause").querySelector(".panel")]) el.scrollTop = 0; };   // from its top on a phone
 $("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
 $("rc-go").onclick = () => UI.goRecruit();
 $("gw-go").onclick = () => UI.goGhost();
