@@ -124,6 +124,10 @@ const THINGS = {
   lusthaus: ["urn", "lantern", "pot", "chair", "cat"], chestnuts: ["lantern", "basket", "sack", "cat", "lantern"], liliput: ["crate", "lantern", "balloon", "sack", "cat"], ghosttrain: ["lantern", "balloon", "crate", "cat", "lantern"], augarten: ["urn", "pot", "lantern", "urn", "cat"],
   hietzing: ["lantern", "crate", "sack", "paper", "cat"], zoo: ["basket", "crate", "lantern", "sack", "cat"], obelisk: ["urn", "lantern", "pot", "urn", "cat"], ruin: ["urn", "pot", "lantern", "crate", "cat"], neptune: ["urn", "lantern", "pot", "urn", "cat"],
   coaches: ["lantern", "chair", "paper", "urn", "cat"], orangery: ["pot", "pot", "lantern", "basket", "cat"], courttheatre: ["chair", "paper", "lantern", "chair", "cat"], mirrorroom: ["chair", "urn", "lantern", "paper", "cat"], composers: ["lantern", "urn", "pot", "lantern", "cat"],
+  // map 3, the Ring (levels 31 to 45): light things (a pot is eight balls, a cat seven), so the places have room for their own
+  votive: ["lantern", "urn", "crate", "lantern", "cat"], university: ["paper", "lantern", "chair", "paper", "cat"], cityhall: ["lantern", "crate", "barrel", "sack", "cat"], burgtheater: ["chair", "paper", "lantern", "chair", "cat"], parliament: ["urn", "lantern", "crate", "lantern", "cat"],
+  heroes: ["lantern", "crate", "barrel", "lantern", "cat"], mariatheresa: ["urn", "lantern", "crate", "lantern", "cat"], dinosaurs: ["crate", "paper", "lantern", "chair", "cat"], butterflies: ["lantern", "urn", "crate", "paper", "cat"], dollhospital: ["chair", "crate", "lantern", "paper", "cat"],
+  trebleclef: ["lantern", "urn", "crate", "lantern", "cat"], cabbage: ["urn", "lantern", "paper", "crate", "cat"], pavilions: ["lantern", "crate", "sack", "lantern", "cat"], stcharles: ["lantern", "urn", "crate", "lantern", "cat"], tallfountain: ["lantern", "urn", "balloon", "lantern", "cat"],
   meadowgate: ["basket", "lantern", "cat", "sack", "pot"], brook: ["lantern", "basket", "cat", "pot", "lantern"], willowford: ["lantern", "pot", "cat", "basket", "lantern"],
   fernhollow: ["lantern", "basket", "cat", "pot"], millrace: ["sack", "lantern", "barrel", "cat"], bramble: ["basket", "lantern", "cat", "pot"], owlswatch: ["lantern", "cat", "urn", "lantern"],
   woodcutter: ["crate", "lantern", "barrel", "cat"], mistystair: ["lantern", "urn", "cat", "lantern"], lastlantern: ["lantern", "lantern", "cat", "pot"], musicbox: ["balloon", "lantern", "cat", "balloon"],
@@ -151,6 +155,7 @@ export function propsOf(place) {
   place = resolvePlace(place);
   const q = maker({
     lusthaus: 353, chestnuts: 359, liliput: 367, ghosttrain: 373, augarten: 379, hietzing: 383, zoo: 389, obelisk: 397, ruin: 401, neptune: 409, coaches: 419, orangery: 421, courttheatre: 431, mirrorroom: 433, composers: 439,
+    votive: 443, university: 449, cityhall: 457, burgtheater: 461, parliament: 463, heroes: 467, mariatheresa: 479, dinosaurs: 487, butterflies: 491, dollhospital: 499, trebleclef: 503, cabbage: 509, pavilions: 521, stcharles: 523, tallfountain: 541,
     vineyard: 41, gate: 97, street: 13, alley: 29, market: 53, kaffeehaus: 67, fair: 71, workshop: 89, rooftops: 101, clocktower: 113, snow: 131, river: 137, cemetery: 149, maze: 157, opera: 163,
     library: 179, gloriette: 181, catacombs: 191, naschmarkt: 193, carousel: 197, harbor: 199, ridinghall: 211, palmhouse: 223, belvedere: 227, organloft: 229, tramdepot: 233, theatre: 239, observatory: 241, canal: 251, citadel: 257,
     ballroom: 263, silverhall: 269, albertina: 271, operaroof: 277, fiddler: 281, concerthouse: 283, schubert: 293, haydn: 307, papageno: 311, goldenhall: 313, steamer: 317, greifenstein: 331, krems: 337, orchard: 347, bluetower: 349,

@@ -34,10 +34,14 @@ const rope = (s, x0, x1, z, col = RED) => {
 };
 
 // what a hall keeps outside (dry: toys-weather.js keptOutside) it shows through its windows, three tiles of them kept
-// beside the camera as the town's tiles are. panes: [x, y0, y1] of each window in a tile, z: just before the glass
-const tiles3 = (cx, LEN) => Math.floor(cx / LEN) * LEN - LEN;
-const FIRE = ["#ff6f81", "#ffd24a", "#7be3ff", "#a4dd55", "#c98bff", "#ff9a3c"].map((c) => new T.Color(c));
-function burstsBehind(group, panes, z) {
+// beside the camera as the town's tiles are. panes: [x, y0, y1] of each window in a tile, z: just before the glass.
+// Only on a night of that weather: a hall played on two nights (the organ loft: fireworks on 25, fog on 47) shows the
+// fireworks on the one, nothing at its windows on the other. (Also the halls of map 3 and of 25, 91 and 96.)
+export const tiles3 = (cx, LEN) => Math.floor(cx / LEN) * LEN - LEN;
+export const FIRE = ["#ff6f81", "#ffd24a", "#7be3ff", "#a4dd55", "#c98bff", "#ff9a3c"].map((c) => new T.Color(c));
+// when the burst in pane i opens, and how far it has gone (k: 0 to 1), and its colour: the same for whatever draws it
+export const burstOf = (i, t) => { const per = 2.4 + hash(i + 3) * 2.2, at = t / per + hash(i + 11), cyc = Math.floor(at), u = at - cyc, on = u < 0.55; return { cyc, on, k: on ? u / 0.55 : 1, col: FIRE[(i + cyc) % FIRE.length] }; };
+export function burstsBehind(group, panes, z, from = 0) {
   // fireworks outside: in one pane and then another a burst opens and fades, never in the room
   const b = new Solid(); orb(b, "#ffffff", 0, 0, 0, 0.07, { glow: true });
   for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; orb(b, "#ffffff", Math.cos(a) * 0.3, Math.sin(a) * 0.3, 0, 0.045, { glow: true }); }
@@ -45,23 +49,25 @@ function burstsBehind(group, panes, z) {
   m.frustumCulled = false; group.add(m);
   const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
   return (f, cx, LEN) => {
+    if (!(m.visible = f.weather === "fireworks")) return;
     const x0 = tiles3(cx, LEN);
-    panes.forEach(([px, y0, y1], i) => {
-      const per = 2.4 + hash(i + 3) * 2.2, at = f.t / per + hash(i + 11), cyc = Math.floor(at), u = at - cyc, on = u < 0.55, k = on ? u / 0.55 : 1;
+    panes.forEach(([px, y0, y1], j) => {
+      const i = j + from, { cyc, on, k, col } = burstOf(i, f.t);
       const x = px + (hash(i * 13 + cyc) - 0.5) * 0.3, y = y0 + 0.45 + hash(i * 31 + cyc) * (y1 - y0 - 0.9), sz = on ? 0.4 + k * 0.85 : 0;
-      C.copy(FIRE[(i + cyc) % FIRE.length]).multiplyScalar((1 - k) * 1.2);
-      for (let c = 0; c < 3; c++) { M.compose(P.set(x0 + c * LEN + x, y, z), Q, S.set(sz, sz, sz)); m.setMatrixAt(i * 3 + c, M); m.setColorAt(i * 3 + c, C); }
+      C.copy(col).multiplyScalar((1 - k) * 1.2);
+      for (let c = 0; c < 3; c++) { M.compose(P.set(x0 + c * LEN + x, y, z), Q, S.set(sz, sz, sz)); m.setMatrixAt(j * 3 + c, M); m.setColorAt(j * 3 + c, C); }
     });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
   };
 }
-function rainOnGlass(group, panes, z, per = 5) {
+export function rainOnGlass(group, panes, z, per = 5) {
   // rain outside: drops running down the panes, on the glass and not in the room
   const d = new Solid(); d.box("#ffffff", 0, 0, 0, 0.014, 0.16, 0.004, { glow: true }); d.box("#ffffff", 0, -0.09, 0, 0.026, 0.026, 0.004, { glow: true });
   const n = panes.length * per, m = new T.InstancedMesh(weld(d.glow), new T.MeshBasicMaterial({ color: "#a8c4f0", toneMapped: false, transparent: true, opacity: 0.75, depthWrite: false }), n * 3);
   m.frustumCulled = false; group.add(m);
   const M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(1, 1, 1);
   return (f, cx, LEN) => {
+    if (!(m.visible = f.weather === "rain")) return;
     const x0 = tiles3(cx, LEN);
     panes.forEach(([px, y0, y1], i) => {
       for (let j = 0; j < per; j++) {

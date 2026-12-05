@@ -1,4 +1,4 @@
-// The Wind-up Governess (level 40, the toymaker's workshop, the left hand). She glides on little wheels under her
+// The Wind-up Governess (level 40, the Doll Hospital, the left hand). She glides on little wheels under her
 // skirt, a ruler in one hand and a great key in her back. Her key must be wound: when her spring runs down she has to
 // stop and wind it herself, and while she does she is open. She scolds in spells: every lesson is a word of scolding,
 // a heavy primer along your line that no note can meet (step off it), and alphabet blocks along the lines beside it,

@@ -5,6 +5,8 @@ import { mix, PI, TAU, maker } from "./kit.js";
 import { bell } from "./toys-figures2.js";
 import { PLACES8, GROUND8 } from "./toys-places8.js";
 import { PLACES9, GROUND9 } from "./toys-places9.js";
+import { PLACES10, GROUND10 } from "./toys-places10.js";
+import { PLACES11, GROUND11 } from "./toys-places11.js";
 import { PLACES2, GROUND2 } from "./toys-places2.js";
 import { PLACES3, GROUND3 } from "./toys-places3.js";
 import { PLACES4, GROUND4 } from "./toys-places4.js";
@@ -221,6 +223,7 @@ export const GROUND = {
   clocktower: (x, N, q) => planks(x, N, q, ["#6e5248", "#63483f", "#775a4c", "#5c4038"], "#2a1820"),
 };
 Object.assign(PLACES, PLACES8, PLACES9); Object.assign(GROUND, GROUND8, GROUND9);       // map 6, levels 76 to 90
+Object.assign(PLACES, PLACES10, PLACES11); Object.assign(GROUND, GROUND10, GROUND11);   // map 3, levels 31 to 45
 function planks(x, N, q, cols, line) { const R = 8, h = N / R; for (let r = 0; r < R; r++) { let px = -q() * 120; while (px < N) { const w = 150 + q() * 130; x.fillStyle = cols[Math.floor(q() * cols.length)]; x.fillRect(px, r * h, w, h); x.strokeStyle = line; x.lineWidth = 3; x.strokeRect(px, r * h, w, h); for (let k = 0; k < 3; k++) { x.strokeStyle = "rgba(30,14,14,.22)"; x.lineWidth = 2; const y = r * h + h * (0.25 + k * 0.25); x.beginPath(); x.moveTo(px + 6, y); x.bezierCurveTo(px + w * 0.3, y - 6 + q() * 12, px + w * 0.6, y - 6 + q() * 12, px + w - 6, y); x.stroke(); } x.fillStyle = "rgba(20,10,10,.6)"; for (const d of [8, w - 8]) { x.beginPath(); x.arc(px + d, r * h + h / 2, 2.6, 0, TAU); x.fill(); } px += w; } } }
 function cobbles(x, N, q, bg, base, lo, hi) { x.fillStyle = bg; x.fillRect(0, 0, N, N); const R = 13, h = N / R; for (let r = 0; r < R; r++) { let px = -((r % 2) * 22); while (px < N) { const w = 34 + q() * 22, b = q(); x.fillStyle = mix(base, b < 0.5 ? lo : hi, b < 0.5 ? b : (b - 0.5) * 0.9); x.beginPath(); x.roundRect(px + 2, r * h + 2, w - 4, h - 4, 10); x.fill(); x.fillStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.roundRect(px + 6, r * h + 5, w - 14, 7, 4); x.fill(); x.fillStyle = "rgba(10,10,30,.22)"; x.beginPath(); x.roundRect(px + 5, r * h + h - 12, w - 10, 7, 4); x.fill(); px += w; } } }
 Object.assign(PLACES, PLACES2, PLACES3, PLACES4, PLACES5, PLACES6, PLACES7, PLACES_W);

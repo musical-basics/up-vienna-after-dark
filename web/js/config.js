@@ -984,13 +984,18 @@ export const CONFIG = {
   },
 };
 
-// map 6's places (levels 76 to 90, the Prater and Schonbrunn, toys-places8.js and 9) stand on the ledges and by the
-// lamps of the place each level was played in before, as narrow as it was: the creatures come the same way, the lamps
-// of a power cut give the same mana, and the level plays as it did, among things of its own
+// map 6's places (levels 76 to 90, the Prater and Schonbrunn, toys-places8.js and 9) and map 3's (levels 31 to 45, the
+// Ring, toys-places10.js and 11) stand on the ledges and by the lamps of the place each level was played in before, as
+// narrow as it was: the creatures come the same way, the lamps of a power cut give the same mana, and the level plays as
+// it did, among things of its own
 export const STANDS_ON = {
   lusthaus: "gate", chestnuts: "market", liliput: "workshop", ghosttrain: "clocktower", augarten: "maze",
   hietzing: "alley", zoo: "gate", obelisk: "cemetery", ruin: "clocktower", neptune: "market",
   coaches: "alley", orangery: "gate", courttheatre: "opera", mirrorroom: "market", composers: "cemetery",
+  // map 3, the Ring (levels 31 to 45)
+  votive: "gloriette", university: "kaffeehaus", cityhall: "naschmarkt", burgtheater: "clocktower", parliament: "catacombs",
+  heroes: "rooftops", mariatheresa: "harbor", dinosaurs: "palmhouse", butterflies: "canal", dollhospital: "workshop",
+  trebleclef: "alley", cabbage: "tramdepot", pavilions: "belvedere", stcharles: "library", tallfountain: "theatre",
 };
 for (const [id, was] of Object.entries(STANDS_ON)) {
   CONFIG.ledges.places[id] = CONFIG.ledges.places[was];

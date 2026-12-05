@@ -10006,8 +10006,8 @@
     },
     {
       "n": 31,
-      "name": "Schonbrunn Gloriette in fog",
-      "setting": "gloriette",
+      "name": "The Votive Church",
+      "setting": "votive",
       "hand": "r",
       "weather": "fog",
       "idea": "Major scales in thirds",
@@ -10068,7 +10068,7 @@
       },
       "waves": [
         {
-          "name": "The palace gives a party",
+          "name": "Fog between the spires",
           "foes": [
             {
               "kind": "operaghost",
@@ -10172,7 +10172,7 @@
           ]
         },
         {
-          "name": "Nobody was invited",
+          "name": "Pigeons in every niche",
           "foes": [
             {
               "kind": "operaghost",
@@ -10284,7 +10284,7 @@
           ]
         },
         {
-          "name": "The last dance",
+          "name": "The bells ring through",
           "foes": [
             {
               "kind": "skeleton",
@@ -10416,8 +10416,8 @@
     },
     {
       "n": 32,
-      "name": "Kaffeehaus square in the rain",
-      "setting": "kaffeehaus",
+      "name": "The University Arcades",
+      "setting": "university",
       "hand": "r",
       "weather": "rain",
       "idea": "Alberti bass and melody",
@@ -10479,7 +10479,7 @@
       },
       "waves": [
         {
-          "name": "Somebody lit the fuse",
+          "name": "Rain on the arcades",
           "foes": [
             {
               "kind": "operaghost",
@@ -10584,7 +10584,7 @@
           ]
         },
         {
-          "name": "The audience is on fire",
+          "name": "The professors look on",
           "foes": [
             {
               "kind": "operaghost",
@@ -10700,7 +10700,7 @@
           ]
         },
         {
-          "name": "Da capo",
+          "name": "The last lecture",
           "foes": [
             {
               "kind": "operaghost",
@@ -10837,8 +10837,8 @@
     },
     {
       "n": 33,
-      "name": "Dark Naschmarkt",
-      "setting": "naschmarkt",
+      "name": "City Hall Square",
+      "setting": "cityhall",
       "hand": "r",
       "weather": "dark",
       "idea": "Right hand, then left hand",
@@ -11293,8 +11293,8 @@
     },
     {
       "n": 34,
-      "name": "Clock tower in snow",
-      "setting": "clocktower",
+      "name": "The Burgtheater",
+      "setting": "burgtheater",
       "hand": "l",
       "weather": "snow",
       "idea": "Left hand: G and F runs",
@@ -11357,7 +11357,7 @@
       },
       "waves": [
         {
-          "name": "Ice on the river",
+          "name": "Snow at the windows",
           "foes": [
             {
               "kind": "frog",
@@ -11461,7 +11461,7 @@
           ]
         },
         {
-          "name": "Skating frogs",
+          "name": "Up the grand staircase",
           "foes": [
             {
               "kind": "frog",
@@ -11573,7 +11573,7 @@
           ]
         },
         {
-          "name": "The ice cracks",
+          "name": "Curtain up",
           "foes": [
             {
               "kind": "frog",
@@ -11706,8 +11706,8 @@
     },
     {
       "n": 35,
-      "name": "The misty catacombs",
-      "setting": "catacombs",
+      "name": "The Parliament Steps",
+      "setting": "parliament",
       "hand": "r",
       "weather": "fog",
       "idea": "Sixths and octaves",
@@ -11859,7 +11859,7 @@
           ]
         },
         {
-          "name": "Mind the chimney",
+          "name": "Mind the bronze horses",
           "foes": [
             {
               "kind": "crow",
@@ -11971,7 +11971,7 @@
           ]
         },
         {
-          "name": "Nothing to hold on to",
+          "name": "Up to the goddess",
           "foes": [
             {
               "kind": "crow",
@@ -12110,8 +12110,8 @@
     },
     {
       "n": 36,
-      "name": "Rooftops under fireworks",
-      "setting": "rooftops",
+      "name": "Heroes' Square",
+      "setting": "heroes",
       "hand": "r",
       "weather": "fireworks",
       "idea": "High-speed triplets",
@@ -12191,7 +12191,7 @@
       },
       "waves": [
         {
-          "name": "Who wound them up",
+          "name": "Fireworks over the riders",
           "foes": [
             {
               "kind": "soldier",
@@ -12294,7 +12294,7 @@
           ]
         },
         {
-          "name": "Tick, tock, tick",
+          "name": "The wind gets lost",
           "foes": [
             {
               "kind": "soldier",
@@ -12538,8 +12538,8 @@
     },
     {
       "n": 37,
-      "name": "Danube Pier, dark",
-      "setting": "harbor",
+      "name": "Maria Theresa Square",
+      "setting": "mariatheresa",
       "hand": "r",
       "weather": "dark",
       "idea": "Hands take turns at the bridge",
@@ -12629,7 +12629,7 @@
       },
       "waves": [
         {
-          "name": "The fog has a duck in it",
+          "name": "The empress in the dark",
           "foes": [
             {
               "kind": "frog",
@@ -12735,7 +12735,7 @@
           ]
         },
         {
-          "name": "High water",
+          "name": "Between the two domes",
           "foes": [
             {
               "kind": "frog",
@@ -12859,7 +12859,7 @@
           ]
         },
         {
-          "name": "Every lantern on the river",
+          "name": "Every lantern on the square",
           "foes": [
             {
               "kind": "frog",
@@ -12995,8 +12995,8 @@
     },
     {
       "n": 38,
-      "name": "The drenched Glass Palm House",
-      "setting": "palmhouse",
+      "name": "The Dinosaur Hall",
+      "setting": "dinosaurs",
       "hand": "r",
       "weather": "rain",
       "idea": "Chromatic steps in the rain",
@@ -13057,7 +13057,7 @@
       },
       "waves": [
         {
-          "name": "The palace gives a party",
+          "name": "Rain on the tall windows",
           "foes": [
             {
               "kind": "operaghost",
@@ -13161,7 +13161,7 @@
           ]
         },
         {
-          "name": "Nobody was invited",
+          "name": "The bones are watching",
           "foes": [
             {
               "kind": "operaghost",
@@ -13273,7 +13273,7 @@
           ]
         },
         {
-          "name": "The last dance",
+          "name": "Mind the meteorite",
           "foes": [
             {
               "kind": "skeleton",
@@ -13405,8 +13405,8 @@
     },
     {
       "n": 39,
-      "name": "Canal in deep frost",
-      "setting": "canal",
+      "name": "The Butterfly House",
+      "setting": "butterflies",
       "hand": "l",
       "weather": "snow",
       "idea": "Left hand in deep frost",
@@ -13444,7 +13444,7 @@
       },
       "waves": [
         {
-          "name": "The snow machine",
+          "name": "Snow on the glass",
           "foes": [
             {
               "kind": "mouse",
@@ -13549,7 +13549,7 @@
           ]
         },
         {
-          "name": "It falls on everybody",
+          "name": "The butterflies wake",
           "foes": [
             {
               "kind": "operaghost",
@@ -13663,7 +13663,7 @@
           ]
         },
         {
-          "name": "Sweep it up",
+          "name": "Warm under glass",
           "foes": [
             {
               "kind": "operaghost",
@@ -13800,8 +13800,8 @@
     },
     {
       "n": 40,
-      "name": "Midnight workshop",
-      "setting": "workshop",
+      "name": "The Doll Hospital",
+      "setting": "dollhospital",
       "hand": "l",
       "weather": "dark",
       "idea": "Left hand: the Wind-up Governess's lessons",
@@ -14124,8 +14124,8 @@
     },
     {
       "n": 41,
-      "name": "Dark alley in rain",
-      "setting": "alley",
+      "name": "The Treble Clef Bed",
+      "setting": "trebleclef",
       "hand": "r",
       "weather": "rain",
       "idea": "Right hand, then left hand",
@@ -14220,7 +14220,7 @@
       },
       "waves": [
         {
-          "name": "Something behind the barrels",
+          "name": "Rain on the red flowers",
           "foes": [
             {
               "kind": "jack",
@@ -14335,7 +14335,7 @@
           ]
         },
         {
-          "name": "And behind you",
+          "name": "Something behind Mozart",
           "foes": [
             {
               "kind": "skeleton",
@@ -14459,7 +14459,7 @@
           ]
         },
         {
-          "name": "The barrels, too",
+          "name": "And behind you",
           "foes": [
             {
               "kind": "jack",
@@ -14604,8 +14604,8 @@
     },
     {
       "n": 42,
-      "name": "The foggy Tram Depot",
-      "setting": "tramdepot",
+      "name": "The Golden Cabbage",
+      "setting": "cabbage",
       "hand": "r",
       "weather": "fog",
       "idea": "Clockwork arpeggios",
@@ -14685,7 +14685,7 @@
       },
       "waves": [
         {
-          "name": "Who wound them up",
+          "name": "Fog in the golden leaves",
           "foes": [
             {
               "kind": "soldier",
@@ -14796,7 +14796,7 @@
           ]
         },
         {
-          "name": "Tick, tock, tick",
+          "name": "Leaf by leaf",
           "foes": [
             {
               "kind": "soldier",
@@ -15056,8 +15056,8 @@
     },
     {
       "n": 43,
-      "name": "Frost over Belvedere Gardens",
-      "setting": "belvedere",
+      "name": "The Station Pavilions",
+      "setting": "pavilions",
       "hand": "r",
       "weather": "snow",
       "idea": "Running scales in the frost",
@@ -15106,7 +15106,7 @@
       },
       "waves": [
         {
-          "name": "Listen for the wings",
+          "name": "Snow on the green and gold",
           "foes": [
             {
               "kind": "crow",
@@ -15217,7 +15217,7 @@
           ]
         },
         {
-          "name": "Mind the chimney",
+          "name": "Mind the trains",
           "foes": [
             {
               "kind": "crow",
@@ -15477,8 +15477,8 @@
     },
     {
       "n": 44,
-      "name": "Library, lights out",
-      "setting": "library",
+      "name": "St. Charles's Dome",
+      "setting": "stcharles",
       "hand": "l",
       "weather": "dark",
       "idea": "Left hand in the shadows",
@@ -15541,7 +15541,7 @@
       },
       "waves": [
         {
-          "name": "Ice on the river",
+          "name": "The dome goes dark",
           "foes": [
             {
               "kind": "frog",
@@ -15653,7 +15653,7 @@
           ]
         },
         {
-          "name": "Skating frogs",
+          "name": "Frogs by the pond",
           "foes": [
             {
               "kind": "frog",
@@ -15773,7 +15773,7 @@
           ]
         },
         {
-          "name": "The ice cracks",
+          "name": "Round the spiral columns",
           "foes": [
             {
               "kind": "frog",
@@ -15914,8 +15914,8 @@
     },
     {
       "n": 45,
-      "name": "Theatre, fireworks",
-      "setting": "theatre",
+      "name": "The Tall Fountain",
+      "setting": "tallfountain",
       "hand": "r",
       "weather": "fireworks",
       "idea": "Grand hand-off on the street",
@@ -16126,7 +16126,7 @@
           ]
         },
         {
-          "name": "The audience is on fire",
+          "name": "Sparks in the spray",
           "foes": [
             {
               "kind": "operaghost",

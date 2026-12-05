@@ -2,7 +2,8 @@
 // 15 levels but just make a new map for the next 15 and then the next 15 and so on").
 //   Map 1, levels 1 to 15: Claude's own map of its fifteen places along the way through the city (stage 2c), as drawn.
 //   Map 2, levels 16 to 30: Imperial Vienna, the palaces and gardens, the Danube and the fields beyond.
-//   Map 3, levels 31 to 45: the storm, the road round the Ring and in to the heart of the city.
+//   Map 3, levels 31 to 45: the storm on the Ring, the road round it past its churches, halls, squares and museums and
+//   in to Karlsplatz at its heart, every level a place of its own.
 //   Map 4, levels 46 to 60: beyond the walls, out of the city's gate past the Citadel, through the outer wall to the
 //   village, over the hills of the Vienna Woods and down to the river, drawn whole for its fifteen levels.
 //   Map 5, levels 61 to 75: midnight in the city, down from the vineyards and round to the maze at its heart, drawn
@@ -14,7 +15,7 @@
 //   place of its own (Lionel: "Every level should be a new part of the map").
 // A place played again within one map is a small lamp on the rim of its stop, never a second stop on top of it, unless
 // the map gives that level a stop of its own (map 4: the gate at 53, the fair at 58; map 5: the vineyards at 65 and
-// 68, the fair at 67, the workshop at 73). From map 6 on no level comes back to a place: every one is its own.
+// 68, the fair at 67, the workshop at 73). On map 3 and from map 6 on no level comes back to a place: every one is its own.
 // Finishing the last level of a map turns the page to the next one; tabs at the top go to any map reached.
 import { PLACE, HAT } from "./icons.js";
 import { isStop, stopAt, stopMarks } from "./boss-stops.js";
@@ -49,8 +50,14 @@ export const MAPS = [
     draw: drawImperial,
   },
   {
-    name: "Storm on the Ring", short: "Round the Ring",
-    at: { gloriette: [156, 398], kaffeehaus: [220, 214], naschmarkt: [428, 138], clocktower: [650, 112], catacombs: [872, 118], rooftops: [1092, 160], harbor: [1284, 268], palmhouse: [1222, 450], canal: [1012, 524], workshop: [790, 548], alley: [566, 542], tramdepot: [368, 506], belvedere: [478, 330], library: [720, 322], theatre: [962, 332] },
+    name: "Storm on the Ring", short: "The Ring",
+    // one road round the Ring and in to its heart, every level a place of its own (Lionel: "every level should be a new
+    // part of the map"): up from the Votive Church past the University (31, 32), along the top past City Hall, the
+    // Burgtheater, the Parliament and Heroes' Square (33 to 36), down between the two museums (37, 38), back along the
+    // bottom past the Butterfly House, the doll hospital, Mozart's flower bed and the Golden Cabbage (39 to 42), and in
+    // over Karlsplatz, past the station pavilions and St. Charles's dome, to the tall fountain (43 to 45)
+    at: { votive: [156, 398], university: [220, 214], cityhall: [428, 138], burgtheater: [650, 112], parliament: [872, 118], heroes: [1092, 160], mariatheresa: [1284, 268],
+      dinosaurs: [1222, 450], butterflies: [1012, 524], dollhospital: [790, 548], trebleclef: [566, 542], cabbage: [368, 506], pavilions: [478, 330], stcharles: [720, 322], tallfountain: [962, 332] },
     sky: ["#2a2d5e", "#16173c", "#0a0a22", "#121233"],
     draw: drawStorm,
   },
@@ -188,7 +195,7 @@ function fairground(x, y, r) {
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; s += `<circle cx="${f(x + Math.cos(a) * (r - 4))}" cy="${f(y + Math.sin(a) * (r - 4))}" r="3" fill="${["#ffcf5a", "#ff7ab0", "#8fe3ff"][i % 3]}"/>`; }
   return s;
 }
-// the toymaker's workshop (level 40), from above: a long roof with its lit skylight, a great cogwheel by the door,
+// the toymaker's workshop, from above: a long roof with its lit skylight, a great cogwheel by the door,
 // toy blocks left in the yard
 function workshopYard(x, y) {
   let s = `<g transform="translate(${x} ${y}) rotate(-4)"><rect x="-104" y="-44" width="160" height="88" rx="4" fill="#4a2f2a" stroke="#0e1238" stroke-width="3"/><path d="M-104 0h160" stroke="#6a4434" stroke-width="3"/><rect x="-66" y="-14" width="80" height="28" rx="3" fill="#ffcf7a" opacity=".3"/>${windows(-96, 48, -40, 13, 0.6)}`;
@@ -331,27 +338,119 @@ function drawImperial() {
   return s;
 }
 
-// map 3, the storm: the road goes round the Ring through the weather and in to the heart of the city, where the
-// fireworks are; the Vienna Woods to the west, the Danube to the east, a storm front over the top
+// map 3's own landmarks, the Ring's, small and seen from above: the Votive Church's two lace spires, the University round
+// its court of arches, City Hall with the iron knight on its tower, the Burgtheater's curved front, the Parliament's
+// portico, ramps and Athena, the two riders of Heroes' Square before the Hofburg's curve, the two domed museums, a
+// dinosaur's bones, the Butterfly House, a doll hospital in a lane, Mozart's treble clef in flowers, the Golden Cabbage,
+// the two station pavilions, St. Charles's dome between its columns, and the tall fountain
+const INK = `stroke="#0e1238" stroke-width="2.4" stroke-linejoin="round"`;
+function twinSpires(x, y) {
+  // nave and transept in pale stone, the apse; the two openwork spires at the front, gold at their tips; pigeons
+  const spire = (sx) => `<rect x="${sx - 8}" y="-38" width="16" height="16" rx="2" fill="#a8a4c8" ${INK}/><path d="M${sx} -46l3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1z" fill="#d8d4ec" stroke="#0e1238" stroke-width="1.6"/><circle cx="${sx}" cy="-38" r="2.2" fill="#f2bd3f"/>`;
+  return `<g transform="translate(${x} ${y})"><rect x="-12" y="-26" width="24" height="58" rx="2" fill="#8a88b4" ${INK}/><rect x="-28" y="2" width="56" height="15" rx="2" fill="#8a88b4" ${INK}/><circle cy="32" r="12" fill="#8a88b4" ${INK}/><path d="M0-24V40" stroke="#a8a4c8" stroke-width="3"/>${spire(-12)}${spire(12)}<circle cy="-18" r="4.4" fill="#ffd27a"/><ellipse cx="-24" cy="22" rx="3" ry="2" fill="#c8cce0"/><ellipse cx="22" cy="-20" rx="3" ry="2" fill="#c8cce0"/></g>`;
+}
+function arcadeCourt(x, y) {
+  // the University: four wings round a square court, its arcades lit, a marble professor at every corner
+  let s = `<g transform="translate(${x} ${y})"><rect x="-38" y="-30" width="76" height="60" rx="3" fill="#6a5e8a" ${INK}/><rect x="-24" y="-17" width="48" height="34" rx="2" fill="#2f6a52"/>`;
+  for (let k = -20; k <= 20; k += 8) s += `<circle cx="${k}" cy="-17" r="2.4" fill="#ffd27a"/><circle cx="${k}" cy="17" r="2.4" fill="#ffd27a"/>`;
+  for (let k = -9; k <= 9; k += 9) s += `<circle cx="-24" cy="${k}" r="2.4" fill="#ffd27a"/><circle cx="24" cy="${k}" r="2.4" fill="#ffd27a"/>`;
+  for (const [a, b] of [[-19, -12], [19, -12], [-19, 12], [19, 12]]) s += `<circle cx="${a}" cy="${b}" r="2.6" fill="#f4f0e6"/>`;
+  return s + `<circle r="5" fill="#2f5a9a" stroke="#c8c0ae" stroke-width="1.6"/>${windows(-34, 30, -28, 9, 0.7)}</g>`;
+}
+function townHall(x, y) {
+  // City Hall: a long gothic front of five courts, a turret at each corner, the tall tower in the middle and its iron
+  // knight on top, a scrap of red pennant on his lance; the park before it
+  let s = `<g transform="translate(${x} ${y})">${tree(-40, 30, 9)}${tree(-20, 36, 8)}${tree(20, 36, 8)}${tree(40, 30, 9)}<rect x="-56" y="-18" width="112" height="34" rx="3" fill="#4a4c8a" ${INK}/>`;
+  for (let k = -44; k <= 44; k += 22) s += `<rect x="${k - 7}" y="-11" width="14" height="20" rx="2" fill="#2a2c62"/>`;
+  for (const [a, b] of [[-56, -18], [56, -18], [-56, 16], [56, 16]]) s += `<circle cx="${a}" cy="${b}" r="5" fill="#6a6ca8" stroke="#0e1238" stroke-width="2"/>`;
+  s += `<rect x="-11" y="-30" width="22" height="22" rx="2" fill="#6a6ca8" ${INK}/><path d="M0-30V-62" stroke="#0e1238" stroke-width="7" stroke-linecap="round"/><path d="M0-30V-62" stroke="#8a8cc4" stroke-width="4" stroke-linecap="round"/><circle cy="-19" r="5" fill="#ffd27a"/>`;
+  return s + `<circle cy="-66" r="3.2" fill="#3a3a52" stroke="#0e1238" stroke-width="1.4"/><path d="M4-70V-56" stroke="#3a3a52" stroke-width="1.6"/><path d="M4-70l8 2-8 3z" fill="#c8415a"/>${windows(-52, 48, 10, 8, 0.8)}</g>`;
+}
+function curvedTheatre(x, y) {
+  // the Burgtheater: its curved front on the Ring, the two wings of its grand staircases, the roof's gold figures
+  return `<g transform="translate(${x} ${y})"><rect x="-50" y="-22" width="22" height="34" rx="3" fill="#5a3a5a" ${INK}/><rect x="28" y="-22" width="22" height="34" rx="3" fill="#5a3a5a" ${INK}/><path d="M-30-24h60v26q-30 22-60 0z" fill="#6a4466" ${INK}/><path d="M-26 4q26 18 52 0" fill="none" stroke="#ffd27a" stroke-width="3" stroke-dasharray="4 4"/><circle cy="-10" r="9" fill="#3f8a74" stroke="#0e1238" stroke-width="2"/>${[-20, 0, 20].map((d) => `<circle cx="${d}" cy="-22" r="2.4" fill="#f2bd3f"/>`).join("")}<path d="M-46-16h14M32-16h14" stroke="#a8243a" stroke-width="5"/></g>`;
+}
+function athenaParliament(x, y) {
+  // the Parliament: its long front, the temple portico, the two ramps curving down, and Athena's fountain before it
+  return `<g transform="translate(${x} ${y})"><rect x="-56" y="-26" width="112" height="28" rx="3" fill="#7a7494" ${INK}/><rect x="-18" y="-30" width="36" height="34" rx="2" fill="#d8d2c4" ${INK}/>${[-12, -6, 0, 6, 12].map((d) => `<circle cx="${d}" cy="4" r="1.8" fill="#9a927e"/>`).join("")}<path d="M-18 6Q-40 10-54 30M18 6Q40 10 54 30" fill="none" stroke="#0e1238" stroke-width="10" stroke-linecap="round"/><path d="M-18 6Q-40 10-54 30M18 6Q40 10 54 30" fill="none" stroke="#c8c0ae" stroke-width="6" stroke-linecap="round"/><circle cx="-46" cy="20" r="4" fill="#6a5434"/><circle cx="46" cy="20" r="4" fill="#6a5434"/><ellipse cy="28" rx="16" ry="7" fill="#2f5a9a" stroke="#c8c0ae" stroke-width="2.4"/><circle cy="27" r="4" fill="#f2bd3f" stroke="#0e1238" stroke-width="1.4"/>${windows(-52, 48, -22, 9, 0.75)}</g>`;
+}
+function heroesSquare(x, y) {
+  // the Hofburg's great curve behind a square so wide the wind gets lost, two bronze riders facing over it
+  const rider = (rx, f) => `<g transform="translate(${rx} 16) scale(${f} 1)"><rect x="-9" y="-3" width="18" height="10" rx="2" fill="#a8a094" stroke="#0e1238" stroke-width="1.6"/><path d="M-6-3q-2-10 6-14l4-6 3 2-2 5 3 3-4 10z" fill="#3f7a66" stroke="#0e1238" stroke-width="1.4"/></g>`;
+  return `<g transform="translate(${x} ${y})"><rect x="-62" y="-8" width="124" height="46" rx="6" fill="#3a4280" opacity=".7"/><path d="M-60-12q60-40 120 0" fill="none" stroke="#0e1238" stroke-width="14" stroke-linecap="round"/><path d="M-60-12q60-40 120 0" fill="none" stroke="#c8c0ae" stroke-width="9" stroke-linecap="round"/><path d="M-56-14q56-36 112 0" fill="none" stroke="#9a927e" stroke-width="2" stroke-dasharray="2 5"/>${rider(-34, 1)}${rider(34, -1)}<path d="M38-6V-22l9 3-9 4" fill="#c8415a"/></g>`;
+}
+function domedMuseum(x, y, flip = 1) {
+  // a museum on Maria Theresa's square: a long block round its courts, a green dome in the middle
+  return `<g transform="translate(${x} ${y})"><rect x="-26" y="-22" width="52" height="44" rx="3" fill="#6a5e8a" ${INK}/><rect x="-18" y="-14" width="14" height="28" rx="2" fill="#2a2c62"/><rect x="4" y="-14" width="14" height="28" rx="2" fill="#2a2c62"/><circle cx="${f(-1 * flip)}" r="9" fill="#3f8a74" stroke="#0e1238" stroke-width="2"/><circle cx="${f(-4 * flip)}" cy="-3" r="3.4" fill="#86d6bf" opacity=".55"/><circle cx="${f(-1 * flip)}" cy="-10" r="1.8" fill="#f2bd3f"/>${windows(-22, 20, -20, 8, 0.8)}</g>`;
+}
+function bones(x, y) {
+  // a long-necked dinosaur's bones, seen from the side as on a museum's poster, on their plinth
+  let s = `<g transform="translate(${x} ${y})"><rect x="-34" y="18" width="68" height="7" rx="2" fill="#6a5e50" ${INK}/><path d="M-40 6Q-26-6-6 2T30-22" fill="none" stroke="#0e1238" stroke-width="6" stroke-linecap="round"/><path d="M-40 6Q-26-6-6 2T30-22" fill="none" stroke="#efe6d0" stroke-width="3" stroke-linecap="round"/>`;
+  for (const d of [-20, -14, -8, -2]) s += `<path d="M${d} ${d > -10 ? 1 : -1}v8" stroke="#efe6d0" stroke-width="2"/>`;
+  return s + `<path d="M-18 4l-4 14M-12 4l2 14M2 4l-2 14M8 2l3 16" stroke="#efe6d0" stroke-width="2.6" stroke-linecap="round"/><path d="M30-22l7-1-2 5z" fill="#efe6d0" stroke="#0e1238" stroke-width="1"/></g>`;
+}
+function butterflyHouse(x, y) {
+  // the glasshouse in the palace garden: a long vault of glass, a taller bay in the middle, snow on its ribs
+  let s = `<g transform="translate(${x} ${y})"><rect x="-54" y="-14" width="108" height="28" rx="14" fill="#9fd8e8" opacity=".3"/><rect x="-54" y="-14" width="108" height="28" rx="14" fill="none" stroke="#bfe9f4" stroke-width="2.4" opacity=".75"/>`;
+  for (let k = -44; k <= 44; k += 11) s += `<path d="M${k}-13v26" stroke="#eef4ff" stroke-width="1.4" opacity=".6"/>`;
+  return s + `<circle r="16" fill="#9fd8e8" opacity=".35"/><circle r="16" fill="none" stroke="#bfe9f4" stroke-width="2.4"/><circle cx="-30" cy="2" r="5" fill="#2f7a5c"/><circle cx="30" cy="-2" r="5" fill="#2f7a5c"/><path d="M-4-2l-5-4 1 6zM-4-2l5-4-1 6z" fill="#ff8ab0"/><path d="M14 4l-4-3 1 5zM14 4l4-3-1 5z" fill="#ffd84a"/></g>`;
+}
+function dollShop(x, y) {
+  // the doll hospital: a narrow house in a lane of the old city, its shop window lit, a doll looking out, a heart on the sign
+  return `<g transform="translate(${x} ${y})"><rect x="-30" y="-20" width="60" height="40" rx="3" fill="#20265e" opacity=".9"/><rect x="-18" y="-16" width="36" height="30" rx="2" fill="#6a3a5a" ${INK}/><rect x="-12" y="-4" width="24" height="12" rx="2" fill="#ffd27a"/><circle cx="-4" cy="2" r="3.2" fill="#f4d8c4"/><path d="M-7 8h6l-1-3h-4z" fill="#c8607a"/><rect x="3" y="0" width="7" height="5" rx="1" fill="#efe6f0"/><path d="M0-12l2-2a1.4 1.4 0 0 1 2 2l-4 4-4-4a1.4 1.4 0 0 1 2-2z" fill="#ff8ab0"/>${windows(-26, 22, -18, 9, 0.6)}</g>`;
+}
+function trebleBed(x, y) {
+  // the lawn before Mozart's white statue, the treble clef planted in red flowers
+  return `<g transform="translate(${x} ${y})"><ellipse rx="40" ry="26" fill="#245a40" stroke="#0e1238" stroke-width="2.4"/><rect x="-6" y="-30" width="12" height="10" rx="2" fill="#efece4" stroke="#0e1238" stroke-width="1.6"/><circle cy="-34" r="4" fill="#f6f4ee" stroke="#0e1238" stroke-width="1.4"/><path d="M-2 18q-5 1-5-3t5-3q3 1 2 5L1-14q6 4 1 10Q-10 4-7 10q3 6 11 3q5-3 2-8q-3-4-8-1q-3 2-1 5" fill="none" stroke="#e8304a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>${tree(-34, -18, 7)}${tree(34, -18, 7)}</g>`;
+}
+function goldenCabbage(x, y) {
+  // the Secession: a white hall, square and plain, under its dome of gilded leaves
+  let s = `<g transform="translate(${x} ${y})"><rect x="-26" y="-18" width="52" height="40" rx="2" fill="#e8e2d6" ${INK}/><rect x="-26" y="-18" width="10" height="10" fill="#d0c8b8"/><rect x="16" y="-18" width="10" height="10" fill="#d0c8b8"/><circle cy="-6" r="15" fill="#d8962a" stroke="#0e1238" stroke-width="2.4"/>`;
+  for (const [a, b] of [[-8, -12], [0, -15], [8, -12], [-11, -4], [-3, -6], [5, -6], [11, -2], [-6, 2], [2, 1], [9, 5], [-1, -11]]) s += `<ellipse cx="${a}" cy="${b}" rx="3" ry="1.8" fill="#ffd860" transform="rotate(${a * 4} ${a} ${b})"/>`;
+  return s + `<rect x="-5" y="12" width="10" height="10" fill="#2a2a44"/></g>`;
+}
+function stationPavilions(x, y) {
+  // two little station houses, green and gold, either side of the line that runs below them
+  const house = (hx) => `<g transform="translate(${hx} 0)"><rect x="-16" y="-12" width="32" height="24" rx="3" fill="#e8e2cc" ${INK}/><path d="M-16-12q16-10 32 0" fill="#3f8a6a" stroke="#0e1238" stroke-width="2"/><rect x="-6" y="-2" width="12" height="14" rx="5" fill="#ffd27a"/><circle cy="-8" r="2.4" fill="#f2bd3f"/><circle cx="-11" cy="-4" r="1.8" fill="#f2bd3f"/><circle cx="11" cy="-4" r="1.8" fill="#f2bd3f"/></g>`;
+  return `<g transform="translate(${x} ${y})">${rails("M-60 22H60")}${house(-24)}${house(24)}</g>`;
+}
+function stCharles(x, y) {
+  // St. Charles's: the green dome, the portico, a spiral column either side, the long pond before it
+  return `<g transform="translate(${x} ${y})"><rect x="-42" y="14" width="84" height="16" rx="5" fill="#2f5a9a" stroke="#c8c0ae" stroke-width="2.4"/><path d="M-30 22h60" stroke="#8fc0f0" stroke-width="1.6" stroke-dasharray="6 7" opacity=".7"/><rect x="-26" y="-20" width="52" height="30" rx="3" fill="#2b3680" ${INK}/><circle cy="-6" r="17" fill="#3a8a78" stroke="#0e1238" stroke-width="2.4"/><circle cx="-5" cy="-11" r="6" fill="#86d6bf" opacity=".5"/><circle cy="-6" r="3" fill="#f2bd3f"/>${[-38, 38].map((d) => `<circle cx="${d}" cy="2" r="7" fill="#c8c0ae" stroke="#0e1238" stroke-width="2"/><path d="M${d - 5} -1q5 6 10 0M${d - 5} 4q5 6 10 0" fill="none" stroke="#8a8270" stroke-width="1.4"/><circle cx="${d}" cy="2" r="2" fill="#f2bd3f"/>`).join("")}</g>`;
+}
+function tallFountain(x, y) {
+  // the great fountain lit from below: its round basin, the coloured lamps in the water, the jets and their spray
+  let s = `<g transform="translate(${x} ${y})"><circle r="28" fill="#2f5a9a" stroke="#c8c0ae" stroke-width="3.4"/><circle r="28" fill="none" stroke="#0e1238" stroke-width="1.4"/>`;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; s += `<path d="M${f(Math.cos(a) * 8)} ${f(Math.sin(a) * 8)}L${f(Math.cos(a) * 20)} ${f(Math.sin(a) * 20)}" stroke="#bfe3ff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="${f(Math.cos(a) * 23)}" cy="${f(Math.sin(a) * 23)}" r="2.4" fill="${["#ff7ab0", "#ffd24a", "#7be3ff", "#a4dd55"][i % 4]}"/>`; }
+  return s + `<circle r="7" fill="#e8f6ff"/><circle r="12" fill="#bfe3ff" opacity=".35"/></g>`;
+}
+
+// map 3, the storm on the Ring: the road goes round the Ring through the weather and in to Karlsplatz at its heart,
+// every level a place of its own. Up from the Votive Church past the University, along the top past City Hall and its
+// knight, the Burgtheater, the Parliament and Heroes' Square; down between the museums to the dinosaurs' hall; back along
+// the bottom past the Butterfly House, the doll hospital, Mozart's flower bed and the Golden Cabbage; and in past the
+// station pavilions and St. Charles's dome to the tall fountain. The Vienna Woods to the west, the Danube canal in the
+// corner, a storm front over the top
 function drawStorm() {
-  const danube = "M1500 120C1400 170 1380 260 1420 330S1500 460 1520 520";
-  const canal = "M1440 300C1320 330 1220 380 1130 470S980 600 900 700";
-  const keep = near([[156, 398, 120, 90], [220, 214, 100, 80], [428, 138, 120, 70], [650, 112, 90, 70], [872, 118, 100, 70], [1092, 160, 90, 70], [1284, 268, 90, 80], [1222, 450, 130, 80], [1012, 524, 90, 70], [790, 548, 120, 70], [566, 542, 90, 70], [368, 506, 120, 70], [478, 330, 110, 80], [720, 322, 120, 80], [962, 332, 110, 80], [40, 360, 120, 300]]);
-  let s = blocks(23, 300, (x, y) => keep(x, y) && !(x > 1360 && y > 120 && y < 520), ["#1c2052", "#20255c", "#181c48"], 0.22, "#ffc66a");
-  // the Ringstrasse under the road, and the city's inner streets
+  const canal = "M1170-40C1240 14 1360 34 1500 22";
+  const L = { votive: [272, 478], university: [86, 292], cityhall: [300, 94], burgtheater: [548, 236], parliament: [966, 48], heroes: [1236, 114], museumA: [1189, 268], museumB: [1379, 268],
+    bones: [1372, 486], butterflies: [1176, 598], doll: [905, 434], clef: [662, 458], cabbage: [236, 594], pavilions: [318, 372], stcharles: [748, 224], fountain: [1100, 352] };
+  const stops = MAPS[2].at, keep = near([...Object.values(stops).map(([x, y]) => [x, y + 20, 104, 84]), ...Object.values(L).map(([x, y]) => [x, y, 76, 52]), [40, 360, 120, 300]]);
+  let s = blocks(23, 300, (x, y) => keep(x, y) && !(x > 1160 && y < 40), ["#1c2052", "#20255c", "#181c48"], 0.22, "#ffc66a");
+  // the Ringstrasse under the road, its avenue of trees along both edges, and the city's inner streets
   s += `<ellipse cx="720" cy="330" rx="590" ry="222" fill="none" stroke="#343c80" stroke-width="30" opacity=".5"/><ellipse cx="720" cy="330" rx="590" ry="222" fill="none" stroke="#141846" stroke-width="2" stroke-dasharray="10 12" opacity=".8"/><ellipse cx="720" cy="330" rx="330" ry="104" fill="none" stroke="#2c3470" stroke-width="12" opacity=".45"/>`;
-  // the Vienna Woods on the hills to the west
+  { const clear = (x, y) => Object.values(stops).every(([sx, sy]) => Math.hypot(sx - x, sy - y) > 72 && !(Math.abs(sx - x) < 110 && y > sy + 40 && y < sy + 96)) && Object.values(L).every(([lx, ly]) => Math.hypot(lx - x, ly - y) > 62);
+    for (let i = 0; i < 72; i++) { const a = (i / 72) * Math.PI * 2; for (const k of [-20, 20]) { const x = 720 + Math.cos(a) * (590 + k), y = 330 + Math.sin(a) * (222 + k); if (clear(x, y) && x > 40 && y > -10 && y < 650) s += tree(x, y, 5.4, "#1a4a40", "#2a6a58"); } } }
+  // the Vienna Woods on the hills to the west, the Danube canal across the corner
   s += `<path d="M-80 160C20 200 60 300 40 380S80 560 -80 640Z" fill="#183c38" opacity=".9"/>` + treesAlong([[-6, 230], [22, 290], [6, 350], [30, 420], [0, 480], [26, 540], [-10, 590]], 16, "#14342f");
-  // the Danube and the canal to the east, the canal frozen by its stop
-  s += water(danube, 60) + water(canal, 24, 0.7) + ice("M1090 498C1060 520 1030 548 1000 570", 18);
-  // a few of the places' own shapes: Schonbrunn's hill, the Naschmarkt, the clock tower's square, St Stephen's, the pier,
-  // the Palm House, the toymaker's workshop, the tram lines, the Belvedere's pool, the Hofburg, the theatre
-  s += hill(156, 410, 120, 78) + stalls(292, 116, 4, -6) + `<circle cx="650" cy="112" r="64" fill="#3a448c" opacity=".5"/>` + cathedral(872, 120, 6) + pier(1300, 300, 56, -70);
-  s += glasshouse(1222, 452, 8) + workshopYard(790, 548) + rails("M200 560C260 532 304 516 368 506") + rails("M368 506C394 474 426 450 470 440") + shed(368, 506, 130, 60, -12);
-  s += pool(478, 330, 150, 34, 0) + palace(720, 322, 220, 110, 2, 3, [[-80, -30, 12], [70, 28, 10]]) + theatreHouse(962, 344, 0) + alleyway(566, 542, -6);
+  s += water(canal, 40);
+  // the places, each by its stop
+  s += twinSpires(...L.votive) + arcadeCourt(...L.university) + townHall(...L.cityhall) + curvedTheatre(...L.burgtheater) + athenaParliament(...L.parliament) + heroesSquare(...L.heroes);
+  s += domedMuseum(...L.museumA, 1) + domedMuseum(...L.museumB, -1) + bones(...L.bones) + butterflyHouse(...L.butterflies) + dollShop(...L.doll) + trebleBed(...L.clef);
+  s += goldenCabbage(...L.cabbage) + stationPavilions(...L.pavilions) + stCharles(...L.stcharles) + tallFountain(...L.fountain);
   // the storm front over the top, a bolt or two
-  s += cloud(150, 40, 1.4, "#2c2e5c", 0.9) + cloud(420, 10, 1.6, "#2a2c58", 0.9) + cloud(760, 24, 1.5, "#2c2e5c", 0.85) + cloud(1080, 6, 1.7, "#2a2c58", 0.9) + cloud(1360, 40, 1.4, "#2c2e5c", 0.9);
-  s += bolt(300, 28, 1.1) + bolt(1220, 30, 0.9) + bolt(980, -30, 0.8);
+  s += cloud(150, 30, 1.4, "#2c2e5c", 0.9) + cloud(470, 4, 1.5, "#2a2c58", 0.9) + cloud(760, 20, 1.4, "#2c2e5c", 0.85) + cloud(1110, -14, 1.5, "#2a2c58", 0.9) + cloud(1380, 46, 1.3, "#2c2e5c", 0.9);
+  s += bolt(196, 40, 1.0) + bolt(1180, 14, 0.9) + bolt(820, -10, 0.8);
   // rain swept across the night in long lines
   const r = rngOf(91); for (let i = 0; i < 70; i++) { const x = -60 + r() * 1560, y = -40 + r() * 720; s += `<path d="M${f(x)} ${f(y)}l-10 26" stroke="#8fb3e8" stroke-width="1.6" stroke-linecap="round" opacity=".22"/>`; }
   return s;
