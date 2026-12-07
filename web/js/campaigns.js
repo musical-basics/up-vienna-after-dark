@@ -25,7 +25,7 @@ export const CAMPAIGNS = {
   feux: {
     id: "feux", name: "Feux follets", levels: "data/feux-levels.json", run: "vienna-after-dark-feux-run", runKey: "vienna-after-dark-feux-run",
     tag: "Out on the night marsh, little lights are dancing. They want to be followed.", map: "Marsh map", piece: true, gate: true,
-    open: 30,                                         // 16 to 30 out for Lionel to try (Dec 5 2026, his #4135); 31 to 50 wait
+    open: 50,                                         // all fifty out (Dec 6 2026, his "Good, release 31 to 50" on #2309); 16 to 30 went first (#4135)
     // the head of the page after a boss is beaten (Vienna's lines are the street's: the bells, the carousel, the fields)
     beaten: { 10: "The lantern is out", 20: "The candle is snuffed", 30: "The wheel stands still", 40: "The queen's lamps are out", 50: "The lights go home" },
   },
