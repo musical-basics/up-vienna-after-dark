@@ -186,16 +186,22 @@ function playThrough(level, { wizard = 1, seed = 3 } = {}) {
     const e = g.enemies.filter((e) => e.hp > 0 && e.phrase && core.inRange(g, e) && core.onScreen(g, e) && !core.spoken(g, e)).sort((a, b) => core.dist(g, a) - core.dist(g, b))[0];
     if (g.attack && !g.attack.heal && g.phase === "fight") { const A = g.attack, P = g.phrases[A.phrase]; for (const k of wants(P, A)) core.keyDown(g, P.notes[k]); tick(0.1); }
     else if (e && g.phase === "fight") {
-      const P = g.phrases[e.phrase], full = e.hp === e.maxHp;
+      const P = g.phrases[e.phrase];
+      let target = null, full = false;
       log.passes++;
       for (let i = 0; i < P.notes.length;) {
-        if (i > 0 && (e.hp <= 0 || core.spoken(g, e))) break;      // finished early (his sword, a bolt still flying): the rest would begin another phrase
+        if (i > 0 && target && (target.hp <= 0 || core.spoken(g, target))) break;      // finished early (his sword, a bolt still flying): the rest would begin another phrase
         const A = g.attack && g.attack.phrase === e.phrase ? g.attack : null, ks = A ? wants(P, A) : [0];
+        const hpBefore = !target ? new Map(g.enemies.map((x) => [x.id, x.hp])) : null;
         for (const k of ks) assert.equal(core.keyDown(g, P.notes[k]), "right");
+        if (!target && g.attack?.target) {
+          target = g.enemies.find((x) => x.id === g.attack.target) || e;
+          full = hpBefore.get(target.id) === target.maxHp;
+        }
         i += ks.length; tick(0.1);
       }
       for (let i = 0; i < 30; i++) tick(0.05);
-      if (full) log.onePass.push(e.hp <= 0);          // one it began on whole: did that one pass finish it?
+      if (target && full) log.onePass.push(target.hp <= 0);          // one it began on whole: did that one pass finish it?
     } else tick(0.1);
   }
   return { g, log };

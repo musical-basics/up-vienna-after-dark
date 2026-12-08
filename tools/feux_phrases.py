@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from elise_phrases import (read_score, measures_of, play_order, events_of, units_of, split, beams_for,  # noqa: E402
-                           signature, STEPS, TOKEN, ACCIDENTAL)
+                           signature, key_sig_map, STEPS, TOKEN, ACCIDENTAL)
 
 ROOT = Path(__file__).resolve().parent.parent
 MASTER = ROOT.parent.parent if ROOT.parent.name == "piano-adventure" else ROOT.parent
@@ -86,42 +86,47 @@ def xml_of(phrase):
     first = phrase[0]
     clef = first["clef"]
     parts = ['<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name print-object="no">Piano</part-name></score-part></part-list><part id="P1">']
-    shift_on = False
+    shift_on = None
     for bi, bar in enumerate(bars):
         parts.append(f'<measure number="{bi + 1}">')
         if bi == 0:
             parts.append(f'<attributes><divisions>{first["divisions"]}</divisions><key><fifths>{first["fifths"]}</fifths></key><time print-object="no"><beats>2</beats><beat-type>4</beat-type></time>{clef_xml(clef)}</attributes>')
         elif bar[0][0]["fifths"] != bars[bi - 1][0][0]["fifths"]:
             parts.append(f'<attributes><key><fifths>{bar[0][0]["fifths"]}</fifths></key></attributes>')
+        ks = key_sig_map(bar[0][0]["fifths"])
         state = {}
         for e, b in bar:
             if e["clef"] != clef:
                 clef = e["clef"]
                 parts.append(f"<attributes>{clef_xml(clef)}</attributes>")
-            if e["shift"] and not shift_on:
-                parts.append('<direction placement="above"><direction-type><octave-shift type="down" size="8"/></direction-type></direction>')
-                shift_on = True
-            elif shift_on and not e["shift"]:
-                parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
-                shift_on = False
+            want_shift = e["shift"]
+            if want_shift != shift_on:
+                if shift_on is not None:
+                    parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
+                if want_shift == "down":
+                    parts.append('<direction placement="above"><direction-type><octave-shift type="down" size="8"/></direction-type></direction>')
+                elif want_shift == "up":
+                    parts.append('<direction placement="below"><direction-type><octave-shift type="up" size="8"/></direction-type></direction>')
+                shift_on = want_shift
+            lead = e["lead"]
             for j, n in enumerate(e["notes"]):
                 key = (n["step"], n["octave"])
                 acc = ""
-                if state.get(key, 0) != n["alter"]:
+                if state.get(key, ks[n["step"]]) != n["alter"]:
                     acc = f'<accidental>{ACC[n["alter"]]}</accidental>'
-                state[key] = n["alter"]
+                    state[key] = n["alter"]
                 x = ["<note>"]
                 if e["grace"]:
-                    x.append('<grace slash="yes"/>' if n["slash"] else "<grace/>")
+                    x.append('<grace slash="yes"/>' if lead["slash"] else "<grace/>")
                 if j:
                     x.append("<chord/>")
                 alter = f'<alter>{n["alter"]}</alter>' if n["alter"] else ""
                 x.append(f'<pitch><step>{n["step"]}</step>{alter}<octave>{n["octave"]}</octave></pitch>')
                 if not e["grace"]:
-                    x.append(f'<duration>{n["dur"]}</duration>')
-                x.append(f'<voice>1</voice><type>{n["type"]}</type>' + "<dot/>" * n["dots"] + acc)
-                if n["tm"]:
-                    x.append(f'<time-modification><actual-notes>{n["tm"][0]}</actual-notes><normal-notes>{n["tm"][1]}</normal-notes></time-modification>')
+                    x.append(f'<duration>{lead["dur"]}</duration>')
+                x.append(f'<voice>1</voice><type>{lead["type"]}</type>' + "<dot/>" * lead["dots"] + acc)
+                if lead["tm"]:
+                    x.append(f'<time-modification><actual-notes>{lead["tm"][0]}</actual-notes><normal-notes>{lead["tm"][1]}</normal-notes></time-modification>')
                 if j == 0:
                     for num in sorted(b):
                         x.append(f'<beam number="{num}">{b[num]}</beam>')
@@ -132,7 +137,7 @@ def xml_of(phrase):
                 x.append("</note>")
                 parts.append("".join(x))
         if bi == len(bars) - 1:
-            if shift_on:
+            if shift_on is not None:
                 parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
             parts.append('<barline location="right"><bar-style>none</bar-style></barline>')
         parts.append("</measure>")

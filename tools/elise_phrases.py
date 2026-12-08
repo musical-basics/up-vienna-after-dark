@@ -38,7 +38,21 @@ STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 TOKEN = {"whole": "w", "half": "h", "quarter": "q", "eighth": "e", "16th": "s", "32nd": "t"}
 ALTER_NAME = {-1: "b", 0: "", 1: "#"}
 ACCIDENTAL = {-1: "flat", 0: "natural", 1: "sharp"}
+SHARP_ORDER = ["F", "C", "G", "D", "A", "E", "B"]
+FLAT_ORDER = ["B", "E", "A", "D", "G", "C", "F"]
 HANDS = {"r": "1", "l": "2"}                       # the right hand is the upper staff
+
+
+def key_sig_map(fifths):
+    """Per-step alteration implied by a key signature (fifths > 0 sharps, < 0 flats)."""
+    ks = {s: 0 for s in "CDEFGAB"}
+    if fifths > 0:
+        for s in SHARP_ORDER[:fifths]:
+            ks[s] = 1
+    elif fifths < 0:
+        for s in FLAT_ORDER[:-fifths]:
+            ks[s] = -1
+    return ks
 RANGE = {"r": (55, 127), "l": (0, 67)}            # what each hand may play in the game (config.js, hands)
 
 
@@ -166,14 +180,22 @@ def play_order(measures):
 
 
 # ------------------------------------------------------------ one hand, played --
+def _lead_rank(n):
+    d = n["dur"] if n["dur"] > 0 else 10**9
+    has_beams = 0 if n.get("beams") else 1
+    v = int(n["voice"]) if str(n.get("voice", "")).isdigit() else 99
+    return (d, has_beams, v)
+
+
 def events_of(measures, order, hand):
-    """The hand's notes in playing order, simultaneous notes as one event, rests as gaps."""
+    """The hand's notes in playing order, simultaneous notes as one event (deduplicated), rests as gaps."""
     staff, out, clock = HANDS[hand], [], 0
+    active_shift = None
     for k, (mi, pass_no) in enumerate(order):
         m = measures[mi]
         clef_now = m["clefs"][staff]
         changes = sorted([(t, c) for s, t, c in m["clef_at"] if s == staff])
-        shift_now = [x for x in m["shifts"] if x[0] == staff]
+        shift_evs = sorted([(s[1], s[2]) for s in m["shifts"] if s[0] == staff], key=lambda x: x[0])
         notes = [n for n in m["notes"] if n["staff"] == staff]
         groups = []
         for n in notes:
@@ -190,20 +212,34 @@ def events_of(measures, order, hand):
             else:
                 groups.append({"onset": n["onset"], "grace": n["grace"], "notes": [n]})
         groups.sort(key=lambda g: (g["onset"], 0 if g["grace"] else 1))
+        si = 0
         for gi, g in enumerate(groups):
+            while si < len(shift_evs) and shift_evs[si][0] <= g["onset"]:
+                typ = shift_evs[si][1]
+                active_shift = None if typ == "stop" else typ
+                si += 1
             clef = clef_now
             for t, c in changes:
                 if t <= g["onset"]:
                     clef = c
-            # a clef change that comes right before this note (between it and the last one) is drawn there
-            first = g["notes"][0]
-            ns = sorted(g["notes"], key=lambda n: n["midi"])
+            # Pick primary voice (shortest positive duration, preferring beamed voice) and deduplicate unison MIDI pitches
+            ranked = sorted(g["notes"], key=_lead_rank)
+            first = ranked[0]
+            by_midi = {}
+            for n in ranked:
+                if n["midi"] not in by_midi:
+                    by_midi[n["midi"]] = n
+            ns = sorted(by_midi.values(), key=lambda n: n["midi"])
             out.append({
                 "k": k, "mi": mi, "m": m["number"], "pass": pass_no, "onset": g["onset"], "at": clock + g["onset"],
-                "dur": max(n["dur"] for n in ns), "grace": g["grace"], "midi": [n["midi"] for n in ns], "notes": ns,
+                "dur": max(n["dur"] for n in g["notes"]), "grace": g["grace"], "midi": [n["midi"] for n in ns], "notes": ns,
                 "lead": first, "clef": clef, "divisions": m["divisions"], "fifths": m["fifths"], "length": m["length"],
-                "shift": any(s[2] in ("down", "up") and s[1] <= g["onset"] for s in shift_now),
+                "shift": active_shift,
             })
+        while si < len(shift_evs):
+            typ = shift_evs[si][1]
+            active_shift = None if typ == "stop" else typ
+            si += 1
         clock += m["length"]
     for a, b in zip(out, out[1:]):
         a["gap"] = b["at"] - (a["at"] + a["dur"]) if not b["grace"] else 0
@@ -322,40 +358,45 @@ def xml_of(phrase, hand):
     first = phrase[0]
     clef = first["clef"]
     parts = ['<?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><part-list><score-part id="P1"><part-name print-object="no">Piano</part-name></score-part></part-list><part id="P1">']
-    shift_on = False
+    shift_on = None
     for bi, bar in enumerate(bars):
         parts.append(f'<measure number="{bi + 1}">')
         if bi == 0:
             parts.append(f'<attributes><divisions>{first["divisions"]}</divisions><key><fifths>{first["fifths"]}</fifths></key><time print-object="no"><beats>3</beats><beat-type>8</beat-type></time>{clef_xml(clef)}</attributes>')
+        ks = key_sig_map(bar[0][0]["fifths"])
         state = {}
         for e, b in bar:
             if e["clef"] != clef:
                 clef = e["clef"]
                 parts.append(f"<attributes>{clef_xml(clef)}</attributes>")
-            if e["shift"] and not shift_on:
-                parts.append('<direction placement="above"><direction-type><octave-shift type="down" size="8"/></direction-type></direction>')
-                shift_on = True
-            elif shift_on and not e["shift"]:
-                parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
-                shift_on = False
+            want_shift = e["shift"]
+            if want_shift != shift_on:
+                if shift_on is not None:
+                    parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
+                if want_shift == "down":
+                    parts.append('<direction placement="above"><direction-type><octave-shift type="down" size="8"/></direction-type></direction>')
+                elif want_shift == "up":
+                    parts.append('<direction placement="below"><direction-type><octave-shift type="up" size="8"/></direction-type></direction>')
+                shift_on = want_shift
+            lead = e["lead"]
             for j, n in enumerate(e["notes"]):
                 key = (n["step"], n["octave"])
                 acc = ""
-                if state.get(key, 0) != n["alter"]:
+                if state.get(key, ks[n["step"]]) != n["alter"]:
                     acc = f'<accidental>{ACCIDENTAL[n["alter"]]}</accidental>'
-                state[key] = n["alter"]
+                    state[key] = n["alter"]
                 x = ["<note>"]
                 if e["grace"]:
-                    x.append('<grace slash="yes"/>' if n["slash"] else "<grace/>")
+                    x.append('<grace slash="yes"/>' if lead["slash"] else "<grace/>")
                 if j:
                     x.append("<chord/>")
                 alter = f'<alter>{n["alter"]}</alter>' if n["alter"] else ""
                 x.append(f'<pitch><step>{n["step"]}</step>{alter}<octave>{n["octave"]}</octave></pitch>')
                 if not e["grace"]:
-                    x.append(f'<duration>{n["dur"]}</duration>')
-                x.append(f'<voice>1</voice><type>{n["type"]}</type>' + "<dot/>" * n["dots"] + acc)
-                if n["tm"]:
-                    x.append(f'<time-modification><actual-notes>{n["tm"][0]}</actual-notes><normal-notes>{n["tm"][1]}</normal-notes></time-modification>')
+                    x.append(f'<duration>{lead["dur"]}</duration>')
+                x.append(f'<voice>1</voice><type>{lead["type"]}</type>' + "<dot/>" * lead["dots"] + acc)
+                if lead["tm"]:
+                    x.append(f'<time-modification><actual-notes>{lead["tm"][0]}</actual-notes><normal-notes>{lead["tm"][1]}</normal-notes></time-modification>')
                 if j == 0:
                     for num in sorted(b):
                         x.append(f'<beam number="{num}">{b[num]}</beam>')
@@ -370,7 +411,7 @@ def xml_of(phrase, hand):
                 x.append("</note>")
                 parts.append("".join(x))
         if bi == len(bars) - 1:
-            if shift_on:
+            if shift_on is not None:
                 parts.append('<direction><direction-type><octave-shift type="stop" size="8"/></direction-type></direction>')
             parts.append('<barline location="right"><bar-style>none</bar-style></barline>')
         parts.append("</measure>")

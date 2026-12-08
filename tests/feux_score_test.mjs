@@ -98,7 +98,7 @@ function lineOf(bars, staff) {
       const k = `${e.at}|${e.grace ? 0 : 1}`;
       if (!at.has(k)) at.set(k, { m: b.number, at: e.at, grace: e.grace, midi: [], clef: e.clef, beam: e.beam });
       const o = at.get(k);
-      o.midi.push(...e.midi);
+      for (const m of e.midi) if (!o.midi.includes(m)) o.midi.push(m);
       if (!e.rest && o.beam == null) o.beam = e.beam;
     }
     out.push(...[...at.values()].sort((a, b) => a.at - b.at || (a.grace ? -1 : 1)).map((o) => ({ ...o, rest: !o.midi.length })));
@@ -156,4 +156,38 @@ test("Feux follets: every note of every phrase is the score's, at its place, one
     }
   }
   assert.ok(checked >= 100, `checked ${checked} phrases`);
+});
+
+test("Feux follets: zero duplicate unison chords, zero mixed-duration chords, and key-signature-true accidentals across all phrases", () => {
+  const KS = { "-2": { B: -1, E: -1 }, 0: {}, 3: { F: 1, C: 1, G: 1 } };
+  for (const L of data.levels) {
+    for (const [id, p] of Object.entries(L.phrases)) {
+      for (const s of p.src) {
+        assert.equal(new Set(s.midi).size, s.midi.length, `${L.n} ${id}: no duplicate unison MIDI in bar ${s.m}`);
+      }
+      let fifths = 0;
+      for (const mm of p.xml.matchAll(/<measure\b[^>]*>([\s\S]*?)<\/measure>/g)) {
+        const kf = /<fifths>(-?\d+)<\/fifths>/.exec(mm[1]);
+        if (kf) fifths = +kf[1];
+        const ks = KS[fifths] || {};
+        const state = {};
+        let lastDt = null;
+        for (const nm of mm[1].matchAll(/<note\b[^>]*>([\s\S]*?)<\/note>/g)) {
+          const body = nm[1];
+          if (/<rest\b/.test(body)) continue;
+          const isChord = /<chord\s*\/>/.test(body);
+          const dt = `${tag(body, "duration")}|${tag(body, "type")}`;
+          if (isChord) assert.equal(dt, lastDt, `${L.n} ${id}: chord notes share one duration/type`);
+          else lastDt = dt;
+          const step = tag(body, "step"), oct = tag(body, "octave"), alter = +(tag(body, "alter") || 0);
+          const acc = tag(body, "accidental");
+          const key = `${step}${oct}`;
+          const active = key in state ? state[key] : (ks[step] || 0);
+          if (active !== alter) assert.ok(acc, `${L.n} ${id}: missing accidental on ${step}${oct} (alter=${alter}, fifths=${fifths})`);
+          else assert.equal(acc, null, `${L.n} ${id}: redundant accidental ${acc} on ${step}${oct} (fifths=${fifths})`);
+          if (acc) state[key] = alter;
+        }
+      }
+    }
+  }
 });
