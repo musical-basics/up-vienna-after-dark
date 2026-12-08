@@ -596,7 +596,7 @@ function paintMidi() {
     } else if (/denied/i.test(s.raw || "")) {
       st.textContent = s.raw;
     } else {
-      st.textContent = "No MIDI keyboard detected — plug in or click Refresh MIDI";
+      st.textContent = "No MIDI keyboard detected. Plug one in or click Refresh MIDI";
     }
   }
 }
