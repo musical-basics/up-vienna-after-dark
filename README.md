@@ -298,6 +298,12 @@ Base, and this is, of course, base level for the mana cost of the fireball."
   before. He still wins them.
 - Tests: `tests/harder_hits_test.mjs` (both factors, every blow and every boss, and the test players on 1 to 50), and
   the balance tests of 51 to 90 say what holds now.
+- (2026-12-08) The browser part of `tests/elise_play_test.mjs` keeps its player's mana full, as its rules part already
+  did. Its player (a note every 0.18 s of the game's time, no cards picked) empties his bar on level 3 and lived only if
+  a level up refilled him in the middle of it, which hung on the seeds the clock gave levels 1 and 2: he lost level 3
+  about one run in five (simulated, 62 of 300; 0 of 300 before the dearer bolt), on the commit before the title Settings
+  as well as after it. His health is still his own. The fair player of `tools/level_balance.mjs` still wins level 3 on
+  20 seeds of 20, lowest health 18% (8% at a key every 0.6 s).
 
 ## Levels 76 to 90 each have a place of their own: map 6 is the Prater and Schonbrunn (2026-12-05)
 

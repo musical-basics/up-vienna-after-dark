@@ -268,6 +268,14 @@ test("Für Elise in the browser: the forest map, levels 1 to 9 and the Music Box
           S.phase = g.phase; S.killed = g.stats.killed; S.total = g.stats.total; S.wrong = g.stats.wrong || 0;
           if (S.hands.at(-1) !== g.hand) S.hands.push(g.hand);
           if (g.phase === "won" || g.phase === "lost") return;
+          // his mana, as the rules test above keeps it: this is about the levels playing to the end in the page, not
+          // what a note costs (tests/harder_hits_test.mjs and tools/level_balance.mjs say that). Since a bolt costs 1.2
+          // (2026-12-05) this player, a note every 0.18 s of the game's time and no cards picked, empties his bar on
+          // level 3, where a note costs the whole 1.2, and then his notes fire nothing and the creatures walk up to him.
+          // He lived only if a level up filled him again in the middle of it, which hung on the experience the clock's
+          // seeds gave him on 1 and 2: he lost level 3 about one run in five (every run that came to it at level 5).
+          // His health is still his own: the creatures' blows still have to be lived through
+          g.wizard.mana = g.wizard.maxMana;
           if (G.handSwitchOpen) { if (performance.now() - G.handSwitchOpen > 450) { v.press(60, 0.7, "midi"); v.lift(60); } return; }
           // the music box throws notes along the ground: step off their line
           if (S.held != null) { if (performance.now() > S.heldTill) { v.lift(S.held); S.held = null; } return; }
