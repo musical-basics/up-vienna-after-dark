@@ -49,7 +49,13 @@ window.addEventListener("unhandledrejection", (e) => diag("info", "unhandledreje
 /* ------------------------------------------------------------ what is kept -- */
 const KEY = "vienna-after-dark-cc";
 const kept = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", fps: "on", moves: null, zoom: 1, taught: {}, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
+const clampPct = (v, fallback) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback; };
+const opt = { fire: CONFIG.fire, letters: "auto", keys: "on", fps: "on", moves: null, zoom: 1, taught: {}, master: 100, titleMusic: null, piano: 85, sfx: 70, music: 85, midi: "all", tips: [], toldCoins: false, told: {}, difficulty: "normal", control: "piano", ...kept };
+opt.master = clampPct(opt.master, 100);
+opt.music = clampPct(opt.music, 85);
+opt.titleMusic = kept.titleMusic != null ? clampPct(opt.titleMusic, opt.music) : opt.music;
+opt.piano = clampPct(opt.piano, 85);
+opt.sfx = clampPct(opt.sfx, 70);
 if (opt.fireSet !== 2) { opt.fire = CONFIG.fire; opt.fireSet = 2; }      // the default changed to each note (#2062): a charge kept from before it goes with it, once
 if (Q.get("fire") === "each" || Q.get("fire") === "charge") opt.fire = Q.get("fire");
 if (LOCAL && CONFIG.difficulty?.[Q.get("difficulty")]) opt.difficulty = Q.get("difficulty");
@@ -140,13 +146,72 @@ const levelOf = (n) => CONFIG.levels.find((l) => l.n === n) || (CONFIG.stops || 
 const nextOf = (n) => CONFIG.levels.find((l) => l.n > n) || null;
 
 /* ------------------------------------------------------------------- sound -- */
+const VOL_ON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const VOL_OFF_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4.5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const mutePrev = {};
+const galopScreen = () => /^(title|shop|map|wizards)$/.test(G.screen) || (G.screen === "pause" && (G.pauseState.from === "shop" || G.pauseState.from === "title"));
+const galopVol = () => 0.42 * (opt.titleMusic / 85) ** 1.2 * (opt.master / 100);
+function syncGalopVolume({ immediate = false } = {}) {
+  if (galopTo > 0 || (galopScreen() && G.pressed)) {
+    galopTo = clamp(galopVol());
+    if (galopTo > 0 && galop.paused && G.pressed) galop.play().catch(() => {});
+    if (immediate) galop.volume = galopTo;
+  }
+}
+const AUDIO_CHANNELS = {
+  master:     { slider: "vol-master",      out: "vol-master-n",      def: 100, apply: (v, opts) => { audio.setMaster(v / 100); syncGalopVolume(opts); } },
+  titleMusic: { slider: "vol-title-music", out: "vol-title-music-n", def: 85,  apply: (_v, opts) => { syncGalopVolume(opts); } },
+  music:      { slider: "vol-music",       out: "vol-music-n",       def: 85,  apply: (v) => { music.setVolume(v / 100); if ($("title-vol-music")) $("title-vol-music").value = v; } },
+  piano:      { slider: "vol-piano",       out: "vol-piano-n",       def: 85,  apply: (v) => { audio.setMix("player", (v / 100) * 1.15); } },
+  sfx:        { slider: "vol-sfx",         out: "vol-sfx-n",         def: 70,  apply: (v) => { sfx.setVolume(v / 100); } },
+};
+function paintVolumeControls() {
+  for (const [key, ch] of Object.entries(AUDIO_CHANNELS)) {
+    const val = opt[key];
+    const sl = $(ch.slider), out = $(ch.out), btn = document.querySelector(`.vol-mute[data-mute="${key}"]`);
+    if (sl) sl.value = val;
+    if (out) out.textContent = `${val}%`;
+    if (btn) {
+      const muted = val === 0;
+      const keyState = muted ? "1" : "0";
+      btn.classList.toggle("muted", muted);
+      btn.setAttribute("aria-pressed", muted ? "true" : "false");
+      if (btn.dataset.muted !== keyState) {
+        btn.dataset.muted = keyState;
+        btn.innerHTML = muted ? VOL_OFF_SVG : VOL_ON_SVG;
+      }
+    }
+  }
+  if ($("title-vol-music")) $("title-vol-music").value = opt.music;
+}
+function setChannelVolume(key, val, { immediate = false, persist = true } = {}) {
+  const ch = AUDIO_CHANNELS[key];
+  if (!ch) return;
+  opt[key] = clampPct(val, ch.def);
+  if (opt[key] > 0) mutePrev[key] = opt[key];
+  ch.apply(opt[key], { immediate });
+  paintVolumeControls();
+  if (persist) save();
+}
+function toggleChannelMute(key) {
+  const ch = AUDIO_CHANNELS[key];
+  if (!ch) return;
+  if (opt[key] > 0) {
+    mutePrev[key] = opt[key];
+    setChannelVolume(key, 0, { immediate: true });
+  } else {
+    setChannelVolume(key, mutePrev[key] || ch.def, { immediate: true });
+  }
+}
+function applyAllAudio() {
+  for (const [key, ch] of Object.entries(AUDIO_CHANNELS)) ch.apply(opt[key], { immediate: false });
+  paintVolumeControls();
+}
 let soundBlocked = false;
 function soundOn(real) {
   audio.ensure();
   if (real) audio.resume();
-  audio.setMix("player", (opt.piano / 100) * 1.15);
-  sfx.setVolume(opt.sfx / 100);
-  music.setVolume(opt.music / 100);
+  applyAllAudio();
   soundBlocked = audio.ctx.state !== "running";
   if (soundBlocked) audio.ctx.resume?.().then(() => { soundBlocked = audio.ctx.state !== "running"; hint(); }).catch(() => {});
   hint();
@@ -156,10 +221,9 @@ function firstPress(real) {
   soundOn(real);
   if (!real || G.pressed) return;
   G.pressed = true;
-  if (G.screen === "title") startGalop();
+  if (G.screen === "title" || (G.screen === "pause" && G.pauseState.from === "title")) startGalop();
   else if (G.screen === "play") music.play(levelOf(G.level)?.music || null);
 }
-const galopVol = () => 0.42 * (opt.music / 85) ** 1.2;
 function startGalop() { if (!G.pressed) return; galopTo = clamp(galopVol()); galop.play().catch(() => {}); }
 function stopGalop() { galopTo = 0; }
 addEventListener("pointerdown", () => firstPress(true), true);
@@ -225,6 +289,7 @@ const input = createInput({
   },
   commandUp: (code) => { if (code === "KeyQ" && G.game) { core.throwGrenade(G.game, opt.control === "mouse" && G.mouse.active ? { x: G.mouse.ax, z: G.mouse.az } : null); unlit(G.game.H.grenade); handle(); } },
   status: () => paintMidi(),
+  midiActivity: (ev) => onMidiActivity(ev),
 });
 
 // every menu from the piano alone (nav.js): the moving keys of both hands, middle C, and the two menu keys
@@ -341,6 +406,13 @@ function press(p, v, from) {
     if (p === 60 && since > 350) { nav.press(); }
     return;
   }
+  // Settings opened from Title: let MIDI (or computer piano keys) audition the piano & live MIDI tester without navigating away
+  if (G.screen === "pause" && G.pauseState.from === "title") {
+    audio.noteOn(p, v);
+    G.down.set(p, true);
+    if (from !== "midi") flashMidiNote(nameOf(p), "Keyboard", true);
+    return;
+  }
   // a menu
   if (menu()) {
     if (G.screen === "title" && from === "midi" && !G.pressed) startGalop();
@@ -406,6 +478,7 @@ function hintTo(p) {
 /* ------------------------------------------------------------------ screens -- */
 function syncScreens() {
   const pausedFromShop = G.screen === "pause" && G.pauseState.from === "shop";
+  const pausedFromTitle = G.screen === "pause" && G.pauseState.from === "title";
   const confirmingExit = G.screen === "pause" && G.pauseState.confirmExit;
   body.dataset.screen = G.screen;
   body.dataset.pauseFrom = G.screen === "pause" ? (G.pauseState.from || "play") : "";
@@ -413,6 +486,7 @@ function syncScreens() {
   for (const s of document.querySelectorAll(".screen")) {
     const visible = s.id === G.screen
       || (pausedFromShop && s.id === "shop")
+      || (pausedFromTitle && s.id === "title")
       || (confirmingExit && s.id === "confirm-exit")
       || (!!G.handSwitchOpen && s.id === "hand-switch")
       || (!!G.treasure && s.id === "treasure");
@@ -476,15 +550,55 @@ function paintTitle() {
   if ($("title-opt-difficulty")) seg($("title-opt-difficulty"), opt.difficulty);
   paintMidi();
 }
+let midiFlashTimer = null;
+function flashMidiNote(noteLabel, deviceName = "", accepted = true) {
+  const pill = $("midi-test-note");
+  if (!pill) return;
+  clearTimeout(midiFlashTimer);
+  pill.textContent = accepted
+    ? (deviceName ? `${noteLabel} · ${deviceName}` : noteLabel)
+    : `Ignored: ${noteLabel}${deviceName ? ` (${deviceName})` : ""}`;
+  pill.classList.remove("flash", "ignored");
+  void pill.offsetWidth;
+  pill.classList.add(accepted ? "flash" : "ignored");
+  midiFlashTimer = setTimeout(() => {
+    pill.classList.remove("flash", "ignored");
+  }, 1100);
+}
+function onMidiActivity({ name, pitch, accepted }) {
+  flashMidiNote(nameOf(pitch), name, accepted);
+}
 function paintMidi() {
   const s = input.status;
+  const devices = s.devices || [];
   $("midi-line").textContent = s.ok ? s.text : "";
   if (G.screen === "title" && CONFIG.levels.length) $("play-key").textContent = opt.control === "mouse" ? "Keyboard + Mouse" : s.ok ? "or press middle C" : "";
   const sel = $("opt-midi");
-  sel.innerHTML = `<option value="all">Every input</option>` + (s.devices || []).map((d) => `<option value="${d.id}">${d.name.replace(/</g, "&lt;")}</option>`).join("");
+  const hasSaved = opt.midi === "all" || devices.some((d) => d.id === opt.midi);
+  sel.innerHTML = `<option value="all">All MIDI inputs</option>`
+    + devices.map((d) => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("")
+    + (!hasSaved ? `<option value="${esc(opt.midi)}">Saved device (not connected)</option>` : "");
   sel.value = opt.midi;
-  if (sel.value !== opt.midi) sel.value = "all";
-  $("opt-midi-row").hidden = !(s.devices || []).length;
+  $("opt-midi-row").hidden = false;
+  if ($("btn-midi-bt")) $("btn-midi-bt").hidden = !input.midi.btMode;
+  const dot = $("midi-test-dot"), st = $("midi-test-status");
+  if (dot && st) {
+    dot.classList.toggle("ok", !!s.ok);
+    dot.classList.toggle("warn", !s.ok && !s.unsupported);
+    if (s.ok) {
+      st.textContent = opt.midi === "all" && devices.length > 1
+        ? `Connected: All MIDI inputs (${devices.length} devices)`
+        : `Connected: ${s.text}`;
+    } else if (s.unsupported) {
+      st.textContent = "Web MIDI not supported in this browser";
+    } else if (devices.length) {
+      st.textContent = `Selected input disconnected (${devices.length} other available)`;
+    } else if (/denied/i.test(s.raw || "")) {
+      st.textContent = s.raw;
+    } else {
+      st.textContent = "No MIDI keyboard detected — plug in or click Refresh MIDI";
+    }
+  }
 }
 
 // the title's street: the wizard, and who is coming
@@ -648,8 +762,9 @@ function beginLevel(level, opts = {}) {
 // the two looks that were not chosen know only the first five
 const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy", tollknight: "bigmummy", serpent: "bigmummy" };
 function pause(nextPause) {
-  if (G.screen !== "play" && G.screen !== "shop") return;
+  if (G.screen !== "play" && G.screen !== "shop" && G.screen !== "title") return;
   if (G.screen === "shop") G.shopAt = nav.at;                                         // the settings over the shop: back to where he was
+  if (G.screen === "title") { G.titleAt = nav.at; input.connect(); }
   G.pauseState = nextPause || { from: G.screen, confirmExit: false };
   letEverythingGo();
   show("pause");
@@ -661,6 +776,7 @@ function resume(next) {
   G.pauseState = step.pause;
   show(step.targetScreen);
   if (step.targetScreen === "shop") { nav.refresh(G.shopAt || $("sh-out")); G.shopAt = null; }
+  else if (step.targetScreen === "title") { paintTitle(); nav.refresh(G.titleAt || $("btn-play")); G.titleAt = null; }
   G.last = performance.now();
 }
 function openConfirmExit(nextPause) {
@@ -688,14 +804,18 @@ function exitGame() {
   location.assign("/");
 }
 function paintPause() {
+  const from = G.pauseState.from;
+  const isTitle = from === "title";
   if ($("opt-control")) seg($("opt-control"), opt.control);
   if ($("opt-difficulty")) seg($("opt-difficulty"), opt.difficulty);
   seg($("opt-fire"), opt.fire); seg($("opt-letters"), opt.letters); seg($("opt-keys"), opt.keys); seg($("opt-fps"), opt.fps === "off" ? "off" : "on");
-  $("vol-piano").value = opt.piano; $("vol-sfx").value = opt.sfx; $("vol-music").value = opt.music;
+  paintVolumeControls();
   paintMoves($("opt-moves"), (levelOf(G.level) || CONFIG.levels[0]).hand);
   $("opt-zoom").value = Math.round(opt.zoom * 100); $("zoom-n").textContent = opt.zoom > 1 ? `${opt.zoom.toFixed(2).replace(/0$/, "")} times out` : "near";
-  $("btn-restart").hidden = G.pauseState.from === "shop";
-  $("pause-head").textContent = G.pauseState.from === "shop" ? "Settings" : "Paused";    // nothing is paused in the shop
+  $("btn-restart").hidden = from !== "play";
+  if ($("pause-links")) $("pause-links").hidden = isTitle;
+  $("pause-head").textContent = from === "play" ? "Paused" : "Settings";              // nothing is paused on the title or in the shop
+  $("btn-resume").textContent = isTitle ? "Done" : "Go on";
   nav.refresh();
   $("opt-teach").textContent = "Show them";
   paintMidi();
@@ -1041,8 +1161,9 @@ function guardFrame(tag, fn) {
 }
 let lastDiagSize = "";
 function size() {
-  const W = Math.max(1, innerWidth || 1280), H_ = Math.max(1, innerHeight || 720), minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach") ? 1.22 : 1;   // the title stands closer
-  const inPlayLook = G.screen === "pause" && G.pauseState.from !== "shop";
+  const pausedFromTitle = G.screen === "pause" && G.pauseState.from === "title";
+  const W = Math.max(1, innerWidth || 1280), H_ = Math.max(1, innerHeight || 720), minH = 700, near = !G.game && (G.screen === "title" || G.screen === "teach" || pausedFromTitle) ? 1.22 : 1;   // the title stands closer
+  const inPlayLook = G.screen === "pause" && G.pauseState.from === "play";
   // held upright, a phone sees less of the street, nearer, so the street is not a thin strip along the bottom
   const playLook = /^(play|result|cards|ghost)$/.test(G.screen) || inPlayLook, up = UPRIGHT.matches;
   const zoom = playLook ? opt.zoom * (up ? CONFIG.look.upright / CONFIG.screen.width : 1) : 1, S = (Math.min(W / 1440, H_ / minH) * near) / zoom;
@@ -1073,7 +1194,7 @@ function size() {
 addEventListener("resize", size);
 function setZoom(v) { const z = Math.min(CONFIG.zoom.most, Math.max(1, v)); if (Math.abs(z - opt.zoom) < 1e-4) return; opt.zoom = z; save(); size(); if (G.screen === "pause") paintPause(); }
 // the wheel, and two fingers (a trackpad's pinch comes as a wheel with the control key)
-addEventListener("wheel", (e) => { if (!(G.screen === "play" || (G.screen === "pause" && G.pauseState.from !== "shop")) || e.target.closest?.(".panel")) return; e.preventDefault(); setZoom(opt.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0012))); }, { passive: false });
+addEventListener("wheel", (e) => { if (!(G.screen === "play" || (G.screen === "pause" && G.pauseState.from === "play")) || e.target.closest?.(".panel")) return; e.preventDefault(); setZoom(opt.zoom * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.006 : 0.0012))); }, { passive: false });
 let pinch = null;
 const gap = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", (e) => { pinch = e.touches.length === 2 && G.screen === "play" && !e.target.closest?.("#keys") ? { d: gap(e), z: opt.zoom } : null; }, { passive: true });
@@ -1521,6 +1642,20 @@ $("btn-street").onclick = () => toStreetMap(G.pauseState.from === "shop");
 $("sh-exit").onclick = () => { G.shopDue = false; G.todoFirst = !G.loose && !!camp.nextTodo(run); saveRun(); toStreetMap(true); };
 $("sh-title").onclick = () => { UI.clearShop(); saveRun(); save(); toTitle(); };
 $("sh-settings").onclick = () => { nav.set($("sh-settings"), true); pause(); for (const el of [$("pause"), $("pause").querySelector(".panel")]) el.scrollTop = 0; };   // from its top on a phone
+$("btn-title-settings").onclick = () => { firstPress(true); nav.set($("btn-title-settings"), true); pause({ from: "title", confirmExit: false }); for (const el of [$("pause"), $("pause").querySelector(".panel")]) el.scrollTop = 0; };
+$("btn-pause-close").onclick = () => resume();
+$("pause").addEventListener("click", (e) => { if (e.target === $("pause") && !G.pauseState.confirmExit) resume(); });
+$("btn-midi-refresh").onclick = async () => {
+  firstPress(true);
+  if ($("midi-test-status")) $("midi-test-status").textContent = "Scanning MIDI devices…";
+  await input.refresh();
+  input.select(opt.midi);
+  paintMidi();
+};
+$("btn-midi-bt").onclick = () => {
+  firstPress(true);
+  input.midi.pairBluetooth().then(() => paintMidi()).catch(() => {});
+};
 $("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
 $("rc-go").onclick = () => UI.goRecruit();
 $("gw-go").onclick = () => UI.goGhost();
@@ -1748,25 +1883,19 @@ $("game").addEventListener("pointerdown", (e) => {
   core.fireAimed(G.game, pt?.x ?? null, pt?.z ?? null, pt?.h ?? null);
   handle();
 });
-const galopScreen = () => /^(title|shop|map|wizards)$/.test(G.screen) || (G.screen === "pause" && G.pauseState.from === "shop");
-function setMusicVolume(val, { immediate = false } = {}) {
-  opt.music = Math.max(0, Math.min(100, Math.round(+val || 0)));
-  music.setVolume(opt.music / 100);
-  if (galopTo > 0 || (galopScreen() && G.pressed)) {
-    galopTo = clamp(galopVol());
-    if (galopTo > 0 && galop.paused && G.pressed) galop.play().catch(() => {});
-    if (immediate) galop.volume = galopTo;
-  }
-  $("vol-music").value = opt.music;
-  if ($("title-vol-music")) $("title-vol-music").value = opt.music;
-  save();
+for (const [key, ch] of Object.entries(AUDIO_CHANNELS)) {
+  const sl = $(ch.slider);
+  if (sl) sl.oninput = (e) => setChannelVolume(key, e.target.value, { immediate: true });
 }
-$("vol-piano").oninput = (e) => { opt.piano = +e.target.value; audio.setMix("player", (opt.piano / 100) * 1.15); save(); };
-$("vol-sfx").oninput = (e) => { opt.sfx = +e.target.value; sfx.setVolume(opt.sfx / 100); save(); };
-$("vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true });
-if ($("title-vol-music")) $("title-vol-music").oninput = (e) => setMusicVolume(e.target.value, { immediate: true });
-$("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); };
-document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if (G.screen === "title" && galopTo) galop.play().catch(() => {}); });
+for (const btn of document.querySelectorAll(".vol-mute[data-mute]")) {
+  btn.onclick = () => { firstPress(true); toggleChannelMute(btn.dataset.mute); };
+}
+if ($("title-vol-music")) $("title-vol-music").oninput = (e) => {
+  setChannelVolume("music", e.target.value, { immediate: true, persist: false });
+  setChannelVolume("titleMusic", e.target.value, { immediate: true, persist: true });
+};
+$("opt-midi").onchange = (e) => { opt.midi = e.target.value; input.select(opt.midi); save(); paintMidi(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && G.screen === "play") pause(); if (document.hidden) galop.pause(); else if ((G.screen === "title" || (G.screen === "pause" && G.pauseState.from === "title")) && galopTo) galop.play().catch(() => {}); });
 
 // The domain's 30-minute play clock (play-clock.js; on this game's own address nothing is counted or asked).
 // Only a level being played counts. Everything else the player does in the game is "hold": the clock does not
@@ -1820,6 +1949,7 @@ $("title-opt-campaign").innerHTML = Object.values(CAMPAIGNS).map((c) => `<button
   setMoves(opt.moves.r, "r"); setMoves(opt.moves.l, "l");
   setControl(opt.control);
   setDifficulty(opt.difficulty);
+  applyAllAudio();
   if (canOpenAsked) {
     const L = levelOf(G.level);
     G.place = L.place;
@@ -1835,7 +1965,7 @@ $("title-opt-campaign").innerHTML = Object.values(CAMPAIGNS).map((c) => `<button
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);
   if (LOCAL) window.__vad = {
-    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, saves, account, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty,
+    G, core, camp, con, UI, nav, setZoom, CONFIG, opt, audio, input, go, proceed, get run() { return run; }, set run(v) { run = v; saveRun(); }, saves, account, sfx, play, setArt, pause, resume, toTitle, press, lift, music, galop, nextTip, toast, setControl, setDifficulty, setChannelVolume, toggleChannelMute, paintMidi,
     get campaign() { return CAMPAIGN; }, useCampaign, forest, maps: pieceMaps,
     setFire(v) { opt.fire = v; if (G.game) G.game.fire = v; },
     get ready() { return true; },

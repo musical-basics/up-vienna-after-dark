@@ -6,7 +6,7 @@
 <title>Vienna After Dark</title>
 <meta name="description" content="Vienna is attacked at night. You are a wizard whose staff is a keytar: play the notes over the enemies' heads and fireballs fly.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1030'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23ffeeb8'/%3E%3Cpath d='M6 27l7-17 4 2-6 16z' fill='%23ff8a3d'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="game.css?v=20261203a">
+<link rel="stylesheet" href="game.css?v=20261208a">
 </head>
 <body data-art="3" data-screen="load">
 <div id="game">
@@ -44,6 +44,10 @@
 
   <section id="title" class="screen">
     <a class="back-link" href="/" title="Back to Ultimate Pianist" aria-label="Back to Ultimate Pianist" onkeydown="if(event.key==='Enter')event.stopPropagation()">‹<span class="long"> Back to Ultimate Pianist</span></a>
+    <button type="button" id="btn-title-settings" class="title-settings-btn" title="Settings — MIDI input & volume" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span>Settings</span>
+    </button>
     <div class="panel">
       <h1><span>Vienna</span><em>After Dark</em></h1>
       <p class="tag" id="title-tag">The city is asleep. Something is walking in from the fields.</p>
@@ -76,24 +80,84 @@
     </div>
   </section>
 
-  <section id="pause" class="screen dim">
+  <section id="pause" class="screen dim" role="dialog" aria-modal="true" aria-labelledby="pause-head">
     <div class="panel">
-      <h2 id="pause-head">Paused</h2>
+      <div class="pause-top">
+        <h2 id="pause-head">Paused</h2>
+        <button type="button" id="btn-pause-close" class="pause-close" aria-label="Close settings" title="Close (Esc)">✕</button>
+      </div>
       <div class="opts">
+        <h3 class="opt-group-h">MIDI &amp; Controls</h3>
+        <div class="opt opt-midi-wrap" id="opt-midi-row">
+          <span class="lab">MIDI input</span>
+          <div class="midi-controls">
+            <select id="opt-midi" aria-label="MIDI input device"><option value="all">All MIDI inputs</option></select>
+            <button type="button" id="btn-midi-refresh" class="opt-btn" title="Scan for MIDI keyboards">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Refresh MIDI</span>
+            </button>
+            <button type="button" id="btn-midi-bt" class="opt-btn" hidden>Bluetooth</button>
+          </div>
+          <div class="midi-status-bar" id="midi-test-bar">
+            <span class="midi-dot" id="midi-test-dot" aria-hidden="true"></span>
+            <span class="midi-status-text" id="midi-test-status">Checking MIDI…</span>
+            <span class="midi-note-pill" id="midi-test-note" aria-live="polite">Press a key to test</span>
+          </div>
+        </div>
         <div class="opt"><span class="lab">Controls</span><span class="seg" id="opt-control"><button type="button" data-v="piano">Piano<small>play notes to fire</small></button><button type="button" data-v="mouse">Keyboard + Mouse<small>WASD, aim &amp; click</small></button></span></div>
         <div class="opt"><span class="lab">Difficulty</span><span class="seg" id="opt-difficulty"><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard<small>2x enemy speed &amp; damage</small></button></span></div>
-        <div class="opt"><span class="lab">View</span><input type="range" id="opt-zoom" min="100" max="150" data-step="5"><output id="zoom-n"></output></div>
+        <div class="opt"><span class="lab">Moving keys</span><span class="seg" id="opt-moves"><button type="button" data-v="c"></button><button type="button" data-v="b"></button></span><button type="button" id="opt-teach" class="link"></button></div>
         <div class="opt"><span class="lab">Firing</span><span class="seg" id="opt-fire"><button type="button" data-v="charge">Charge<small>all at the last note</small></button><button type="button" data-v="each">Each note<small>one by one</small></button></span></div>
+
+        <h3 class="opt-group-h">Audio &amp; Volume</h3>
+        <div class="opt opt-vol">
+          <label for="vol-master" class="lab">Master</label>
+          <div class="vol-ctrl">
+            <button type="button" class="vol-mute" data-mute="master" aria-label="Mute master volume" title="Mute / Unmute"></button>
+            <input type="range" id="vol-master" min="0" max="100" aria-label="Master volume">
+            <output id="vol-master-n" class="vol-num">100%</output>
+          </div>
+        </div>
+        <div class="opt opt-vol">
+          <label for="vol-title-music" class="lab">Title music</label>
+          <div class="vol-ctrl">
+            <button type="button" class="vol-mute" data-mute="titleMusic" aria-label="Mute title music" title="Mute / Unmute"></button>
+            <input type="range" id="vol-title-music" min="0" max="100" aria-label="Title music volume">
+            <output id="vol-title-music-n" class="vol-num">85%</output>
+          </div>
+        </div>
+        <div class="opt opt-vol">
+          <label for="vol-music" class="lab">In-game music</label>
+          <div class="vol-ctrl">
+            <button type="button" class="vol-mute" data-mute="music" aria-label="Mute in-game music" title="Mute / Unmute"></button>
+            <input type="range" id="vol-music" min="0" max="100" aria-label="In-game music volume">
+            <output id="vol-music-n" class="vol-num">85%</output>
+          </div>
+        </div>
+        <div class="opt opt-vol">
+          <label for="vol-piano" class="lab">Piano sound</label>
+          <div class="vol-ctrl">
+            <button type="button" class="vol-mute" data-mute="piano" aria-label="Mute piano sound" title="Mute / Unmute"></button>
+            <input type="range" id="vol-piano" min="0" max="100" aria-label="Piano volume">
+            <output id="vol-piano-n" class="vol-num">85%</output>
+          </div>
+        </div>
+        <div class="opt opt-vol">
+          <label for="vol-sfx" class="lab">Effects &amp; voices</label>
+          <div class="vol-ctrl">
+            <button type="button" class="vol-mute" data-mute="sfx" aria-label="Mute sound effects" title="Mute / Unmute"></button>
+            <input type="range" id="vol-sfx" min="0" max="100" aria-label="Sound effects volume">
+            <output id="vol-sfx-n" class="vol-num">70%</output>
+          </div>
+        </div>
+
+        <h3 class="opt-group-h">Display</h3>
+        <div class="opt"><span class="lab">View</span><input type="range" id="opt-zoom" min="100" max="150" data-step="5"><output id="zoom-n"></output></div>
         <div class="opt"><span class="lab">Letter names</span><span class="seg" id="opt-letters"><button type="button" data-v="auto">In level 1</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
         <div class="opt"><span class="lab">On-screen keys</span><span class="seg" id="opt-keys"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span></div>
         <div class="opt"><span class="lab">Frame rate</span><span class="seg" id="opt-fps"><button type="button" data-v="on">On<small>top right</small></button><button type="button" data-v="off">Off</button></span></div>
-        <div class="opt"><span class="lab">Piano</span><input type="range" id="vol-piano" min="0" max="100"></div>
-        <div class="opt"><span class="lab">Music</span><input type="range" id="vol-music" min="0" max="100"></div>
-        <div class="opt"><span class="lab">Effects</span><input type="range" id="vol-sfx" min="0" max="100"></div>
-        <div class="opt"><span class="lab">Moving keys</span><span class="seg" id="opt-moves"><button type="button" data-v="c"></button><button type="button" data-v="b"></button></span><button type="button" id="opt-teach" class="link"></button></div>
-        <div class="opt" id="opt-midi-row"><span class="lab">MIDI input</span><select id="opt-midi"></select></div>
       </div>
-      <div class="go two"><span><button type="button" id="btn-restart" class="link">Start the level again</button><button type="button" id="btn-street" class="link">Street map</button><button type="button" id="btn-quit" class="link">Title</button><a class="link" href="/">Ultimate Pianist</a></span><button type="button" id="btn-resume" class="big small">Go on</button></div>
+      <div class="go two"><span id="pause-links"><button type="button" id="btn-restart" class="link">Start the level again</button><button type="button" id="btn-street" class="link">Street map</button><button type="button" id="btn-quit" class="link">Title</button><a class="link" href="/">Ultimate Pianist</a></span><button type="button" id="btn-resume" class="big small">Go on</button></div>
     </div>
   </section>
 
@@ -248,6 +312,6 @@ addEventListener("error", function (e) {
   if (box && !box.classList.contains("gone")) window.vadBootFailed(e.error || e.message);
 });
 </script>
-<script type="module" src="js/game.js?v=20261203c" onerror="vadBootFailed('A part of the game did not download.')"></script>
+<script type="module" src="js/game.js?v=20261208a" onerror="vadBootFailed('A part of the game did not download.')"></script>
 </body>
 </html>

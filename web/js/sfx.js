@@ -156,6 +156,8 @@ export function createSfx(audio) {
     unplugWhenDone([o], p);
   }
   const S = {
+    get volume() { return vol; },
+    get gain() { return out ? out.gain.value : SFX * vol; },
     setVolume(v) { vol = v; if (out) out.gain.value = SFX * vol; },
     gather(i = 0) { air({ f0: 2600 + i * 260, f1: 5200 + i * 300, q: 5, peak: 0.42, a: 0.02, d: 0.16 }); },
     fire(i = 0, pan = 0) {

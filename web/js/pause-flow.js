@@ -47,7 +47,7 @@ export function transitionOnBack(ctx) {
 export function transitionOnResume(pause) {
   return {
     action: "resume",
-    targetScreen: pause.from === "shop" ? "shop" : "play",
+    targetScreen: pause.from || "play",
     pause: createPauseState(),
   };
 }

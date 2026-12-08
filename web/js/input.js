@@ -49,9 +49,24 @@ export function createInput(on) {
   midi.onNoteOn = (p, v) => on.down(p, v, "midi");
   midi.onNoteOff = (p) => on.up(p, "midi");
   midi.onPedal = (d) => on.pedal?.(d);
+  midi.onActivity = (id, pitch, velocity, accepted) => {
+    const dev = midi.allInputs.find((i) => i.id === id);
+    on.midiActivity?.({ id, name: dev?.name || "MIDI", pitch, velocity, accepted });
+  };
   midi.onStatus = (text, ok) => {
     const n = midi.allInputs?.length || 0;
-    status = { ...status, ok, text: ok ? (n === 1 ? midi.allInputs[0].name : `${n} MIDI inputs`) : n ? "Chosen MIDI input is not connected" : "No MIDI keyboard found" };
+    const unsupported = !navigator.requestMIDIAccess && !midi.btMode;
+    const active = midi._active || [];
+    const label = ok
+      ? (active.length === 1 ? active[0] : `${active.length} MIDI inputs`)
+      : unsupported
+        ? "Web MIDI not supported in this browser"
+        : n
+          ? "Chosen MIDI input is not connected"
+          : /denied/i.test(text || "")
+            ? text
+            : "No MIDI keyboard found";
+    status = { ...status, ok, unsupported, text: label, raw: text || "" };
     on.status?.(status);
   };
   midi.onDevices = (devices) => { status = { ...status, devices }; on.status?.(status); };
@@ -61,6 +76,8 @@ export function createInput(on) {
     get midi() { return midi; },
     // ask for MIDI (Chrome shows its own question the first time)
     async connect() { if (live) return; live = true; await midi.init().catch(() => {}); },
+    // force a fresh scan / reconnect (e.g. from Settings -> Refresh MIDI)
+    async refresh() { live = true; await midi.refresh().catch(() => {}); },
     // connect only if that cannot raise a question
     async quiet() { try { const s = await navigator.permissions.query({ name: "midi" }); if (s.state === "granted") await this.connect(); } catch { /* not a Chromium browser */ } },
     select(id) { midi.select(id); },

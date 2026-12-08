@@ -71,6 +71,8 @@ export function createMusic(audio, M) {
   }
   const api = {
     get playing() { return cur ? cur.url : null; },
+    get volume() { return vol; },
+    get busGain() { return bus ? bus.gain.value : curve(vol); },
     get info() { return cur ? { url: cur.url, gain: cur.level, from: cur.piece.from, to: cur.piece.to, cross: cross(cur.piece, M), passes: cur.passes.length, dip: dip.gain.value, bus: bus.gain.value } : null; },
     setVolume(v) { vol = v; if (bus) bus.gain.setTargetAtTime(curve(v), ctx().currentTime, 0.05); },
     // url or null. Comes in, and what was playing goes out, over M.fade seconds

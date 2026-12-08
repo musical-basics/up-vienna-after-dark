@@ -63,6 +63,8 @@ export const midi = {
   _inputs: [],
   _ble: [],    // Bluetooth inputs, shaped like Web MIDI ones ({id, name})
   _active: [], // names of the inputs currently feeding the game
+  _access: null,
+  _bleInitialized: false,
   _pendingOff: new Map(), // pitch -> {t, timer} for a briefly-held note-off
   _pedalDown: false,
   _ucDown: false,
@@ -100,7 +102,8 @@ export const midi = {
   },
 
   _initBle() {
-    if (!bleMidi.supported) return;
+    if (!bleMidi.supported || this._bleInitialized) return;
+    this._bleInitialized = true;
     bleMidi.onDevices = () => this._syncBle();
     bleMidi.onMessage = (id, bytes, timeStamp) => {
       const use = this.selectedId === "all" || id === this.selectedId;
@@ -120,10 +123,13 @@ export const midi = {
       // the microphone and the on-screen keys both work fine. The mobile UI
       // leads with those instead; see NO_MIDI_MOBILE in main.js.
       if (!isMobile()) this._status("Web MIDI not supported. Use Chrome or Edge", false);
+      this.onDevices?.(this.allInputs.map((i) => ({ id: i.id, name: i.name })));
       return;
     }
     try {
+      if (this._access) this._access.onstatechange = null;
       const access = await navigator.requestMIDIAccess({ sysex: false });
+      this._access = access;
       const update = () => {
         this._inputs = listInputs(access.inputs);
         this._wire();
@@ -135,6 +141,7 @@ export const midi = {
       // drop any previously-enumerated devices — they are no longer reachable,
       // and leaving them cached makes the UI claim a keyboard is still connected
       this._inputs = [];
+      this._access = null;
       this.deviceName = null;
       // status first: listeners paint from the failure reason it reports
       this._status("MIDI access denied: " + err.message, false);
@@ -142,6 +149,10 @@ export const midi = {
       // a denied permission — don't report it gone
       this.onDevices?.(this._ble.map((i) => ({ id: i.id, name: i.name })));
     }
+  },
+
+  async refresh() {
+    return this.init();
   },
 
   select(id) {
@@ -197,7 +208,7 @@ export const midi = {
   _message(e, use, id) {
     const [status, d1, d2] = e.data;
     const cmd = status & 0xf0;
-    if (cmd === 0x90 && d2 > 0) this.onActivity?.(id);
+    if (cmd === 0x90 && d2 > 0) this.onActivity?.(id, d1, d2 / 127, use);
     if (!use) return;
     if (cmd === 0x90 && d2 > 0) {
       const pend = this._pendingOff.get(d1);
