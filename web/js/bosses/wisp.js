@@ -9,7 +9,7 @@
 // Pure, like core.js; boss.js calls in here, game.js asks it for its words and sounds. Its pictures: art/toys-marsh-bosses.js.
 import { say, clamp, alive, gainNotes, spawnOne, widthOf } from "../core.js";
 import * as box from "./music-box.js";
-import { warn, unwarn, strike, grown, rate } from "./kit.js";
+import { warn, unwarn, strike, grown, rate, bossArena } from "./kit.js";
 
 export const KINDS = ["lantern", "candle", "wheel", "queen", "greatwisp"];
 const C_ = (g, e) => g.cfg.boss[e.kind];
@@ -17,7 +17,7 @@ const F_ = (g, e) => C_(g, e).phases[e.boss.phase - 1];
 
 export function start(g, e) {
   const F = C_(g, e).phases[0];
-  return { ...box.start(g, e), warn: [], drops: [], dropIn: F.drops ? F.drops.first : Infinity, blinkIn: F.blink ? F.blink.every : Infinity, gone: -1, callIn: F.calls ? F.calls.first : Infinity, called: 0 };
+  return { ...box.start(g, e), side: 1, warn: [], drops: [], dropIn: F.drops ? F.drops.first : Infinity, blinkIn: F.blink ? F.blink.every : Infinity, gone: -1, callIn: F.calls ? F.calls.first : Infinity, called: 0 };
 }
 // it drifts in over the water from the far side, stops, and brightens
 export function enter(g, e, h) { return box.enter(g, e, h); }
@@ -30,7 +30,7 @@ export function rage(g, e, h) {
   B.dropIn = F.drops ? F.drops.first : Infinity;
   B.blinkIn = F.blink ? F.blink.every * 0.6 : Infinity;
   B.callIn = F.calls ? F.calls.first : Infinity;
-  B.gone = -1; B.ghost = 0;
+  B.gone = -1; B.ghost = 0; B.side = 1;
 }
 
 export function fight(g, e, h, F) {
@@ -83,10 +83,12 @@ function out(g, e, h, K) {
   B.gone -= h * rate(g);
   e.vx = 0;
   if (B.gone > 0) return;
-  // lit again: the other side of him, as far as it likes to keep, on the street
-  const side = e.x >= w.x ? -1 : 1, keep = F_(g, e).keep * K.side;
-  e.x = clamp(w.x + side * keep, g.cam + 140, g.cam + widthOf(g) - 140);
-  if (Math.abs(e.x - w.x) < 260) e.x = w.x + (e.x >= w.x ? 1 : -1) * 260;
+  // lit again: the other side of him if the arena has room there, else ahead in the open arena
+  const A = bossArena(g), keep = F_(g, e).keep * K.side;
+  const side = e.x >= w.x && w.x - A.lo >= 200 ? -1 : 1;
+  e.x = clamp(w.x + side * keep, A.lo, A.hi);
+  if (Math.abs(e.x - w.x) < 180) e.x = clamp(w.x + keep, A.lo, A.hi);
+  B.side = e.x >= w.x ? 1 : -1;
   e.face = e.x >= w.x ? -1 : 1;
   B.gone = -1; B.blinkIn = K.every * (0.85 + 0.3 * g.rng());
   say(g, "wl-in", { enemy: e.id, kind: e.kind, x: e.x, z: e.z });

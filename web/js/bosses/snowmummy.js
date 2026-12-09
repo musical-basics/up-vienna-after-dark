@@ -3,7 +3,7 @@
 // the great one). Stacked, it lobs snowballs onto marked spots round you, each with a note of its own, and rolls
 // along your line and bounces back. Halved, it falls into its three balls: the hat hops from one to another, only
 // the one in the hat can be hurt, and the two without it roll at you in turn.
-import { acts, keepNear, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
+import { acts, keepNear, bossArena, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
 
 // the three balls, largest first; the hat begins on the smallest, the head
 export const BALLS = [1, 0.8, 0.62];
@@ -30,11 +30,12 @@ function rolling(g, e, o, h, R, keep) {
     return false;
   }
   if (o.rs === "go") {
-    const was = o.x, dir = Math.sign(o.x1 - o.x) || -1;
+    const A = bossArena(g), x1 = clamp(o.x1, A.lo, A.hi);
+    const was = o.x, dir = Math.sign(x1 - o.x) || -1;
     o.x += dir * R.speed * pace(g) * h; o.vx = dir * R.speed;
     for (const p of prey(g)) if (!o.struck.includes(p) && (was - p.x) * (o.x - p.x) <= 0 && Math.abs(p.z - o.lz) <= R.depth) { o.struck.push(p); hurtPrey(g, e, p, R.hit * grown(e)); }
     if ((was - w.x) * (o.x - w.x) <= 0 && !o.struck.includes(w)) { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "charge" }); }
-    if ((o.x1 - o.x) * dir <= 0) { o.x = o.x1; o.rs = "back"; o.rt = 0; o.bx0 = o.x; o.bz0 = o.z; o.vx = 0; o.warnGone = true; say(g, "boss-thump", { enemy: e.id, x: o.x, z: o.z }); }
+    if ((x1 - o.x) * dir <= 0) { o.x = x1; o.rs = "back"; o.rt = 0; o.bx0 = o.x; o.bz0 = o.z; o.vx = 0; o.warnGone = true; say(g, "boss-thump", { enemy: e.id, x: o.x, z: o.z }); }
     return false;
   }
   if (o.rs === "back") {                                      // it bounces back over him, to his other side
@@ -46,8 +47,8 @@ function rolling(g, e, o, h, R, keep) {
   return false;
 }
 function startRoll(g, e, o, R) {
-  const B = e.boss, w = g.wizard, side = o.x >= w.x ? 1 : -1, z = clamp(w.z, g.edge[0] + 0.04, g.edge[1] - 0.04);
-  o.rs = "wind"; o.rt = R.windup; o.side = side; o.x1 = w.x - side * R.past;
+  const A = bossArena(g), B = e.boss, w = g.wizard, side = o.x >= w.x ? 1 : -1, z = clamp(w.z, g.edge[0] + 0.04, g.edge[1] - 0.04);
+  o.rs = "wind"; o.rt = R.windup; o.side = side; o.x1 = clamp(w.x - side * R.past, A.lo, A.hi);
   o.mark = warn(B, { shape: "lane", x0: o.x, x1: o.x1, z, depth: R.depth, t: R.windup, kind: "roll" });
 }
 
@@ -62,7 +63,7 @@ const ACTS = {
     step(g, e, h, F) {
       const B = e.boss, w = g.wizard;
       B.pull = e.rs === "wind" ? e.rt : -1;
-      const done = rolling(g, e, e, h, F.roll, () => ({ x: w.x + B.side0 * F.keep, z: clamp(w.z, 0.25, 0.75) }));
+      const done = rolling(g, e, e, h, F.roll, () => { const A = bossArena(g); return { x: clamp(w.x + F.keep, A.lo, A.hi), z: clamp(w.z, 0.25, 0.75) }; });
       if (e.rs !== "wind" && e.mark) { B.warn = B.warn.filter((m) => m !== e.mark); e.mark = null; }
       if (done) { e.face = -B.side0; return true; }
       return false;

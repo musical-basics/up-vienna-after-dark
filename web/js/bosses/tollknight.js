@@ -4,7 +4,7 @@
 // pay the toll (play all three) and he lifts his visor to count it, and while he counts he is open. Pay short and he
 // lowers his lance and rides at you along your line. Between times his toll bar swings down across the street and
 // comes on, raised in one place only. In his second phase the toll is dearer and he rides there and back.
-import { acts, keepNear, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
+import { acts, keepNear, bossArena, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
 
 const DEMAND = ["Three notes, or no passage.", "The toll, traveller.", "Pay, or turn back.", "Nobody passes free."];
 
@@ -68,19 +68,21 @@ const ACTS = {
         else { R.t -= h * ar; R.marks[R.i].t = R.t; }
         e.z += clamp(z - e.z, -1.4 * h, 1.4 * h);
         if ((R.s === "aim" ? B.pull : R.t) > 0) return false;
+        const A = bossArena(g);
         e.z = z; R.s = "go"; R.hit = [];
         R.dir = R.i % 2 ? B.side0 : -B.side0;
-        R.x1 = R.i % 2 ? w.x + B.side0 * F.keep : w.x - B.side0 * C.past;
+        R.x1 = clamp(R.i % 2 ? w.x + F.keep : w.x - B.side0 * C.past, A.lo, A.hi);
         say(g, "boss-charge", { enemy: e.id, kind: e.kind });
         return false;
       }
       if (R.s === "go") {
+        const A = bossArena(g), x1 = clamp(R.x1, A.lo, A.hi);
         const was = e.x, dir = R.dir;
         e.x += dir * C.speed * pace(g) * h; e.vx = dir * C.speed; e.face = dir;
         for (const p of prey(g)) if (!R.hit.includes(p) && (was - p.x) * (e.x - p.x) <= 0 && Math.abs(p.z - z) <= C.depth) { R.hit.push(p); hurtPrey(g, e, p, C.hit * grown(e)); say(g, "boss-ram", { enemy: e.id }); }
         if ((was - w.x) * (e.x - w.x) <= 0 && !R.hit.includes(w)) { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "charge" }); }
-        if ((R.x1 - e.x) * dir > 0) return false;
-        e.x = R.x1; e.vx = 0;
+        if ((x1 - e.x) * dir > 0) return false;
+        e.x = x1; e.vx = 0;
         B.warn = B.warn.filter((m) => m !== R.marks[R.i]);
         if (R.i + 1 < R.lines.length) {                       // wheel round, and the other line, back
           R.i++; R.s = "turn"; R.t = C.turn;
@@ -91,7 +93,7 @@ const ACTS = {
         B.ride = null; return true;
       }
       if (R.s === "back") {                                     // home along the far side of the street, at a trot
-        const to = w.x + B.side0 * F.keep, dir = Math.sign(to - e.x) || B.side0;
+        const A = bossArena(g), to = clamp(w.x + F.keep, A.lo, A.hi), dir = Math.sign(to - e.x) || 1;
         e.z += clamp(R.zb - e.z, -2 * h, 2 * h);
         e.x += dir * C.speed * 0.55 * pace(g) * h; e.vx = dir * C.speed * 0.55; e.face = dir;
         if ((to - e.x) * dir > 0) return false;

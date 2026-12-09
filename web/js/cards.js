@@ -1,7 +1,7 @@
 // The music over the heads: where each card goes so that none covers another,
 // and how it is painted. The plate round it is the art direction's.
 import { paint } from "./notation.js";
-import { alive, onScreen, spoken, rangeOf } from "./core.js";
+import { alive, onScreen, bossFighting, spoken, rangeOf } from "./core.js";
 import { wants } from "./phrases.js";
 import { clamp, TAU } from "./art/kit.js";
 
@@ -122,7 +122,7 @@ export function createCards(cfg) {
     const show = choose(g, stage, engraved, nearestActive);
 
     for (const e of g.enemies) {
-      if (!alive(e) || !e.phrase || !onScreen(g, e) || !show.has(e.id)) continue;
+      if (!alive(e) || !e.phrase || (!onScreen(g, e) && !bossFighting(e)) || !show.has(e.id)) continue;
       const a = stage.actors.get(e.id), eng = engraved.get(g.phrases[e.phrase].sheet);
       if (!a || !eng) continue;
       let c = C.get(e.id);
@@ -247,7 +247,7 @@ export function createCards(cfg) {
     const show = new Set(), must = [], spare = [], A = g.attack;
     musts.clear();
     for (const e of g.enemies) {
-      if (!alive(e) || !e.phrase || !onScreen(g, e)) continue;
+      if (!alive(e) || !e.phrase || (!onScreen(g, e) && !bossFighting(e))) continue;
       if (e.K.boss) { show.add(e.id); continue; }
       if (!stage.actors.get(e.id) || !engraved.get(g.phrases[e.phrase]?.sheet)) continue;
       if (threat(g, e)) struck.set(e.id, clock);
@@ -384,9 +384,10 @@ export function createCards(cfg) {
 
     for (const c of cards) {
       c.lo = c.w / 2 + 8; c.hi = Math.max(c.lo, V.w - c.w / 2 - 8);
+      const hx = clamp(c.home.x, c.lo, c.hi);
       // the band its middle may be in: its span over its creature (or within BAND of it), and on the screen
-      c.bl = clamp(c.home.x - c.w / 2 - BAND * z, c.lo, c.hi); c.br = clamp(c.home.x + c.w / 2 + BAND * z, c.lo, c.hi);
-      c.ol = clamp(c.home.x - c.w / 2 - OVER * z, c.lo, c.hi); c.or = clamp(c.home.x + c.w / 2 + OVER * z, c.lo, c.hi);
+      c.bl = clamp(hx - c.w / 2 - BAND * z, c.lo, c.hi); c.br = clamp(hx + c.w / 2 + BAND * z, c.lo, c.hi);
+      c.ol = clamp(hx - c.w / 2 - OVER * z, c.lo, c.hi); c.or = clamp(hx + c.w / 2 + OVER * z, c.lo, c.hi);
       if (c.cramp > 0 && !hideable(c)) { c.cramp = 0; c.waitT = 0; }      // (one that now may not be without it has it at once)
       c.minY = topLimit + c.h; c.maxY = Math.max(c.minY, floor);
       c.base = clamp(c.home.y - AT, c.minY, c.maxY);            // its bottom edge, right over the head
@@ -662,6 +663,13 @@ export function createCards(cfg) {
         // (and with no place over its creature at all, the cards whose places are over it choose again: one that went
         // up over a card that has since gone comes down, and leaves room over it)
         else if (!room && !hideable(c) && c.waitT >= 0.15) for (const q of taken) if (q.c !== c && q.c.ref && !q.c.aside && q.b.l < c.br + c.w / 2 && q.b.r > c.bl - c.w / 2) restack.add(q.c);
+      }
+      if (!best && c.boss) {
+        // a fighting boss's card is never hidden off-screen: widen across the viewport if its local band is full
+        const prevBl = c.bl, prevBr = c.br;
+        c.bl = c.lo; c.br = c.hi;
+        best = find(c, taken, !c.ref, 0.3, true) || { b: box(c, clamp(c.home.x, c.lo, c.hi), c.base) };
+        c.bl = prevBl; c.br = prevBr;
       }
       if (!best) {
         // with no place over its creature (or none it can have now: it has gone from the place it had) it has no

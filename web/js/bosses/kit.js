@@ -6,7 +6,7 @@
 //   lane   along the street, from x0 to x1, at depth z, `depth` either side
 //   spot   an oval round x, z: `near` along the street, `depth` across it
 //   wall   across the whole street at x, `w` thick, but for a way through between gap[0] and gap[1]
-import { say, clamp, alive, gainNotes, hurtPrey, onScreen, widthOf, spawnOne } from "../core.js";
+import { say, clamp, alive, gainNotes, hurtPrey, onScreen, widthOf, rangeOf, spawnOne } from "../core.js";
 
 export { clamp, alive, say, hurtPrey };
 export const rate = (g) => (g.diff ? g.diff.attackRate : 1);
@@ -64,14 +64,42 @@ export function call(g, e, kind, n) {
 export const adds = (g) => g.enemies.filter((o) => alive(o) && o.adds).length;
 
 /* -------------------------------------------------------------------------------------- where he stands -- */
-// he lines up slowly with your line, and keeps `keep` from you, a little ahead
-export function keepNear(g, e, h, F, k = 1) {
-  const w = g.wizard, gap = Math.abs(e.x - w.x), side = sideOf(g, e), mv = pace(g) * k;
-  e.z += clamp(clamp(w.z, 0.22, 0.78) - e.z, -0.1 * mv * h, 0.1 * mv * h);
-  e.vx = 0;
-  if (gap > F.keep) { e.x -= side * F.speed * mv * h; e.vx = -side * F.speed * mv; }
-  else if (gap < F.keep - 140) { e.x += side * F.speed * 0.8 * mv * h; e.vx = side * F.speed * 0.8 * mv; }
-  e.face = side > 0 ? -1 : 1;
+// the visible fight arena inside the viewport and playable range: every fighting boss stays within [lo, hi]
+// so it never drifts off-screen left/right and its notes stay visible and playable on desktop and phone alike
+export function bossArena(g) {
+  const w = widthOf(g), pad = Math.max(64, Math.min(72, w * 0.06));
+  const reach = Math.max(260, rangeOf(g) - 20);
+  const lo = Math.max(g.cam + pad, g.wizard.x - reach);
+  const hi = Math.max(lo, Math.min(g.cam + w - pad, g.wizard.x + reach));
+  return { lo, hi, pad };
+}
+export function clampBoss(g, e) {
+  const A = bossArena(g);
+  e.x = clamp(e.x, A.lo, A.hi);
+}
+// The camera places the wizard near the left (wizardAt = 0.27), leaving 73% of the street ahead (+x) and only
+// 27% behind (-x). Every boss therefore holds its engagement band [bandLo, bandHi] on the open side ahead of
+// the wizard inside the visible arena. If the wizard walks past a boss, it never backpedals off-screen left:
+// it smoothly repositions back into the open arena ahead of the wizard.
+export function keepNear(g, e, h, F, k = 1, o = {}) {
+  const w = g.wizard, A = bossArena(g), mv = pace(g) * k;
+  const side = o.side ?? 1, slack = o.slack ?? 140, back = o.back ?? 0.8;
+  const zGoal = o.zGoal != null ? o.zGoal : clamp(w.z, 0.22, 0.78), zSpeed = o.zSpeed != null ? o.zSpeed : 0.1 * mv;
+  e.z += clamp(zGoal - e.z, -zSpeed * h, zSpeed * h);
+  const far = clamp(w.x + side * F.keep, A.lo, A.hi);
+  const near = clamp(w.x + side * Math.max(0, F.keep - slack), A.lo, A.hi);
+  const bandLo = Math.min(near, far), bandHi = Math.max(near, far);
+  const was = e.x;
+  if (e.x > bandHi) {
+    const v = (side < 0 ? Math.max(F.speed * back, (e.x - (w.x - 120)) * 1.4) : F.speed) * mv;
+    e.x = Math.max(bandHi, e.x - v * h);
+  } else if (e.x < bandLo) {
+    const v = (side > 0 ? Math.max(F.speed * back, (w.x + 120 - e.x) * 1.4) : F.speed) * mv;
+    e.x = Math.min(bandLo, e.x + v * h);
+  }
+  clampBoss(g, e);
+  e.vx = h > 0 ? (e.x - was) / h : 0;
+  e.face = e.x >= w.x ? -1 : 1;
 }
 // glide to (x, z) in `time`, eased; true once there
 export function glide(e, B, h, x, z, time) {

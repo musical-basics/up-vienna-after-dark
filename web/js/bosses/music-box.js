@@ -6,6 +6,7 @@
 // it for its words and sounds (WORDS, heard). Numbers: config.boss.musicbox. The Cuckoo Clock at the end of
 // the forest (bosses/cuckoo.js) plays the same way, on its own numbers (config.boss.cuckoo), and adds its own.
 import { say, alive, clamp, givePhrase, hurtPrey, letGo, onScreen } from "../core.js";
+import { keepNear } from "./kit.js";
 
 const M = (g, e) => g.cfg.boss[e.kind] || g.cfg.boss.musicbox;      // whose numbers: the box's, or the clock's
 const other = (h) => (h === "r" ? "l" : "r");
@@ -49,10 +50,8 @@ export function fight(g, e, h, F) {
     B.cur = e.phrase;
     if (done) passage(g, e, done);
   }
-  // it keeps its distance, rolling slowly, in the middle of the clearing
-  const side = e.x >= w.x ? 1 : -1, want = w.x + side * F.keep, dx = clamp(want - e.x, -F.speed * mv * h, F.speed * mv * h);
-  e.x += dx; e.vx = dx / h; e.face = -side;
-  e.z += clamp(0.5 - e.z, -0.2 * h, 0.2 * h);
+  // it keeps its distance, rolling slowly, in the open clearing on its side of the arena
+  keepNear(g, e, h, F, 1, { side: B.side ?? 1, slack: 0, back: 1, zGoal: 0.5, zSpeed: 0.2 });
   // too near: the lid snaps
   if (B.kick >= 0) {
     B.kick -= h * ar;

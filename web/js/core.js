@@ -163,6 +163,7 @@ export function spawnOne(g, f, k = 0, ahead = 0, lucky = false) {
 export const rangeOf = (g) => (g.P ? g.P.range : g.cfg.wizard.range) * g.cfg.screen.width;
 export const widthOf = (g) => g.view || g.cfg.screen.width;
 export const setView = (g, w) => { if (g.view === w) return; g.cam += (g.view - w) * g.cfg.screen.wizardAt; g.view = w; };
+export const bossFighting = (e) => !!(e && e.K && e.K.boss && e.boss && e.boss.state === "fight" && !(e.boss.gone >= 0));
 export const onScreen = (g, e) => e.x >= g.cam + g.cfg.screen.cardMargin && e.x <= g.cam + widthOf(g) - g.cfg.screen.cardMargin;
 export const inRange = (g, e, more = 0) => dist(g, e) <= rangeOf(g) + more;
 export const dist = (g, e) => Math.abs(e.x - g.wizard.x);
@@ -576,9 +577,6 @@ function moveWizard(g, h) {
     const stop = e.x - dir * (W.body + (e.K.body || 0) * 0.5);
     nx = dir > 0 ? Math.min(nx, Math.max(w.x, stop)) : Math.max(nx, Math.min(w.x, stop));
   }
-  const free = g.phase === "between" || g.phase === "gather" || g.phase === "outro";
-  const lo = Math.max(140, g.waveX - W.backRoom), hi = g.waveX + W.onRoom;
-  nx = free ? Math.max(140, nx) : clamp(nx, Math.min(lo, w.x), Math.max(hi, w.x));
   const nz = clamp(w.z + m.z * w.depthSpeed * (m.x && m.z ? Math.SQRT1_2 : 1) * h, g.edge[0], g.edge[1]);
   w.vx = (nx - w.x) / h;
   w.vz = (nz - w.z) / h;
@@ -589,7 +587,7 @@ function moveWizard(g, h) {
   if (w.aim <= 0) w.aimAt = 0;
 }
 function moveCamera(g, h) {
-  const S = g.cfg.screen, want = Math.max((S.width - widthOf(g)) * S.wizardAt, g.wizard.x - widthOf(g) * S.wizardAt);
+  const S = g.cfg.screen, want = g.wizard.x - widthOf(g) * S.wizardAt;
   g.cam += (want - g.cam) * (1 - Math.exp(-S.follow * h));
   if (Math.abs(want - g.cam) < 0.01) g.cam = want;
 }

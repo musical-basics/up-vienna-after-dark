@@ -4,7 +4,7 @@
 // a heavy primer along your line that no note can meet (step off it), and alphabet blocks along the lines beside it,
 // each with a note of its own. Come too near and the ruler comes down in front of her. In her second phase wind-up
 // soldiers line up for her.
-import { acts, keepNear, glide, warn, strike, send, clearOwn, call, adds, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say } from "./kit.js";
+import { acts, keepNear, bossArena, glide, warn, strike, send, clearOwn, call, adds, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say } from "./kit.js";
 
 const SCOLD = ["Posture!", "Wrists up!", "Again, slowly!", "Count aloud!", "Elbows in!", "From the top!", "Mind the rests!", "Neatly, please!", "Curved fingers!", "Not so loud!"];
 
@@ -54,7 +54,7 @@ const ACTS = {
   // to the line beside his
   glide: {
     begin(g, e, F) { const B = e.boss; B.goal = laneNear(g, clamp(g.wizard.z, 0.22, 0.78), pick(g, [-0.3, 0.3])); B.gx0 = null; },
-    step(g, e, h, F) { const B = e.boss, w = g.wizard; return glide(e, B, h * pace(g), w.x + sideOf(g, e) * F.keep, B.goal, F.glide.time); },
+    step(g, e, h, F) { const B = e.boss, w = g.wizard, A = bossArena(g); return glide(e, B, h * pace(g), clamp(w.x + F.keep, A.lo, A.hi), B.goal, F.glide.time); },
   },
 };
 

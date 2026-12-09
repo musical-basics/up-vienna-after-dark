@@ -3,7 +3,7 @@
 // there, and only a good while later does he pole his boat along it, past you, and fade back into the fog. Between
 // times, will-o'-the-wisps with notes of their own drift at you. In his second phase two lamps go out, and he comes
 // along one line and back along the other.
-import { acts, keepNear, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
+import { acts, keepNear, bossArena, warn, send, clearOwn, pull, fresh, slideIn, speak, rate, pace, grown, sideOf, room, laneNear, pick, clamp, say, prey, hurtPrey } from "./kit.js";
 
 const MUTTER = ["Mind the fog.", "Fares, please.", "Row, row...", "Over the water.", "Nobody crosses free."];
 
@@ -28,17 +28,19 @@ const ACTS = {
         for (const p of B.lamps) p.mark.t = B.pull + B.lamps.indexOf(p) * 0.9;
         if (B.pull < L.windup * 0.35) e.z += clamp(lamp.z - e.z, -1.4 * h, 1.4 * h);
         if (B.pull > 0) return false;
-        e.z = lamp.z; S.s = "go"; S.x1 = S.i === 0 ? w.x - B.side0 * L.past : w.x + B.side0 * F.keep; S.hit = [];
+        const A = bossArena(g);
+        e.z = lamp.z; S.s = "go"; S.x1 = clamp(S.i === 0 ? w.x - B.side0 * L.past : w.x + F.keep, A.lo, A.hi); S.hit = [];
         say(g, "boss-oar", { enemy: e.id, kind: e.kind });
         return false;
       }
       if (S.s === "go") {
-        const was = e.x, dir = Math.sign(S.x1 - e.x) || -1;
+        const A = bossArena(g), x1 = clamp(S.x1, A.lo, A.hi);
+        const was = e.x, dir = Math.sign(x1 - e.x) || -1;
         e.x += dir * L.speed * pace(g) * h; e.vx = dir * L.speed; e.face = dir;
         for (const p of prey(g)) if (!S.hit.includes(p) && (was - p.x) * (e.x - p.x) <= 0 && Math.abs(p.z - lamp.z) <= L.depth) { S.hit.push(p); hurtPrey(g, e, p, L.hit * grown(e)); say(g, "boss-ram", { enemy: e.id }); }
         if ((was - w.x) * (e.x - w.x) <= 0 && !S.hit.includes(w)) { g.stats.dodged++; say(g, "dodged", { enemy: e.id, by: "charge" }); }
-        if ((S.x1 - e.x) * dir > 0) return false;
-        e.x = S.x1; e.vx = 0;
+        if ((x1 - e.x) * dir > 0) return false;
+        e.x = x1; e.vx = 0;
         B.warn = B.warn.filter((m) => m !== lamp.mark); lamp.gone = true;
         if (S.i + 1 < B.lamps.length) { S.i++; S.s = "turn"; S.t = 0.35; return false; }
         if (S.i === 0) { S.s = "fade"; S.t = 0; return false; }       // gone into the fog, and back where he was
@@ -49,7 +51,7 @@ const ACTS = {
         S.t += h * pace(g);
         B.fade = clamp(S.t < L.back / 2 ? S.t / (L.back / 2) : 2 - S.t / (L.back / 2), 0, 1);
         e.safe = B.fade > 0.6;
-        if (S.t >= L.back / 2 && !S.over) { S.over = true; e.x = w.x + B.side0 * F.keep; e.z = clamp(w.z + pick(g, [-0.2, 0.2]), 0.25, 0.75); }
+        if (S.t >= L.back / 2 && !S.over) { const A = bossArena(g); S.over = true; e.x = clamp(w.x + F.keep, A.lo, A.hi); e.z = clamp(w.z + pick(g, [-0.2, 0.2]), 0.25, 0.75); }
         if (S.t < L.back) return false;
         B.fade = 0; e.safe = false; S.over = false; B.lamps = []; return true;
       }

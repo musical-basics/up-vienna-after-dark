@@ -3,6 +3,7 @@
 // core.js calls in here. Numbers: config.boss.
 import { say, alive, clamp, givePhrase, gainNotes, hurtPrey, preyOf, spawnOne, onScreen, widthOf } from "./core.js";
 import { BOSSES, flyOwn } from "./bosses/index.js";
+import { bossArena, clampBoss, keepNear } from "./bosses/kit.js";
 export { flyOwn };
 
 export const bossOf = (g) => g.enemies.find((e) => e.K.boss) || null;
@@ -18,7 +19,7 @@ export function enterBoss(g, e) {
   e.x = g.cam + widthOf(g) + 220;
   e.z = 0.5;
   e.boss.from = e.x;
-  e.boss.to = g.wizard.x + 640;
+  e.boss.to = Math.min(g.wizard.x + 640, bossArena(g).hi);
   Object.assign(e.boss, START[e.kind] ? START[e.kind](g, e) : {});
   say(g, "boss-enter", { enemy: e.id, kind: e.kind, secs: g.cfg.boss.enter });
 }
@@ -52,14 +53,16 @@ export function moveBoss(g, e, h) {
     say(g, "boss-rage", { enemy: e.id, kind: e.kind });
     return;
   }
-  if (FIGHT[e.kind]) return FIGHT[e.kind](g, e, h, phaseOf(g, e));
-  const F = phaseOf(g, e), T = preyOf(g, e), gap = Math.abs(e.x - w.x), side = e.x >= w.x ? 1 : -1;
-  const mv = g.diff ? g.diff.moveSpeed : 1, ar = g.diff ? g.diff.attackRate : 1;
-  // he lines up slowly, and comes as near as he likes
-  if (B.pull < 0) {
-    e.z += clamp(clamp(w.z, 0.22, 0.78) - e.z, -e.K.depth * mv * h, e.K.depth * mv * h);
-    if (gap > F.keep) { e.x -= side * F.speed * mv * h; e.vx = -side * F.speed * mv; } else if (gap < F.keep - 120) { e.x += side * F.speed * 0.6 * mv * h; e.vx = side * F.speed * 0.6 * mv; }
+  if (FIGHT[e.kind]) {
+    FIGHT[e.kind](g, e, h, phaseOf(g, e));
+    if (!(B.gone >= 0)) clampBoss(g, e);
+    return;
   }
+  const F = phaseOf(g, e), T = preyOf(g, e);
+  const mv = g.diff ? g.diff.moveSpeed : 1, ar = g.diff ? g.diff.attackRate : 1;
+  // he lines up slowly, and holds his place in the open arena ahead of you
+  if (B.pull < 0) keepNear(g, e, h, F, 1, { slack: 120, back: 0.6, zSpeed: e.K.depth * mv });
+  else clampBoss(g, e);
   // the rope
   B.ring -= h * ar;
   if (B.pull >= 0) {
@@ -145,8 +148,10 @@ const RAGE = {
 };
 const FIGHT = {
   baron(g, e, h, F) {
-    const B = e.boss, w = g.wizard, want = w.x + F.far, mv = g.diff ? g.diff.moveSpeed : 1, ar = g.diff ? g.diff.attackRate : 1;
+    const B = e.boss, w = g.wizard, A = bossArena(g), maxWide = Math.max(0, (A.hi - A.lo) / 2), wide = Math.min(F.wide, maxWide);
+    const want = clamp(w.x + F.far, A.lo + wide, A.hi - wide), mv = g.diff ? g.diff.moveSpeed : 1, ar = g.diff ? g.diff.attackRate : 1;
     B.cx += clamp(want - B.cx, -70 * mv * h, 70 * mv * h);
+    B.cx = clamp(B.cx, A.lo + wide, A.hi - wide);
     B.hitT = Math.max(0, B.hitT - h * ar);
     // now and then he tears his horse about, and it goes the other way round
     if (B.rearT >= 0) { B.rearT -= h * ar; e.vx = 0; if (B.rearT < 0) { B.rearT = -1; B.dir *= -1; B.turnIn = F.turn * (0.7 + 0.6 * g.rng()); say(g, "boss-about", { enemy: e.id, dir: B.dir }); } } else {
@@ -178,7 +183,7 @@ const FIGHT = {
       if (act === "crows") { if (noted(g) + F.crows > g.cfg.boss.most) { B.doing = null; B.wait = 0.5; return; } B.pull = B.windup = F.windup; say(g, "boss-pull", { enemy: e.id, kind: e.kind, what: "crows", lines: [], secs: F.windup }); }
       else if (act === "straw") { B.pull = B.windup = F.windup; B.lines = [clamp(w.z, g.edge[0], g.edge[1])]; if (F.straw > 1) B.lines.push(clamp(w.z + (w.z > 0.5 ? -0.36 : 0.36), g.edge[0], g.edge[1])); say(g, "boss-pull", { enemy: e.id, kind: e.kind, what: "straw", lines: [...B.lines], secs: F.windup }); }
       else if (act === "leap") { B.mark = { x: w.x, z: w.z, near: F.leap.near, depth: F.leap.depth, t: F.leap.mark }; B.windup = F.leap.mark; say(g, "boss-crouch", { enemy: e.id, x: w.x, z: w.z, secs: F.leap.mark }); }
-      else { const side = e.x >= w.x ? 1 : -1, at = w.x + side * F.keep, far = F.hop.far * (act === "back" ? 2.4 : 1), d = clamp(at - e.x, -far, far); B.doing = "hop"; B.high = F.hop.high * (act === "back" ? 2 : 1); B.hopTime = F.hop.time * (act === "back" ? 1.4 : 1); B.hx0 = e.x; B.hz0 = e.z; B.hx1 = e.x + d; B.hz1 = clamp(e.z + clamp(w.z - e.z, -0.2, 0.2) + (B.act % 2 ? 0.12 : -0.12), g.edge[0] + 0.1, g.edge[1] - 0.1); say(g, "boss-hop", { enemy: e.id }); }
+      else { const A = bossArena(g), at = clamp(w.x + F.keep, A.lo, A.hi), far = F.hop.far * (act === "back" ? 2.4 : 1), d = clamp(at - e.x, -far, far); B.doing = "hop"; B.high = F.hop.high * (act === "back" ? 2 : 1); B.hopTime = F.hop.time * (act === "back" ? 1.4 : 1); B.hx0 = e.x; B.hz0 = e.z; B.hx1 = clamp(e.x + d, A.lo, A.hi); B.hz1 = clamp(e.z + clamp(w.z - e.z, -0.2, 0.2) + (B.act % 2 ? 0.12 : -0.12), g.edge[0] + 0.1, g.edge[1] - 0.1); say(g, "boss-hop", { enemy: e.id }); }
       return;
     }
     B.dt += h * (B.doing === "hop" || B.doing === "leap" ? mv : ar);
