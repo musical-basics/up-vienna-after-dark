@@ -148,10 +148,11 @@ test("balance: a fair player wins each of 51 to 60 but two known runs, and they 
   // a slower player, a key every 0.6 s: still wins most, but with less health left and hurt more than on 41 to 50.
   // Since every character has 30% less health (Lionel, 2026-12-04) he loses some, and since the harder hits and the
   // dearer bolts (2026-12-05) more: on these four seeds 31 of 40 (37 before; three times on 55 and 58, twice on 54,
-  // once on 56). He still wins every level at least once
+  // once on 56). Since every boss stays inside the arena he can see (2026-12-09, approved as is on #2397) the Fog
+  // Ferryman at 60 stays in reach and takes one run of the four from him: 30 of 40. He still wins every level at least once
   const slow = of(51, 60, 0.6), a = sum(of(41, 50, 0.6)), b = sum(slow);
   for (const R of slow) assert.ok(R.wins >= 1, `level ${R.n} (${R.name}) at 0.6 s a key: won ${R.wins} of ${seeds}`);
-  assert.ok(b.wins >= 31, `51 to 60 stay winnable (${b.wins} of ${10 * seeds})`);
+  assert.ok(b.wins >= 30, `51 to 60 stay winnable (${b.wins} of ${10 * seeds})`);
   assert.ok(b.left < a.left, `less health left on 51 to 60 (${Math.round(b.left * 100)}% against ${Math.round(a.left * 100)}%)`);
   assert.ok(b.hurt > a.hurt, `hurt more often (${b.hurt.toFixed(1)} against ${a.hurt.toFixed(1)})`);
   assert.ok(b.left > 0.2, `but not by a cliff (${Math.round(b.left * 100)}%)`);
