@@ -384,8 +384,11 @@ export function createCards(cfg) {
 
     for (const c of cards) {
       c.lo = c.w / 2 + 8; c.hi = Math.max(c.lo, V.w - c.w / 2 - 8);
-      const hx = clamp(c.home.x, c.lo, c.hi);
-      // the band its middle may be in: its span over its creature (or within BAND of it), and on the screen
+      // the band its middle may be in: its span over its creature (or within BAND of it), and on the screen. A fighting
+      // boss's is measured from the nearest a card's middle on the screen can be to it, so one at or past the edge keeps
+      // its card in view; every other card's from its own creature, so the card of one at the edge never slides off it
+      // toward the middle (#2387)
+      const hx = c.boss ? clamp(c.home.x, c.lo, c.hi) : c.home.x;
       c.bl = clamp(hx - c.w / 2 - BAND * z, c.lo, c.hi); c.br = clamp(hx + c.w / 2 + BAND * z, c.lo, c.hi);
       c.ol = clamp(hx - c.w / 2 - OVER * z, c.lo, c.hi); c.or = clamp(hx + c.w / 2 + OVER * z, c.lo, c.hi);
       if (c.cramp > 0 && !hideable(c)) { c.cramp = 0; c.waitT = 0; }      // (one that now may not be without it has it at once)
