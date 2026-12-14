@@ -1084,3 +1084,25 @@ body[data-control="mouse"][data-screen="play"] #action-bar { display: flex; opac
 #fps[data-k="mid"] { color: #ffc24a; }
 #fps[data-k="low"] { color: #ff6b6b; }
 #fps[hidden], body:not([data-screen="play"]) #fps { display: none; }
+
+/* ------------------------------------------ the first lesson (lesson.js), over the street in level 1 */
+#lesson { position: absolute; left: 50%; top: 104px; transform: translate(-50%, -10px); width: max-content; max-width: min(720px, 92vw); padding: 12px 26px 10px; text-align: center; background: linear-gradient(#5a2230f5, #35121ff5); border: 3px solid #d9a441; border-radius: 18px; box-shadow: 0 0 0 2px #14060c, inset 0 2px 0 #ffffff2e, 0 10px 26px #04050dcc; color: #fff3d8; opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s; z-index: 6; }
+#lesson.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#lesson p { margin: 8px 0 4px; font-size: 30px; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+#lesson small { display: block; font-size: 18px; font-weight: 500; color: #ffe1a0; line-height: 1.6; }
+#lesson kbd { display: inline-block; min-width: 1.5em; padding: 1px 10px 4px; border-radius: 9px; background: #fff8e8; color: #2a0d18; border: 2px solid #14060c; box-shadow: 0 4px 0 #14060c99; font: 800 1em/1.25 Barlow, sans-serif; }
+#lesson p kbd { animation: lskey .7s infinite alternate ease-in-out; }
+#lesson small kbd { font-size: .92em; padding: 0 7px 2px; box-shadow: 0 2px 0 #14060c99; }
+#lesson kbd.d-left { background: #ff9fb6; } #lesson kbd.d-right { background: #7fd6f2; } #lesson kbd.d-up { background: #cda4ff; } #lesson kbd.d-down { background: #9fe07f; } #lesson kbd.n { background: #ffd45e; }
+@keyframes lskey { to { transform: translateY(3px); box-shadow: 0 1px 0 #14060c99; } }
+#lesson .ls-dots { display: flex; gap: 8px; justify-content: center; }
+#lesson .ls-dots i { width: 26px; height: 6px; border-radius: 3px; background: #14060c99; } #lesson .ls-dots i.done { background: #d9a441; } #lesson .ls-dots i.on { background: #ffe08a; }
+#lesson-skip { margin-top: 4px; padding: 6px 12px; min-height: 36px; background: none; border: 0; box-shadow: none; color: #ffe1a0; font: 600 15px/1 Barlow, sans-serif; text-decoration: underline; text-underline-offset: 3px; opacity: .8; cursor: pointer; }
+#lesson-skip:hover { opacity: 1; }
+body[data-screen="play"] #lesson.show #lesson-skip { pointer-events: auto; }
+body:not([data-screen="play"]) #lesson { display: none; }
+body:has(#lesson.show) #toast { display: none; }
+@media (max-width: 900px) { #lesson { top: 84px; padding: 8px 16px 6px; } #lesson p { font-size: 21px; margin: 5px 0 2px; } #lesson small { font-size: 15px; } }
+@media (orientation: portrait) and (max-width: 600px) { #lesson { top: calc(var(--hud-b, 100px) + 8px); width: 92vw; } }
+@media (max-height: 480px) { #lesson { top: 8px; } #lesson p { font-size: 18px; } #lesson small { font-size: 13px; line-height: 1.3; } #lesson-skip { min-height: 30px; padding: 3px 10px; margin: 0; } }
+@media (prefers-reduced-motion: reduce) { #lesson p kbd { animation: none; } }

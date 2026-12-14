@@ -8,6 +8,7 @@ import { engrave, paint } from "./notation.js";
 import { createStage } from "./stage.js";
 import { createCards } from "./cards.js";
 import { createInput, buildKeys, teachPicture } from "./input.js";
+import { createLesson } from "./lesson.js";
 import { createSfx } from "./sfx.js";
 import { createMusic } from "./music.js";
 import { audio } from "./audio.js";
@@ -243,6 +244,7 @@ const input = createInput({
     if (G.screen === "recruit" && down && !repeat && UI.recAny()) return true;
     if (menu()) { if (down) nav.move(dir); return true; }
     if (G.screen !== "play" || !G.game) { if (!down && G.game) core.move(G.game, dir, false); return false; }
+    if (down) G.lastFrom = "computer";
     if (!repeat) { core.move(G.game, dir, down); moveLit(dir, down); }
     return true;
   },
@@ -324,6 +326,7 @@ document.addEventListener("focusin", (e) => { if (menu() && nav.items().includes
 function press(p, v, from) {
   playTouch();                                                                       // a MIDI note is no DOM event: the clock hears the player here
   soundOn(from !== "midi");
+  G.lastFrom = from;
   if (G.handSwitchOpen) {
     if (performance.now() - G.handSwitchOpen > 400) { audio.noteOn(p, v); G.down.set(p, true); closeHandSwitch(); }
     return;
@@ -649,7 +652,7 @@ function paintTeach() {
   $("teach-keys").innerHTML = teachPicture(H, T.done);
   $("teach-man").innerHTML = teachMan(T.done);
   const other = T.hand === "r" ? "left" : "right";
-  $("teach-lead").innerHTML = `${H.name} level. Your ${other} hand walks: hold a key, or two. Your ${T.hand === "r" ? "right" : "left"} hand plays, <b>${T.hand === "r" ? nameOf(H.low) + " and up" : nameOf(H.high) + " and down"}</b>: every note ${CONFIG.wizards[wizardNow()]?.priest ? "is sung" : "fires"}. The keys between are silent; four of them do something.`;
+  $("teach-lead").innerHTML = `${H.name} level. Your ${other} hand walks: hold a key, or two. Your ${T.hand === "r" ? "right" : "left"} hand plays, <b>${T.hand === "r" ? nameOf(H.low) + " and up" : nameOf(H.high) + " and down"}</b>: every note ${CONFIG.wizards[wizardNow()]?.priest ? "is sung" : "fires"}. The keys between are silent; four of them do something.${input.status.ok ? "" : " On a computer keyboard the arrow keys walk, and the letters on the keys play."}`;
   paintMoves($("teach-moves"), T.hand);
   const tn = T.hand === "r" ? [62, 64] : [53, 55];
   document.querySelectorAll("#teach-moves button").forEach((b, i) => { b.dataset.note = tn[i]; b.querySelector("small").textContent += `, or ${nameOf(tn[i])}`; });
@@ -694,12 +697,32 @@ function proceed() {
 const unpriest = () => G.art?.setWizard?.(wizardNow());
 // a level left half way: what was drunk or thrown in it is gone
 function bankBag() { const g = G.game; if (!g || G.loose || /won|lost/.test(g.phase)) return; for (const k of ["mana", "health", "revive"]) run.bag[k] = Math.min(run.bag[k], g.bag[k]); run.bag.grenade = Math.min(run.bag.grenade, g.grenades); saveRun(); }
-function leavePlay() { bankBag(); letEverythingGo(); G.handSwitchOpen = 0; G.treasure = null; G.frozen = false; G.game = null; music.stop(); G.attract = null; }
+function leavePlay() { bankBag(); letEverythingGo(); G.handSwitchOpen = 0; G.treasure = null; G.frozen = false; G.lesson = null; $("lesson").classList.remove("show"); G.game = null; music.stop(); G.attract = null; }
+// somebody new begins in level 1 itself, where the keys are taught one at a time (lesson.js); the panel with the four
+// keys is for a hand first met later, and for "Show them" in the settings
+const lessonFor = (L) => !!L && L.n === 1 && !L.stop && opt.control !== "mouse" && (LOCAL && Q.has("lesson") ? Q.get("lesson") === "1" && !G.lessonDone : !opt.taught[L.hand] && !(LOCAL && Q.has("level")));
+// what he plays with: whatever was pressed last; before that, a piano that is connected, a finger, or a computer's keys
+const deviceNow = () => ({ midi: "midi", computer: "computer", screen: matchMedia("(pointer: coarse)").matches ? "touch" : "computer" })[G.lastFrom] || (input.status.ok ? "midi" : matchMedia("(pointer: coarse)").matches ? "touch" : "computer");
+function startLesson(L) {
+  G.lastFrom = null;
+  input.connect();
+  G.lesson = createLesson({ g: G.game, el: $("lesson"), kind: L.waves[0].foes[0].kind, nameOf, device: deviceNow,
+    onStep: (step) => { if (step !== "walk") sfx.tick(); track.event("vad_lesson", { campaign: CAMPAIGN, step, with: deviceNow() }); },
+    onEnd: (done, at) => {
+      G.lesson = null; G.lessonDone = true;
+      lessonKeys();
+      opt.taught[L.hand] = true;
+      save();
+      track.event("vad_lesson", { campaign: CAMPAIGN, step: done ? "done" : "skipped", at, with: deviceNow() });
+      toast("Now they come to you. <span>Keep your distance, and play</span>", "soft", 3.4);
+    } });
+}
+function lessonKeys() { const on = G.lesson ? G.lesson.lit().move : [], M = G.game?.H.move; if (M && keys) for (const d of Object.keys(M)) keys.map.get(M[d])?.classList.toggle("hint", on.includes(d)); }
 function play(level, opts = {}) {
   if (!mayPlay("level")) return;                                                     // the 30-minute play clock: the wall, at a door that starts a level
   G.level = level;
   const L = levelOf(level);
-  if (!opt.taught[L.hand] && opt.control !== "mouse" && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
+  if (!opt.taught[L.hand] && !lessonFor(L) && opt.control !== "mouse" && !(LOCAL && Q.has("level"))) return openTeach(L.hand, level);
   G.attract = null;
   stopGalop();
   beginLevel(level, opts);
@@ -728,12 +751,14 @@ function beginLevel(level, opts = {}) {
   G.handSwitchOpen = 0;
   G.treasure = null;
   G.frozen = false;
+  G.lesson = null;
+  $("lesson").classList.remove("show");
   G.level = level;
   const L = levelOf(level);
   G.seed = Q.has("seed") ? +Q.get("seed") : (Math.floor(performance.now()) % 99991) + 1;
   layLevelKeys();
   saveRun();
-  const hasChest = L.stop ? false : opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
+  const hasChest = L.stop || lessonFor(L) ? false : opts.chest != null ? !!opts.chest : (LOCAL && Q.has("chest") ? Q.get("chest") === "1" : isChestLevel(run.seed, level, CONFIG.levels.length, CONFIG));
   G.game = core.createGame({ cfg: CONFIG, level, seed: G.seed, fire: opt.fire, shoes: SHOES, xp: run.xp, cards: run.cards, staff: run.staff, allies: run.allies, converts: run.converts, wizard: wizardNow(), shop: run.shop, bag: run.bag, ghosts: camp.alongOf(CONFIG, run), view: CONFIG.screen.width * opt.zoom, difficulty: opt.difficulty, control: opt.control, chest: hasChest });
   G.art.setWizard?.(wizardNow());
   G.stage.alias = G.art.n === 3 ? null : ALIAS;
@@ -758,6 +783,7 @@ function beginLevel(level, opts = {}) {
   $("boss").className = "play-only";
   dressKeys();
   hud(true);
+  if (lessonFor(L)) startLesson(L);
 }
 // the two looks that were not chosen know only the first five
 const ALIAS = { cup: "mouse", horse: "scarecrow", soldier: "scarecrow", crow: "mouse", bat: "mouse", bellringer: "bigmummy", bluerat: "mouse", swordsman: "scarecrow", archer: "scarecrow", knight: "scarecrow", wildswordsman: "scarecrow", wildarcher: "scarecrow", wildknight: "scarecrow", mage: "scarecrow", cannon: "scarecrow", wildmage: "scarecrow", wildcannon: "scarecrow", snowman: "mummy", frog: "hedgehog", skeleton: "mummy", operaghost: "mummy", baron: "bigmummy", king: "bigmummy", governess: "bigmummy", snowmummy: "bigmummy", ferryman: "bigmummy", waiter: "bigmummy", countess: "bigmummy", quartet: "bigmummy", conductor: "bigmummy", tollknight: "bigmummy", serpent: "bigmummy" };
@@ -1008,7 +1034,7 @@ function handle() {
       case "switch": toast(`Left <span>${spell(ev.from)}</span>, now <span>${spell(ev.to)}</span>`, "soft", 1.3); break;
       case "fizzle": sfx.fizzle(); break;
       case "dry": { if (!(G.dryAt > performance.now())) { G.dryAt = performance.now() + 2500; toast("Out of mana: it is coming back", "soft", 1.6); } }; break;
-      case "card": if (a?.golden) sfx.golden(); if (G.level === 1 && g.wave === 0 && !G.first) { G.first = true; toast("Play the note it carries", "soft", 3.4); } break;
+      case "card": if (a?.golden) sfx.golden(); if (G.level === 1 && g.wave === 0 && !G.first && !G.lesson) { G.first = true; toast("Play the note it carries", "soft", 3.4); } break;
       case "wave": if (ev.rush) { toast(`And more of them: <span>${ev.name}</span>`, "soft", 2); sfx.wave(); } else if (!ev.boss) { banner(`Wave ${ev.wave + 1} of ${ev.of}`, ev.name, 1.9); sfx.wave(); } break;
       case "cleared": sfx.clear(); if (!ev.last) banner("All clear", ev.walkTo ? "Walk forward -> to the next encounter" : "On to the next", 1.8); break;
       case "won": banner("All clear", "The night is quiet", 1.6); break;
@@ -1228,7 +1254,7 @@ function frame(now) {
       paintTreasure();
     });
   }
-  if (live && G.game && !G.frozen) guardFrame("core", () => { core.step(G.game, dt * (G.speed || 1)); handle(); });
+  if (live && G.game && !G.frozen) guardFrame("core", () => { core.step(G.game, dt * (G.speed || 1)); handle(); G.lesson?.tick(dt * (G.speed || 1)); });
   guardFrame("draw", () => draw(live || /^(title|result|teach|cards|recruit|wizards|shop|ghost)$/.test(G.screen) ? dt * (live ? G.speed || 1 : 1) : 0));
   if (live && G.game) {
     guardFrame("hud", () => hud());
@@ -1255,10 +1281,12 @@ function hints(g) {
   }
   if (g.control === "mouse") { hintTo(null); return; }
   let p = null;
-  if (g.L.letters && G.kills < CONFIG.look.hintKills && g.phase === "fight") {
+  const firstTime = G.level === 1 && !G.loose && !run.won.includes(1);                 // the key to press stays lit until level 1 has been won once
+  if (g.L.letters && (firstTime || G.kills < CONFIG.look.hintKills) && g.phase === "fight") {
     if (g.attack) { const P = g.phrases[g.attack.phrase]; p = P.notes[core.wants(P, g.attack)[0]]; }
     else { let at = Infinity; for (const e of g.enemies) if (core.alive(e) && e.phrase && core.onScreen(g, e) && core.inRange(g, e) && !core.spoken(g, e) && Math.abs(e.x - g.wizard.x) < at) { at = Math.abs(e.x - g.wizard.x); p = g.phrases[e.phrase].notes[0]; } }
   }
+  if (G.lesson) { hintTo(G.lesson.lit().note); lessonKeys(); return; }
   hintTo(p);
   // nobody left on the screen, somebody still on the way or ahead at a checkpoint: the moving key says so
   keys?.map.get(g.H.move.right)?.classList.toggle("hint", G.empty > (waitCheckpoint ? 0.25 : 0.5));
@@ -1660,6 +1688,7 @@ $("opt-zoom").oninput = (e) => setZoom(+e.target.value / 100);
 $("rc-go").onclick = () => UI.goRecruit();
 $("gw-go").onclick = () => UI.goGhost();
 $("teach-skip").onclick = () => endTeach();
+$("lesson-skip").onclick = (e) => { e.currentTarget.blur(); G.lesson?.skip(); };
 $("btn-pause").onclick = () => pause();
 $("btn-resume").onclick = () => resume();
 $("btn-restart").onclick = () => { if (!mayPlay("level")) return; beginLevel(G.level); show("play"); };

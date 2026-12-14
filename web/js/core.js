@@ -114,6 +114,24 @@ function spawnWave(g, i, ahead = 0) {
     spawnOne(g, f, k, ahead, lucky);
   });
 }
+// THE FIRST LESSON (lesson.js): the street is empty, what stands in it never moves and never strikes, and no wave
+// begins until it is over. The level's own first wave then stands ahead of wherever he is
+export function beginLesson(g) { g.enemies = []; g.lesson = { lo: -Infinity, hi: Infinity }; }
+export function lessonFoe(g, f, ahead) {
+  const e = spawnOne(g, { ...f, at: ahead, plain: true }, g.nextId);
+  g.stats.total++;
+  g.lesson.hi = Math.min(g.lesson.hi, e.x - g.cfg.wizard.body * 2.2);      // he neither walks through it nor leaves it behind
+  g.lesson.lo = Math.max(g.lesson.lo, e.x - rangeOf(g) * 0.94);
+  return e;
+}
+export function endLesson(g) {
+  if (!g.lesson) return;
+  g.lesson = null;
+  g.enemies = []; g.attack = null; g.queue.length = 0;
+  spawnWave(g, 0);
+  g.waveX = g.wizard.x;
+  go(g, "intro");
+}
 // a difficulty as the rules use it: its damage is what every enemy blow is multiplied by, so the enemies' own factor
 // (config hits: Lionel, 2026-12-05, every hit 20% harder) goes in here, once, for Normal and Hard alike
 export function diffOf(cfg, key) {
@@ -343,8 +361,8 @@ function note(g, midi) {
   if (g.phase === "won" || g.phase === "lost") { say(g, "free", { midi }); return "free"; }
   g.noteT = g.t;
   const open = openPhrases(g), here = open.get(midi), green = isFriend(here) || !!(g.attack && g.attack.heal);
-  if ((g.phase === "intro" || g.phase === "between") && here && !green && !isGhost(here)) startFight(g);       // the first right note opens the fight
-  if (g.phase !== "fight" && !(green && /intro|between/.test(g.phase))) return empty(g, midi);
+  if ((g.phase === "intro" || g.phase === "between") && here && !green && !isGhost(here) && !g.lesson) startFight(g);       // the first right note opens the fight
+  if (g.phase !== "fight" && !g.lesson && !(green && /intro|between/.test(g.phase))) return empty(g, midi);
   const A = g.attack;
   if (A) {
     const P = g.phrases[A.phrase];
@@ -562,7 +580,7 @@ function tick(g, h) {
   if (g.phase === "fight") {
     swing(g, h);
     shoot(g, h);
-  }
+  } else if (g.lesson) shoot(g, h);
   fly(g, h);
   settle(g);
   phases(g);
@@ -577,6 +595,7 @@ function moveWizard(g, h) {
     const stop = e.x - dir * (W.body + (e.K.body || 0) * 0.5);
     nx = dir > 0 ? Math.min(nx, Math.max(w.x, stop)) : Math.max(nx, Math.min(w.x, stop));
   }
+  if (g.lesson) nx = dir > 0 ? Math.min(nx, Math.max(w.x, g.lesson.hi)) : dir < 0 ? Math.max(nx, Math.min(w.x, g.lesson.lo)) : nx;
   const nz = clamp(w.z + m.z * w.depthSpeed * (m.x && m.z ? Math.SQRT1_2 : 1) * h, g.edge[0], g.edge[1]);
   w.vx = (nx - w.x) / h;
   w.vz = (nz - w.z) / h;
@@ -1393,6 +1412,7 @@ const checkpointReached = (wave, x) => wave && (wave.at == null || x >= wave.at)
 function phases(g) {
   const C = g.cfg;
   g.enemies = g.enemies.filter((e) => !e.turned && (alive(e) || g.bolts.some((b) => b.target === e.id)));
+  if (g.lesson) { if (!g.enemies.length) { g.lesson.lo = -Infinity; g.lesson.hi = Infinity; } return; }
   if (g.wizard.hp <= 0 && g.bag.revive > 0) {
     const R = C.shop.items.revive;
     g.bag.revive--; g.stats.revived++; g.safe = R.safe; g.wizard.hp = g.wizard.maxHp * R.share;

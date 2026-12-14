@@ -16,7 +16,7 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   (`ACCOUNT_BACK_OK` in piano-game `web/js/main.js` names this game). Test: `tests/play_clock_test.mjs`.
 - **Analytics** (`web/js/analytics.js`, writes only, on the same wire as the main game and Piano Attack): the shared visitor
   id in localStorage `up-vid` (never rename it), `visitor_ensure`, a session row with `app: "vienna-after-dark"`, the heartbeat,
-  and the events `vad_level_start`, `vad_level_end` and `vad_boss_win` in `analytics.events`. On localhost it sends nothing
+  and the events `vad_lesson`, `vad_level_start`, `vad_level_end` and `vad_boss_win` in `analytics.events`. On localhost it sends nothing
   unless localStorage `vad-analytics` is `on`; `off` turns it off anywhere. Test: `tests/analytics_test.mjs` (every request
   to the database is intercepted in the browser; nothing is written).
 - Tests: `node --test tests/*.mjs`. The two above serve piano-game's clock files from the checkout beside this repository
@@ -34,6 +34,22 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   `analytics` is the game's schema): `a19899d6-b590-48b9-aa23-0ff38af3a7d3` (host `public.vienna.local`, from a test run before
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
+
+## Level 1 teaches the keys one at a time (2026-12-14)
+
+Somebody new no longer meets the panel with the four moving keys first. Level 1 of every campaign begins in an empty
+street with a lesson of five short steps (`web/js/lesson.js`): walk, step across the street, one creature and its card,
+two more, the coins. Nothing moves and nothing strikes until it is over; then the level's own first wave stands ahead.
+
+- The card names the key the player has: arrows and letters on a computer, the lit key on a touch screen, the piano's
+  key once a piano is connected or played. Whatever was pressed last decides (`deviceNow` in `game.js`).
+- It is shown while `opt.taught` has not the level's hand, and never with mouse controls. Done or skipped, it is not
+  shown again. The old panel stays for a hand first met later, and for "Show them" in the settings.
+- The rules' side is three functions in `core.js`: `beginLesson`, `lessonFoe`, `endLesson`; `g.lesson` holds the phase
+  at "intro". The music on the cards is the level's own shortest.
+- The key to press stays lit all through level 1 until that level has been won once.
+- Analytics: `vad_lesson`, with `step` (walk, sides, first, more, coins, done, skipped) and `with` (midi, computer, touch).
+- On localhost `?level=1` skips it, `?lesson=1` asks for it. Test: `tests/first_lesson_test.mjs`.
 
 ## The two ghosts along are a queue: nobody is asked who stays home (2026-12-05)
 

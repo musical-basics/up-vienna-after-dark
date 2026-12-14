@@ -7,6 +7,8 @@ import { isWhite, letterOf } from "./phrases.js";
 export const QWERTY = { KeyZ: 48, KeyX: 50, KeyC: 52, KeyV: 53, KeyB: 55, KeyN: 57, KeyM: 59, KeyA: 60, KeyW: 61, KeyS: 62, KeyE: 63, KeyD: 64, KeyF: 65, KeyT: 66, KeyG: 67, KeyY: 68,
   KeyH: 69, KeyU: 70, KeyJ: 71, KeyK: 72, KeyO: 73, KeyL: 74, KeyP: 75, Semicolon: 76, Quote: 77, BracketRight: 78, Backslash: 79, Comma: 58, Period: 54, Slash: 56 };
 const LETTER = Object.fromEntries(Object.entries(QWERTY).map(([c, p]) => [p, c.replace("Key", "").replace("Semicolon", ";").replace("Quote", "'").replace("BracketRight", "]").replace("Backslash", "\\").replace("Comma", ",").replace("Period", ".").replace("Slash", "/")]));
+// the computer's letter for a note of this hand (a left-hand level has them an octave lower), or ""
+export const letterKey = (p, H) => LETTER[p - H.letters] || "";
 const ARROW = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 const WASD = { KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right" };
 

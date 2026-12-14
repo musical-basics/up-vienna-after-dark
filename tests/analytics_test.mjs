@@ -348,8 +348,8 @@ test("the module is the light one: no Clerk, no profile, one key", () => {
   assert.match(src, /const APP = "vienna-after-dark";/);
   assert.match(src, /const URL_ = "https:\/\/pvcnemlbbmuzynslfhcx\.supabase\.co";/);
   assert.ok(!/\bmigrat|create table|alter table/i.test(src));
-  // the game uses it only through the three events
+  // the game uses it only through these four events (the lesson's: a step, and done or skipped)
   const game = fs.readFileSync(path.join(WEB, "js/game.js"), "utf8");
-  assert.deepEqual([...game.matchAll(/track\.event\("([a-z_]+)"/g)].map((m) => m[1]), ["vad_level_start", "vad_level_end", "vad_boss_win"]);
+  assert.deepEqual([...game.matchAll(/track\.event\("([a-z_]+)"/g)].map((m) => m[1]), ["vad_lesson", "vad_lesson", "vad_level_start", "vad_level_end", "vad_boss_win"]);
   assert.equal((game.match(/track\.start\(\)/g) || []).length, 1);
 });
