@@ -1,8 +1,8 @@
 // The cast. Everybody is one of the live game's own turned-wood toys (the plans in ../js/art), moulded here with fewer
 // facets, lit by the night's lamps instead of drawn with ink, and turned to any heading. They are posed every frame, and
 // whoever is beaten comes apart into the pieces he was made of.
-import { T, U, night } from "./engine.js";
-import { clamp, lerp, smooth, turn, outBack, TAU, PI } from "./util.js";
+import { T, night } from "./engine.js";
+import { clamp, smooth, turn, outBack, TAU, PI } from "./util.js";
 import { Solid } from "../../js/art/toys-kit.js";
 import { PLANS } from "../../js/art/toys-figures.js";
 import { PLANS2 } from "../../js/art/toys-figures2.js";
@@ -91,7 +91,7 @@ export function createFigures(engine, fx) {
     t.root.position.set(0, 0, 0); t.root.rotation.set(0, 0, 0);
     if (kind === "wizard") {
       poseWizard(t, WIZARDS[1], { vx: mv * 42, vz: 0, walk: q, cast: a.cast || 0, hurt: a.hurt || 0, joy, lights: 0, gather: 0, block: a.block || 0, slash: 9 }, tt);
-      J.shield.visible = false; t.root.position.y = (mv > 0.3 ? Math.abs(Math.sin(q * 0.95)) * 0.09 : 0) + Math.abs(Math.sin(tt * 7)) * 0.25 * joy; t.root.rotation.x = mv > 0.3 ? Math.sin(q * 0.95) * 0.06 : 0; t.root.rotation.z = -clamp(mv * 0.02, 0, 0.1) + smooth(a.fall || 0) * 1.45; if (J.scarf) void 0;
+      J.shield.visible = false; t.root.position.y = (mv > 0.3 ? Math.abs(Math.sin(q * 0.95)) * 0.09 : 0) + Math.abs(Math.sin(tt * 7)) * 0.25 * joy; t.root.rotation.x = mv > 0.3 ? Math.sin(q * 0.95) * 0.06 : 0; t.root.rotation.z = -clamp(mv * 0.02, 0, 0.1) + smooth(a.fall || 0) * 1.45;
     } else if (kind === "beethoven" || kind === "mozart") {
       const b = kind === "beethoven", up = a.cast || 0; t.root.position.y = 0.22 + Math.sin(tt * (b ? 1.7 : 2.6) + (b ? 0 : 1.4)) * 0.09 + (a.leap || 0); t.root.rotation.z = -clamp(mv * 0.05, 0, 0.22); t.root.rotation.x = Math.sin(tt * 1.3) * 0.04;
       J.tail.rotation.z = -clamp(mv * 0.12, 0, 0.5) + Math.sin(tt * 2.6) * 0.14; J.tail.scale.y = 1 + Math.sin(tt * 3.3) * 0.06; J.head.rotation.set(Math.sin(tt * 1.2) * 0.06, Math.sin(tt * 0.8) * 0.16, -up * 0.2 + 0.04);
@@ -117,7 +117,7 @@ export function createFigures(engine, fx) {
   function shatter(id, dir, force = 1) {
     const t = toys.get(id); if (!t) return; t.holder.updateMatrixWorld(true); t.u.uFlash.value.set(0.16, 0.13, 0.1); t.u.uFade.value = 1; const list = [];
     for (const j of Object.values(t.J)) { if (!j.visible || !j.children.some((c) => c.isMesh)) continue; list.push(j); }
-    for (const j of list) { for (const c of [...j.children]) if (c.isGroup && list.includes(c)) scene.attach(c); scene.attach(j); const p = j.position, a = Math.random() * TAU, v = (1.2 + Math.random() * 2.4) * force; pieces.push({ j, t: 0, life: 2.2 + Math.random() * 1.1, vx: dir.x * (2.2 + Math.random() * 2.4) * force + Math.cos(a) * v, vy: 2.6 + Math.random() * 3.4, vz: dir.z * (2.2 + Math.random() * 2.4) * force + Math.sin(a) * v, rx: (Math.random() - 0.5) * 16, rz: (Math.random() - 0.5) * 16, s: j.scale.x, m: t }); void p; }
+    for (const j of list) { for (const c of [...j.children]) if (c.isGroup && list.includes(c)) scene.attach(c); scene.attach(j); const p = j.position, a = Math.random() * TAU, v = (1.2 + Math.random() * 2.4) * force; pieces.push({ j, t: 0, life: 2.2 + Math.random() * 1.1, vx: dir.x * (2.2 + Math.random() * 2.4) * force + Math.cos(a) * v, vy: 2.6 + Math.random() * 3.4, vz: dir.z * (2.2 + Math.random() * 2.4) * force + Math.sin(a) * v, rx: (Math.random() - 0.5) * 16, rz: (Math.random() - 0.5) * 16, s: j.scale.x, m: t }); }
     t.left = list.length; scene.remove(t.holder); toys.delete(id); while (pieces.length > 110) bin(0);
   }
   function bin(i) { const o = pieces[i]; scene.remove(o.j); pieces.splice(i, 1); if (--o.m.left === 0) o.m.body.dispose(); }

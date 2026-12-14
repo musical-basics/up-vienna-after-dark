@@ -25,7 +25,7 @@ export function createHud({ figures, engine, audio, onSkill }) {
 
   /* ------------------------------------------------------------------------------------------------ the map -- */
   const mx = els.map.getContext("2d"); let mw = 172, md = 2;
-  function size() { const r = els.map.getBoundingClientRect(); mw = els.map.clientWidth || 172; md = Math.min(2, devicePixelRatio || 1); els.map.width = els.map.height = Math.round(mw * md); void r; }
+  function size() { const r = els.map.getBoundingClientRect(); mw = els.map.clientWidth || 172; md = Math.min(2, devicePixelRatio || 1); els.map.width = els.map.height = Math.round(mw * md); }
   function map(G, t) {
     const h = G.hero, k = mw / 52, X = mx, C = mw / 2; X.setTransform(md, 0, 0, md, 0, 0); X.clearRect(0, 0, mw, mw); X.save(); X.translate(C, C); X.transform(R2 * k, R2 * 0.8 * k, -R2 * k, R2 * 0.8 * k, 0, 0); X.translate(-h.x, -h.z);      // the same turn as the picture itself
     const at = G.area; for (const pass of [0, 1]) { AREAS.forEach((a, i) => { X.fillStyle = pass ? (i === at ? "#6a6fb8" : i < at ? "#474a80" : "#2c2c52") : "#e8c274"; for (const r of a.rects) { const p = pass ? 0 : 0.7; X.fillRect(r.x0 - p, r.z0 - p, r.x1 - r.x0 + p * 2, r.z1 - r.z0 + p * 2); } }); PASSAGES.forEach((q, i) => { const r = q.rect, p = pass ? 0 : 0.7; X.fillStyle = pass ? (G.gates[i] ? "#8a7ad0" : "#2c2c52") : "#e8c274"; X.fillRect(r.x0 - (q.gate.along === "x" ? p : 0), r.z0 - (q.gate.along === "x" ? 0 : p), r.x1 - r.x0 + (q.gate.along === "x" ? p * 2 : 0), r.z1 - r.z0 + (q.gate.along === "x" ? 0 : p * 2)); }); }
@@ -53,5 +53,4 @@ export function createHud({ figures, engine, audio, onSkill }) {
     // the panels a card must not lie under
     avoid() { const o = []; for (const q of [els.where, $("#corner"), els.party, els.skills, els.lesson, els.boss, els.say]) { if ((q === els.lesson || q === els.boss || q === els.say) && !q.classList.contains("on")) continue; if (q === els.say && !q.classList.contains("small")) continue; const r = q.getBoundingClientRect(); if (r.width) o.push({ r: { x: r.x, y: r.y, w: r.width, h: r.height }, k: 8, pad: 4 }); } return o; },
   };
-  void engine; void audio;
 }

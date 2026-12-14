@@ -13,7 +13,7 @@ export function createAudio(prefs) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { dead = true; return; } ctx = new AC({ latencyHint: "interactive" });
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 5; lim.attack.value = 0.003; lim.release.value = 0.18; lim.connect(ctx.destination);
     const g = (v, to) => { const n = ctx.createGain(); n.gain.value = v; n.connect(to); return n; };
-    bus = { all: g(1, lim) }; bus.piano = g(0, bus.all); bus.sfx = g(0, bus.all); bus.music = g(0, bus.all); bus.duck = g(1, bus.music);
+    bus = { all: g(1.35, lim) }; bus.piano = g(0, bus.all); bus.sfx = g(0, bus.all); bus.music = g(0, bus.all); bus.duck = g(1, bus.music);
     // a small hall for the piano: noise that dies away, darker as it goes
     const n = Math.floor(ctx.sampleRate * 1.9), ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n; lp += ((Math.random() * 2 - 1) - lp) * (0.75 - t * 0.6); d[i] = lp * (1 - t) ** 3.2; } } const hall = ctx.createConvolver(); hall.buffer = ir; bus.send = g(0.22, hall); hall.connect(bus.piano);
     box.ctx = ctx; box.bus = { sfx: bus.sfx }; sfx = createSfx(box); volumes();
@@ -40,5 +40,5 @@ export function createAudio(prefs) {
   document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) { song?.el.pause(); ctx.suspend().catch(() => {}); } else { ctx.resume().catch(() => {}); song?.el.play().catch(() => {}); } });
   // an effect by name, quietly nothing when there is no sound yet
   const fx = (name, ...a) => { if (!sfx || ctx.state !== "running" || dead) return; try { sfx[name]?.(...a); } catch { /* a sound is never worth a stop */ } };
-  return { start, volumes, want, down, up, tune, music, step, fx, pedal(d) { pedal = d; if (!d) for (const [p, v] of [...voices]) if (!v.held) up(p); }, get running() { return ctx?.state === "running"; }, get loaded() { return [...store.values()].filter((b) => b instanceof AudioBuffer).length; }, get ctx() { return ctx; } };
+  return { start, volumes, want, down, up, tune, music, step, fx, pedal(d) { pedal = d; if (!d) for (const [p, v] of [...voices]) if (!v.held) up(p); }, get running() { return ctx?.state === "running"; }, get loaded() { return [...store.values()].filter((b) => b instanceof AudioBuffer).length; }, get ctx() { return ctx; }, get bus() { return bus; } };
 }

@@ -12,7 +12,7 @@ export const U = {
   uTime: { value: 0 }, uLP: { value: Array.from({ length: NL }, v4) }, uLC: { value: Array.from({ length: NL }, v3) },
   uBake: { value: null }, uBakeV: { value: null }, uMask: { value: null }, uWB: { value: new T.Vector4(BOUNDS.x0, BOUNDS.z0, 1 / (BOUNDS.x1 - BOUNDS.x0), 1 / (BOUNDS.z1 - BOUNDS.z0)) },
   uHero: { value: new T.Vector3(0, 0, 0) }, uPool: { value: new T.Vector3(0.3, 0.42, 0.75) }, uHole: { value: new T.Vector4(0, 0, 0, 0) },
-  uFogC: { value: new T.Color("#0b1533") }, uLampK: { value: 1 }, uMoonC: { value: new T.Vector3(1, 1, 1) }, uMoonD: { value: new T.Vector3(0, 1, 0) }, uRimC: { value: new T.Vector3(0.35, 0.5, 1.0) }, uSnowK: { value: 1 },
+  uFogC: { value: new T.Color("#16264f") }, uLampK: { value: 1 }, uMoonC: { value: new T.Vector3(1, 1, 1) }, uMoonD: { value: new T.Vector3(0, 1, 0) }, uRimC: { value: new T.Vector3(0.35, 0.5, 1.0) }, uSnowK: { value: 1 },
   uCut: { value: new T.Vector4(0, 0, 0, 0) }, uCutK: { value: new T.Vector2(99, 0) },      // a block of town between him and the eye, taken away above a height: x0 x1 z0 z1, height, how far gone
 };
 

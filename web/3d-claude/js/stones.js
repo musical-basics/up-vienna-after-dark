@@ -3,8 +3,8 @@
 // height, and slope with gloss and how deep in a joint it lies. Then the plan's own maps: where snow lies, where it is
 // wet, what is dark under a wall; and the lamps' light on the stones with every wall's shadow in it.
 import { T, U, night } from "./engine.js";
-import { AREAS, PASSAGES, THINGS, LAMPS, EDGES, BOUNDS, floors } from "./map.js";
-import { hash, maker } from "./util.js";
+import { AREAS, THINGS, LAMPS, EDGES, BOUNDS, floors } from "./map.js";
+import { maker } from "./util.js";
 
 export const TILE = 8;                                       // metres one picture covers
 const NOISE = `
