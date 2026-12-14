@@ -1,21 +1,21 @@
 // The rules of the evening: who walks where, whose music is open, what a note does, who strikes and what it costs.
 // No pictures and no page in it: it is stepped at a fixed rate, takes notes and steps in, and hands out events. The
 // tests play it without a browser.
-import { AREAS, PASSAGES, areaAt, passageAt, settle, flowTo, downhill, clear, free, cellOf, centre, WALK, GW, GH, inRect } from "./map.js";
+import { AREAS, PASSAGES, areaAt, passageAt, settle, wayOut, flowTo, downhill, clear, free, cellOf, centre, WALK, GW, GH, inRect } from "./map.js";
 import { clamp, lerp, maker, turn, dist, TAU, PI } from "./util.js";
 
 export const DT = 1 / 60;
 export const R2 = Math.SQRT1_2;
 // seconds, metres, and health in points. wind: how long the warning stands on the stones before the blow
 export const FOES = {
-  mouse:    { name: "Clockwork mouse", hp: 14, r: 0.36, speed: 2.5, tier: "t1", near: 1.25, wind: 1.15, rest: 2.3, hit: 6, coins: 2, mass: 0.6 },
-  bat:      { name: "Belfry bat", hp: 14, r: 0.36, speed: 2.9, tier: "t1", near: 2.6, wind: 1.1, rest: 2.5, hit: 6, coins: 2, mass: 0.5, air: true },
-  hedgehog: { name: "Hedgehog", hp: 34, r: 0.5, speed: 1.35, tier: "t2", near: 6.2, wind: 1.45, rest: 3.0, hit: 11, coins: 4, mass: 1 },
+  mouse:    { name: "Clockwork mouse", hp: 14, r: 0.36, speed: 2.5, tier: "t1", near: 1.25, wind: 1.15, rest: 2.2, hit: 7, coins: 2, mass: 0.6 },
+  bat:      { name: "Belfry bat", hp: 14, r: 0.36, speed: 2.9, tier: "t1", near: 2.6, wind: 1.1, rest: 2.4, hit: 7, coins: 2, mass: 0.5, air: true },
+  hedgehog: { name: "Hedgehog", hp: 34, r: 0.5, speed: 1.35, tier: "t2", near: 6.2, wind: 1.45, rest: 2.9, hit: 13, coins: 4, mass: 1 },
   archer:   { name: "Flute player", hp: 30, r: 0.42, speed: 1.5, tier: "t2", near: 8.0, keep: 5.2, wind: 1.6, rest: 2.8, hit: 9, coins: 4, mass: 0.9 },
   skeleton: { name: "Bone fiddler", hp: 42, r: 0.42, speed: 1.2, tier: "t2", near: 10, keep: 6.4, wind: 2.2, rest: 7.0, hit: 0, coins: 6, mass: 0.9 },
-  ghost:    { name: "Opera ghost", hp: 44, r: 0.42, speed: 1.6, tier: "t3", near: 3.4, wind: 1.5, rest: 3.1, hit: 12, coins: 6, mass: 0.9 },
+  ghost:    { name: "Opera ghost", hp: 44, r: 0.42, speed: 1.6, tier: "t3", near: 3.4, wind: 1.5, rest: 3.0, hit: 14, coins: 6, mass: 0.9 },
   mummy:    { name: "The great mummy", hp: 92, r: 0.8, speed: 0.95, tier: "t3", near: 2.5, wind: 1.9, rest: 3.2, hit: 17, coins: 12, mass: 3 },
-  conductor:{ name: "The Silent Conductor", hp: 620, r: 1.1, speed: 1.5, tier: "boss", near: 99, wind: 1.5, rest: 3, hit: 13, coins: 40, mass: 99 },
+  conductor:{ name: "The Silent Conductor", hp: 680, r: 1.1, speed: 1.5, tier: "boss", near: 99, wind: 1.5, rest: 3, hit: 13, coins: 40, mass: 99 },
 };
 // motif: played anywhere on the piano, in any octave. Their first notes are famous for a reason
 export const SKILLS = [
@@ -29,7 +29,7 @@ export const SKILLS = [
 const W = (say, foes, o = {}) => ({ say, foes, at: 5, left: 0, ...o });
 export const WAVES = [
   [W("A mouse in the vines", { mouse: 1 }, { teach: "note" }), W("And its cousins", { mouse: 4 }, { at: 3, teach: "cards" }), W("The whole nest", { mouse: 7 }, { teach: "fate" }), W("Something rolls", { hedgehog: 1, mouse: 3 }, { left: 1, teach: "lane" }), W("Two of them", { hedgehog: 2, mouse: 4 })],
-  [W("A flute in the dark", { archer: 1, mouse: 4 }, { left: 1, teach: "star" }), W("They roll in pairs", { hedgehog: 2, mouse: 4 }, { left: 1 }), W("The serenade", { archer: 2, hedgehog: 1, mouse: 4 }, { left: 1 }), W("The court is full", { archer: 2, hedgehog: 2, mouse: 5 })],
+  [W("A flute in the dark", { archer: 1, mouse: 4 }, { left: 1, teach: "star" }), W("They roll in pairs", { hedgehog: 2, mouse: 4 }, { left: 1 }), W("The serenade", { archer: 2, hedgehog: 1, mouse: 4 }, { left: 1 }), W("The court is full", { hedgehog: 2, mouse: 6 }, { left: 1 }), W("Until the bell rings", { archer: 2, hedgehog: 2, mouse: 4 })],
   [W("Bats from the belfry", { bat: 5 }, { left: 1 }), W("Somebody very heavy", { mummy: 1, bat: 4 }, { left: 1, teach: "dome" }), W("The bone fiddler calls", { skeleton: 1, hedgehog: 1, bat: 3 }, { left: 1 }), W("The box at the Opera", { ghost: 2, mouse: 4 }, { left: 1 }), W("All the dead of St. Marx", { mummy: 1, skeleton: 1, ghost: 1, bat: 4 })],
   [W("The Silent Conductor", { conductor: 1 }, { boss: true })],
 ];
@@ -39,21 +39,25 @@ const sx = (a, b) => (a.x - b.x - a.z + b.z) * R2, sy = (a, b) => (a.x - b.x + a
 export class Game {
   constructor({ cards, seed = 1, pace = 1, hard = 1, area = 0, most = 5 }) {
     this.most = most;                                        // cards open at once
-    this.cards = cards; this.rnd = maker(seed); this.pace = pace; this.hard = hard; this.t = 0; this.id = 1; this.ev = [];
+    this.cards = cards; this.rnd = maker(seed); this.pace0 = pace; this.hard0 = hard; this.mercy = 0; /* each fall in a room makes its next try a little kinder */ this.t = 0; this.id = 1; this.ev = [];
     this.gates = PASSAGES.map(() => false); this.hero = { id: "hero", kind: "wizard", x: 0, z: 0, vx: 0, vz: 0, yaw: -PI / 2, r: 0.42, hp: 100, maxHp: 100, mana: 30, maxMana: 30, walk: 0, speed: 4.5, hurt: 0, safe: 0, push: { x: 0, z: 0 }, joy: 0 };
     this.ghosts = ["beethoven", "mozart"].map((who, i) => ({ id: who, kind: who, who, x: 0, z: 0, vx: 0, vz: 0, yaw: 0, r: 0.36, hp: 60, maxHp: 60, cd: 2 + i * 1.3, cast: 0, down: 0, hurt: 0, seed: i * 3 + 1, side: i ? 1 : -1, push: { x: 0, z: 0 } }));
     this.foes = []; this.bolts = []; this.shots = []; this.zones = []; this.coins = []; this.tasks = []; this.fields = []; this.move = { x: 0, z: 0 }; this.goal = null; this.hist = []; this.down = new Set(); this.cool = Object.fromEntries(SKILLS.map((s) => [s.id, 0])); this.cool.mozart = 6;
     this.stat = { right: 0, wrong: 0, streak: 0, best: 0, kills: 0, coins: 0, phrases: 0, clean: 0, time: 0, falls: 0, casts: {} }; this.flow = new Uint16Array(GW * GH); this.goalFlow = null; this.flowT = 0; this.state = "play"; this.target = null; this.walked = 0; this.boss = null; this.star = null; this.dome = null; this.fires = []; this.lull = 0; this.owe = [];
     this.enterAt(area);
   }
+  // how quickly they come, and what they can take: kinder after a fall, and while he is nearly down
+  get pace() { const h = this.hero; return this.pace0 * (1 - 0.1 * this.mercy) * (h.hp < 40 ? 0.82 : 1); }
+  set pace(v) { this.pace0 = v; }
+  get hard() { return this.hard0 * (1 - 0.09 * this.mercy); }
   emit(type, o = {}) { this.ev.push({ type, ...o }); }
   drain() { const e = this.ev; this.ev = []; return e; }
   after(t, f) { this.tasks.push({ t, f }); }
   party() { return [this.hero, ...this.ghosts.filter((g) => !g.down)]; }
 
   /* ------------------------------------------------------------------------------------- from room to room -- */
-  enterAt(i) { const s = AREAS[i].start, h = this.hero; this.area = i; this.room = null; this.gates = PASSAGES.map((_, k) => k < i - 1); h.x = s.x; h.z = s.z; h.vx = h.vz = 0; h.yaw = i === 1 || i === 3 ? -PI / 2 : i === 2 ? PI : -PI / 2; this.ghosts.forEach((g) => { g.x = h.x + g.side * 1.1 + 0.6; g.z = h.z + 1.2; settle(g, g.r, this.gates); }); this.begin(i); }
-  begin(i) { this.area = i; this.room = { i, wave: -1, t: 0, state: i === 0 ? "walk" : "wait", queue: [], live: 0 }; if (i > 0) this.gates[i - 1] = false; this.emit("area", { i, name: AREAS[i].name, line: AREAS[i].line }); if (i === 0) this.emit("teach", { what: "walk" }); }
+  enterAt(i) { const s = AREAS[i].start, h = this.hero; if (i !== this.area) this.mercy = 0; this.area = i; this.room = null; this.gates = PASSAGES.map((_, k) => k < i - 1); h.x = s.x; h.z = s.z; h.vx = h.vz = 0; h.yaw = i === 1 || i === 3 ? -PI / 2 : i === 2 ? PI : -PI / 2; this.ghosts.forEach((g) => { g.x = h.x + g.side * 1.1 + 0.6; g.z = h.z + 1.2; settle(g, g.r, this.gates); }); this.begin(i); }
+  begin(i) { if (this.area !== i) this.mercy = 0; this.area = i; this.room = { i, wave: -1, t: 0, state: i === 0 ? "walk" : "wait", queue: [], live: 0 }; if (i > 0) this.gates[i - 1] = false; this.emit("area", { i, name: AREAS[i].name, line: AREAS[i].line }); if (i === 0) this.emit("teach", { what: "walk" }); }
   retry() { const i = this.room ? this.room.i : this.area, h = this.hero; this.foes.length = this.bolts.length = this.shots.length = this.zones.length = this.tasks.length = this.fires.length = 0; this.star = this.dome = this.boss = null; this.target = null; this.goal = null; h.hp = h.maxHp; h.mana = h.maxMana; h.safe = 2; h.fall = 0; h.push = { x: 0, z: 0 }; for (const g of this.ghosts) { g.hp = g.maxHp; g.down = 0; } for (const s of SKILLS) this.cool[s.id] = 0; this.state = "play"; this.emit("retry"); this.enterAt(i); }
   director(dt) {
     const Rm = this.room, h = this.hero; if (!Rm) return; Rm.t += dt;
@@ -105,8 +109,8 @@ export class Game {
   sheltered(p) { return this.dome && Math.hypot(p.x - this.dome.x, p.z - this.dome.z) < this.dome.r; }
   hurtParty(p, dmg, from) {
     if (this.state !== "play" || p.safe > 0 || p.down) return false; if (this.sheltered(p)) { this.emit("block", { x: p.x, z: p.z, from }); return false; }
-    dmg = Math.round(dmg * (p === this.hero ? 1 : 1.1)); p.hp -= dmg; p.hurt = 1; p.safe = p === this.hero ? 1.1 : 0.6; if (from) { const d = Math.hypot(p.x - from.x, p.z - from.z) || 1; p.push.x += ((p.x - from.x) / d) * 3.4; p.push.z += ((p.z - from.z) / d) * 3.4; }
-    this.emit("hurt", { who: p.id, dmg, x: p.x, z: p.z }); if (p.hp <= 0) { p.hp = 0; if (p === this.hero) { this.state = "lost"; this.stat.falls++; this.foes.forEach((f) => this.cancel(f)); this.zones.length = 0; this.emit("lost"); } else { p.down = 11; this.emit("ghostdown", { who: p.id, x: p.x, z: p.z }); } } return true;
+    dmg = Math.max(1, Math.round(dmg * (p === this.hero ? (1 - 0.13 * this.mercy) * (p.hp < 30 ? 0.75 : 1) : 1.1))); p.hp -= dmg; p.hurt = 1; p.safe = p === this.hero ? 1.1 : 0.6; if (from) { const d = Math.hypot(p.x - from.x, p.z - from.z) || 1; p.push.x += ((p.x - from.x) / d) * 3.4; p.push.z += ((p.z - from.z) / d) * 3.4; }
+    this.emit("hurt", { who: p.id, dmg, x: p.x, z: p.z }); if (p.hp <= 0) { p.hp = 0; if (p === this.hero) { this.state = "lost"; this.stat.falls++; this.mercy = Math.min(5, this.mercy + 1); this.foes.forEach((f) => this.cancel(f)); this.zones.length = 0; this.emit("lost"); } else { p.down = 11; this.emit("ghostdown", { who: p.id, x: p.x, z: p.z }); } } return true;
   }
 
   steer(f, tx, tz, speed, dt, o = {}) {                      // toward a point, round the walls, not through each other
@@ -114,7 +118,11 @@ export class Game {
     for (const g of this.foes) { if (g === f) continue; const a = f.x - g.x, b = f.z - g.z, q = Math.hypot(a, b) || 0.01, m = f.r + g.r + 0.55; if (q < m) { const k = ((m - q) / m) * 1.7; ux += (a / q) * k; uz += (b / q) * k; } }
     const l = Math.hypot(ux, uz) || 1, v = speed * Math.min(1, l); f.vx += ((ux / l) * v - f.vx) * Math.min(1, dt * 6); f.vz += ((uz / l) * v - f.vz) * Math.min(1, dt * 6);
   }
-  advance(p, dt) { p.x += (p.vx + p.push.x) * dt; p.z += (p.vz + p.push.z) * dt; const k = Math.exp(-dt * 5.5); p.push.x *= k; p.push.z *= k; settle(p, p.r, this.gates); p.walk += Math.hypot(p.vx, p.vz) * dt * 3.1; }
+  advance(p, dt) {
+    const out = wayOut(p.x, p.z, p.stray); p.stray = !!out;
+    if (out) { const d = Math.hypot(out.x - p.x, out.z - p.z) || 1, m = Math.min(d, dt * 5 + 0.02); p.x += ((out.x - p.x) / d) * m; p.z += ((out.z - p.z) / d) * m; } else { p.x += (p.vx + p.push.x) * dt; p.z += (p.vz + p.push.z) * dt; settle(p, p.r, this.gates); }
+    const k = Math.exp(-dt * 5.5); p.push.x *= k; p.push.z *= k; p.walk += Math.hypot(p.vx, p.vz) * dt * 3.1;
+  }
 
   stepFoe(f, dt) {
     f.age += dt; f.t += dt; f.hurt = Math.max(0, f.hurt - dt * 5); f.flash = Math.max(0, f.flash - dt * 7); f.squash = Math.max(0, f.squash - dt * 5); f.strike = Math.max(0, f.strike - dt * 3.5); if (f.burn > 0) { f.burn -= dt; f.hot = (f.hot || 0) + dt; if (f.hot > 0.5) { f.hot = 0; this.hurtFoe(f, 2, { by: "fire" }); if (f.hp <= 0) return; } }
@@ -131,7 +139,7 @@ export class Game {
       else if (K.keep) { if (d < K.keep - 0.8) this.steer(f, f.x + (f.x - who.x), f.z + (f.z - who.z), sp * 0.9, dt); else if (d > K.keep + 1.4 || !see) this.steer(f, who.x, who.z, sp, dt, { field: this.flow }); else { const a = ang + PI / 2; this.steer(f, f.x + Math.cos(a) * Math.sin(this.t * 0.5 + f.seed) * 2, f.z + Math.sin(a) * Math.sin(this.t * 0.5 + f.seed) * 2, sp * 0.4, dt); } }
       else if (d > (f.kind === "hedgehog" ? 4.4 : K.near * 0.82) || !see) { const ring = f.kind === "mouse" || f.kind === "bat" ? 1 : 0, a = ang + PI + Math.sin(f.bias) * 1.1 * ring; const gx = who.x + Math.cos(a) * ring * Math.min(1, d * 0.25), gz = who.z + Math.sin(a) * ring * Math.min(1, d * 0.25); if (f.cd > 0.6 && d < 3.4 && ring) this.steer(f, who.x + Math.cos(f.bias + this.t * 0.35) * 2.9, who.z + Math.sin(f.bias + this.t * 0.35) * 2.9, sp * 0.8, dt); else this.steer(f, gx, gz, sp, dt, { field: this.flow }); }
       else { f.vx *= 0.86; f.vz *= 0.86; }
-      const busy = this.foes.filter((o) => o !== f && (o.state === "wind" || o.state === "act")).length, most = this.room.i === 0 ? (this.room.wave > 2 ? 2 : 1) : this.room.i === 2 ? 3 : 2;
+      const busy = this.foes.filter((o) => o !== f && (o.state === "wind" || o.state === "act")).length, most = h.hp < 35 ? 1 : this.room.i === 0 ? (this.room.wave > 2 ? 2 : 1) : this.room.i === 2 ? 3 : 2;
       if (f.cd <= 0 && see && d < K.near && busy < most && this.state === "play" && Math.abs(sx(f, h)) < 9.5 && this.lull <= 0) this.windUp(f, who, ang);
     } else if (f.state === "wind") {
       f.vx *= 0.8; f.vz *= 0.8; f.wind = clamp(f.t / f.windT); if (f.kind === "skeleton") f.casting = f.wind; if (f.t >= f.windT) { f.wind = 0; f.casting = 0; f.strike = 1; f.state = "act"; f.t = 0; this.act(f); }
@@ -174,11 +182,11 @@ export class Game {
   }
   bossMove(f, what) {
     const h = this.hero, B = f.pose, ph = f.phase, a0 = Math.atan2(h.z - f.z, h.x - f.x), P = Math.sqrt(this.pace); f.state = "wind"; f.t = 0; f.rest = [3.4, 3.0, 2.6][ph - 1] / P; let T = 1.5 / P; this.emit("bossmove", { what, foe: f });
-    if (what === "beat") { const n = 4; for (let i = 0; i < n; i++) this.warn(f, "lane", { x: f.x, z: f.z, yaw: a0 + (i * TAU) / n, len: 15, w: 1.9, T: T + i * 0.42, hit: 13, from: f, beat: i }); T += (n - 1) * 0.42; f.yaw = a0; }
-    else if (what === "cross") { for (let i = 0; i < 8; i++) this.warn(f, "lane", { x: f.x, z: f.z, yaw: a0 + (i * TAU) / 8, len: 15, w: 1.5, T: T + (i % 2) * 1.05, hit: 13, from: f, beat: i % 2 }); T += 1.05; }
-    else if (what === "circles") { const n = 3 + ph * 2; for (let i = 0; i < n; i++) { const who = i % 3 === 2 ? this.ghosts[i % 2] : h, r = i === 0 ? 0 : 0.6 + this.rnd() * 2.6, a = this.rnd() * TAU; let x = who.x + Math.cos(a) * r, z = who.z + Math.sin(a) * r; const q = Math.hypot(x - ARENA.x, z - ARENA.z); if (q > ARENA.r) { x = ARENA.x + ((x - ARENA.x) / q) * ARENA.r; z = ARENA.z + ((z - ARENA.z) / q) * ARENA.r; } this.warn(f, "circle", { x, z, r: 1.55, T: T + i * 0.34, hit: 12, note: true }); } T += (n - 1) * 0.34; }
-    else if (what === "cones") { for (const k of [-1, 0, 1]) this.warn(f, "cone", { x: f.x, z: f.z, yaw: a0 + k * 0.95, r: 12, arc: 0.28, T: T + 0.25 + Math.abs(k) * 0.35, hit: 14, from: f }); T += 0.6; }
-    else if (what === "hold") { T = 2.6 / P; this.warn(f, "circle", { x: f.x, z: f.z, r: 5.6, T, hit: 20, from: f, big: true }); B.holding = T; f.rest += 1.4; }
+    if (what === "beat") { const n = 4; for (let i = 0; i < n; i++) this.warn(f, "lane", { x: f.x, z: f.z, yaw: a0 + (i * TAU) / n, len: 15, w: 1.9, T: T + i * 0.42, hit: 15, from: f, beat: i }); T += (n - 1) * 0.42; f.yaw = a0; }
+    else if (what === "cross") { for (let i = 0; i < 8; i++) this.warn(f, "lane", { x: f.x, z: f.z, yaw: a0 + (i * TAU) / 8, len: 15, w: 1.5, T: T + (i % 2) * 1.05, hit: 15, from: f, beat: i % 2 }); T += 1.05; }
+    else if (what === "circles") { const n = 3 + ph * 2; for (let i = 0; i < n; i++) { const who = i % 3 === 2 ? this.ghosts[i % 2] : h, r = i === 0 ? 0 : 0.6 + this.rnd() * 2.6, a = this.rnd() * TAU; let x = who.x + Math.cos(a) * r, z = who.z + Math.sin(a) * r; const q = Math.hypot(x - ARENA.x, z - ARENA.z); if (q > ARENA.r) { x = ARENA.x + ((x - ARENA.x) / q) * ARENA.r; z = ARENA.z + ((z - ARENA.z) / q) * ARENA.r; } this.warn(f, "circle", { x, z, r: 1.55, T: T + i * 0.34, hit: 13, note: true }); } T += (n - 1) * 0.34; }
+    else if (what === "cones") { for (const k of [-1, 0, 1]) this.warn(f, "cone", { x: f.x, z: f.z, yaw: a0 + k * 0.95, r: 12, arc: 0.28, T: T + 0.25 + Math.abs(k) * 0.35, hit: 16, from: f }); T += 0.6; }
+    else if (what === "hold") { T = 2.6 / P; this.warn(f, "circle", { x: f.x, z: f.z, r: 5.6, T, hit: 24, from: f, big: true }); B.holding = T; f.rest += 1.4; }
     else if (what === "call") { B.doing = "horde"; T = 1.4; this.after(1.2, () => { if (this.boss === f) for (const k of ph === 2 ? ["mouse", "bat"] : ["bat", "mouse", "hedgehog"]) if (this.foes.length < 5) this.spawn(k, null, { called: true }); }); f.rest = 1.2; }
     f.windT = T;
   }
@@ -205,7 +213,7 @@ export class Game {
     const c = f.card, p = c.p; this.target = f; c.got.push(i); c.done[i] = true; this.stat.right++; this.stat.streak++; this.stat.best = Math.max(this.stat.best, this.stat.streak); const full = !this.wants(c).length; if (full) { c.chord++; c.got = []; } const last = c.chord >= p.chords.length, n = p.notes.length, pow = this.power(p) * (1 + Math.min(0.3, this.stat.streak * 0.01)), h = this.hero;
     h.cast = 1; h.look = Math.atan2(f.z - h.z, f.x - h.x); h.lookT = 0.9; const d = dist(f, h), T = 0.13 + d * 0.017; let dmg = (pow * 0.55) / n; if (last) dmg += pow * 0.45 * (c.slip ? 1 : 1.18);
     this.bolts.push({ id: this.id++, foe: f, t: 0, T: T + (last ? 0.05 : 0), x0: h.x, z0: h.z, dmg, last, pitch: p.notes[i], clean: !c.slip, side: this.rnd() - 0.5 }); this.emit("play", { foe: f, i, last, pitch: p.notes[i], clean: !c.slip });
-    if (last) { this.stat.phrases++; if (!c.slip) this.stat.clean++; h.mana = Math.min(h.maxMana, h.mana + (c.slip ? 1.5 : 3)); f.spent = true; }
+    if (last) { this.stat.phrases++; if (!c.slip) this.stat.clean++; h.hp = Math.min(h.maxHp, h.hp + (c.slip ? 1 : 2)); h.mana = Math.min(h.maxMana, h.mana + (c.slip ? 1.5 : 3)); f.spent = true; }
   }
   ready(S) { return this.cool[S.id] <= 0 && this.hero.mana >= S.mana; }
   cast(id, how = "button") {
@@ -228,7 +236,7 @@ export class Game {
     if (this.goal && !mx && !mz) { const g = this.goal, dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz); g.t += dt; if (d < 0.16 || g.t > 14 || (g.stuck || 0) > 0.5) this.goal = null; else { if (!g.straight && clear(h.x, h.z, g.x, g.z, this.gates, 0.35)) g.straight = true; let u = { x: dx / d, z: dz / d }; if (!g.straight) u = downhill(this.goalFlow, h.x, h.z, this.gates) || u; mx = u.x; mz = u.z; if (d < 0.5) { mx *= d / 0.5 + 0.2; mz *= d / 0.5 + 0.2; } } }
     const m = Math.hypot(mx, mz), k = m > 1 ? 1 / m : 1, tv = this.state === "play" ? h.speed : 0; h.vx += (mx * k * tv - h.vx) * Math.min(1, dt * 13); h.vz += (mz * k * tv - h.vz) * Math.min(1, dt * 13); const x = h.x, z = h.z; this.advance(h, dt); const went = Math.hypot(h.x - x, h.z - z); this.walked += went; if (this.goal && went < h.speed * dt * 0.12) this.goal.stuck = (this.goal.stuck || 0) + dt; else if (this.goal) this.goal.stuck = 0;
     const v = Math.hypot(h.vx, h.vz); if (this.state === "ending" || this.state === "won") h.yaw = PI / 4; else if (h.lookT > 0) h.yaw = h.look; else if (v > 0.5) h.yaw = Math.atan2(h.vz, h.vx); h.mana = Math.min(h.maxMana, h.mana + dt * 0.45);
-    for (const f of this.foes) { const a = h.x - f.x, b = h.z - f.z, q = Math.hypot(a, b) || 0.01, n = h.r + f.r * 0.8; if (q < n && !f.K.air) { h.x += (a / q) * (n - q) * 0.5; h.z += (b / q) * (n - q) * 0.5; } } settle(h, h.r, this.gates);
+    for (const f of this.foes) { const a = h.x - f.x, b = h.z - f.z, q = Math.hypot(a, b) || 0.01, n = h.r + f.r * 0.8; if (q < n && !f.K.air) { h.x += (a / q) * (n - q) * 0.5; h.z += (b / q) * (n - q) * 0.5; } } if (!h.stray) settle(h, h.r, this.gates);
     // once a room has begun, the way he came by is behind him
     const back = this.room && this.room.i > 0 ? PASSAGES[this.room.i - 1] : null; if (back) { const q = back.rect; if (back.gate.along === "x") { if (h.x > q.x0 - 0.5 && h.x < q.x1 + 0.5) h.z = Math.min(h.z, q.z0 - 0.1); } else if (h.z > q.z0 - 0.5 && h.z < q.z1 + 0.5) h.x = Math.min(h.x, q.x0 - 0.1); }
   }

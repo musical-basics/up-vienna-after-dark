@@ -141,8 +141,17 @@ export const WALK = (() => {
     if (THINGS.some((t) => (t.box ? p.x > t.x0 - pad && p.x < t.x1 + pad && p.z > t.z0 - pad && p.z < t.z1 + pad : Math.hypot(p.x - t.x, p.z - t.z) < t.r + pad))) continue;
     g[c] = 1;
   }
-  return g;
+  // a corner one could stand in but never walk to is not a place: keep only what is joined to the start
+  const keep = new Uint8Array(g.length), q = [cellOf(AREAS[0].start.x, AREAS[0].start.z)]; keep[q[0]] = 1;
+  while (q.length) { const c = q.pop(); for (const n of [c + 1, c - 1, c + GW, c - GW]) if (n >= 0 && n < g.length && g[n] && !keep[n]) { keep[n] = 1; q.push(n); } }
+  return keep;
 })();
+// somebody pushed into such a corner is led out of it: where to, or null when all is well
+export function wayOut(x, z, going = false) {
+  const c = cellOf(x, z); if (c < 0) return null; const i0 = c % GW, j0 = Math.floor(c / GW); let best = null, b = 1e9;
+  for (let k = 0; k <= 7; k++) { for (let j = -k; j <= k; j++) for (let i = -k; i <= k; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== k) continue; const n = (j0 + j) * GW + i0 + i; if (n < 0 || n >= WALK.length || !WALK[n]) continue; if (k <= (going ? 0 : 1)) return null; const p = centre(n), d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; best = p; } } if (best) return best; }
+  return null;
+}
 const GATE_OF = (() => { const m = new Int8Array(GW * GH).fill(-1); PASSAGES.forEach((q, i) => { const g = q.gate; for (let c = 0; c < m.length; c++) { const p = centre(c); if (g.along === "x" ? Math.abs(p.x - g.x) <= g.w / 2 + 0.3 && Math.abs(p.z - g.z) < 0.6 : Math.abs(p.z - g.z) <= g.w / 2 + 0.3 && Math.abs(p.x - g.x) < 0.6) m[c] = i; } }); return m; })();
 export const free = (c, gates) => c >= 0 && WALK[c] === 1 && (GATE_OF[c] < 0 || gates[GATE_OF[c]]);
 const NB = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]];
