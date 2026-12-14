@@ -38,8 +38,8 @@ export const WHO = {
   mouse: { plan: PLANS.mouse, k: 1.2, rim: "#ff9ac4", rk: 0.8, tall: 1.25, name: "Clockwork mouse" },
   hedgehog: { plan: PLANS.hedgehog, k: 1.22, rim: "#ffb060", rk: 0.8, tall: 1.3, name: "Hedgehog" },
   archer: { plan: PLANS3.wildarcher || PLANS3.archer, k: 1.02, rim: "#ff7a8a", rk: 0.8, tall: 1.75, name: "Flute player" },
-  mummy: { plan: PLANS.bigmummy, k: 1.28, rim: "#8ff0e0", rk: 0.9, tall: 2.9, name: "The great mummy" },
-  skeleton: { plan: PLANS4.skeleton, k: 1.08, rim: "#d8b0ff", rk: 0.9, tall: 2.1, name: "Bone fiddler" },
+  mummy: { plan: PLANS.bigmummy, k: 1.28, rim: "#8ff0e0", rk: 0.8, dim: 0.7, tall: 2.9, name: "The great mummy" },
+  skeleton: { plan: PLANS4.skeleton, k: 1.08, rim: "#d8b0ff", rk: 0.8, dim: 0.68, tall: 2.1, name: "Bone fiddler" },
   bat: { plan: PLANS2.bat, k: 1.12, rim: "#ffd08a", rk: 0.9, tall: 1.95, fly: 1.15, name: "Belfry bat" },
   ghost: { plan: PLANS4.operaghost, k: 1.06, rim: "#c8a8ff", rk: 1.4, tall: 2.2, ghost: "#7a3aff", name: "Opera ghost" },
   conductor: { plan: PLANS6.conductor, k: 1.42, rim: "#c09aff", rk: 1.7, tall: 4.1, name: "The Silent Conductor" },
@@ -109,7 +109,7 @@ export function createFigures(engine, fx) {
       if (kind === "archer" && J.key) J.key.rotation.x = -tt * 1.5; if (t.W.fly) t.root.position.y += (t.W.fly - (a.dive || 0) * 0.75 + Math.sin(tt * 2.4 + a.seed) * 0.12) / t.W.k;
       if (kind === "ghost") t.u.uFade.value = a.fade ?? 1; if (kind === "conductor") t.root.position.y += 0.05 + Math.sin(tt * 1.6) * 0.05;
     }
-    const fl = (a.flash || 0) * (kind === "conductor" ? 0.4 : 0.8), u = t.u; u.uFlash.value.set(0.9 * fl, 0.75 * fl, 0.6 * fl); if (a.wind > 0 && kind !== "wizard" && !t.W.ally) { const p = a.wind * (0.10 + 0.10 * Math.sin(tt * 18)); u.uFlash.value.x += p * 1.6; u.uFlash.value.y += p * 0.45; } if (a.stun > 0) u.uTint.value.set(0.62, 0.74, 1.15); else if (a.burn > 0) u.uTint.value.set(1.25, 0.78, 0.62); else u.uTint.value.set(1, 1, 1);
+    const fl = (a.flash || 0) * (kind === "conductor" ? 0.4 : 0.8), u = t.u; u.uFlash.value.set(0.9 * fl, 0.75 * fl, 0.6 * fl); if (a.wind > 0 && kind !== "wizard" && !t.W.ally) { const p = a.wind * (0.10 + 0.10 * Math.sin(tt * 18)); u.uFlash.value.x += p * 1.6; u.uFlash.value.y += p * 0.45; } if (a.stun > 0) u.uTint.value.set(0.62, 0.74, 1.15); else if (a.burn > 0) u.uTint.value.set(1.25, 0.78, 0.62); else u.uTint.value.set(1, 1, 1); if (t.W.dim) u.uTint.value.multiplyScalar(t.W.dim);
     if (a.hurt > 0 && kind === "wizard") u.uFlash.value.x += a.hurt * 0.5;
   }
 
