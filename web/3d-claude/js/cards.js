@@ -10,7 +10,7 @@ const rr = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
 
 export function createCards(canvas, engine) {
   const X = canvas.getContext("2d"), made = new Map(), numbers = [], words = []; let dpr = 1, W = 1, H = 1, unit = 8.4, small = false; const p = {};
-  function size() { W = engine.W; H = engine.H; dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); small = Math.min(W, H) < 560 || W < 620; unit = small ? 5.6 : clamp(H / 900, 0.78, 1.25) * 8.4; for (const c of made.values()) c.pic = null; }
+  function size() { W = engine.W; H = engine.H; dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); small = Math.min(W, H) < 560 || W < 620; unit = small ? 5.6 : clamp(H / 900, 0.9, 1.3) * 8.6; for (const c of made.values()) c.pic = null; }
   // one card, painted in its own small canvas
   function paint(c, foe, letters) {
     const P = foe.card.p, u = unit * c.big * dpr, pad = 1.5, top = 2.9, b = P.box, y0 = Math.min(b[2], -0.8), y1 = Math.max(b[3], 4.8), lab = letters ? 2.5 : 0, w = (P.w + pad * 2) * u, h = (y1 - y0 + top + 0.9 + lab) * u, g = 10 * dpr; const q = (c.pic = document.createElement("canvas")); q.width = Math.ceil(w + g * 2); q.height = Math.ceil(h + g * 2); const x = q.getContext("2d"), hue = HUES[c.hue], dark = DARK[c.hue]; x.translate(g, g);

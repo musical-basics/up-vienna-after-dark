@@ -7,7 +7,7 @@ export const SETS = [
   { id: "feux", name: "Feux follets", sub: "Liszt, Transcendental Étude No. 5", who: "Concert pianists" },
 ];
 // pace: how quickly the creatures come and strike; hard: how much the Conductor can take; letters: the computer keyboard, so many half steps up
-export const PACE = { first: { pace: 0.9, hard: 1 }, songs: { pace: 0.95, hard: 1.1 }, masters: { pace: 1, hard: 1.2 }, elise: { pace: 1.04, hard: 1.35 }, feux: { pace: 1.12, hard: 1.6 } };
+export const PACE = { first: { pace: 1.05, hard: 1.3 }, songs: { pace: 1.08, hard: 1.3 }, masters: { pace: 1.1, hard: 1.4 }, elise: { pace: 1.15, hard: 1.55 }, feux: { pace: 1.22, hard: 1.9 } };
 const cache = new Map();
 export function loadSet(id, hand) {
   const k = `${id}-${hand}`; if (!cache.has(k)) cache.set(k, fetch(new URL(`../data/cards-${k}.json`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`cards ${k}: ${r.status}`); return r.json(); }).then(ready)); return cache.get(k);

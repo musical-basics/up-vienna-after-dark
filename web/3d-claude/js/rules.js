@@ -8,8 +8,8 @@ export const DT = 1 / 60;
 export const R2 = Math.SQRT1_2;
 // seconds, metres, and health in points. wind: how long the warning stands on the stones before the blow
 export const FOES = {
-  mouse:    { name: "Clockwork mouse", hp: 14, r: 0.36, speed: 2.1, tier: "t1", near: 1.25, wind: 1.15, rest: 2.3, hit: 6, coins: 2, mass: 0.6 },
-  bat:      { name: "Belfry bat", hp: 14, r: 0.36, speed: 2.5, tier: "t1", near: 2.6, wind: 1.1, rest: 3.0, hit: 6, coins: 2, mass: 0.5, air: true },
+  mouse:    { name: "Clockwork mouse", hp: 14, r: 0.36, speed: 2.5, tier: "t1", near: 1.25, wind: 1.15, rest: 2.3, hit: 6, coins: 2, mass: 0.6 },
+  bat:      { name: "Belfry bat", hp: 14, r: 0.36, speed: 2.9, tier: "t1", near: 2.6, wind: 1.1, rest: 2.5, hit: 6, coins: 2, mass: 0.5, air: true },
   hedgehog: { name: "Hedgehog", hp: 34, r: 0.5, speed: 1.35, tier: "t2", near: 6.2, wind: 1.45, rest: 3.0, hit: 11, coins: 4, mass: 1 },
   archer:   { name: "Flute player", hp: 30, r: 0.42, speed: 1.5, tier: "t2", near: 8.0, keep: 5.2, wind: 1.6, rest: 2.8, hit: 9, coins: 4, mass: 0.9 },
   skeleton: { name: "Bone fiddler", hp: 42, r: 0.42, speed: 1.2, tier: "t2", near: 10, keep: 6.4, wind: 2.2, rest: 7.0, hit: 0, coins: 6, mass: 0.9 },
@@ -37,7 +37,8 @@ export const ARENA = { x: -34, z: -58.6, r: 9.6 };
 const sx = (a, b) => (a.x - b.x - a.z + b.z) * R2, sy = (a, b) => (a.x - b.x + a.z - b.z) * R2;      // right and down on the screen, in metres
 
 export class Game {
-  constructor({ cards, seed = 1, pace = 1, hard = 1, area = 0 }) {
+  constructor({ cards, seed = 1, pace = 1, hard = 1, area = 0, most = 5 }) {
+    this.most = most;                                        // cards open at once
     this.cards = cards; this.rnd = maker(seed); this.pace = pace; this.hard = hard; this.t = 0; this.id = 1; this.ev = [];
     this.gates = PASSAGES.map(() => false); this.hero = { id: "hero", kind: "wizard", x: 0, z: 0, vx: 0, vz: 0, yaw: -PI / 2, r: 0.42, hp: 100, maxHp: 100, mana: 30, maxMana: 30, walk: 0, speed: 4.5, hurt: 0, safe: 0, push: { x: 0, z: 0 }, joy: 0 };
     this.ghosts = ["beethoven", "mozart"].map((who, i) => ({ id: who, kind: who, who, x: 0, z: 0, vx: 0, vz: 0, yaw: 0, r: 0.36, hp: 60, maxHp: 60, cd: 2 + i * 1.3, cast: 0, down: 0, hurt: 0, seed: i * 3 + 1, side: i ? 1 : -1, push: { x: 0, z: 0 } }));
@@ -185,9 +186,9 @@ export class Game {
   /* --------------------------------------------------------------------------------------------- his piano -- */
   openCards() {
     const h = this.hero; for (const f of this.foes) { const X = Math.abs(sx(f, h)), Y = sy(f, h), k = f.open ? 1.22 : 1; f.sees = f.state !== "born" && !f.gone && X < 8.6 * k && Y > -7.6 * k && Y < 5.4 * k; if (f.kind === "conductor") f.sees = f.state !== "enter" && f.state !== "turn" && X < 11.5 && Y > -9.5 && Y < 7; if (f.open && !f.sees) { f.open = false; if (this.target === f) this.target = null; } }
-    let n = this.foes.filter((f) => f.open).length; if (n < 5) for (const f of this.foes.filter((o) => !o.open && o.sees).sort((a, b) => dist(a, h) - dist(b, h))) { if (n++ >= 5) break; f.open = true; const used = new Set(this.foes.filter((o) => o.open && o !== f).map((o) => o.hue)); f.hue = [0, 1, 2, 3, 4].find((i) => !used.has(i)) ?? 0; f.card.born = this.t; this.emit("card", { foe: f }); }
+    let n = this.foes.filter((f) => f.open).length; if (n < this.most) for (const f of this.foes.filter((o) => !o.open && o.sees).sort((a, b) => dist(a, h) - dist(b, h))) { if (n++ >= this.most) break; f.open = true; const used = new Set(this.foes.filter((o) => o.open && o !== f).map((o) => o.hue)); f.hue = [0, 1, 2, 3, 4].find((i) => !used.has(i)) ?? 0; f.card.born = this.t; this.emit("card", { foe: f }); }
   }
-  wants(c) { return c.p.chords[c.chord].filter((i) => !c.got.includes(i)); }
+  wants(c) { return (c.p.chords[c.chord] || []).filter((i) => !c.got.includes(i)); }
   // the notes of every motif he is part way through: how many of it the last keys have been
   motif(S) { const H = this.hist, n = S.motif.length; for (let k = Math.min(n, H.length); k > 0; k--) { let ok = true; const off = H[H.length - k].p - S.motif[0]; if (off % 12) continue; for (let i = 0; i < k && ok; i++) if (H[H.length - k + i].p - S.motif[i] !== off) ok = false; if (ok) return k; } return 0; }
   note(p) {
@@ -226,13 +227,13 @@ export class Game {
     if (this.state === "lost") { h.fall = Math.min(1, (h.fall || 0) + dt * 2.4); h.vx = h.vz = 0; return; }
     if (this.goal && !mx && !mz) { const g = this.goal, dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz); g.t += dt; if (d < 0.16 || g.t > 14 || (g.stuck || 0) > 0.5) this.goal = null; else { if (!g.straight && clear(h.x, h.z, g.x, g.z, this.gates, 0.35)) g.straight = true; let u = { x: dx / d, z: dz / d }; if (!g.straight) u = downhill(this.goalFlow, h.x, h.z, this.gates) || u; mx = u.x; mz = u.z; if (d < 0.5) { mx *= d / 0.5 + 0.2; mz *= d / 0.5 + 0.2; } } }
     const m = Math.hypot(mx, mz), k = m > 1 ? 1 / m : 1, tv = this.state === "play" ? h.speed : 0; h.vx += (mx * k * tv - h.vx) * Math.min(1, dt * 13); h.vz += (mz * k * tv - h.vz) * Math.min(1, dt * 13); const x = h.x, z = h.z; this.advance(h, dt); const went = Math.hypot(h.x - x, h.z - z); this.walked += went; if (this.goal && went < h.speed * dt * 0.12) this.goal.stuck = (this.goal.stuck || 0) + dt; else if (this.goal) this.goal.stuck = 0;
-    const v = Math.hypot(h.vx, h.vz); if (h.lookT > 0) h.yaw = h.look; else if (v > 0.5) h.yaw = Math.atan2(h.vz, h.vx); h.mana = Math.min(h.maxMana, h.mana + dt * 0.45);
+    const v = Math.hypot(h.vx, h.vz); if (this.state === "ending" || this.state === "won") h.yaw = PI / 4; else if (h.lookT > 0) h.yaw = h.look; else if (v > 0.5) h.yaw = Math.atan2(h.vz, h.vx); h.mana = Math.min(h.maxMana, h.mana + dt * 0.45);
     for (const f of this.foes) { const a = h.x - f.x, b = h.z - f.z, q = Math.hypot(a, b) || 0.01, n = h.r + f.r * 0.8; if (q < n && !f.K.air) { h.x += (a / q) * (n - q) * 0.5; h.z += (b / q) * (n - q) * 0.5; } } settle(h, h.r, this.gates);
   }
   stepGhost(g, i, dt) {
     const h = this.hero; g.cast = Math.max(0, g.cast - dt * 2.2); g.hurt = Math.max(0, g.hurt - dt * 3); g.safe = Math.max(0, (g.safe || 0) - dt); g.flash = g.hurt * 0.8; if (g.down) { g.down -= dt; g.fade = Math.max(0, (g.fade ?? 1) - dt * 2); g.x = lerp(g.x, h.x + g.side, dt); g.z = lerp(g.z, h.z + 1, dt); if (g.down <= 0) { g.down = 0; g.hp = g.maxHp * 0.6; this.emit("ghostback", { who: g.id, x: g.x, z: g.z }); } return; } g.fade = Math.min(1, (g.fade ?? 0) + dt * 2);
-    const a = h.yaw + PI + g.side * 0.75, want = { x: h.x + Math.cos(a) * 1.75, z: h.z + Math.sin(a) * 1.75 }, d = dist(g, want); const v = Math.min(5.6, d * 2.6); const ux = (want.x - g.x) / (d || 1), uz = (want.z - g.z) / (d || 1); g.vx += (ux * (d > 0.3 ? v : 0) - g.vx) * Math.min(1, dt * 5); g.vz += (uz * (d > 0.3 ? v : 0) - g.vz) * Math.min(1, dt * 5); const o = this.ghosts[1 - i], q = dist(g, o); if (q < 1 && q > 0.01) { g.x += ((g.x - o.x) / q) * dt; g.z += ((g.z - o.z) / q) * dt; } this.advance(g, dt); if (d > 9) { g.x = want.x; g.z = want.z; settle(g, g.r, this.gates); }
-    let foe = null, b = 8.5; for (const f of this.foes) { const q = dist(f, g); if (q < b && f.state !== "born" && f.state !== "enter" && f.state !== "turn" && clear(g.x, g.z, f.x, f.z, this.gates, 0.1)) { b = q; foe = f; } } g.cd -= dt; if (foe) g.yaw = Math.atan2(foe.z - g.z, foe.x - g.x); else if (Math.hypot(g.vx, g.vz) > 0.4) g.yaw = Math.atan2(g.vz, g.vx);
+    const want = { x: h.x + (g.side * 1.6 - 0.45) * R2 - h.vx * 0.22, z: h.z + (-g.side * 1.6 - 0.45) * R2 - h.vz * 0.22 }, d = dist(g, want); const v = Math.min(5.6, d * 2.6); const ux = (want.x - g.x) / (d || 1), uz = (want.z - g.z) / (d || 1); g.vx += (ux * (d > 0.3 ? v : 0) - g.vx) * Math.min(1, dt * 5); g.vz += (uz * (d > 0.3 ? v : 0) - g.vz) * Math.min(1, dt * 5); const o = this.ghosts[1 - i], q = dist(g, o); if (q < 1 && q > 0.01) { g.x += ((g.x - o.x) / q) * dt; g.z += ((g.z - o.z) / q) * dt; } this.advance(g, dt); if (d > 9) { g.x = want.x; g.z = want.z; settle(g, g.r, this.gates); }
+    let foe = null, b = 8.5; for (const f of this.foes) { const q = dist(f, g); if (q < b && f.state !== "born" && f.state !== "enter" && f.state !== "turn" && clear(g.x, g.z, f.x, f.z, this.gates, 0.1)) { b = q; foe = f; } } g.cd -= dt; if (foe) g.yaw = Math.atan2(foe.z - g.z, foe.x - g.x); else if (Math.hypot(g.vx, g.vz) > 0.7) g.yaw = Math.atan2(g.vz, g.vx); else g.yaw += turn(g.yaw, h.yaw) * Math.min(1, dt * 2);
     if (foe && g.cd <= 0 && this.state === "play" && !(this.room.i === 0 && this.room.wave === 0)) { g.cd = i ? 2.7 : 3.9; g.cast = 1; const dmg = (i ? 2 : 3.5) * (foe.kind === "conductor" ? 0.6 : 1); this.bolts.push({ id: this.id++, foe, t: -0.12, T: 0.34 + b * 0.03, x0: g.x, z0: g.z, dmg, by: "ghost", who: g.who, side: (this.rnd() - 0.5) * 1.6 }); this.emit("ghostshot", { who: g.who, foe }); }
   }
   step(dt = DT) {

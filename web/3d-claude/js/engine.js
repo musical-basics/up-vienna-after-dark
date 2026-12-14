@@ -13,13 +13,14 @@ export const U = {
   uBake: { value: null }, uBakeV: { value: null }, uMask: { value: null }, uWB: { value: new T.Vector4(BOUNDS.x0, BOUNDS.z0, 1 / (BOUNDS.x1 - BOUNDS.x0), 1 / (BOUNDS.z1 - BOUNDS.z0)) },
   uHero: { value: new T.Vector3(0, 0, 0) }, uPool: { value: new T.Vector3(0.3, 0.42, 0.75) }, uHole: { value: new T.Vector4(0, 0, 0, 0) },
   uFogC: { value: new T.Color("#0b1533") }, uLampK: { value: 1 }, uMoonC: { value: new T.Vector3(1, 1, 1) }, uMoonD: { value: new T.Vector3(0, 1, 0) }, uRimC: { value: new T.Vector3(0.35, 0.5, 1.0) }, uSnowK: { value: 1 },
+  uCut: { value: new T.Vector4(0, 0, 0, 0) }, uCutK: { value: new T.Vector2(99, 0) },      // a block of town between him and the eye, taken away above a height: x0 x1 z0 z1, height, how far gone
 };
 
 export const LIGHTS = /* glsl */`
 #define NL ${NL}
 #define STILL ${STILL}
 uniform float uTime; uniform vec4 uLP[NL]; uniform vec3 uLC[NL];
-uniform sampler2D uBake, uBakeV, uMask; uniform vec4 uWB; uniform vec3 uHero, uPool, uFogC, uMoonC, uMoonD, uRimC; uniform vec4 uHole; uniform float uLampK, uSnowK;
+uniform sampler2D uBake, uBakeV, uMask; uniform vec4 uWB; uniform vec3 uHero, uPool, uFogC, uMoonC, uMoonD, uRimC; uniform vec4 uHole, uCut; uniform vec2 uCutK; uniform float uLampK, uSnowK;
 vec2 mapUv(vec2 p){ return (p - uWB.xy) * uWB.zw; }
 float fall(float d2, float r){ float a = max(0.0, 1.0 - d2 / (r * r)); return a * a / (1.7 + d2 * 0.27); }
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -40,7 +41,7 @@ export function night(mat, kind, extra = {}) {
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${extra.begin || ""}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n vec4 wp_ = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n wp_ = instanceMatrix * wp_;\n#endif\n vWp = (modelMatrix * wp_).xyz; ${kind === "stone" ? "vMt = mt;" : ""}`);
     let f = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vWp; ${kind === "stone" ? "varying vec3 vMt;" : ""}\n${LIGHTS}\n${extra.pars || ""}`);
-    const hole = extra.hole === false ? "" : `if (uHole.z > 0.0 && vWp.y > 0.5) { float q_ = distance(gl_FragCoord.xy, uHole.xy) / uHole.z; if (q_ < 1.0 && vViewPosition.z < uHole.w) { float g_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (g_ > q_ * q_ * 1.15 - 0.12) discard; } }`;
+    const hole = extra.hole === false ? "" : `if (uCutK.y > 0.01 && vWp.y > uCutK.x && vWp.x > uCut.x && vWp.x < uCut.y && vWp.z > uCut.z && vWp.z < uCut.w) { float g_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (g_ < uCutK.y * 1.02) discard; } if (uHole.z > 0.0 && vWp.y > 0.5) { float q_ = distance(gl_FragCoord.xy, uHole.xy) / uHole.z; if (q_ < 1.0 && vViewPosition.z < uHole.w) { float g_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (g_ > q_ * q_ * 1.15 - 0.12) discard; } }`;
     if (kind === "stone") f = f.replace("#include <color_fragment>", `#include <color_fragment>
       ${hole}
       vec3 wN = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix));

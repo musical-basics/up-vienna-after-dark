@@ -32,10 +32,10 @@ void main(){ vec2 u = vUv; vec3 c = vec3(0.4); float h = 0.5;
     vec2 id = mod(n + mg, per); float r = h1(id + 0.7), r2 = h1(id * 2.3 + 4.0), r3 = h1(id * 3.1 + 1.0);
     float e = smoothstep(0.003, 0.032, bd + (fine - 0.5) * 0.024); float slope = dot(mr, normalize(vec2(r - 0.5, r2 - 0.5) + 0.01)) * 0.10;
     float crack = r3 > 0.8 ? smoothstep(0.0, 0.022, abs(dot(mr, normalize(vec2(r2 - 0.5, r - 0.5) + 0.02)) + (wn(u * 48.0, 48.0) - 0.5) * 0.22 + (r - 0.5) * 0.3)) : 1.0;
-    h = e * (0.72 + 0.16 * r + slope) + (mid - 0.5) * 0.10 * e + (fine - 0.5) * 0.06; h *= mix(0.84, 1.0, crack); h += smoothstep(0.07, 0.11, bd) * 0.0;
+    h = e * (0.72 + 0.16 * r + slope) + (mid - 0.5) * 0.10 * e + (fine - 0.5) * 0.06; h *= mix(0.95, 1.0, crack); h += smoothstep(0.07, 0.11, bd) * 0.0;
     c = tone(vec3(0.390, 0.365, 0.370), vec3(0.560, 0.505, 0.470), r); c = mix(c, vec3(0.375, 0.400, 0.455), step(0.6, r2) * 0.7); c = mix(c, vec3(0.50, 0.41, 0.37), step(r2, 0.2) * 0.6);
     c *= 0.74 + 0.34 * mid + 0.22 * fine; c *= 0.86 + 0.28 * big; float worn = smoothstep(0.075, 0.12, bd) * (1.0 - smoothstep(0.12, 0.2, bd)); c += worn * 0.035;
-    c = mix(vec3(0.215, 0.20, 0.215), c, smoothstep(0.05, 0.9, e) * mix(0.66, 1.0, crack)); c = mix(c, vec3(0.20, 0.25, 0.17), smoothstep(0.64, 0.8, wf(u + 0.6, 10.0)) * 0.45 * (1.0 - smoothstep(0.08, 0.3, bd)));
+    c = mix(vec3(0.215, 0.20, 0.215), c, smoothstep(0.05, 0.9, e) * mix(0.76, 1.0, crack)); c = mix(c, vec3(0.20, 0.25, 0.17), smoothstep(0.64, 0.8, wf(u + 0.6, 10.0)) * 0.45 * (1.0 - smoothstep(0.08, 0.3, bd)));
   } else if (kind < 2.5) {                                   // the graveyard's earth: grass gone stiff with frost, leaves, small stones
     float tuft = wf(u * vec2(1.0, 1.0) + 0.2, 32.0), blades = wn(u * vec2(220.0, 90.0), 10000.0) * 0.5 + wn(u.yx * vec2(210.0, 96.0) + 9.0, 10000.0) * 0.5;
     float g = smoothstep(0.36, 0.62, big * 0.55 + tuft * 0.6); vec3 earth = mix(vec3(0.20, 0.165, 0.15), vec3(0.33, 0.27, 0.235), mid), grass = mix(vec3(0.115, 0.185, 0.135), vec3(0.27, 0.36, 0.235), blades);
@@ -61,7 +61,7 @@ export function pave(engine, size = 1024) {
   const o = { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping, anisotropy: 8 };
   for (let k = 0; k < 4; k++) {
     const a = new T.WebGLRenderTarget(size, size, o), n = new T.WebGLRenderTarget(size, size, o);
-    draw.uniforms.kind.value = k; pass(draw, a); slope.uniforms.t.value = a.texture; slope.uniforms.deep.value = [2.3, 2.9, 2.2, 2.4][k]; pass(slope, n); A.push(a.texture); N.push(n.texture);
+    draw.uniforms.kind.value = k; pass(draw, a); slope.uniforms.t.value = a.texture; slope.uniforms.deep.value = [2.2, 2.0, 2.2, 2.1][k]; pass(slope, n); A.push(a.texture); N.push(n.texture);
   }
   R.setRenderTarget(null);
   return { A, N };
@@ -150,18 +150,24 @@ export function layGround(engine, keysTex) {
       vec4 keyring(vec2 p, vec2 c, float r0, float r1, float oct){ vec2 d = p - c; float r = length(d), a = atan(d.y, d.x) / 6.2831853 + 0.5; float n = 7.0 * oct, w = a * n; float wi = floor(w), f = fract(w); float px = 6.2831853 * r / n; float e = min(f, 1.0 - f) * px; float in_ = smoothstep(r0, r0 + 0.04, r) * (1.0 - smoothstep(r1 - 0.04, r1, r));
         float deg = mod(wi, 7.0), o = floor(wi / 7.0); float semi = deg < 2.5 ? deg * 2.0 : deg * 2.0 - 1.0; float bl = 0.0; float outer = smoothstep(mix(r0, r1, 0.40), mix(r0, r1, 0.40) + 0.04, r);
         if (f > 0.70 && deg != 2.0 && deg != 6.0) { bl = outer; if (bl > 0.5) { semi += 1.0; e = min(e, (f - 0.70) * px); } } if (f < 0.30 && deg != 0.0 && deg != 3.0) { bl = outer; if (bl > 0.5) { semi -= 1.0; e = min(e, (0.30 - f) * px); } }
-        return vec4(o * 12.0 + semi, bl, e, in_); }`,
+        return vec4(o * 12.0 + semi, bl, e, in_); }
+      // a star of four rays: how far inside it, and which half of a ray
+      vec2 rays(vec2 d, float turn, float R, float r0){ float r = length(d), a = atan(d.y, d.x) + turn; float u = mod(a + 0.7853982, 1.5707963) - 0.7853982, g = abs(u); vec2 q = r * vec2(cos(g), sin(g)), A = vec2(R, 0.0), B = r0 * vec2(0.7071, 0.7071), t = normalize(B - A); return vec2(t.x * q.y - t.y * (q.x - A.x), u); }`,
     color: `vec2 gu = vWp.xz / ${TILE.toFixed(1)}; vec2 dx_ = dFdx(gu), dy_ = dFdy(gu); vec4 mk = texture2D(uMask, mapUv(vWp.xz)); vec4 a0, n0, a1, n1; lay(vZone.x, gu, dx_, dy_, a0, n0); lay(vZone.y, gu * 1.0 + 0.31, dx_, dy_, a1, n1);
       float edge_ = mk.a + (a0.a - 0.5) * 0.35 + (vn(vWp.xz * 3.1) - 0.5) * 0.3; float mx = vZone.x == vZone.y ? 0.0 : smoothstep(0.42, 0.56, edge_); vec4 al = mix(a0, a1, mx), no = mix(n0, n1, mx);
       float mac = fbm(vWp.xz * 0.21 + 4.0), mac2 = fbm(vWp.xz * 0.9); float sn = smoothstep(0.46, 0.66, mk.g * 0.92 + (0.55 - al.a) * 0.30 + (mac2 - 0.5) * 0.5 + (fbm(vWp.xz * 4.0) - 0.5) * 0.22) * uSnowK;
       float puddle = smoothstep(0.46, 0.78, mk.b + (mac2 - 0.5) * 0.5 - al.a * 0.22) * (1.0 - sn); wet_ = clamp(0.16 + (1.0 - mac) * 0.26 + puddle, 0.0, 1.0) * (1.0 - sn * 0.9);
-      vec3 gc = pow(al.rgb, vec3(1.9)) * 0.86; gc *= 0.62 + mac * 0.76; gc = mix(gc, gc * vec3(0.94, 0.97, 1.08), mac2); gc *= mix(1.0, 0.42, puddle);
+      vec3 gc = pow(al.rgb, vec3(1.9)) * 0.86; gc *= 0.62 + mac * 0.76; gc = mix(gc, gc * vec3(0.94, 0.97, 1.08), mac2); { float g1 = vn(vWp.xz * 31.0), g2 = vn(vWp.xz * 77.0 + 5.0), far_ = 1.0 - smoothstep(0.006, 0.02, fwidth(vWp.x) + fwidth(vWp.z)); gc *= 1.0 + ((g1 - 0.5) * 0.30 + (g2 - 0.5) * 0.34) * (0.35 + 0.65 * far_); gc *= 1.0 - smoothstep(0.80, 0.9, vn(vWp.xz * 13.0 + 40.0)) * 0.22; } gc *= mix(1.0, 0.42, puddle);
       vec2 nn = (no.xy * 2.0 - 1.0) * mix(1.0, 0.12, puddle); glow_ = vec3(0.0); inlay_ = 0.0;
       if (vZone.x > 2.5) {                                    // the Opera square: rails in the road, a keyboard inlaid round the middle
         float rz = vWp.z + 46.6 + sin((vWp.x + 34.0) * 0.045) * 1.6; for (int i = 0; i < 2; i++) { float q = abs(abs(rz - (i == 0 ? -1.5 : 1.6)) - 0.72); float rail = 1.0 - smoothstep(0.055, 0.07, q); float groove = 1.0 - smoothstep(0.07, 0.13, q); if (vWp.x > -50.0 && vWp.x < -18.0) { gc = mix(gc, gc * 0.35, groove); gc = mix(gc, vec3(0.30, 0.31, 0.34), rail); wet_ = mix(wet_, 0.95, rail); nn *= 1.0 - rail; sn *= 1.0 - rail * 0.8; } }
         vec4 k = keyring(vWp.xz, vec2(-34.0, -58.6), 6.6, 8.5, 5.0);
         if (k.w > 0.01) { float lit_ = texture2D(uKeys, vec2((36.0 + k.x + 0.5) / 128.0, 0.5)).r; vec3 kc = mix(vec3(0.60, 0.555, 0.47), vec3(0.016, 0.015, 0.022), k.y) * (0.75 + al.a * 0.35); kc = mix(vec3(0.02), kc, smoothstep(0.012, 0.035, k.z)); float w_ = k.w * 0.92; gc = mix(gc, kc, w_); inlay_ = w_; nn *= 1.0 - w_ * 0.96; wet_ = mix(wet_, 0.8, w_); sn *= 1.0 - w_ * 0.55; glow_ += vec3(1.0, 0.62, 0.18) * lit_ * k.w * smoothstep(0.0, 0.10, k.z) * 1.9; }
-        float rr = length(vWp.xz - vec2(-34.0, -58.6)); float band = smoothstep(6.28, 6.32, rr) * (1.0 - smoothstep(6.56, 6.6, rr)) + smoothstep(8.5, 8.54, rr) * (1.0 - smoothstep(8.78, 8.82, rr)); gc = mix(gc, vec3(0.50, 0.31, 0.085), band * 0.95); inlay_ = max(inlay_, band); nn *= 1.0 - band; wet_ = mix(wet_, 0.85, band);
+        vec2 ed = vWp.xz - vec2(-34.0, -58.6); float rr = length(ed);
+        if (rr < 3.6) { float aa = 0.012; vec2 s1 = rays(ed, 0.7853982, 3.0, 0.86), s2 = rays(ed, 0.0, 2.25, 0.9); float i1 = smoothstep(0.0, aa, s1.x), i2 = smoothstep(0.0, aa, s2.x); vec3 em = gc; float on = 0.0;
+          if (i2 > 0.0) { em = s2.y > 0.0 ? vec3(0.40, 0.345, 0.26) : vec3(0.055, 0.05, 0.07); on = i2; em = mix(em, vec3(0.50, 0.31, 0.085), 1.0 - smoothstep(0.025, 0.045, s2.x)); } if (i1 > 0.0) { em = s1.y > 0.0 ? vec3(0.56, 0.50, 0.40) : vec3(0.23, 0.022, 0.035); on = i1; em = mix(em, vec3(0.50, 0.31, 0.085), 1.0 - smoothstep(0.03, 0.05, s1.x)); }
+          float c1 = 1.0 - smoothstep(0.035, 0.05, abs(rr - 3.35)), c2 = 1.0 - smoothstep(0.02, 0.035, abs(rr - 3.18)); em = mix(em, vec3(0.50, 0.31, 0.085), max(c1, c2) * (1.0 - on)); on = max(on, max(c1, c2)); em *= 0.7 + al.a * 0.4; gc = mix(gc, em, on * 0.94); inlay_ = max(inlay_, on); nn *= 1.0 - on * 0.9; wet_ = mix(wet_, 0.8, on); sn *= 1.0 - on * 0.5; }
+        float band = smoothstep(6.28, 6.32, rr) * (1.0 - smoothstep(6.56, 6.6, rr)) + smoothstep(8.5, 8.54, rr) * (1.0 - smoothstep(8.78, 8.82, rr)); gc = mix(gc, vec3(0.50, 0.31, 0.085), band * 0.95); inlay_ = max(inlay_, band); nn *= 1.0 - band; wet_ = mix(wet_, 0.85, band);
       } else if (vZone.x > 0.5 && vZone.x < 1.5) {            // the court: rings of small dark and pale stones about the fountain
         vec2 fd = vWp.xz - vec2(-0.5, -16.5); float r = length(fd), a = atan(fd.y, fd.x); float ring = smoothstep(4.3, 4.34, r) * (1.0 - smoothstep(5.5, 5.54, r)); if (ring > 0.01) { float seg = a / 6.2831853 * 24.0; float tri = abs(fract(seg) - 0.5) * 2.0; float inT = step((r - 4.34) / 1.16, tri); float rw = floor((r - 4.3) / 0.2), cl = floor(a / 6.2831853 * floor(r * 28.0) + rw * 0.5); float rj = h21(vec2(rw, cl)); vec3 mc = mix(vec3(0.075, 0.078, 0.095), vec3(0.36, 0.33, 0.30), inT) * (0.75 + rj * 0.5); vec2 fj = vec2(fract((r - 4.3) / 0.2), fract(a / 6.2831853 * floor(r * 28.0) + rw * 0.5)); float jn = smoothstep(0.0, 0.14, min(min(fj.x, 1.0 - fj.x), min(fj.y, 1.0 - fj.y))); mc *= 0.35 + 0.65 * jn; gc = mix(gc, mc, ring * 0.95); wet_ = max(wet_, ring * 0.55); }
       }

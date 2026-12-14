@@ -32,7 +32,7 @@ function mould(key, plan) {
 
 // who is who: the plan, how big, how it is posed, what colour its edge catches, how tall it stands (for its card)
 export const WHO = {
-  wizard: { plan: WIZARDS[1].plan, k: 0.94, rim: "#5f9cff", rk: 0.9, tall: 2.15, head: 1.06 },
+  wizard: { plan: WIZARDS[1].plan, k: 0.94, rim: "#7fb0ff", rk: 0.55, tall: 2.15, head: 1.06 },
   beethoven: { plan: PLANS4.beethoven, k: 0.92, rim: "#8fb8ff", rk: 1.5, tall: 2.2, ghost: "#2f5cff", head: 1.06 },
   mozart: { plan: PLANS4.mozart, k: 0.92, rim: "#ffc46a", rk: 1.5, tall: 2.1, ghost: "#ff8a2a", head: 1.06 },
   mouse: { plan: PLANS.mouse, k: 1.2, rim: "#ff9ac4", rk: 0.8, tall: 1.25, name: "Clockwork mouse" },
@@ -42,7 +42,7 @@ export const WHO = {
   skeleton: { plan: PLANS4.skeleton, k: 1.08, rim: "#d8b0ff", rk: 0.9, tall: 2.1, name: "Bone fiddler" },
   bat: { plan: PLANS2.bat, k: 1.12, rim: "#ffd08a", rk: 0.9, tall: 1.95, fly: 1.15, name: "Belfry bat" },
   ghost: { plan: PLANS4.operaghost, k: 1.06, rim: "#c8a8ff", rk: 1.4, tall: 2.2, ghost: "#7a3aff", name: "Opera ghost" },
-  conductor: { plan: PLANS6.conductor, k: 1.42, rim: "#b48aff", rk: 1.3, tall: 4.1, name: "The Silent Conductor" },
+  conductor: { plan: PLANS6.conductor, k: 1.42, rim: "#c09aff", rk: 1.7, tall: 4.1, name: "The Silent Conductor" },
 };
 
 export function toyMaterial(W) {
@@ -50,7 +50,7 @@ export function toyMaterial(W) {
   const m = night(new T.MeshLambertMaterial({ vertexColors: true, transparent: ghost }), "toy", {
     uniforms: u, hole: false, key: ghost ? "ghost" : "toy", pars: "uniform float rimK, uFade; uniform vec3 uRimT, uFlash, uTint, uGlowT;",
     toy: `reflectedLight.directDiffuse += (uRimT - uRimC) * rimK * fr * 0.8 + uFlash; ${ghost ? "reflectedLight.indirectDiffuse *= 0.5; reflectedLight.directDiffuse *= 0.6; reflectedLight.directDiffuse += uGlowT * (0.10 + fr * 0.95) * (0.82 + 0.18 * sin(uTime * 3.0 + vWp.y * 5.0));" : ""}`,
-    done(s) { s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\ndiffuseColor.rgb *= uTint;${ghost ? " { float grey_ = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, grey_ * (uGlowT * 1.3 + 0.30), 0.42); }" : ""}`).replace("#include <opaque_fragment>", `#include <opaque_fragment>\n${ghost ? "{ float fr2 = pow(1.0 - max(0.0, dot(normalize(normal), normalize(vViewPosition))), 1.6); gl_FragColor.a = uFade * mix(0.74, 1.0, fr2) * smoothstep(0.0, 0.75, vWp.y); }" : "if (uFade < 0.99) { float g_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (g_ > uFade) discard; }"}`); },
+    done(s) { s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>\ndiffuseColor.rgb *= uTint;${ghost ? " { float grey_ = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, grey_ * (uGlowT * 1.3 + 0.30), 0.42); }" : ""}`).replace("#include <opaque_fragment>", `#include <opaque_fragment>\n${ghost ? "{ float fr2 = pow(1.0 - max(0.0, dot(normalize(normal), normalize(vViewPosition))), 1.6); gl_FragColor.a = uFade * mix(0.86, 1.0, fr2) * smoothstep(0.0, 0.75, vWp.y); }" : "if (uFade < 0.99) { float g_ = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (g_ > uFade) discard; }"}`); },
   });
   return { m, u };
 }
@@ -83,15 +83,15 @@ export function createFigures(engine, fx) {
   const legs = (J, q, k) => { J.legL.rotation.z = Math.sin(q) * k; J.legR.rotation.z = -Math.sin(q) * k; };
 
   function pose(a, t, f) {
-    const J = t.J, tt = f.t, kind = t.kind, w = a.wind || 0, s = a.strike || 0, q = a.walk || 0, mv = Math.hypot(a.vx || 0, a.vz || 0);
+    const J = t.J, tt = f.t, kind = t.kind, w = a.wind || 0, s = a.strike || 0, q = a.walk || 0, mv = Math.hypot(a.vx || 0, a.vz || 0), joy = Math.min(1, a.joy || 0);
     const born = a.age == null ? 1 : outBack(clamp(a.age / 0.42));
     t.yaw += turn(t.yaw, a.yaw || 0) * Math.min(1, f.dt * (kind === "wizard" ? 14 : 8));
     t.holder.position.set(a.x + (a.hurt > 0 ? Math.sin(tt * 70) * 0.05 * a.hurt : 0), 0, a.z); lean.setFromAxisAngle(RIGHT, -(t.W.lean ?? 0.3)); t.holder.quaternion.copy(lean).multiply(qy.setFromAxisAngle(UPV, -t.yaw));
     const sq = a.squash || 0; t.holder.scale.set(t.W.k * Math.max(0.01, born) * (1 + sq * 0.22), t.W.k * Math.max(0.01, born) * (1 - sq * 0.28), t.W.k * Math.max(0.01, born) * (1 + sq * 0.22));
     t.root.position.set(0, 0, 0); t.root.rotation.set(0, 0, 0);
     if (kind === "wizard") {
-      poseWizard(t, WIZARDS[1], { vx: mv * 42, vz: 0, walk: q, cast: a.cast || 0, hurt: a.hurt || 0, joy: a.joy || 0, lights: 0, gather: 0, block: a.block || 0, slash: 9 }, tt);
-      J.shield.visible = false; t.root.position.y = (mv > 0.3 ? Math.abs(Math.sin(q * 0.95)) * 0.09 : 0) + Math.abs(Math.sin(tt * 7)) * 0.25 * (a.joy || 0); t.root.rotation.x = mv > 0.3 ? Math.sin(q * 0.95) * 0.06 : 0; t.root.rotation.z = -clamp(mv * 0.02, 0, 0.1) + smooth(a.fall || 0) * 1.45; if (J.scarf) void 0;
+      poseWizard(t, WIZARDS[1], { vx: mv * 42, vz: 0, walk: q, cast: a.cast || 0, hurt: a.hurt || 0, joy, lights: 0, gather: 0, block: a.block || 0, slash: 9 }, tt);
+      J.shield.visible = false; t.root.position.y = (mv > 0.3 ? Math.abs(Math.sin(q * 0.95)) * 0.09 : 0) + Math.abs(Math.sin(tt * 7)) * 0.25 * joy; t.root.rotation.x = mv > 0.3 ? Math.sin(q * 0.95) * 0.06 : 0; t.root.rotation.z = -clamp(mv * 0.02, 0, 0.1) + smooth(a.fall || 0) * 1.45; if (J.scarf) void 0;
     } else if (kind === "beethoven" || kind === "mozart") {
       const b = kind === "beethoven", up = a.cast || 0; t.root.position.y = 0.22 + Math.sin(tt * (b ? 1.7 : 2.6) + (b ? 0 : 1.4)) * 0.09 + (a.leap || 0); t.root.rotation.z = -clamp(mv * 0.05, 0, 0.22); t.root.rotation.x = Math.sin(tt * 1.3) * 0.04;
       J.tail.rotation.z = -clamp(mv * 0.12, 0, 0.5) + Math.sin(tt * 2.6) * 0.14; J.tail.scale.y = 1 + Math.sin(tt * 3.3) * 0.06; J.head.rotation.set(Math.sin(tt * 1.2) * 0.06, Math.sin(tt * 0.8) * 0.16, -up * 0.2 + 0.04);
