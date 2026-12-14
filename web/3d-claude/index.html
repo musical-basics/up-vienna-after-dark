@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Vienna After Dark</title>
+<meta name="theme-color" content="#0a0718">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2335121f'/%3E%3Cpath d='M21 4a12 12 0 1 0 7 17A10 10 0 0 1 21 4z' fill='%23f3d183'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/Cinzel-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Barlow-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../vendor/three/three.module.js">
+<link rel="modulepreload" href="../vendor/three/three.core.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="load">
+<canvas id="view" aria-label="Vienna at night, seen from above"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<div id="veil"></div>
+
+<div id="hud">
+  <div id="where" class="plate"><b id="room"></b><span id="aim"></span><i id="pips"></i></div>
+  <div id="boss"><b>The Silent Conductor</b><div class="track"><i id="bosshp"></i><u style="left:33.3%"></u><u style="left:66.6%"></u></div><span id="bossph"></span></div>
+  <div id="corner">
+    <canvas id="map" aria-label="Map"></canvas>
+    <div class="row"><span id="coins" class="plate"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f2b233" stroke="#8f5e18" stroke-width="2"/><path d="M9 17V8l7-2v8.5" fill="none" stroke="#7a4a10" stroke-width="2"/><circle cx="7.6" cy="17" r="2" fill="#7a4a10"/><circle cx="14.6" cy="14.6" r="2" fill="#7a4a10"/></svg><b>0</b></span><button id="stop" class="round" aria-label="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg></button></div>
+  </div>
+  <div id="party"></div>
+  <div id="skills"></div>
+  <button id="sign" class="plate"><i></i><span></span></button>
+  <div id="streak"><b></b><span>in a row</span></div>
+</div>
+<div id="say"><b></b><span></span></div>
+<div id="lesson" class="plate"><i class="ic"></i><p></p></div>
+<div id="keys"></div>
+
+<section id="title" class="screen">
+  <header><h1><small>Vienna</small> After Dark</h1><p class="tag">Creatures carry sheet music. Your piano is the only answer.</p></header>
+  <div class="foot">
+    <div id="sets" role="radiogroup" aria-label="Choose your music"></div>
+    <div class="go">
+      <div id="hand" class="seg" role="radiogroup" aria-label="Hand"></div>
+      <button id="begin" class="big" disabled><span>Lighting the lamps</span></button>
+      <button id="plug" class="ghosty"><i></i><span>Connect your piano</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen dim"><div class="panel">
+  <h2>The music rests</h2>
+  <div class="cols">
+    <div class="sound">
+      <label>Piano<input type="range" id="v-piano" min="0" max="1" step="0.02"></label>
+      <label>Music<input type="range" id="v-music" min="0" max="1" step="0.02"></label>
+      <label>Effects<input type="range" id="v-sfx" min="0" max="1" step="0.02"></label>
+      <div class="pick"><span>Names under the notes</span><div id="names" class="seg small"></div></div>
+      <div class="pick"><span>Piano</span><div id="pianos"></div></div>
+    </div>
+    <ul id="spells"></ul>
+  </div>
+  <div class="buttons"><button class="big" id="resume">Play on</button><button class="plain" id="again">Start this place again</button><button class="plain" id="home">Choose other music</button></div>
+</div></section>
+
+<section id="lost" class="screen dim"><div class="panel narrow">
+  <h2>The lamps went out</h2><p id="lostline"></p>
+  <div class="buttons"><button class="big" id="retry">Try again from here</button><button class="plain" id="lhome">Choose other music</button></div>
+</div></section>
+
+<section id="won" class="screen"><div class="panel narrow">
+  <p class="over">The Opera is lit again</p><h2 id="grade">Bravo</h2><div id="stars"></div>
+  <dl id="sum"></dl>
+  <div class="buttons"><button class="big" id="replay">Play again</button><button class="plain" id="whome">Choose other music</button></div>
+</div></section>
+
+<noscript>This evening needs JavaScript and WebGL.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
