@@ -113,12 +113,12 @@ export function createFx(engine) {
       vec4 k = texture2D(keys, vec2((lo + o * 12.0 + semi + 0.5) / 128.0, 0.5)); float ed = smoothstep(0.004, 0.018, e) * smoothstep(0.56, 0.585, r) * (1.0 - smoothstep(0.965, 0.985, r)); vec3 base = mix(vec3(0.62, 0.66, 0.80), vec3(0.015, 0.018, 0.035), bl) * ed; float al = mix(0.30, 0.62, bl) * ed; vec3 c = base * al * 0.8; c += vec3(1.0, 0.60, 0.14) * k.r * ed * 3.2 + vec3(1.0, 0.16, 0.12) * k.g * ed * 2.6 + vec3(1.0, 0.72, 0.24) * k.b * ed * (0.55 + 0.35 * sin(uTime * 6.0)); float rim = exp(-abs(r - 0.972) * 90.0) + exp(-abs(r - 0.567) * 110.0) * 0.8; c += vec3(1.0, 0.70, 0.26) * rim * 0.75; gl_FragColor = vec4(c, al) * a; }` });
   const ringG = new T.CircleGeometry(1, 64); ringG.rotateX(-PI / 2); const keyRing = new T.Mesh(ringG, ringM); keyRing.scale.setScalar(1.75); keyRing.position.y = 0.03; keyRing.renderOrder = 3; scene.add(keyRing);
 
-  let flames = [], halos = [], jets = [];
+  let flames = [], halos = [], jets = [], stains = [];
   return {
     spark, smoke, puff, burst, D, last, wave, scorch, crack, zap, light, flash, dome, keyRing, tint, snow, get count() { return [bright.L.n, dull.L.n, dn]; },
     set many(v) { many = v; }, glint: (x, y, z, s, col, sh = 0, a = 0, k = 1.6) => bright.put(x, y, z, s, tint(col), sh, a, 1, k),
     flame: (x, y, z, s, col = [1.9, 1.5, 1.1], seed = 0, k = 1) => fire.put(x, y, z, 0.62 * s, 1.05 * s, seed, 0.42, 0.75, col, k), glow: (x, y, z, s, col, k = 0.5, seed = 0) => halo.put(x, y, z, s, s, seed, 0, 0, tint(col), k),
-    place(w) { flames = w.flames; halos = w.halos; jets = w.jets; },
+    place(w) { flames = w.flames; halos = w.halos; jets = w.jets; stains = w.stains; },
     coins(list, t) { let n = 0; for (const c of list) { if (n >= 90) break; cm.compose(cp.set(c.x, c.y + 0.2, c.z), cq.setFromEuler(ce.set(0, t * 4 + c.id, 0)), cs.setScalar(c.big ? 1.5 : 1)); coins.setMatrixAt(n++, cm); } coins.count = n; coins.instanceMatrix.needsUpdate = true; },
     // the sparks move on first; then whoever draws puts this frame's own lights and glints among them
     begin(dt) { bright.step(dt); dull.step(dt); dn = 0; fire.n = halo.n = 0; now.length = 0; },
@@ -126,6 +126,9 @@ export function createFx(engine) {
     step(dt, raw, eye) {
       for (let i = lasting.length - 1; i >= 0; i--) { const o = lasting[i]; o.t += dt; const k = o.t / o.life; if (k >= 1) { lasting.splice(i, 1); continue; } const q = o.f(k); D(o.kind, o.x, o.z, q.s, q.s, o.yaw + (q.yaw || 0), q.p ?? 0, o.col, q.a ?? 1, o.ex); }
       const on = U.uLampK.value;
+      for (const s of stains) if (Math.abs(s.x - eye.x) + Math.abs(s.z - eye.z) < 24) D(9, s.x, s.z, s.r * 1.1, s.r * 1.7, 0, 0, s.c, 0.34 * on);
+      // low mist that drifts over the ground, thickest among the graves
+      if (dt > 0 && Math.random() < dt * (eye.x < -19 && eye.z > -38 ? 2.2 : 0.7)) { const a = rand(TAU), r = rand(2, 11); smoke(eye.x + Math.cos(a) * r, rand(0.15, 0.6), eye.z + Math.sin(a) * r, { vx: rand(0.1, 0.4), vz: rand(-0.25, 0.1), s: rand(2.4, 4.2), al: 0.075, grow: 0.5, life: rand(5, 8), in: 0.4, hold: 0.5, col: "#8fa4d8", drag: 0, spin: rand(-0.08, 0.08), a: rand(TAU) }); }
       for (const [i, f] of flames.entries()) { if (Math.abs(f.x - eye.x) + Math.abs(f.z - eye.z) > 34) continue; fire.put(f.x, f.y, f.z, 0.62 * f.s, 1.05 * f.s * (0.94 + 0.1 * Math.sin(U.uTime.value * 9 + i)), i * 0.37, 0.42, 0.75, [2.6, 1.7, 0.9], on); if (f.s > 0.6 && Math.random() < dt * 3) spark(f.x, f.y + 0.4, f.z, { vy: rand(0.6, 1.3), vx: rand(-0.3, 0.3), vz: rand(-0.3, 0.3), s: rand(0.05, 0.1), col: "#ff9a3c", life: rand(0.6, 1.3), drag: 0.4 }); }
       for (const [i, h] of halos.entries()) if (Math.abs(h.x - eye.x) + Math.abs(h.z - eye.z) < 36) halo.put(h.x, h.y, h.z, h.s, h.s, hash(i), 0, 0, h.c, h.k);
       for (const j of jets) if (Math.abs(j.x - eye.x) + Math.abs(j.z - eye.z) < 26 && dt > 0) for (let i = 0; i < 4; i++) { const a = (Math.floor(rand(4)) / 4) * TAU + 0.4 + rand(-0.05, 0.05), top = Math.random() < 0.4; if (top) { const b = rand(TAU); spark(j.x + Math.cos(b) * 1.18, 2.16, j.z + Math.sin(b) * 1.18, { vx: Math.cos(b) * 0.35, vz: Math.sin(b) * 0.35, vy: 0.1, g: 5.5, s: 0.08, col: "#a8ccff", k: 0.75, life: 0.72, drag: 0 }); } else spark(j.x + Math.sin(a) * 1.1, 1.22, j.z + Math.cos(a) * 1.1, { vx: Math.sin(a) * 1.5, vz: Math.cos(a) * 1.5, vy: 1.8, g: 7, s: 0.09, col: "#b8d8ff", k: 0.8, life: 0.66, drag: 0 }); }

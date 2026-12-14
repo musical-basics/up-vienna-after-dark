@@ -66,6 +66,7 @@ export function night(mat, kind, extra = {}) {
       ${kind === "ground" ? `{ vec3 hv = normalize(uMoonD + V); float nh = max(0.0, dot(n, hv)); float lm = dot(reflectedLight.directDiffuse, vec3(0.33)) / max(0.02, dot(diffuseColor.rgb, vec3(0.33))); sp += uMoonC * lm * pow(nh, mix(10.0, 70.0, wet_)) * (0.12 + wet_ * 1.1); }` : ""}
       reflectedLight.directDiffuse += sp${kind === "ground" ? " * cav_" : ""};
       ${kind === "toy" ? `{ float fr = pow(1.0 - max(0.0, dot(n, V)), 2.6); reflectedLight.directDiffuse += uRimC * rimK * fr * (0.35 + 0.65 * max(0.0, n.y + 0.35)); ${extra.toy || ""} }` : ""}
+      ${kind === "toy" && extra.key !== "ghost" ? "reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.20, 0.19, 0.24) * (0.35 + 0.65 * max(0.0, dot(n, V)));" : ""}
       ${extra.light || ""} }`);
     f = f.replace("#include <fog_fragment>", "gl_FragColor.rgb = mist(gl_FragColor.rgb, vWp);");
     s.fragmentShader = f;

@@ -109,7 +109,7 @@ export function createFigures(engine, fx) {
       if (kind === "archer" && J.key) J.key.rotation.x = -tt * 1.5; if (t.W.fly) t.root.position.y += (t.W.fly - (a.dive || 0) * 0.75 + Math.sin(tt * 2.4 + a.seed) * 0.12) / t.W.k;
       if (kind === "ghost") t.u.uFade.value = a.fade ?? 1; if (kind === "conductor") t.root.position.y += 0.05 + Math.sin(tt * 1.6) * 0.05;
     }
-    const fl = a.flash || 0, u = t.u; u.uFlash.value.set(0.9 * fl, 0.75 * fl, 0.6 * fl); if (a.wind > 0 && kind !== "wizard" && !t.W.ally) { const p = a.wind * (0.10 + 0.10 * Math.sin(tt * 18)); u.uFlash.value.x += p * 1.6; u.uFlash.value.y += p * 0.45; } if (a.stun > 0) u.uTint.value.set(0.62, 0.74, 1.15); else if (a.burn > 0) u.uTint.value.set(1.25, 0.78, 0.62); else u.uTint.value.set(1, 1, 1);
+    const fl = (a.flash || 0) * (kind === "conductor" ? 0.4 : 0.8), u = t.u; u.uFlash.value.set(0.9 * fl, 0.75 * fl, 0.6 * fl); if (a.wind > 0 && kind !== "wizard" && !t.W.ally) { const p = a.wind * (0.10 + 0.10 * Math.sin(tt * 18)); u.uFlash.value.x += p * 1.6; u.uFlash.value.y += p * 0.45; } if (a.stun > 0) u.uTint.value.set(0.62, 0.74, 1.15); else if (a.burn > 0) u.uTint.value.set(1.25, 0.78, 0.62); else u.uTint.value.set(1, 1, 1);
     if (a.hurt > 0 && kind === "wizard") u.uFlash.value.x += a.hurt * 0.5;
   }
 
