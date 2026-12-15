@@ -107,3 +107,24 @@ export function steamLine(el, won, { say = () => {} } = {}) {
   if (!told) { told = true; say("shown"); }
   return true;
 }
+
+// Quiet one-line link under the title pointing computer players to the free 3D
+// Vienna demo. Hidden on phones and tablets (handheld() is true).
+export const DEMO_URL = "https://app.ultimatepianist.com/vienna-demo/";
+let demoTold = false;
+export function demoLine(el, { say = () => {} } = {}) {
+  if (!el) return false;
+  const show = !handheld();
+  el.hidden = !show;
+  if (!show) return false;
+  const a = el.querySelector("a");
+  if (a) {
+    a.href = DEMO_URL;
+    if (!a.dataset.wired) {
+      a.dataset.wired = "1";
+      a.addEventListener("click", () => { say("click"); a.blur(); });
+    }
+  }
+  if (!demoTold) { demoTold = true; say("shown"); }
+  return true;
+}

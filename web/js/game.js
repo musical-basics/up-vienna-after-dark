@@ -36,7 +36,7 @@ import { account } from "./account.js";
 import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
 import { WORDS as BOSS_WORDS, bellOf } from "./bosses/words.js";
-import { steamGate, steamLine } from "./steam.js";
+import { steamGate, steamLine, demoLine } from "./steam.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -543,6 +543,7 @@ function paintTitle() {
   $("map-name").textContent = `${run.won.length} of ${CONFIG.levels.length}`;
   $("map-door").textContent = campaignOf(CAMPAIGN).map;
   $("title-tag").textContent = campaignOf(CAMPAIGN).tag;
+  demoLine($("title-demo"), { say: (step) => track.event("vad_3d_demo", { step, where: "title" }) });
   if ($("title-opt-campaign")) { seg($("title-opt-campaign"), CAMPAIGN); for (const b of $("title-opt-campaign").querySelectorAll("button")) b.hidden = !G.books?.[b.dataset.v]; }
   $("btn-map").hidden = !begun();
   $("btn-new").hidden = !begun();
