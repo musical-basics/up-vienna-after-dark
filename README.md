@@ -44,8 +44,21 @@ Steam, a "Wishlist on Steam" button and, small, "Play here anyway", which goes o
 in that tab. **To switch it on, paste the Steam store address (`https://store.steampowered.com/app/<id>/`) into
 `STEAM_URL` at the top of `web/js/steam.js`**; the button adds `?utm_source=vienna-browser&utm_medium=web&utm_campaign=phone`
 itself. While `STEAM_URL` is empty, every device gets the game exactly as before. Analytics: `vad_steam`, with `step`
-(shown, wishlist, anyway). Test: `tests/steam_phone_test.mjs` (it serves `steam.js` with a test address, so it covers the
+(shown, wishlist, anyway) and `where: "phone"`. Test: `tests/steam_phone_test.mjs` (it serves `steam.js` with a test address, so it covers the
 screen before the real one is pasted, and fails if what is pasted is not a store page).
+
+**The same switch shows a computer one line under its results** (2026-12-14, Lionel's #2728: "Add it to the results").
+A computer (the phone test above, the other way round) that wins a level, in any campaign, boss levels too, sees on the
+empty left of the results' hint row: "The new 3D Vienna After Dark is coming to Steam." and a small "Wishlist on Steam"
+button, which opens the store page in a new tab with `utm_campaign=results`. Not after a level lost (that screen is for
+trying again), never on a phone or tablet, nothing while `STEAM_URL` is empty. A results screen only comes once a level
+is over, so it never interrupts a fight, a Für Elise boss's included. It moves nothing: the row is no taller than the
+hint alone, so the results' buttons stand where they stood; the button is a link the menu's highlight never lands on
+and the Tab key skips, and it hands the focus back when clicked, so the piano's keys, Enter and Space go on pressing
+the results' own buttons. Analytics: `vad_steam` with `where: "results"`, `step` "shown" (once a page at most) and
+"wishlist" (every click). Code: `steamLine` in `steam.js`, `#res-steam` in `index.html`, `.res-foot` in `game.css`.
+Test: `tests/steam_results_test.mjs` (a test address again: absent with none and on a phone; on a computer at 1440 by
+900, 1280 by 720 and a laptop with a touch screen it is whole and moves nothing; the click, a piano key and Enter).
 
 ## Level 1 teaches the keys one at a time (2026-12-14)
 

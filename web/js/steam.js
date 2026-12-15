@@ -1,5 +1,6 @@
-// THE STEAM STORE ADDRESS. Paste it here to switch the phone and tablet screen on: "https://store.steampowered.com/app/<id>/".
-// While it is empty, no device sees anything new. (README: "Phones and tablets are led to the Steam wishlist".)
+// THE STEAM STORE ADDRESS. Paste it here to switch both on, the phone and tablet screen and the line under a computer's
+// results: "https://store.steampowered.com/app/<id>/". While it is empty, no device sees anything new. (README: "Phones
+// and tablets are led to the Steam wishlist".)
 export const STEAM_URL = "";
 
 // A phone or a tablet that opens this game is shown, before the game starts, that it is made for a computer with a
@@ -9,10 +10,14 @@ export const STEAM_URL = "";
 // A phone or a tablet: a touch screen and nothing finer to point with (a laptop's touch screen has its trackpad, so a
 // laptop never sees it), an iPhone, iPad or Android by name, or an iPad that says it is a Mac.
 //
-// The link carries the tags Steam's UTM report reads. Analytics (analytics.js, as the game's other events):
-// vad_steam, with `step` "shown", "wishlist" or "anyway".
+// A computer is shown instead, under the results of every level it wins, one quiet line with a small "Wishlist on
+// Steam" button (steamLine, below).
+//
+// The link carries the tags Steam's UTM report reads, utm_campaign saying where it was pressed: "phone" or "results".
+// Analytics (analytics.js, as the game's other events): vad_steam, with `step` "shown", "wishlist" or "anyway", and
+// `where` "phone" or "results".
 
-const TAGS = { utm_source: "vienna-browser", utm_medium: "web", utm_campaign: "phone" };
+const TAGS = { utm_source: "vienna-browser", utm_medium: "web" };
 const STORE = /^https:\/\/store\.steampowered\.com\/app\/\d+\//;
 const SEEN = "vad-steam";                                    // sessionStorage: "Play here anyway" was chosen in this tab
 
@@ -22,13 +27,14 @@ export const WORDS = {
   coming: "A new 3D Vienna After Dark is coming to Steam.",
   wishlist: "Wishlist on Steam",
   anyway: "Play here anyway",
+  results: "The new 3D Vienna After Dark is coming to Steam.",
 };
 
 // the address the button opens, or "" when there is none (or it is not a Steam store page)
-export function steamLink(url = STEAM_URL) {
+export function steamLink(url = STEAM_URL, where = "phone") {
   if (!STORE.test(url || "")) return "";
   const u = new URL(url);
-  for (const [k, v] of Object.entries(TAGS)) u.searchParams.set(k, v);
+  for (const [k, v] of Object.entries({ ...TAGS, utm_campaign: where })) u.searchParams.set(k, v);
   return u.href;
 }
 
@@ -76,4 +82,28 @@ export function steamGate({ say = () => {} } = {}) {
       resolve(true);
     }, { once: true });
   });
+}
+
+// The line under the results (game.js result(), into #res-steam): a computer, a level won, and a store address; else
+// it is hidden. Not after a level lost: that screen is for trying again. It sits on the empty left of the results'
+// hint row and is never taller than the hint (game.css .res-foot), so the results' buttons stay where they were. The
+// button is the mouse's alone: a link, which the menu's highlight never lands on (nav.js takes buttons), off the Tab
+// key, and it gives the focus back when clicked, so Enter, Space and the piano's keys go on pressing the results' own
+// buttons. `say(step)`: "shown" once a page at most, "wishlist" at every click. Returns whether it is shown.
+let told = false;
+export function steamLine(el, won, { say = () => {} } = {}) {
+  const href = won && !handheld() ? steamLink(STEAM_URL, "results") : "";
+  if (!el) return false;
+  el.hidden = !href;
+  if (!href) return false;
+  if (!el.firstChild) {
+    el.innerHTML = `<span></span><a class="res-wish" target="_blank" rel="noopener" tabindex="-1"></a>`;
+    const a = el.querySelector("a");
+    el.querySelector("span").textContent = WORDS.results;
+    a.textContent = WORDS.wishlist;
+    a.addEventListener("click", () => { say("wishlist"); a.blur(); });
+  }
+  el.querySelector("a").href = href;
+  if (!told) { told = true; say("shown"); }
+  return true;
 }

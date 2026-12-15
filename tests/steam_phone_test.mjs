@@ -136,7 +136,7 @@ test("Phones and tablets see the Steam screen first; Wishlist opens the store pa
         return { text: document.getElementById("steam").innerText, href: document.getElementById("steam-wish").href, wish: box("steam-wish"), anyway: box("steam-anyway"), vw: innerWidth, vh: innerHeight, screen: document.body.dataset.screen };
       });
       assert.equal(s.screen, "load", `${name}: the game has not started under the screen`);
-      for (const w of Object.values(WORDS)) assert.ok(s.text.includes(w), `${name}: "${w}" is on the screen`);
+      for (const [k, w] of Object.entries(WORDS)) if (k !== "results") assert.ok(s.text.includes(w), `${name}: "${w}" is on the screen`);
       assert.equal(s.href, TAGGED, `${name}: the button's address`);
       for (const b of ["wish", "anyway"]) assert.ok(s[b].hit && s[b].bottom <= s.vh && s[b].right <= s.vw, `${name}: ${b} is on the screen and can be pressed`);
 

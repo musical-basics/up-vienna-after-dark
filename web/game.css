@@ -740,6 +740,16 @@ body[data-confirm-exit="true"] #pause { pointer-events: none; }
 
 /* result hint & post-card navigation */
 .res-hint { margin-top: 12px; font-size: 15px; color: #ffe1a0cc; text-align: right; }
+/* the hint's row; on a computer's win, once Steam's address is set, the 3D game's line on its left (js/steam.js steamLine).
+   One row, no taller than the hint alone (the button's padding is taken back by its margin), so the results' buttons stay
+   where they are; on a narrow window the sentence gives way first, then the hint wraps as it always did */
+.res-foot { display: flex; align-items: baseline; gap: 16px; margin: 12px 0 15px; }        /* (the hint's own margins, as they were) */
+.res-foot .res-hint { margin: 0 0 0 auto; }
+.res-steam { display: flex; align-items: baseline; gap: 10px; margin: 0; flex: 0 1000 auto; font-size: 14px; white-space: nowrap; }
+.res-steam[hidden] { display: none; }
+.res-steam span { overflow: hidden; text-overflow: ellipsis; color: #f4e3c4; opacity: .8; }
+.res-wish { flex: none; padding: 2px 10px; margin: -3px 0; border: 1px solid #d9a441aa; border-radius: 999px; background: #2a0d18d9; color: #ffd46a; font-weight: 600; text-decoration: none; }
+.res-wish:hover { border-color: #ffe1a0; background: #4a1a2a; color: #ffe1a0; }
 .res-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .res-actions button { display: inline-flex; align-items: center; gap: 10px; }
 .res-actions button[hidden] { display: none; }

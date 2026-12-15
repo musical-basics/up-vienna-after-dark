@@ -36,7 +36,7 @@ import { account } from "./account.js";
 import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
 import { WORDS as BOSS_WORDS, bellOf } from "./bosses/words.js";
-import { steamGate } from "./steam.js";
+import { steamGate, steamLine } from "./steam.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -885,6 +885,8 @@ function result() {
     if ($("res-hint")) $("res-hint").textContent = opt.control === "mouse" ? "Try Again (Enter), Visit Shop, or Look at Map" : "Press any key above C4 to Try Again, F#3 for Shop, or F3 for Map";
   }
   $("res-again").hidden = !r.won || (!G.loose && !!todo);
+  // a computer's win: the new 3D game is coming to Steam, one quiet line by the hint (steam.js; nothing while its address is empty)
+  steamLine($("res-steam"), r.won, { say: (step) => track.event("vad_steam", { step, where: "results" }) });
   letEverythingGo();
   show("result");
   if (r.won) for (let i = 0; i < Math.min(5, gd.total); i++) setTimeout(() => sfx.kaching(), 250 + i * 160);
@@ -1936,7 +1938,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G.s
 startPlayClock({ game: "vienna-after-dark", probe: () => (G.screen === "play" && G.game ? "play" : G.screen !== "load" ? "hold" : "") });
 track.start();
 // a phone or a tablet is shown the way to the 3D game on Steam first (steam.js); nothing while its address is empty
-const steam = steamGate({ say: (step) => track.event("vad_steam", { step }) });
+const steam = steamGate({ say: (step) => track.event("vad_steam", { step, where: "phone" }) });
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 // the body says whose campaign it is, and whether it is a piece's (its map's own layout, game.css)
