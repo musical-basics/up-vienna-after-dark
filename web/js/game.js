@@ -36,6 +36,7 @@ import { account } from "./account.js";
 import { createSaves, charsOf } from "./saves.js";
 import { compileStops, afterStop } from "./boss-stops.js";
 import { WORDS as BOSS_WORDS, bellOf } from "./bosses/words.js";
+import { steamGate } from "./steam.js";
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -1934,6 +1935,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && G.s
 // by itself and with no way back into the game, on the cards screen right after the last result.
 startPlayClock({ game: "vienna-after-dark", probe: () => (G.screen === "play" && G.game ? "play" : G.screen !== "load" ? "hold" : "") });
 track.start();
+// a phone or a tablet is shown the way to the 3D game on Steam first (steam.js); nothing while its address is empty
+const steam = steamGate({ say: (step) => track.event("vad_steam", { step }) });
 
 const maybe = (url) => fetch(url, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 // the body says whose campaign it is, and whether it is a piece's (its map's own layout, game.css)
@@ -1990,6 +1993,8 @@ $("title-opt-campaign").innerHTML = Object.values(CAMPAIGNS).map((c) => `<button
   input.select(opt.midi);
   input.quiet();
   G.last = performance.now();
+  // the Steam screen is answered before the game starts; its tap is not the title's first (that one starts the title music)
+  if (steam) { await steam; G.pressed = false; }
   $("loading").classList.add("gone");
   if (canOpenAsked) { show("title"); play(G.level); } else { show("title"); paintTitle(); startAttract(); }
   requestAnimationFrame(frame);

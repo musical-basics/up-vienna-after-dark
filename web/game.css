@@ -142,6 +142,22 @@ select { font: inherit; padding: 8px 10px; max-width: 100%; border-radius: 8px; 
 #loading.failed { z-index: 99; padding: 24px; justify-items: center; gap: 14px; }
 #loading.failed small { max-width: min(640px, 90vw); font-size: 14px; opacity: .6; overflow-wrap: anywhere; }
 #loading.failed button { margin-top: 6px; cursor: pointer; }
+/* a phone or a tablet: the way to the 3D game on Steam, before the game starts (js/steam.js; only once its address is set) */
+#steam { position: absolute; inset: 0; z-index: 40; display: grid; overflow-y: auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: radial-gradient(120% 70% at 50% 0%, #2a1638, #05071a 70%); }
+#steam .panel { max-width: 520px; margin: auto; display: grid; justify-items: center; text-align: center; }      /* margin, not place-items: a panel taller than the screen scrolls from its top */
+#steam h1 span { font-size: clamp(46px, 13vw, 84px); } #steam h1 em { font-size: clamp(29px, 8vw, 52px); }
+#steam .lead { font-size: clamp(17px, 4.6vw, 21px); margin-top: 16px; }
+#steam .lead + .lead { margin-top: 8px; }
+#steam .go { justify-content: center; margin-top: 26px; }
+#steam .big { align-items: center; text-decoration: none; padding: 15px 30px; font-size: clamp(19px, 5.4vw, 23px); }
+#steam .link { margin-top: 14px; font-size: 15px; color: #f4e3c4; opacity: .78; }
+body.art-loading:has(#steam)::after { display: none; }      /* the look's spinner, over the screen's words */
+@media (max-height: 560px) {      /* a phone on its side */
+  #steam .panel { max-width: 640px; padding: 16px 28px; }
+  #steam h1 span { font-size: 44px; } #steam h1 em { font-size: 28px; }
+  #steam .lead { font-size: 16px; margin-top: 10px; } #steam .lead + .lead { margin-top: 2px; }
+  #steam .go { margin-top: 14px; } #steam .big { padding: 11px 26px; font-size: 19px; } #steam .link { margin-top: 6px; }
+}
 body.art-loading::after { content: ""; position: fixed; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; border: 5px solid #fff3; border-top-color: #fff; animation: spin .8s linear infinite; z-index: 30; }
 @keyframes spin { to { transform: rotate(1turn); } }
 

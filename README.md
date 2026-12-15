@@ -16,7 +16,7 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   (`ACCOUNT_BACK_OK` in piano-game `web/js/main.js` names this game). Test: `tests/play_clock_test.mjs`.
 - **Analytics** (`web/js/analytics.js`, writes only, on the same wire as the main game and Piano Attack): the shared visitor
   id in localStorage `up-vid` (never rename it), `visitor_ensure`, a session row with `app: "vienna-after-dark"`, the heartbeat,
-  and the events `vad_lesson`, `vad_level_start`, `vad_level_end` and `vad_boss_win` in `analytics.events`. On localhost it sends nothing
+  and the events `vad_lesson`, `vad_level_start`, `vad_level_end`, `vad_boss_win` and `vad_steam` in `analytics.events`. On localhost it sends nothing
   unless localStorage `vad-analytics` is `on`; `off` turns it off anywhere. Test: `tests/analytics_test.mjs` (every request
   to the database is intercepted in the browser; nothing is written).
 - Tests: `node --test tests/*.mjs`. The two above serve piano-game's clock files from the checkout beside this repository
@@ -34,6 +34,18 @@ Static deployment of Vienna After Dark (Claude Code version, `stage2c` / `26c732
   `analytics` is the game's schema): `a19899d6-b590-48b9-aa23-0ff38af3a7d3` (host `public.vienna.local`, from a test run before
   the host guard) and `cb6b7ac6-ed79-459e-9904-bedf61d50497` (the live check, one level, lost after 99 s).
 
+
+## Phones and tablets are led to the Steam wishlist (2026-12-14)
+
+The game is made for a computer with a digital piano or MIDI keyboard. A phone or a tablet (a touch screen with nothing
+finer to point with, an iPhone, iPad or Android, or an iPad that says it is a Mac; a laptop with a touch screen has its
+trackpad and never sees it) is shown, before the game starts, that line, that a new 3D Vienna After Dark is coming to
+Steam, a "Wishlist on Steam" button and, small, "Play here anyway", which goes on into the game and is not asked again
+in that tab. **To switch it on, paste the Steam store address (`https://store.steampowered.com/app/<id>/`) into
+`STEAM_URL` at the top of `web/js/steam.js`**; the button adds `?utm_source=vienna-browser&utm_medium=web&utm_campaign=phone`
+itself. While `STEAM_URL` is empty, every device gets the game exactly as before. Analytics: `vad_steam`, with `step`
+(shown, wishlist, anyway). Test: `tests/steam_phone_test.mjs` (it serves `steam.js` with a test address, so it covers the
+screen before the real one is pasted, and fails if what is pasted is not a store page).
 
 ## Level 1 teaches the keys one at a time (2026-12-14)
 
